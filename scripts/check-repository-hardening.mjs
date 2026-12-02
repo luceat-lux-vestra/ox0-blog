@@ -111,9 +111,96 @@ function lifecycleSelfTest() {
   console.log('Workflow lifecycle negative controls: PASS');
 }
 
+function armRunnerOwnershipViolations(registry, sources, config) {
+  const violations = [];
+  const owners = Array.isArray(registry?.entries) ? registry.entries.filter((entry) =>
+    entry?.id === 'github-hosted-arm64-runner') : [];
+  const owner = owners[0];
+  const label = owner?.provenance?.label;
+  const isArm = (value) => typeof value === 'string' && /^ubuntu-\d{2}\.\d{2}-arm$/.test(value);
+  if (registry?.schema !== 'ox0-blog/dependency-update-policy/v1' || registry?.policy !== 'EG-DEP-001' ||
+      owners.length !== 1 || owner?.strategy !== 'UPDATE_PR' || owner?.revisit !== undefined ||
+      !['owner', 'authority', 'mechanism', 'validation'].every((key) =>
+        typeof owner?.[key] === 'string' && owner[key].trim()) || !isArm(label)) {
+    violations.push('ARM64 runner requires exactly one ordinary UPDATE_PR ownership entry with a literal label');
+  }
+  const paths = owner?.source_paths;
+  const validPaths = Array.isArray(paths) && paths.length > 0 &&
+    new Set(paths).size === paths.length && paths.every((file) => sources.has(file));
+  if (!validPaths) violations.push('ARM64 runner source scope must be non-empty, unique, and tracked');
+  const owned = new Set(validPaths ? paths : []);
+  for (const [file, source] of sources) {
+    // Same literal job-selector form as the existing timeout check. The
+    // independent central YAML audit and actionlint cover broader YAML syntax.
+    const selectors = [...source.matchAll(/^ {4}runs-on:[ \t]*([^\r\n#]*)(?:#.*)?$/gm)]
+      .map((match) => match[1].trim().replace(/^(["'])(.*)\1$/, '$2'));
+    if (owned.has(file)) {
+      if (!selectors.length || selectors.some((selector) => selector !== label)) {
+        violations.push(file + ' runner selectors must all equal the registered ARM64 label');
+      }
+    } else if (selectors.some(isArm)) {
+      violations.push(file + ' has an ARM64 runner outside registered ownership');
+    }
+  }
+  const compatibility = owner?.compatibility;
+  if (compatibility?.tool !== 'actionlint' || compatibility?.config_path !== '.github/actionlint.yaml' ||
+      JSON.stringify(compatibility?.exact_labels) !== JSON.stringify([label])) {
+    violations.push('actionlint compatibility must bind only the registered ARM64 label');
+  }
+  const lines = config.split(/\r?\n/).filter((line) => line.trim() && !/^\s*#/.test(line))
+    .map((line) => line.trimEnd());
+  if (JSON.stringify(lines) !== JSON.stringify(['self-hosted-runner:', '  labels:', '    - ' + label])) {
+    violations.push('actionlint config must contain exactly the registered runner label without extra labels');
+  }
+  return violations;
+}
+
+function armRunnerOwnershipSelfTest() {
+  const file = '.github/workflows/fixture.yml';
+  const other = '.github/workflows/other.yml';
+  const first = 'ubuntu-90.04-arm';
+  const future = 'ubuntu-92.04-arm';
+  const entry = (label) => ({
+    id: 'github-hosted-arm64-runner', strategy: 'UPDATE_PR', owner: 'fixture', authority: 'fixture',
+    mechanism: 'fixture', validation: 'fixture', source_paths: [file], provenance: {label},
+    compatibility: {tool: 'actionlint', config_path: '.github/actionlint.yaml', exact_labels: [label]},
+  });
+  const registry = (...entries) => ({schema: 'ox0-blog/dependency-update-policy/v1', policy: 'EG-DEP-001', entries});
+  const config = (label) => 'self-hosted-runner:\n  labels:\n    - ' + label + '\n';
+  const workflow = (...labels) => labels.map((label, index) =>
+    '  job' + index + ':\n    runs-on: ' + label + '\n').join('');
+  const sources = (...labels) => new Map([[file, workflow(...labels)], [other, workflow('ubuntu-latest')]]);
+  const good = entry(first);
+  const cases = [
+    ['current multiple jobs', registry(good), sources(first, first), config(first), true],
+    ['future generation', registry(entry(future)), sources(future, future), config(future), true],
+    ['stale selector', registry(entry(future)), sources(first, future), config(future), false],
+    ['stale compatibility', registry(entry(future)), sources(future), config(first), false],
+    ['missing owner', registry(), sources(first), config(first), false],
+    ['duplicate owner', registry(good, good), sources(first), config(first), false],
+    ['freeze', registry({...good, strategy: 'REVIEWED_FREEZE'}), sources(first), config(first), false],
+    ['missing scope', registry({...good, source_paths: []}), sources(first), config(first), false],
+    ['duplicate scope', registry({...good, source_paths: [file, file]}), sources(first), config(first), false],
+    ['unknown scope', registry({...good, source_paths: [file + '.missing']}), sources(first), config(first), false],
+    ['unowned consumer', registry(good), new Map([[file, workflow(first)], [other, workflow(first)]]), config(first), false],
+    ['missing selector', registry(good), sources(), config(first), false],
+    ['nonliteral selector', registry(good), sources('[self-hosted, arm64]'), config(first), false],
+    ['unknown label', registry(entry('ubuntu-unknown')), sources('ubuntu-unknown'), config('ubuntu-unknown'), false],
+    ['wildcard compatibility', registry(good), sources(first), config(first) + '    - "*"\n', false],
+  ];
+  for (const [name, policy, workflows, cfg, shouldPass] of cases) {
+    const observed = armRunnerOwnershipViolations(policy, workflows, cfg);
+    if ((observed.length === 0) !== shouldPass) {
+      throw new Error('ARM64 runner ownership self-test ' + name + ' failed: ' + JSON.stringify(observed));
+    }
+  }
+  console.log('ARM64 runner ownership controls: PASS');
+}
+
 if (process.argv.includes('--self-test')) {
   permissionSelfTest();
   lifecycleSelfTest();
+  armRunnerOwnershipSelfTest();
   process.exit(0);
 }
 
@@ -195,6 +282,11 @@ function workflowJobBlock(source, job) {
   const next = tail.search(/^  [A-Za-z0-9_-]+:\n/m);
   return next < 0 ? source.slice(start) : source.slice(start, tailStart + next);
 }
+
+const dependencyRegistry = JSON.parse(await readFile(path.join(root, '.github/dependency-update-policy.json'), 'utf8'));
+const runnerSources = new Map([...workflowSources].map(([name, source]) => ['.github/workflows/' + name, source]));
+const actionlintConfig = await readFile(path.join(root, '.github/actionlint.yaml'), 'utf8');
+for (const violation of armRunnerOwnershipViolations(dependencyRegistry, runnerSources, actionlintConfig)) fail(violation);
 
 const codeqlConsumers = [...workflowSources.entries()]
   .filter(([, source]) => source.includes('github/codeql-action/'))
