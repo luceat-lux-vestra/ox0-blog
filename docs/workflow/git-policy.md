@@ -94,7 +94,7 @@ Before merge, verify against the exact final HEAD at minimum:
 - live rules/required contexts and mergeability;
 - publication-specific live evidence when the change affects Ghost contracts.
 
-`UNKNOWN`, `UNVERIFIED`, or `INSUFFICIENT EVIDENCE` is FAIL at merge judgment.
+`UNKNOWN`, `UNVERIFIED`, or `INSUFFICIENT EVIDENCE` on a required obligation blocks merge judgment; report the actual evidence status, not a fabricated test FAIL. PASS requires affirmative proof. Use the local execution/recovery policy for bounded observations and STOP.
 
 If HEAD moves after strict merge judgment begins:
 
@@ -102,7 +102,7 @@ If HEAD moves after strict merge judgment begins:
 2. return the work unit to normal development (`ACTIVE`);
 3. establish a new coherent `CANDIDATE` before re-entering exact-HEAD review.
 
-If the exact HEAD does not move but a required proof is missing/failing, remain blocked from merge. Evidence may be gathered for the same HEAD while the active task remains authorized; source-changing fixes return the work unit to development.
+If the exact HEAD does not move but a required proof is missing/failing, remain blocked from merge. Evidence may be gathered for the same HEAD in a separately authorized bounded observation while active merge authority remains valid; no CI polling. Source-changing fixes return the work unit to development.
 
 ## Merge
 

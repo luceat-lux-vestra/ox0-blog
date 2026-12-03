@@ -6,7 +6,7 @@ This directory is the durable operating contract for agent-operated `ox0-blog` w
 
 Before Article, translation, RTA-integration, Git/PR, or publication work, read:
 
-1. `AGENTS.md`
+1. Root `AGENTS.md` (entry point), including local execution and recovery authority
 2. `docs/workflow/responsibilities.md`
 3. `docs/workflow/state-machines.md`
 4. `docs/workflow/integrations.md`
@@ -178,6 +178,30 @@ Production authorization does not substitute for host external-resource trust. I
 For multiple locale projections, success is established per variant and then aggregated; partial success is recovered from fresh Ghost reads and is never reported as whole-Article publication success. If a post write may have succeeded but final publisher revision/sync evidence is missing or invalid, recover it as reconciliation-required rather than not-projected.
 
 Authorization is not a substitute for validation. A stale plan, changed canonical source, changed resource target/host policy evidence, changed Ghost state, or unresolved reconciliation condition requires re-planning/re-validation before the write.
+
+## Authoring and projection safety
+
+The [claim-proof contract](../article-claim-proof.md), [integration gates](integrations.md),
+[authoring contract](../authoring.md), and [publication contract](../article-publication.md)
+own their respective evidence and mutation requirements. Distinguish measurement,
+observation, inference and opinion; the user is not the default domain fact
+checker. Apply claim proof before READY; recommendations require stronger
+evidence, cross-claim consistency and independent adversarial review. Apply
+PUBLIC_SANITIZATION before the first durable public write derived from non-public
+material and again after material changes; apply PUBLIC_EXAMPLE_RESEARCH before
+drafting a concrete example and before durable public writes, using independently
+constructed public evidence rather than superficial renaming of private scenarios.
+
+Never expose credentials, personal secrets, private/customer/company details,
+raw transcripts, private provenance or organization-specific implementation
+identifiers. Preserve publisher-owned `#ox0-*` state tags; authors must not add
+them manually. Never put Ghost Admin credentials in source, logs, examples,
+issues or PRs. Use read-only/dry-run planning before first mutation where
+supported. Projection success is per locale, not inferred from partial writes;
+missing final publisher revision/sync evidence is reconciliation-required.
+A published managed projection is not a routine draft-staging surface; preserve
+published visibility unless an explicitly authorized production-impacting
+operation says otherwise.
 
 ## Active implementation
 
