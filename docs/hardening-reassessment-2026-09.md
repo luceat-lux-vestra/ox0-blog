@@ -43,7 +43,7 @@ Fresh ruleset readback also confirms active repository ruleset `Protect main` (i
   - `Dependency Review`;
   - the now-retired failure-triage context.
 
-That four-context state was the September 2026 point-in-time hardening baseline. The failure-triage automation was retired on 2026-10-15 by #57; current policy uses the remaining three required validation contexts.
+That four-context state was the September 2026 point-in-time hardening baseline. The failure-triage automation was retired on 2026-10-15 by #57; the subsequent policy used the remaining three validation contexts before the direct Merge Gate consolidation.
 
 ### INTEGRATED / LIVE-PROVEN — generic workflow validation
 
@@ -57,7 +57,7 @@ The completed remediation added:
 - repository-owned workflow-policy checks;
 - pinned zizmor analysis for GitHub Actions trust-boundary findings.
 
-`Workflow Security` is now one of the four live required PR contexts. PR #43
+`Workflow Security` was one of the four required PR contexts at that assessment. PR #43
 later removed its redundant `main` push execution while preserving the exact
 required context on pull requests.
 
@@ -71,15 +71,15 @@ experiment that was later removed.
 On 2026-10-15, #57 retired the entire auxiliary failure-triage/classification
 surface. The repository no longer requires a dedicated failure declaration
 context, PR-template remediation block, sticky classifier comment, or
-`workflow_run` reporter. The live merge authority is reduced to the checks
-that directly validate the change: `Validate source`, `Workflow Security`,
+`workflow_run` reporter. At retirement, the merge authority was reduced to the checks
+that directly validated the change: `Validate source`, `Workflow Security`,
 and `Dependency Review`.
 
 ### INTEGRATED / LIVE-PROVEN — dependency admission and update coverage
 
 The repository has an npm lockfile and GitHub Actions dependencies but previously had neither Dependabot configuration nor a dependency-review PR gate.
 
-Both npm and GitHub Actions are covered by the candidate. Fresh exact-candidate evidence on 2026-09-21 shows Dependency Review succeeds after the live dependency/security support was enabled. The check remains fail-closed and is part of the intended required-context set.
+Both npm and GitHub Actions are covered by the candidate. Fresh exact-candidate evidence on 2026-09-21 shows Dependency Review succeeds after the live dependency/security support was enabled. The check remains fail-closed and is a required member of the current Merge Gate DAG.
 
 ### ADVISORY / LIVE-PROVEN — security analysis
 
@@ -87,7 +87,7 @@ CodeQL covers `javascript-typescript` and `actions` as an advisory security
 analysis surface; it is intentionally not a required status context in the
 live ruleset.
 
-Current execution is pull-request plus scheduled analysis. PR #43 deliberately
+At that stage execution included pull-request plus scheduled analysis. PR #43 deliberately
 removed the redundant `main` push analysis together with the other Final
 producers. Any future promotion to a blocking context still requires a
 deliberate policy/ruleset change rather than being inferred from successful
@@ -165,11 +165,17 @@ The September reassessment closed after:
 Failure-triage/classifier rollout proof was completed by #38 and remains
 historical evidence. The entire auxiliary mechanism was later retired by #57.
 
-### Current CI topology after #43
+### Current CI topology
 
-The current merge proof remains exact-final-HEAD and pull-request scoped.
-`Validate source`, `Workflow Security`, and `Dependency Review` are the
-live required contexts. CodeQL remains advisory.
+The September required contexts and strict status-check setting above are
+historical, not current merge authority. The live ruleset and checked-in
+repository policy now require only GitHub Actions `Merge Gate`, with
+`strict_required_status_checks=false`. Exact-final-HEAD/current-composition
+and task-scoped merge proof remain repository obligations. The direct PR DAG
+includes Validate source, Workflow Security, Dependency Review, PR Article
+Preview and CodeQL Runtime under their respective applicability rules.
+Production CodeQL is schedule/manual-only and advisory; selective PR CodeQL
+Runtime is a Merge Gate member and never uploads production evidence.
 
 PR #43 intentionally stopped repeating Final/exhaustive validation on the
 resulting `main` push. Therefore current post-merge verification must not wait

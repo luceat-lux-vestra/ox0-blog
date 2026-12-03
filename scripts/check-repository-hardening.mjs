@@ -197,14 +197,130 @@ function armRunnerOwnershipSelfTest() {
   console.log('ARM64 runner ownership controls: PASS');
 }
 
+// Policy fields are explicit contracts, not inferred defaults.
+const reviewFieldTypes = {
+  required_approving_review_count: 'count',
+  dismiss_stale_reviews_on_push: 'boolean',
+  required_reviewers: 'reviewers',
+  require_code_owner_review: 'boolean',
+  require_last_push_approval: 'boolean',
+  required_review_thread_resolution: 'boolean',
+  require_extra_approval_for_unattributed_changes: 'boolean',
+  allowed_merge_methods: 'strings'
+};
+
+function fieldValid(value, type) {
+  if (type === 'boolean') return typeof value === 'boolean';
+  if (type === 'count') return Number.isInteger(value) && value >= 0;
+  if (type === 'strings') return Array.isArray(value) && value.every(x => typeof x === 'string' && x.length > 0) && new Set(value).size === value.length;
+  if (type === 'reviewers') return Array.isArray(value) && value.every(x => x !== null && typeof x === 'object' && !Array.isArray(x));
+  return false;
+}
+
+function canonical(value) {
+  if (Array.isArray(value)) return value.map(canonical);
+  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])]));
+  return value;
+}
+
+function mergePolicyViolations(main) {
+  const errors = [];
+  for (const [key, type] of Object.entries(reviewFieldTypes)) {
+    if (!fieldValid(main?.[key], type)) errors.push('main.' + key + ' missing or malformed');
+  }
+  for (const key of ['strict_required_status_checks', 'do_not_enforce_on_create']) {
+    if (!fieldValid(main?.[key], 'boolean')) errors.push('main.' + key + ' missing or malformed');
+  }
+  const contexts = main?.required_context_targets;
+  const integrations = main?.required_context_integrations;
+  if (!fieldValid(contexts, 'strings') || contexts.length === 0) {
+    errors.push('main.required_context_targets missing or malformed');
+  } else if (!integrations || typeof integrations !== 'object' || Array.isArray(integrations) ||
+      !sameSet(Object.keys(integrations), contexts) ||
+      !Object.values(integrations).every(id => Number.isInteger(id) && id > 0)) {
+    errors.push('main.required_context_integrations must bind every required context to an explicit integration');
+  }
+  return errors;
+}
+
+function mergeRuleViolations(main, pr, checks) {
+  const errors = mergePolicyViolations(main);
+  if (errors.length) return errors;
+  for (const [key, type] of Object.entries(reviewFieldTypes)) {
+    const expected = main[key], observed = pr?.[key];
+    const equal = fieldValid(observed, type) && (
+      type === 'strings' ? sameSet(observed, expected) :
+      type === 'reviewers' ? sameSet(observed.map(x => JSON.stringify(canonical(x))), expected.map(x => JSON.stringify(canonical(x)))) :
+      observed === expected);
+    if (!equal) errors.push('pull_request.' + key + ' drifted or missing');
+  }
+  if (checks?.strict_required_status_checks_policy !== main.strict_required_status_checks)
+    errors.push('required_status_checks.strict_required_status_checks_policy drifted or missing');
+  if (checks?.do_not_enforce_on_create !== main.do_not_enforce_on_create)
+    errors.push('required_status_checks.do_not_enforce_on_create drifted or missing');
+  const observed = checks?.required_status_checks;
+  if (!Array.isArray(observed) || observed.some(x => !x || typeof x.context !== 'string') ||
+      observed.length !== main.required_context_targets.length ||
+      !sameSet(observed.map(x => x.context), main.required_context_targets)) {
+    errors.push('required_status_checks.contexts drifted or missing');
+  } else {
+    for (const item of observed) {
+      if (item.integration_id !== main.required_context_integrations[item.context])
+        errors.push('required_status_checks.integration_id drifted or missing for ' + item.context);
+    }
+  }
+  return errors;
+}
+
+function mergeRuleSelfTest() {
+  const main = {
+    required_approving_review_count: 0, dismiss_stale_reviews_on_push: true,
+    required_reviewers: [], require_code_owner_review: false,
+    require_last_push_approval: false, required_review_thread_resolution: true,
+    require_extra_approval_for_unattributed_changes: true, allowed_merge_methods: ['squash'],
+    strict_required_status_checks: false, do_not_enforce_on_create: false,
+    required_context_targets: ['Fixture Gate'], required_context_integrations: {'Fixture Gate': 42}
+  };
+  const pr = Object.fromEntries(Object.keys(reviewFieldTypes).map(key => [key, main[key]]));
+  const checks = {strict_required_status_checks_policy: false, do_not_enforce_on_create: false,
+    required_status_checks: [{context: 'Fixture Gate', integration_id: 42}]};
+  const assertClean = (errors, label) => {
+    if (errors.length) throw new Error(label + ': ' + errors.join('; '));
+  };
+  const assertRejected = (errors, key) => {
+    if (!errors.some(error => error.includes(key))) throw new Error('negative control missed ' + key);
+  };
+  assertClean(mergeRuleViolations(main, pr, checks), 'valid merge rules');
+  for (const [key, type] of Object.entries(reviewFieldTypes)) {
+    const changed = type === 'boolean' ? !pr[key] : type === 'count' ? 1 :
+      type === 'strings' ? ['merge'] : [{reviewer: {id: 7, type: 'Team'}}];
+    assertRejected(mergeRuleViolations(main, {...pr, [key]: changed}, checks), key);
+    assertRejected(mergeRuleViolations(main, {...pr, [key]: undefined}, checks), key);
+    assertRejected(mergePolicyViolations({...main, [key]: undefined}), key);
+  }
+  for (const key of ['strict_required_status_checks_policy', 'do_not_enforce_on_create']) {
+    assertRejected(mergeRuleViolations(main, pr, {...checks, [key]: true}), key);
+    assertRejected(mergeRuleViolations(main, pr, {...checks, [key]: undefined}), key);
+  }
+  assertRejected(mergeRuleViolations(main, pr, {...checks, required_status_checks: []}), 'contexts');
+  assertRejected(mergeRuleViolations(main, pr, {...checks, required_status_checks: [{context: 'Fixture Gate', integration_id: 43}]}), 'integration_id');
+  assertRejected(mergeRuleViolations(main, pr, {...checks, required_status_checks: [{context: 'Fixture Gate'}]}), 'integration_id');
+  assertRejected(mergeRuleViolations(main, pr, {...checks, required_status_checks: [checks.required_status_checks[0], checks.required_status_checks[0]]}), 'contexts');
+  assertRejected(mergePolicyViolations({...main, required_context_integrations: {}}), 'required_context_integrations');
+  console.log('Merge-rule drift negative controls: PASS');
+}
+
 if (process.argv.includes('--self-test')) {
   permissionSelfTest();
   lifecycleSelfTest();
   armRunnerOwnershipSelfTest();
+  mergeRuleSelfTest();
   process.exit(0);
 }
 
 const policy = JSON.parse(await readFile(path.join(root, '.github/repository-policy.json'), 'utf8'));
+
+for (const violation of mergePolicyViolations(policy.main)) fail(violation);
 
 if (policy.assessment?.name !== 'Hardening Reassessment') fail('assessment name drifted');
 if (policy.repository?.allow_squash_merge !== true) fail('squash merge must be enabled');
@@ -539,36 +655,24 @@ if (process.argv.includes('--live')) {
   }
 
   if (ruleset) {
+    if (ruleset.name !== 'Protect main' || ruleset.target !== 'branch' ||
+        ruleset.source_type !== 'Repository' || ruleset.source !== fullName) fail('Protect main source or target drifted or missing');
     if (ruleset.enforcement !== 'active') fail(`Protect main enforcement=${ruleset.enforcement}; expected active`);
     const refs = ruleset.conditions?.ref_name;
-    if (!refs || !sameSet(refs.include || [], ['~DEFAULT_BRANCH']) || (refs.exclude || []).length !== 0) {
+    if (!refs || !Array.isArray(refs.include) || refs.include.length !== 1 || !sameSet(refs.include, ['~DEFAULT_BRANCH']) || !Array.isArray(refs.exclude) || refs.exclude.length !== 0) {
       fail('Protect main must target only the default branch');
     }
 
-    const byType = new Map((ruleset.rules || []).map((rule) => [rule.type, rule.parameters || {}]));
+    const observedRules = Array.isArray(ruleset.rules) ? ruleset.rules : [];
+    if (observedRules.some(rule => !rule || typeof rule.type !== 'string')) fail('Protect main malformed rules');
+    const byType = new Map(observedRules.filter(rule => rule && typeof rule.type === 'string').map(rule => [rule.type, rule.parameters || {}]));
+    if (byType.size !== observedRules.length) fail('Protect main duplicate or malformed rules');
     const requiredTypes = ['deletion', 'non_fast_forward', 'required_linear_history', 'pull_request', 'required_status_checks'];
     for (const type of requiredTypes) if (!byType.has(type)) fail(`Protect main is missing ${type}`);
 
-    const pr = byType.get('pull_request');
-    if (pr) {
-      if (!sameSet(pr.allowed_merge_methods || [], policy.main.allowed_merge_methods || [])) {
-        fail(`Protect main merge methods drifted: ${JSON.stringify(pr.allowed_merge_methods)}`);
-      }
-      if (pr.required_review_thread_resolution !== policy.main.required_review_thread_resolution) {
-        fail('Protect main review-thread resolution drifted');
-      }
-    }
-
-    const checks = byType.get('required_status_checks');
-    if (checks) {
-      if (checks.strict_required_status_checks_policy !== policy.main.strict_required_status_checks) {
-        fail('Protect main strict required-status policy drifted');
-      }
-      const observed = (checks.required_status_checks || []).map((item) => item.context);
-      if (!sameSet(observed, policy.main.required_context_targets || [])) {
-        fail(`Protect main required contexts drifted: actual=${JSON.stringify(observed)} expected=${JSON.stringify(policy.main.required_context_targets)}`);
-      }
-    }
+    for (const violation of mergeRuleViolations(
+      policy.main, byType.get('pull_request'), byType.get('required_status_checks')
+    )) fail('Protect main ' + violation);
 
     if ('bypass_actors' in ruleset) {
       if (!Array.isArray(ruleset.bypass_actors) || ruleset.bypass_actors.length !== 0) {
