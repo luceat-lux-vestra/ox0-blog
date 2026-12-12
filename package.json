@@ -17,7 +17,7 @@
     "preview:articles": "node scripts/build-article-preview.mjs"
   },
   "dependencies": {
-    "marked": "18.3.0"
+    "marked": "18.4.0"
   },
   "ox0": {
     "hostRuntimeModule": "host/runtime.mjs"
