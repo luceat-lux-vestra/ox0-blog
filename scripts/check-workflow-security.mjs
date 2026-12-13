@@ -151,24 +151,58 @@ function armRunnerOwnershipSelfTest() {
 
 // The hosted Ubuntu runner includes Ruby/Psych. Parse actual job/step mappings,
 // including YAML aliases; do not count shell text or comments as action uses.
-// Safe loading disables arbitrary object deserialization. Parse errors fail closed.
+// Syntax-node traversal preserves literal scalar keys without object conversion.
+// Resolve anchors at the inspected paths; parse errors fail closed.
 function codeqlBoundaryViolations(sources) {
   const parser = String.raw`
     sources = JSON.parse(STDIN.read)
     violations = []
     sources.each do |name, source|
-      document = YAML.safe_load(source, aliases: true)
-      jobs = document.is_a?(Hash) && document["jobs"]
-      raise "#{name}: missing jobs mapping" unless jobs.is_a?(Hash)
+      # Read syntax nodes, not YAML 1.1 Ruby objects. Actions treats scalar
+      # mapping keys such as yes/on as distinct strings.
+      stream = Psych.parse_stream(source)
+      raise "#{name}: expected one YAML document" unless stream.children.size == 1
+      root = stream.children.first.root
+      anchors = {}
+      root.each do |node|
+        next if node.is_a?(Psych::Nodes::Alias)
+        anchor = node.respond_to?(:anchor) && node.anchor
+        next unless anchor
+        raise "#{name}: duplicate YAML anchor #{anchor}" if anchors.key?(anchor)
+        anchors[anchor] = node
+      end
+      resolve = lambda do |node|
+        node.is_a?(Psych::Nodes::Alias) ? anchors.fetch(node.anchor) : node
+      end
+      scalar = lambda do |node|
+        node = resolve.call(node)
+        raise "#{name}: expected scalar" unless node.is_a?(Psych::Nodes::Scalar)
+        node.value
+      end
+      mapping = lambda do |node|
+        node = resolve.call(node)
+        raise "#{name}: expected mapping" unless node.is_a?(Psych::Nodes::Mapping)
+        result = {}
+        node.children.each_slice(2) do |key_node, value|
+          key = scalar.call(key_node)
+          raise "#{name}: unsupported merge key" if key == "<<"
+          raise "#{name}: duplicate key #{key}" if result.key?(key)
+          result[key] = value
+        end
+        result
+      end
+      jobs = mapping.call(mapping.call(root).fetch("jobs"))
       allowed_job = {"codeql.yml" => "analyze", "validate.yml" => "codeql-runtime"}[name]
-      jobs.each do |job_id, job|
-        raise "#{name}: invalid job" unless job.is_a?(Hash)
-        steps = job.fetch("steps", [])
-        raise "#{name}: invalid steps" unless steps.is_a?(Array)
-        steps.each do |step|
-          raise "#{name}: invalid step" unless step.is_a?(Hash)
-          ref = step["uses"]
-          next unless ref.is_a?(String) && ref.match?(%r{\Agithub/codeql-action/}i)
+      jobs.each do |job_id, job_node|
+        job = mapping.call(job_node)
+        next unless job.key?("steps")
+        steps = resolve.call(job.fetch("steps"))
+        raise "#{name}: invalid steps" unless steps.is_a?(Psych::Nodes::Sequence)
+        steps.children.each do |step_node|
+          step = mapping.call(step_node)
+          next unless step.key?("uses")
+          ref = scalar.call(step.fetch("uses"))
+          next unless ref.match?(%r{\Agithub/codeql-action/}i)
           unless job_id == allowed_job
             violations << "#{name} introduces CodeQL outside its reviewed job: #{job_id}"
           end
@@ -219,6 +253,9 @@ function codeqlBoundarySelfTest() {
     ['validate.yml', commented + shell, true],
     ['validate.yml', alias, false],
     ['validate.yml', scalarAlias, false],
+    ['validate.yml', 'jobs:\n' + job('yes') + '  on:\n    steps:\n      - run: echo ok\n', false],
+    ['validate.yml', runtime + '  yes:\n    env:\n      RELEASE_DATE: 2026-12-13\n    steps:\n      - run: echo ok\n  on:\n    steps:\n      - run: echo ok\n', true],
+    ['validate.yml', 'jobs:\n' + job('codeql-runtime') + job('codeql-runtime'), false],
     ['validate.yml', 'jobs: [', false],
   ];
   for (const [name, source, pass] of cases) {
