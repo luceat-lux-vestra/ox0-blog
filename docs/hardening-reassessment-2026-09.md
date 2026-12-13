@@ -124,9 +124,9 @@ authoritatively read every admin-only field. Those controls remain explicit
 manual/admin readbacks in the checked-in policy when GitHub withholds them from
 the scheduled token.
 
-### ADDED — recurring low-privilege live drift detection
+### HISTORICAL — recurring low-privilege live drift detection (retired by #102)
 
-The checked-in policy previously had authoritative exit readback but no recurring live drift owner. Because repository/ruleset changes can invalidate the publication trust boundary without changing Git, a scheduled read-only audit now re-checks the live controls GitHub exposes to a low-privilege repository token:
+The checked-in policy previously had authoritative exit readback but no recurring live drift owner. This section records the historical decision; #102 retires the recurring audit, retaining direct relevant live readback and the unresolved manual assertions in #99. Because repository/ruleset changes can invalidate the publication trust boundary without changing Git, a scheduled read-only audit now re-checks the live controls GitHub exposes to a low-privilege repository token:
 
 - repository visibility/default branch/archive state;
 - the active `Protect main` ruleset target, required rule types, squash-only pull-request policy, review-thread resolution, strict status-check policy, and exact required contexts;
@@ -182,8 +182,9 @@ resulting `main` push. Therefore current post-merge verification must not wait
 for `Validate source`, `Workflow Security`, or CodeQL push runs that are no
 longer produced. Instead, fresh-read the resulting `main` SHA/tree/signature
 and verify the workflows that are actually applicable to that merge, such as
-`Repository Drift` and the Article Publication Lifecycle for Article-changing
-pushes.
+the Article Publication Lifecycle for Article-changing pushes. For policy or
+security-setting changes, directly verify relevant live controls; do not wait
+for the retired Repository Drift workflow.
 
 This later CI optimization changes execution cadence, not the underlying
 hardening obligations or exact-HEAD merge standard.

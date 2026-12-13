@@ -184,6 +184,6 @@ Do not change CI workflows, `.github/repository-policy.json`, Article/publicatio
 
 ## Post-merge and privacy
 
-Merged is not done. Verify merged-main tree, applicable post-main CI (including Repository Drift for policy/checker changes), branch/PR and publication/status housekeeping. Reconcile source adoption, actual instruction loading, mechanical enforcement and each acceptance obligation separately. Residual transfer is not PASS or waiver. Close only when justified and STOP at the selected work-unit boundary; do not start another target without separate authorization. No Article publication claim for policy-only changes.
+Merged is not done. Verify merged-main tree, applicable post-main CI and relevant direct live settings readback, branch/PR and publication/status housekeeping. Reconcile source adoption, actual instruction loading, mechanical enforcement and each acceptance obligation separately. Residual transfer is not PASS or waiver. Close only when justified and STOP at the selected work-unit boundary; do not start another target without separate authorization. No Article publication claim for policy-only changes.
 
 Checkpoint content must follow repository visibility/privacy rules. Never store credentials, tokens, hidden reasoning, raw private prompts/transcripts, personal secrets, confidential data, or unrelated private provenance.

@@ -208,8 +208,9 @@ correlation is used.
 
 Final/exhaustive validation is intentionally **not repeated on a resulting
 `main` push**. Post-merge workflows remain responsibility-specific:
-`Repository Drift` re-checks live repository policy, and the Article
-Publication Lifecycle handles relevant Article-changing `main` pushes.
+the Article Publication Lifecycle handles relevant Article-changing `main`
+pushes. Repository settings are checked directly when relevant to a change or
+merge/publication preflight; no scheduled repository drift audit.
 CodeQL runs for JavaScript/TypeScript and Actions only on a weekly schedule or
 manual exact-current-main dispatch; it is not a routine PR or Ghost publication
 gate.

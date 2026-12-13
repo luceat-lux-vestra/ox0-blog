@@ -9,14 +9,13 @@
         ".github/workflows/article-ghost.yml",
         ".github/workflows/article-publication-lifecycle.yml",
         ".github/workflows/codeql.yml",
-        ".github/workflows/repository-drift.yml",
         ".github/workflows/validate.yml"
       ],
       "strategy": "UPDATE_PR",
       "authority": "https://github.com/actions/runner-images (current hosted runner documentation and completed GA announcements)",
       "mechanism": "Use ordinary reviewed PRs when independent current GA runner evidence identifies a newer supported ARM64 generation; update the registry, owned workflow selectors, and exact actionlint compatibility config together. No separate updater or freeze.",
       "owner": "luceat-lux-vestra/ox0-blog#96",
-      "validation": "Repository hardening validator enforces exact source scope and registered label parity, including actionlint compatibility. Required candidate CI and independent upstream GA evidence are necessary; local parity alone does not prove current GA.",
+      "validation": "Workflow security check enforces exact source scope and registered label parity, including actionlint compatibility. Required candidate CI and independent upstream GA evidence are necessary; local parity alone does not prove current GA.",
       "provenance": {
         "label": "ubuntu-26.04-arm"
       },

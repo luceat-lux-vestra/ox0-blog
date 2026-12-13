@@ -24,12 +24,11 @@ MOVE_STATUSES = frozenset({"renamed", "copied"})
 RELEVANT_PATHS = frozenset({
     ".github/workflows/codeql.yml",
     ".github/workflows/validate.yml",
-    ".github/workflows/repository-drift.yml",
     ".github/workflows/article-publication-lifecycle.yml",
     ".github/workflows/article-ghost.yml",
     ".github/repository-policy.json",
     ".github/scripts/trusted-codeql-runtime-validation.py",
-    "scripts/check-repository-hardening.mjs",
+    "scripts/check-workflow-security.mjs",
     "test/ci-workflow-contract.test.mjs",
 })
 
