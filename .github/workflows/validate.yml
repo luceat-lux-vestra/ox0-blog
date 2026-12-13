@@ -314,9 +314,12 @@ jobs:
           node --input-type=module <<'NODE'
           const needs = JSON.parse(process.env.NEEDS_JSON);
           const required = ['validate', 'security', 'dependency-review', 'codeql-runtime'];
-          const failures = required
-            .filter((name) => needs[name]?.result !== 'success')
-            .map((name) => `${name}: ${needs[name]?.result ?? 'missing'}`);
+          const failures = Object.entries(needs)
+            .filter(([, job]) => job?.result !== 'success')
+            .map(([name, job]) => `${name}: ${job?.result ?? 'missing'}`);
+          for (const name of required) {
+            if (!Object.hasOwn(needs, name)) failures.push(`${name}: missing`);
+          }
           for (const name of Object.keys(needs)) {
             if (!required.includes(name)) failures.push(`unexpected dependency: ${name}`);
           }

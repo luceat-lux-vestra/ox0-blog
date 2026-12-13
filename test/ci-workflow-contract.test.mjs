@@ -15,7 +15,7 @@ test('direct PR DAG retains all semantic checks and no remote polling', async ()
     'name: Validate source', 'name: Workflow Security', 'name: Dependency Review',
     'name: Build exact-HEAD HTML preview', 'name: CodeQL Runtime', 'name: Merge Gate',
     'needs: [validate, security, dependency-review, codeql-runtime]', 'if: always()',
-    ".filter((name) => needs[name]?.result !== 'success')",
+    ".filter(([, job]) => job?.result !== 'success')",
     'git diff --exit-code HEAD --',
     'npm test', 'npm run validate', 'actionlint', 'zizmorcore/zizmor-action@',
     'actions/dependency-review-action@'
