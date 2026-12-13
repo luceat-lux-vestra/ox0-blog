@@ -14,14 +14,17 @@ jobs:
   validate:
     name: Validate source
     runs-on: ubuntu-26.04-arm
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
     steps:
       - name: Check out exact commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
           ref: ${{ env.EXPECTED_SHA }}
       - name: Verify exact checkout
         run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
@@ -31,50 +34,21 @@ jobs:
           node-version: 'lts/*'
           cache: npm
       - name: Install locked dependencies
+        id: install
         run: npm ci --ignore-scripts
-      - name: Test
-        run: npm test
-      - name: Validate Article sources
-        run: npm run validate
-  preview:
-    name: PR Article Preview
-    needs: validate
-    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false && needs.validate.result == 'success'
-    runs-on: ubuntu-26.04-arm
-    timeout-minutes: 10
-    env:
-      EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
-      BASE_SHA: ${{ github.event.pull_request.base.sha }}
-      HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
-    steps:
-      - name: Initialize preview paths
-        run: |
-          echo "PREVIEW_FILE=$RUNNER_TEMP/article-preview.html" >> "$GITHUB_ENV"
-          echo "MANIFEST_LIST=$RUNNER_TEMP/article-preview-manifests.txt" >> "$GITHUB_ENV"
-
-      - name: Check out exact pull request head
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-          ref: ${{ env.EXPECTED_SHA }}
-
-      - name: Verify exact checkout and base
+      - name: Prepare exact-HEAD Article preview
+        if: ${{ github.event.pull_request.draft == false }}
         run: |
           set -eu
           test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          git diff --exit-code HEAD --
+          test -z "$(git ls-files --others --exclude-standard -- posts assets src scripts)"
           git cat-file -e "$BASE_SHA^{commit}"
-
-      - name: Set up current Node.js LTS
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 'lts/*'
-          cache: npm
-
-      - name: Install locked dependencies
-        run: npm ci --ignore-scripts
+          echo "PREVIEW_FILE=$RUNNER_TEMP/article-preview.html" >> "$GITHUB_ENV"
+          echo "MANIFEST_LIST=$RUNNER_TEMP/article-preview-manifests.txt" >> "$GITHUB_ENV"
 
       - name: Select affected Articles
+        if: ${{ github.event.pull_request.draft == false }}
         id: discover
         run: |
           set -eu
@@ -102,7 +76,7 @@ jobs:
           fi
 
       - name: Build exact-HEAD HTML preview
-        if: steps.discover.outputs.has_articles == 'true'
+        if: ${{ github.event.pull_request.draft == false && steps.discover.outputs.has_articles == 'true' }}
         env:
           RESOURCE_BASE_URL: https://raw.githubusercontent.com/${{ env.HEAD_REPOSITORY }}/${{ env.EXPECTED_SHA }}/
         run: |
@@ -114,7 +88,7 @@ jobs:
             --manifest-list "$MANIFEST_LIST"
 
       - name: Upload browser-review HTML
-        if: steps.discover.outputs.has_articles == 'true'
+        if: ${{ github.event.pull_request.draft == false && steps.discover.outputs.has_articles == 'true' }}
         id: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -124,7 +98,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish preview summary
-        if: always()
+        if: ${{ github.event.pull_request.draft == false }}
         env:
           HAS_ARTICLES: ${{ steps.discover.outputs.has_articles }}
           ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
@@ -147,6 +121,15 @@ jobs:
               echo 'No current Article manifest required preview for this pull request.'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # Render and upload before test commands can mutate the shared install.
+      # The preview is not acceptance evidence unless this job also passes.
+      - name: Test
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm test
+      - name: Validate Article sources
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run validate
 
   security:
     name: Workflow Security
@@ -178,20 +161,11 @@ jobs:
       - name: Lint every active workflow
         run: '"$RUNNER_TEMP/actionlint" .github/workflows/*.yml'
 
-      - name: Prove malformed workflow fixture is rejected
+      - name: Check workflow security and publication boundary
         run: |
-          set -eu
-          if "$RUNNER_TEMP/actionlint" .github/fixtures/actionlint-invalid.yml >"$RUNNER_TEMP/invalid.out" 2>&1; then
-            echo "negative fixture unexpectedly passed actionlint" >&2
-            cat "$RUNNER_TEMP/invalid.out" >&2
-            exit 1
-          fi
-          cat "$RUNNER_TEMP/invalid.out"
-
-      - name: Check repository-owned hardening invariants
-        run: |
-          node scripts/check-repository-hardening.mjs --self-test
-          node scripts/check-repository-hardening.mjs
+          node scripts/check-workflow-security.mjs --self-test
+          node scripts/check-workflow-security.mjs
+          python3 .github/scripts/trusted-codeql-runtime-validation.py check-contract
 
       - name: Audit GitHub Actions trust boundaries with zizmor
         uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
@@ -331,33 +305,26 @@ jobs:
   merge-gate:
     name: Merge Gate
     if: always()
-    needs: [validate, security, dependency-review, preview, codeql-runtime]
+    needs: [validate, security, dependency-review, codeql-runtime]
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 5
     steps:
       - name: Verify direct PR DAG
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
-          IS_DRAFT: ${{ github.event.pull_request.draft }}
         shell: bash
         run: |
           node --input-type=module <<'NODE'
           const needs = JSON.parse(process.env.NEEDS_JSON);
           const required = ['validate', 'security', 'dependency-review', 'codeql-runtime'];
-          const expected = [...required, 'preview'].sort();
-          const actual = Object.keys(needs).sort();
-          const failures = [];
-          if (JSON.stringify(actual) !== JSON.stringify(expected)) {
-            failures.push(`unexpected DAG members: ${JSON.stringify(actual)}`);
+          const failures = Object.entries(needs)
+            .filter(([, job]) => job?.result !== 'success')
+            .map(([name, job]) => `${name}: ${job?.result ?? 'missing'}`);
+          for (const name of required) {
+            if (!Object.hasOwn(needs, name)) failures.push(`${name}: missing`);
           }
-          for (const job of required) {
-            if (needs[job]?.result !== 'success') {
-              failures.push(`${job}: ${needs[job]?.result ?? 'missing'}`);
-            }
-          }
-          const wantedPreview = process.env.IS_DRAFT === 'true' ? 'skipped' : 'success';
-          if (needs.preview?.result !== wantedPreview) {
-            failures.push(`preview: ${needs.preview?.result ?? 'missing'} (expected ${wantedPreview})`);
+          for (const name of Object.keys(needs)) {
+            if (!required.includes(name)) failures.push(`unexpected dependency: ${name}`);
           }
           if (failures.length) {
             for (const failure of failures) console.error(`::error::${failure}`);

@@ -119,21 +119,20 @@ evidence that private vulnerability reporting, secret scanning, and secret
 scanning push protection were enabled, and fresh ruleset readback confirmed no
 routine bypass actors.
 
-The recurring low-privilege drift audit intentionally does not pretend it can
-authoritatively read every admin-only field. Those controls remain explicit
-manual/admin readbacks in the checked-in policy when GitHub withholds them from
-the scheduled token.
+The retired low-privilege drift audit could not authoritatively read every
+admin-only field. Those controls remain explicit manual/admin readbacks in the
+checked-in policy.
 
-### ADDED — recurring low-privilege live drift detection
+### HISTORICAL — recurring low-privilege live drift detection (retired by #102)
 
-The checked-in policy previously had authoritative exit readback but no recurring live drift owner. Because repository/ruleset changes can invalidate the publication trust boundary without changing Git, a scheduled read-only audit now re-checks the live controls GitHub exposes to a low-privilege repository token:
+The checked-in policy previously had authoritative exit readback but no recurring live drift owner. This section records the historical decision; #102 retires the recurring audit, retaining direct relevant live readback and the unresolved manual assertions in #99. Because repository/ruleset changes can invalidate the publication trust boundary without changing Git, the scheduled read-only audit previously re-checked the live controls GitHub exposes to a low-privilege repository token:
 
 - repository visibility/default branch/archive state;
 - the active `Protect main` ruleset target, required rule types, squash-only pull-request policy, review-thread resolution, strict status-check policy, and exact required contexts;
 - an operational Dependency Graph through the SBOM endpoint;
 - private vulnerability reporting.
 
-GitHub deliberately withholds `bypass_actors` unless the caller has ruleset write access. Secret-scanning and push-protection administration also remains an administrator assertion. The scheduled audit therefore prints these as `MANUAL_READBACK_REQUIRED` instead of interpreting an omitted field as PASS. No long-lived administration credential is added merely to make the scheduled check look complete.
+GitHub deliberately withholds `bypass_actors` unless the caller has ruleset write access. Secret-scanning and push-protection administration also remains an administrator assertion. The scheduled audit therefore reported these as `MANUAL_READBACK_REQUIRED` instead of interpreting an omitted field as PASS. Direct readback still treats omitted privileged fields as unverified; no replacement audit or long-lived administration credential is required.
 
 ### OWNER DECISION — licensing
 
@@ -172,8 +171,9 @@ historical, not current merge authority. The live ruleset and checked-in
 repository policy now require only GitHub Actions `Merge Gate`, with
 `strict_required_status_checks=false`. Exact-final-HEAD/current-composition
 and task-scoped merge proof remain repository obligations. The direct PR DAG
-includes Validate source, Workflow Security, Dependency Review, PR Article
-Preview and CodeQL Runtime under their respective applicability rules.
+includes Validate source, Workflow Security, Dependency Review and CodeQL
+Runtime under their respective applicability rules. PR Article Preview is
+generated and uploaded within Validate source, not a separate job.
 Production CodeQL is schedule/manual-only and advisory; selective PR CodeQL
 Runtime is a Merge Gate member and never uploads production evidence.
 
@@ -182,8 +182,9 @@ resulting `main` push. Therefore current post-merge verification must not wait
 for `Validate source`, `Workflow Security`, or CodeQL push runs that are no
 longer produced. Instead, fresh-read the resulting `main` SHA/tree/signature
 and verify the workflows that are actually applicable to that merge, such as
-`Repository Drift` and the Article Publication Lifecycle for Article-changing
-pushes.
+the Article Publication Lifecycle for Article-changing pushes. For policy or
+security-setting changes, directly verify relevant live controls; do not wait
+for the retired Repository Drift workflow.
 
 This later CI optimization changes execution cadence, not the underlying
 hardening obligations or exact-HEAD merge standard.

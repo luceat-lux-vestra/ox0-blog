@@ -77,7 +77,7 @@ Planning may read Ghost ownership/collision/projection state but never writes Gh
 
 ## Pull-request Article preview
 
-Non-draft pull requests produce an exact-HEAD browser-review artifact through the `PR Article Preview` job in `.github/workflows/validate.yml` after normal validation succeeds.
+For non-draft pull requests with affected Articles, the `Validate source` job in `.github/workflows/validate.yml` produces an exact-HEAD browser-review artifact before source tests and validation, reusing the same exact checkout and locked dependency installation. The artifact is acceptance evidence only if both `Validate source` and `Merge Gate` succeed.
 
 The workflow compiles the affected Article set through the repository compiler boundary and uploads one unarchived `article-preview.html` file. The Actions job summary links to that artifact; the file can be opened from the artifact UI for full-document review without mutating Ghost.
 
@@ -199,17 +199,18 @@ review, when explicitly started, is exact-HEAD proof work.
 
 The PR merge gate is one direct DAG in `.github/workflows/validate.yml`:
 source validation/tests, Workflow Security (actionlint, zizmor, repository
-hardening), and Dependency Review retain independent semantic checks. The
-`PR Article Preview` remains the normal non-draft exact-HEAD review artifact.
-The unconditional fail-closed `Merge Gate` requires all applicable checks to
-succeed, allowing only the expected preview skip on draft PRs. `Protect main`
+security boundaries), and Dependency Review retain independent semantic checks.
+The Article Preview remains the normal non-draft exact-HEAD review artifact,
+produced within source validation. The unconditional fail-closed `Merge Gate`
+requires every upstream job to succeed; preview steps are not run on drafts. `Protect main`
 requires only `Merge Gate`; no workflow-run REST polling or readiness evidence
 correlation is used.
 
 Final/exhaustive validation is intentionally **not repeated on a resulting
 `main` push**. Post-merge workflows remain responsibility-specific:
-`Repository Drift` re-checks live repository policy, and the Article
-Publication Lifecycle handles relevant Article-changing `main` pushes.
+the Article Publication Lifecycle handles relevant Article-changing `main`
+pushes. Repository settings are checked directly when relevant to a change or
+merge/publication preflight; no scheduled repository drift audit.
 CodeQL runs for JavaScript/TypeScript and Actions only on a weekly schedule or
 manual exact-current-main dispatch; it is not a routine PR or Ghost publication
 gate.

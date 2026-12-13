@@ -87,22 +87,23 @@
     "ghost_environment_split_required": false,
     "invariant": "PR-controlled executable code never runs with Ghost authority; same-repository candidate content is data processed by trusted base tooling."
   },
-  "live_drift": {
-    "workflow": ".github/workflows/repository-drift.yml",
-    "automated_readback": [
+  "manual_readback": {
+    "controls": [
       "repository.visibility",
       "repository.default_branch",
       "repository.archived",
       "main.ruleset",
       "security.dependency_graph",
-      "security.private_vulnerability_reporting"
-    ],
-    "manual_readback": [
+      "security.private_vulnerability_reporting",
       "main.routine_bypass_actors",
       "security.secret_scanning",
       "security.secret_scanning_push_protection",
       "actions.event_policy.5156.article_publication_lifecycle_exact_scope"
     ],
-    "principle": "A low-privilege scheduled audit must not infer PASS from fields GitHub deliberately withholds. Privilege-limited controls remain explicit manual assertions."
+    "expected_values": {
+      "repository.archived": false,
+      "security.private_vulnerability_reporting": true
+    },
+    "principle": "Read relevant live controls directly at settings changes and merge/publication preflight. Missing privileged fields remain unverified; see #99. No recurring audit or new credentials."
   }
 }
