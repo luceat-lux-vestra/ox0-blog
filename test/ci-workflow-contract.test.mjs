@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 
 const get = (name) => readFile(fileURLToPath(new URL(`../${name}`, import.meta.url)), 'utf8');
 
@@ -14,7 +15,7 @@ test('direct PR DAG retains all semantic checks and no remote polling', async ()
     'name: Validate source', 'name: Workflow Security', 'name: Dependency Review',
     'name: Build exact-HEAD HTML preview', 'name: CodeQL Runtime', 'name: Merge Gate',
     'needs: [validate, security, dependency-review, codeql-runtime]', 'if: always()',
-    ".filter(([, job]) => job?.result !== 'success')",
+    ".filter((name) => needs[name]?.result !== 'success')",
     'git diff --exit-code HEAD --',
     'npm test', 'npm run validate', 'actionlint', 'zizmorcore/zizmor-action@',
     'actions/dependency-review-action@'
@@ -27,6 +28,8 @@ test('direct PR DAG retains all semantic checks and no remote polling', async ()
   assert.equal((validation.match(/run: npm ci --ignore-scripts/g) || []).length, 1);
   assert.equal((validation.match(/uses: actions\/checkout@/g) || []).length, 1);
   assert.equal(jobBlock(yaml, 'preview'), '');
+  assert.ok(validation.indexOf('name: Upload browser-review HTML') < validation.indexOf('name: Test'));
+  assert.ok(validation.indexOf('name: Upload browser-review HTML') < validation.indexOf('name: Validate Article sources'));
   for (const name of ['Prepare exact-HEAD Article preview', 'Select affected Articles',
     'Build exact-HEAD HTML preview', 'Upload browser-review HTML', 'Publish preview summary']) {
     const header = '      - name: ' + name + '\n';
@@ -35,6 +38,33 @@ test('direct PR DAG retains all semantic checks and no remote polling', async ()
   }
   assert.deepEqual(JSON.parse(policy).main.required_context_targets, ['Merge Gate']);
   assert.equal(JSON.parse(policy).main.strict_required_status_checks, false);
+});
+
+test('runtime Merge Gate rejects missing or unsuccessful required jobs', async () => {
+  const yaml = await get('.github/workflows/validate.yml');
+  const gate = jobBlock(yaml, 'merge-gate');
+  const script = gate.match(/node --input-type=module <<'NODE'\n([\s\S]*?)\n\s+NODE/);
+  assert.ok(script, 'runtime gate script missing');
+  const complete = Object.fromEntries(
+    ['validate', 'security', 'dependency-review', 'codeql-runtime']
+      .map((name) => [name, { result: 'success' }])
+  );
+  const run = (needs) => spawnSync(process.execPath, ['--input-type=module', '-e', script[1]], {
+    env: { ...process.env, NEEDS_JSON: JSON.stringify(needs) },
+    encoding: 'utf8'
+  });
+  assert.equal(run(complete).status, 0);
+  for (const name of Object.keys(complete)) {
+    const absent = { ...complete };
+    delete absent[name];
+    const missing = run(absent);
+    assert.equal(missing.status, 1);
+    assert.ok(missing.stderr.includes(name + ': missing'));
+    for (const result of ['failure', 'cancelled', 'skipped']) {
+      assert.equal(run({ ...complete, [name]: { result } }).status, 1);
+    }
+  }
+  assert.equal(run({ ...complete, extra: { result: 'success' } }).status, 1);
 });
 
 test('CodeQL remains weekly and manual exact-main only, not on PR or Ghost publication', async () => {

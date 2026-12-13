@@ -35,10 +35,6 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci --ignore-scripts
-      - name: Test
-        run: npm test
-      - name: Validate Article sources
-        run: npm run validate
       - name: Prepare exact-HEAD Article preview
         if: ${{ github.event.pull_request.draft == false }}
         run: |
@@ -124,6 +120,13 @@ jobs:
               echo 'No current Article manifest required preview for this pull request.'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # Render and upload before test commands can mutate the shared install.
+      # The preview is not acceptance evidence unless this job also passes.
+      - name: Test
+        run: npm test
+      - name: Validate Article sources
+        run: npm run validate
 
   security:
     name: Workflow Security
@@ -310,10 +313,13 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           const needs = JSON.parse(process.env.NEEDS_JSON);
-          const failures = Object.entries(needs)
-            .filter(([, job]) => job?.result !== 'success')
-            .map(([name, job]) => `${name}: ${job?.result ?? 'missing'}`);
-          if (Object.keys(needs).length === 0) failures.push('no upstream checks');
+          const required = ['validate', 'security', 'dependency-review', 'codeql-runtime'];
+          const failures = required
+            .filter((name) => needs[name]?.result !== 'success')
+            .map((name) => `${name}: ${needs[name]?.result ?? 'missing'}`);
+          for (const name of Object.keys(needs)) {
+            if (!required.includes(name)) failures.push(`unexpected dependency: ${name}`);
+          }
           if (failures.length) {
             for (const failure of failures) console.error(`::error::${failure}`);
             process.exit(1);

@@ -148,9 +148,48 @@ function armRunnerOwnershipSelfTest() {
   console.log('ARM64 runner ownership controls: PASS');
 }
 
+function codeqlBoundaryViolations(name, source) {
+  const allowedJob = name === 'codeql.yml' ? 'analyze' :
+    name === 'validate.yml' ? 'codeql-runtime' : null;
+  const references = (text) => [...text.matchAll(/github\/codeql-action\//gi)].length;
+  const total = references(source);
+  if (!total) return [];
+  if (!allowedJob) return [name + ' introduces CodeQL outside its reviewed execution boundary'];
+  const jobs = source.split(/\r?\n/);
+  const start = jobs.findIndex((line) => line === '  ' + allowedJob + ':');
+  if (start < 0) return [name + ' lacks the designated CodeQL job'];
+  let end = start + 1;
+  while (end < jobs.length && !/^ {0,2}\S/.test(jobs[end])) end++;
+  if (references(jobs.slice(start, end).join('\n')) !== total) {
+    return [name + ' introduces CodeQL outside job ' + allowedJob];
+  }
+  return [];
+}
+
+function codeqlBoundarySelfTest() {
+  const action = '    uses: github/codeql-action/init@' + 'a'.repeat(40) + '\n';
+  const runtime = 'jobs:\n  codeql-runtime:\n' + action;
+  const production = 'jobs:\n  analyze:\n' + action;
+  const other = '  other:\n' + action;
+  for (const [name, source, pass] of [
+    ['validate.yml', runtime, true],
+    ['codeql.yml', production, true],
+    ['validate.yml', runtime + other, false],
+    ['codeql.yml', production + other, false],
+    ['validate.yml', 'jobs:\n' + other, false],
+    ['other.yml', production, false],
+    ['other.yml', 'jobs:\n  harmless:\n    runs-on: ubuntu-latest\n', true]
+  ]) {
+    if ((codeqlBoundaryViolations(name, source).length === 0) !== pass) {
+      throw new Error('CodeQL execution boundary self-test failed: ' + name);
+    }
+  }
+}
+
 if (process.argv.includes('--self-test')) {
   permissionSelfTest();
   armRunnerOwnershipSelfTest();
+  codeqlBoundarySelfTest();
   process.exit(0);
 }
 
@@ -203,10 +242,7 @@ for (const violation of armRunnerOwnershipViolations(dependencyRegistry, runnerS
 // New CodeQL execution authority must be designed explicitly rather than
 // silently appearing in an unrelated workflow outside the reviewed contract.
 for (const [name, source] of workflowSources) {
-  if (name !== 'codeql.yml' && name !== 'validate.yml' &&
-      /github\/codeql-action\//i.test(source)) {
-    fail(name + ' introduces CodeQL outside its reviewed execution boundary');
-  }
+  for (const violation of codeqlBoundaryViolations(name, source)) fail(violation);
 }
 
 for (const publicationWorkflow of ['article-publication-lifecycle.yml', 'article-ghost.yml']) {
