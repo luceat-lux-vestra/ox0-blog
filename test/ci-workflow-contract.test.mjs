@@ -12,17 +12,26 @@ test('direct PR DAG retains all semantic checks and no remote polling', async ()
   ]);
   for (const expected of [
     'name: Validate source', 'name: Workflow Security', 'name: Dependency Review',
-    'name: PR Article Preview', 'name: CodeQL Runtime', 'name: Merge Gate',
-    'needs: [validate, security, dependency-review, preview, codeql-runtime]', 'if: always()',
-    "needs[job]?.result !== 'success'",
-    "const required = ['validate', 'security', 'dependency-review', 'codeql-runtime'];",
-    "process.env.IS_DRAFT === 'true' ? 'skipped' : 'success'",
+    'name: Build exact-HEAD HTML preview', 'name: CodeQL Runtime', 'name: Merge Gate',
+    'needs: [validate, security, dependency-review, codeql-runtime]', 'if: always()',
+    ".filter(([, job]) => job?.result !== 'success')",
+    'git diff --exit-code HEAD --',
     'npm test', 'npm run validate', 'actionlint', 'zizmorcore/zizmor-action@',
     'actions/dependency-review-action@'
   ]) assert.ok(yaml.includes(expected), `required semantic check missing: ${expected}`);
 
   for (const removed of ['fast-evidence', 'runs?event=pull_request', 'for _ in $(seq 1 60', 'actions/runs/$run_id/jobs']) {
     assert.ok(!yaml.includes(removed), `retired control reappeared: ${removed}`);
+  }
+  const validation = jobBlock(yaml, 'validate');
+  assert.equal((validation.match(/run: npm ci --ignore-scripts/g) || []).length, 1);
+  assert.equal((validation.match(/uses: actions\/checkout@/g) || []).length, 1);
+  assert.equal(jobBlock(yaml, 'preview'), '');
+  for (const name of ['Prepare exact-HEAD Article preview', 'Select affected Articles',
+    'Build exact-HEAD HTML preview', 'Upload browser-review HTML', 'Publish preview summary']) {
+    const header = '      - name: ' + name + '\n';
+    assert.ok(validation.includes(header + '        if: ${{ github.event.pull_request.draft == false'),
+      'preview step must be limited to non-draft PRs: ' + name);
   }
   assert.deepEqual(JSON.parse(policy).main.required_context_targets, ['Merge Gate']);
   assert.equal(JSON.parse(policy).main.strict_required_status_checks, false);

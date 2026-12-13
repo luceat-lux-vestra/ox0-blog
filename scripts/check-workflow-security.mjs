@@ -200,6 +200,15 @@ const runnerSources = new Map([...workflowSources].map(([name, source]) => ['.gi
 const actionlintConfig = await readFile(path.join(root, '.github/actionlint.yaml'), 'utf8');
 for (const violation of armRunnerOwnershipViolations(dependencyRegistry, runnerSources, actionlintConfig)) fail(violation);
 
+// New CodeQL execution authority must be designed explicitly rather than
+// silently appearing in an unrelated workflow outside the reviewed contract.
+for (const [name, source] of workflowSources) {
+  if (name !== 'codeql.yml' && name !== 'validate.yml' &&
+      /github\/codeql-action\//i.test(source)) {
+    fail(name + ' introduces CodeQL outside its reviewed execution boundary');
+  }
+}
+
 for (const publicationWorkflow of ['article-publication-lifecycle.yml', 'article-ghost.yml']) {
   const source = workflowSources.get(publicationWorkflow) || '';
   if (/CodeQL|codeql/.test(source)) {

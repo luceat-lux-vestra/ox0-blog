@@ -277,12 +277,10 @@ def check_contract(root: Path = ROOT) -> None:
             reject(f"trusted-base CodeQL classifier contract missing {fragment!r}")
 
     gate = job_block(validate_source, "merge-gate")
-    if "needs: [validate, security, dependency-review, preview, codeql-runtime]" not in gate:
-        reject("Merge Gate does not depend on the exact five direct members")
-    if "const required = ['validate', 'security', 'dependency-review', 'codeql-runtime'];" not in gate:
-        reject("Merge Gate required-member set does not include codeql-runtime")
-    if "const expected = [...required, 'preview'].sort();" not in gate:
-        reject("Merge Gate exact-member-set check drifted")
+    if "needs: [validate, security, dependency-review, codeql-runtime]" not in gate:
+        reject("Merge Gate does not depend on the four direct members")
+    if ".filter(([, job]) => job?.result !== 'success')" not in gate:
+        reject("Merge Gate must reject every non-success upstream result")
 
     if policy.get("main", {}).get("required_context_targets") != ["Merge Gate"]:
         reject("live merge authority must remain the sole Merge Gate context")

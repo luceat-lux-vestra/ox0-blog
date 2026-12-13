@@ -31,10 +31,10 @@ Changes under `.github/workflows/`, publication code, host-runtime boundaries, o
 - whether untrusted data can become executable code;
 - whether secrets can reach a pull-request-controlled execution path.
 
-Third-party GitHub Actions must use immutable full commit SHAs.
+Third-party GitHub Actions must use immutable full commit SHAs. The actual workflows are scanned by actionlint and zizmor; when scanner tooling changes, qualify the replacement with an invalid workflow and verify the expected diagnostic in review evidence instead of running a scanner smoke fixture on every PR. Before publication or changes to the privileged event policy, verify the live scope of Actions exception 5156 against `.github/repository-policy.json`; missing evidence is unverified, not a match.
 
 
-Research, experiment, migration, and temporary workflows should stay off protected default branch where practical. If an exceptional ephemeral workflow must land in `.github/workflows`, filenames beginning with `research-`, `temporary-`, `tmp-`, or `experiment-` must declare non-empty `# lifecycle-owner:` and `# lifecycle-retire:` comments in the file header. The owner identifies the issue/campaign responsible for the workflow and the retirement field states the concrete deletion or consolidation condition. Historical Actions runs/artifacts are not automatically evidence. Preserve them when a concrete issue, PR, R2A campaign, security/release decision, benchmark, or migration record consumes them as immutable proof. Orphaned temporary/research/one-off history with no such consumer may be deleted after exact workflow-ID/path/run-count validation; never delete evidence-bearing history solely for sidebar cosmetics. Old run history is not a reason to keep or recreate obsolete workflow source.
+Research, experiment, migration, and temporary workflows should stay off protected default branch where practical. For an exceptional temporary workflow, record its owner and removal condition in the owning issue or PR. There is no filename/header convention gate. Historical Actions runs/artifacts are not automatically evidence. Preserve them when a concrete issue, PR, R2A campaign, security/release decision, benchmark, or migration record consumes them as immutable proof. Orphaned temporary/research/one-off history with no such consumer may be deleted after exact workflow-ID/path/run-count validation; never delete evidence-bearing history solely for sidebar cosmetics. Old run history is not a reason to keep or recreate obsolete workflow source.
 
 ## Merge
 
@@ -42,7 +42,6 @@ Development commits may move normally. Merge judgment is exact-final-HEAD proof 
 
 The live repository policy is already applied: `main` is pull-request-only,
 linear-history, and squash-only with required review-thread resolution and
-strict required contexts `Validate source`, `Workflow Security`, and
-`Dependency Review`. Final validation is a PR-path
+one non-strict required context, `Merge Gate`. Final validation is a PR-path
 proof obligation; it is not repeated merely because the reviewed tree was
 squash-merged to `main`.

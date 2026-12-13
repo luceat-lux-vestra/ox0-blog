@@ -77,7 +77,7 @@ Planning may read Ghost ownership/collision/projection state but never writes Gh
 
 ## Pull-request Article preview
 
-Non-draft pull requests produce an exact-HEAD browser-review artifact through the `PR Article Preview` job in `.github/workflows/validate.yml` after normal validation succeeds.
+Non-draft pull requests produce an exact-HEAD browser-review artifact in the `Validate source` job in `.github/workflows/validate.yml` after normal validation succeeds, reusing the same exact checkout and locked dependency installation.
 
 The workflow compiles the affected Article set through the repository compiler boundary and uploads one unarchived `article-preview.html` file. The Actions job summary links to that artifact; the file can be opened from the artifact UI for full-document review without mutating Ghost.
 
@@ -199,10 +199,10 @@ review, when explicitly started, is exact-HEAD proof work.
 
 The PR merge gate is one direct DAG in `.github/workflows/validate.yml`:
 source validation/tests, Workflow Security (actionlint, zizmor, repository
-hardening), and Dependency Review retain independent semantic checks. The
-`PR Article Preview` remains the normal non-draft exact-HEAD review artifact.
-The unconditional fail-closed `Merge Gate` requires all applicable checks to
-succeed, allowing only the expected preview skip on draft PRs. `Protect main`
+security boundaries), and Dependency Review retain independent semantic checks.
+The Article Preview remains the normal non-draft exact-HEAD review artifact,
+produced within source validation. The unconditional fail-closed `Merge Gate`
+requires every upstream job to succeed; preview steps are not run on drafts. `Protect main`
 requires only `Merge Gate`; no workflow-run REST polling or readiness evidence
 correlation is used.
 
