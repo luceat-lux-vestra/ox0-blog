@@ -100,6 +100,10 @@
       "security.secret_scanning_push_protection",
       "actions.event_policy.5156.article_publication_lifecycle_exact_scope"
     ],
+    "expected_values": {
+      "repository.archived": false,
+      "security.private_vulnerability_reporting": true
+    },
     "principle": "Read relevant live controls directly at settings changes and merge/publication preflight. Missing privileged fields remain unverified; see #99. No recurring audit or new credentials."
   }
 }
