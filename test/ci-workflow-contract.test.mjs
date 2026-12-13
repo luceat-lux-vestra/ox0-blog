@@ -28,6 +28,11 @@ test('direct PR DAG retains all semantic checks and no remote polling', async ()
   assert.equal((validation.match(/run: npm ci --ignore-scripts/g) || []).length, 1);
   assert.equal((validation.match(/uses: actions\/checkout@/g) || []).length, 1);
   assert.equal(jobBlock(yaml, 'preview'), '');
+  assert.ok(validation.includes('name: Install locked dependencies\n        id: install'));
+  for (const name of ['Test', 'Validate Article sources']) {
+    assert.ok(validation.includes('      - name: ' + name + '\n        if: ${{ !cancelled() && steps.install.outcome == \'success\' }}'),
+      'source validation must remain runnable after preview failure: ' + name);
+  }
   assert.ok(validation.indexOf('name: Upload browser-review HTML') < validation.indexOf('name: Test'));
   assert.ok(validation.indexOf('name: Upload browser-review HTML') < validation.indexOf('name: Validate Article sources'));
   for (const name of ['Prepare exact-HEAD Article preview', 'Select affected Articles',

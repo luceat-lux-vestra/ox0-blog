@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 const root = process.cwd();
 const fail = (message) => {
@@ -148,40 +149,82 @@ function armRunnerOwnershipSelfTest() {
   console.log('ARM64 runner ownership controls: PASS');
 }
 
-function codeqlBoundaryViolations(name, source) {
-  const allowedJob = name === 'codeql.yml' ? 'analyze' :
-    name === 'validate.yml' ? 'codeql-runtime' : null;
-  const references = (text) => [...text.matchAll(/github\/codeql-action\//gi)].length;
-  const total = references(source);
-  if (!total) return [];
-  if (!allowedJob) return [name + ' introduces CodeQL outside its reviewed execution boundary'];
-  const jobs = source.split(/\r?\n/);
-  const start = jobs.findIndex((line) => line === '  ' + allowedJob + ':');
-  if (start < 0) return [name + ' lacks the designated CodeQL job'];
-  let end = start + 1;
-  while (end < jobs.length && !/^ {0,2}\S/.test(jobs[end])) end++;
-  if (references(jobs.slice(start, end).join('\n')) !== total) {
-    return [name + ' introduces CodeQL outside job ' + allowedJob];
+// The hosted Ubuntu runner includes Ruby/Psych. Parse actual job/step mappings,
+// including YAML aliases; do not count shell text or comments as action uses.
+// Safe loading disables arbitrary object deserialization. Parse errors fail closed.
+function codeqlBoundaryViolations(sources) {
+  const parser = String.raw`
+    sources = JSON.parse(STDIN.read)
+    violations = []
+    sources.each do |name, source|
+      document = YAML.safe_load(source, aliases: true)
+      jobs = document.is_a?(Hash) && document["jobs"]
+      raise "#{name}: missing jobs mapping" unless jobs.is_a?(Hash)
+      allowed_job = {"codeql.yml" => "analyze", "validate.yml" => "codeql-runtime"}[name]
+      jobs.each do |job_id, job|
+        raise "#{name}: invalid job" unless job.is_a?(Hash)
+        steps = job.fetch("steps", [])
+        raise "#{name}: invalid steps" unless steps.is_a?(Array)
+        steps.each do |step|
+          raise "#{name}: invalid step" unless step.is_a?(Hash)
+          ref = step["uses"]
+          next unless ref.is_a?(String) && ref.match?(%r{\Agithub/codeql-action/}i)
+          unless job_id == allowed_job
+            violations << "#{name} introduces CodeQL outside its reviewed job: #{job_id}"
+          end
+        end
+      end
+    end
+    puts JSON.generate(violations)
+  `;
+  const result = spawnSync('ruby', ['-ryaml', '-rjson', '-e', parser], {
+    input: JSON.stringify(sources),
+    encoding: 'utf8',
+    timeout: 10000,
+    maxBuffer: 1024 * 1024
+  });
+  if (result.error || result.status !== 0) {
+    return ['Workflow YAML parsing failed: ' + (result.error?.message || result.stderr)];
   }
-  return [];
+  try {
+    const violations = JSON.parse(result.stdout);
+    if (!Array.isArray(violations) || !violations.every((value) => typeof value === 'string')) {
+      throw new Error('invalid parser output');
+    }
+    return violations;
+  } catch (error) {
+    return ['Workflow YAML parser returned invalid output: ' + error.message];
+  }
 }
 
 function codeqlBoundarySelfTest() {
-  const action = '    uses: github/codeql-action/init@' + 'a'.repeat(40) + '\n';
-  const runtime = 'jobs:\n  codeql-runtime:\n' + action;
-  const production = 'jobs:\n  analyze:\n' + action;
-  const other = '  other:\n' + action;
-  for (const [name, source, pass] of [
+  const ref = 'github/codeql-action/init@' + 'a'.repeat(40);
+  const job = (id) => '  ' + id + ':\n    steps:\n      - uses: ' + ref + '\n';
+  const runtime = 'jobs:\n' + job('codeql-runtime');
+  const production = 'jobs:\n' + job('analyze');
+  const commented = runtime.replace('    steps:', '# comment about ' + ref + '\n    steps:');
+  const shell = '  harmless:\n    steps:\n      - run: echo "' + ref + '"\n';
+  const alias = 'jobs:\n  codeql-runtime:\n    steps: &scan\n      - uses: ' + ref +
+    '\n  other:\n    steps: *scan\n';
+  const scalarAlias = 'jobs:\n  codeql-runtime:\n    steps:\n      - uses: &ref ' + ref +
+    '\n  other:\n    steps:\n      - uses: *ref\n';
+  const cases = [
     ['validate.yml', runtime, true],
     ['codeql.yml', production, true],
-    ['validate.yml', runtime + other, false],
-    ['codeql.yml', production + other, false],
-    ['validate.yml', 'jobs:\n' + other, false],
+    ['validate.yml', runtime + job('other'), false],
+    ['codeql.yml', production + job('other'), false],
+    ['validate.yml', 'jobs:\n' + job('other'), false],
     ['other.yml', production, false],
-    ['other.yml', 'jobs:\n  harmless:\n    runs-on: ubuntu-latest\n', true]
-  ]) {
-    if ((codeqlBoundaryViolations(name, source).length === 0) !== pass) {
-      throw new Error('CodeQL execution boundary self-test failed: ' + name);
+    ['other.yml', 'jobs:\n' + shell, true],
+    ['validate.yml', commented + shell, true],
+    ['validate.yml', alias, false],
+    ['validate.yml', scalarAlias, false],
+    ['validate.yml', 'jobs: [', false],
+  ];
+  for (const [name, source, pass] of cases) {
+    const violations = codeqlBoundaryViolations({[name]: source});
+    if ((violations.length === 0) !== pass) {
+      throw new Error('CodeQL execution boundary self-test failed: ' + name + ': ' + violations.join('; '));
     }
   }
 }
@@ -241,9 +284,7 @@ for (const violation of armRunnerOwnershipViolations(dependencyRegistry, runnerS
 
 // New CodeQL execution authority must be designed explicitly rather than
 // silently appearing in an unrelated workflow outside the reviewed contract.
-for (const [name, source] of workflowSources) {
-  for (const violation of codeqlBoundaryViolations(name, source)) fail(violation);
-}
+for (const violation of codeqlBoundaryViolations(Object.fromEntries(workflowSources))) fail(violation);
 
 for (const publicationWorkflow of ['article-publication-lifecycle.yml', 'article-ghost.yml']) {
   const source = workflowSources.get(publicationWorkflow) || '';
