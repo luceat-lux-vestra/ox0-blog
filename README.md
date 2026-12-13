@@ -77,7 +77,7 @@ Planning may read Ghost ownership/collision/projection state but never writes Gh
 
 ## Pull-request Article preview
 
-Non-draft pull requests produce an exact-HEAD browser-review artifact in the `Validate source` job in `.github/workflows/validate.yml` after normal validation succeeds, reusing the same exact checkout and locked dependency installation.
+For non-draft pull requests with affected Articles, the `Validate source` job in `.github/workflows/validate.yml` produces an exact-HEAD browser-review artifact before source tests and validation, reusing the same exact checkout and locked dependency installation. The artifact is acceptance evidence only if both `Validate source` and `Merge Gate` succeed.
 
 The workflow compiles the affected Article set through the repository compiler boundary and uploads one unarchived `article-preview.html` file. The Actions job summary links to that artifact; the file can be opened from the artifact UI for full-document review without mutating Ghost.
 

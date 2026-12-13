@@ -172,8 +172,9 @@ historical, not current merge authority. The live ruleset and checked-in
 repository policy now require only GitHub Actions `Merge Gate`, with
 `strict_required_status_checks=false`. Exact-final-HEAD/current-composition
 and task-scoped merge proof remain repository obligations. The direct PR DAG
-includes Validate source, Workflow Security, Dependency Review, PR Article
-Preview and CodeQL Runtime under their respective applicability rules.
+includes Validate source, Workflow Security, Dependency Review and CodeQL
+Runtime under their respective applicability rules. PR Article Preview is
+generated and uploaded within Validate source, not a separate job.
 Production CodeQL is schedule/manual-only and advisory; selective PR CodeQL
 Runtime is a Merge Gate member and never uploads production evidence.
 

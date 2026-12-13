@@ -67,19 +67,19 @@ This keeps the HTML artifact single-file while binding repository-owned images t
 
 ## GitHub Actions behavior
 
-The `Validate source` job in `.github/workflows/validate.yml` validates the exact HEAD and then generates the Article Preview on non-draft pull requests.
+The `Validate source` job in `.github/workflows/validate.yml` generates the Article Preview before running source tests and validation on non-draft pull requests.
 
 It:
 
 1. checks out the exact PR HEAD SHA with history and installs locked Node.js dependencies without lifecycle scripts once;
-2. runs source tests and validation;
-3. verifies the exact commit and clean tracked source before previewing;
-4. selects changed Articles, or all Articles when shared compiler/assets/preview infrastructure changed;
-5. builds one exact-HEAD HTML preview;
-6. uploads the HTML as an unarchived GitHub Actions artifact;
-7. writes the artifact link and selected manifests to the job summary.
+2. verifies the exact commit and clean tracked source before previewing;
+3. selects changed Articles, or all Articles when shared compiler/assets/preview infrastructure changed;
+4. builds one exact-HEAD HTML preview when there are selected Articles;
+5. uploads the HTML as an unarchived GitHub Actions artifact when there are selected Articles;
+6. writes the artifact link and selected manifests, or the no-preview-required result, to the job summary;
+7. runs source tests and validation if installation succeeded and the run was not cancelled, even if preview steps failed.
 
-Preview failure fails source validation and therefore the Merge Gate; draft PRs skip only preview steps.
+Preview failure fails the job and therefore the Merge Gate; draft PRs skip only preview steps. An uploaded artifact may exist despite subsequent validation failure and is acceptance evidence only after both `Validate source` and `Merge Gate` succeed.
 
 It has read-only repository permissions and never receives Ghost credentials.
 
