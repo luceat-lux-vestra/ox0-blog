@@ -104,6 +104,6 @@
       "repository.archived": false,
       "security.private_vulnerability_reporting": true
     },
-    "principle": "Read relevant live controls directly at settings changes and merge/publication preflight. Missing privileged fields remain unverified; see #99. No recurring audit or new credentials."
+    "principle": "Apply scoped administrator verification in CONTRIBUTING.md#scoped-settings-verification. Missing privileged fields remain UNVERIFIED; see #99. Preserve publication-specific evidence; no recurring audit or new credentials."
   }
 }
