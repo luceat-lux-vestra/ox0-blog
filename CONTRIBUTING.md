@@ -53,8 +53,8 @@ and readable live branch/ruleset enforcement. Do not require an administrator
 inventory or human shell readback solely because a PR, commit or workflow file
 changed. Never bypass active native rules.
 
-Verify affected administrator-only controls against the checked-in repository
-policy at initial adoption, on actual setting or material trust-boundary
+Verify all affected controls against the checked-in repository policy, using
+the appropriate evidence method, at initial adoption, on actual setting or material trust-boundary
 changes (including required contexts, bypass rights, privileged events/tokens,
 untrusted-code access or cache/artifact publication authority), concrete
 relevant drift or incident/recovery evidence, and explicit release or external
@@ -66,8 +66,12 @@ Missing or inaccessible fields remain UNVERIFIED, never PASS. Unrelated
 unreadable fields do not block ordinary merges; known material relevant drift
 or missing evidence for a triggered required control blocks the affected
 operation. Retain explicit verification of the live Actions exception 5156
-before publication or changes to its privileged event policy, along with all
-Article, Ghost, privacy, readiness and task-scoped authorization obligations.
+before publication or changes to its privileged event policy. For a PR whose
+merge authorizes or can trigger Ghost publication, obtain that evidence
+before merge; verify affected publication scope and block the merge if the
+required evidence is missing or mismatched. For direct publication/recovery,
+verify before the first publication mutation. All Article, Ghost, privacy,
+readiness and task-scoped authorization obligations remain binding.
 Initial-adoption evidence in #99 remains separately owned and unverified where
 missing. No recurring or blanket manual audit, replacement checker, new
 required context or dedicated credential. Out-of-band settings drift may not

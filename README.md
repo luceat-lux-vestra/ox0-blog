@@ -215,5 +215,6 @@ manual exact-current-main dispatch; it is not a routine PR or Ghost publication
 gate.
 
 CI green is necessary development evidence; strict merge judgment still
-requires exact-head proof, zero unresolved review threads, and fresh live
-branch/ruleset enforcement and any triggered settings evidence under the merge gate.
+requires exact-head proof, zero unresolved review threads, fresh live
+branch/ruleset enforcement readback, and any triggered settings evidence
+under the merge gate.
