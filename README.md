@@ -209,12 +209,12 @@ correlation is used.
 Final/exhaustive validation is intentionally **not repeated on a resulting
 `main` push**. Post-merge workflows remain responsibility-specific:
 the Article Publication Lifecycle handles relevant Article-changing `main`
-pushes. Repository settings are checked directly when relevant to a change or
-merge/publication preflight; no scheduled repository drift audit.
+pushes. Repository settings follow the [scoped settings verification contract](CONTRIBUTING.md#scoped-settings-verification); no scheduled repository drift audit.
 CodeQL runs for JavaScript/TypeScript and Actions only on a weekly schedule or
 manual exact-current-main dispatch; it is not a routine PR or Ghost publication
 gate.
 
 CI green is necessary development evidence; strict merge judgment still
-requires exact-head proof, zero unresolved review threads, and fresh live
-policy/readback under the merge gate.
+requires exact-head proof, zero unresolved review threads, fresh live
+branch/ruleset enforcement readback, and any triggered settings evidence
+under the merge gate.

@@ -38,10 +38,41 @@ Research, experiment, migration, and temporary workflows should stay off protect
 
 ## Merge
 
-Development commits may move normally. Merge judgment is exact-final-HEAD proof work. CI green is necessary but insufficient; `UNKNOWN`, `UNVERIFIED`, and `INSUFFICIENT EVIDENCE` are FAIL.
+Development commits may move normally. Merge judgment is exact-final-HEAD proof work. CI green is necessary but insufficient; `UNKNOWN`, `UNVERIFIED`, and `INSUFFICIENT EVIDENCE` on required material obligations block the dependent operation, without implying an actual test failure.
 
 The live repository policy is already applied: `main` is pull-request-only,
 linear-history, and squash-only with required review-thread resolution and
 one non-strict required context, `Merge Gate`. Final validation is a PR-path
 proof obligation; it is not repeated merely because the reviewed tree was
 squash-merged to `main`.
+
+### Scoped settings verification
+
+Ordinary PRs use native mergeability, applicable required checks and review,
+and readable live branch/ruleset enforcement. Do not require an administrator
+inventory or human shell readback solely because a PR, commit or workflow file
+changed. Never bypass active native rules.
+
+Verify all affected controls against the checked-in repository policy, using
+the appropriate evidence method, at initial adoption, on actual setting or material trust-boundary
+changes (including required contexts, bypass rights, privileged events/tokens,
+untrusted-code access or cache/artifact publication authority), concrete
+relevant drift or incident/recovery evidence, and explicit release or external
+obligations. A source-only change within an existing trusted workflow with
+unchanged boundaries is not itself a trigger. Use authorized targeted read-only
+access, not the complete inventory.
+
+Missing or inaccessible fields remain UNVERIFIED, never PASS. Unrelated
+unreadable fields do not block ordinary merges; known material relevant drift
+or missing evidence for a triggered required control blocks the affected
+operation. Retain explicit verification of the live Actions exception 5156
+before publication or changes to its privileged event policy. For a PR whose
+merge authorizes or can trigger Ghost publication, obtain that evidence
+before merge; verify affected publication scope and block the merge if the
+required evidence is missing or mismatched. For direct publication/recovery,
+verify before the first publication mutation. All Article, Ghost, privacy,
+readiness and task-scoped authorization obligations remain binding.
+Initial-adoption evidence in #99 remains separately owned and unverified where
+missing. No recurring or blanket manual audit, replacement checker, new
+required context or dedicated credential. Out-of-band settings drift may not
+be detected immediately. This adopts [EG #59](https://github.com/luceat-lux-vestra/engineering-governance/issues/59).
