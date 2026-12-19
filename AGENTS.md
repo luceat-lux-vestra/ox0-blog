@@ -2,7 +2,7 @@
 
 Read the repository-local authorities before work:
 
-- [Portable execution and engineering integrity](docs/engineering/agent-execution-policy.md)
+- [Portable AI-assisted execution governance](docs/engineering/agent-execution-policy.md): EG-AI-001 (v2) — 3-layer model, authorization, bounded work units, review isolation, replacement-first design, native CI observation, and anti-hardcoding.
 - [Recovery and exact evidence](docs/engineering/agent-recovery.md)
 - [Content Workflow Contract v1](docs/workflow/README.md), including responsibilities, state machines, integrations and Article Git policy
 - [Authoring](docs/authoring.md), [claim proof](docs/article-claim-proof.md), [publication](docs/article-publication.md), and [remote-resource safety](docs/remote-resource-policy.md) when applicable
