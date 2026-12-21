@@ -1,0 +1,104 @@
+name: One-shot Ghost tag preflight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ox0-blog-ghost-control
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/main' && github.repository == 'luceat-lux-vestra/ox0-blog'
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 10
+    environment: ox0-blog
+    env:
+      OX0_ARTICLE_SOURCE_SHA: a2bc8000a77d7a2dbd3a083505e94cdfe67aacf4
+    steps:
+      - name: Check out trusted workflow revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          path: trusted
+          sparse-checkout: scripts/one-shot-ghost-tag-preflight.mjs
+          sparse-checkout-cone-mode: false
+
+      - name: Check out pinned publication source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ env.OX0_ARTICLE_SOURCE_SHA }}
+          path: projection-source
+
+      - name: Fetch historical asset evidence from public origin
+        working-directory: projection-source
+        run: git fetch --no-tags --depth 1 origin 13292d470155ec8fb234bb0668a92f5a02fd4c5b
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 'lts/*'
+
+      - name: Install pinned dependencies
+        working-directory: projection-source
+        run: npm ci --ignore-scripts
+
+      - name: Verify exact source and current trusted main
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git -C trusted rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C projection-source rev-parse HEAD)" = "$OX0_ARTICLE_SOURCE_SHA"
+          current_main="$(
+            curl --fail --silent --show-error \
+              --header "Authorization: Bearer $GITHUB_TOKEN" \
+              --header 'Accept: application/vnd.github+json' \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/git/ref/heads/main" \
+            | python3 -c 'import json, sys; print(json.load(sys.stdin)["object"]["sha"])'
+          )"
+          test "$current_main" = "$GITHUB_SHA"
+
+      - name: Aggregate exact managed-post evidence (GET only)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GHOST_ADMIN_URL: ${{ vars.GHOST_ADMIN_URL || secrets.GHOST_ADMIN_URL }}
+          GHOST_ADMIN_API_KEY: ${{ secrets.GHOST_ADMIN_API_KEY }}
+          OX0_HOST_RUNTIME_MODULE: ${{ vars.OX0_HOST_RUNTIME_MODULE }}
+        run: |
+          set -euo pipefail
+          if [ -z "$OX0_HOST_RUNTIME_MODULE" ]; then
+            if ! OX0_HOST_RUNTIME_MODULE="$(node projection-source/scripts/configured-host-runtime.mjs 2>/dev/null)"; then
+              echo 'Ghost tag preflight: 0/8 MISSING_RUNTIME_CONFIGURATION'
+              exit 1
+            fi
+          fi
+          export OX0_HOST_RUNTIME_MODULE
+          if result="$(node trusted/scripts/one-shot-ghost-tag-preflight.mjs projection-source 2>/dev/null)"; then
+            if [ "$result" = 'Ghost tag preflight: 8/8 VERIFIED' ]; then
+              printf '%s\n' "$result"
+              exit 0
+            fi
+          else
+            case "$result" in
+              'Ghost tag preflight: 0/8 MISSING_RUNTIME_CONFIGURATION'|\
+              'Ghost tag preflight: 0/8 GHOST_READ_BOUNDARY'|\
+              'Ghost tag preflight: 0/8 UNEXPECTED_VARIANT_SCOPE'|\
+              'Ghost tag preflight: 0/8 NOT_EXACT_PUBLISHED_NOOP'|\
+              'Ghost tag preflight: 0/8 LOCALE_TAG_COLLISION'|\
+              'Ghost tag preflight: 0/8 READBACK_CHANGED'|\
+              'Ghost tag preflight: 0/8 HISTORIC_ASSET_SOURCE_MISMATCH'|\
+              'Ghost tag preflight: 0/8 GHOST_AUTHORIZATION_FAILED'|\
+              'Ghost tag preflight: 0/8 PLAN_OR_READ_FAILED')
+                printf '%s\n' "$result"
+                exit 1
+                ;;
+            esac
+          fi
+          echo 'Ghost tag preflight: 0/8 INVALID_WORKER_OUTPUT'
+          exit 1
