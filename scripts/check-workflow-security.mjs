@@ -359,8 +359,8 @@ if (!Array.isArray(eventPolicyExpectations)) {
   if (!publicationPolicy ||
       publicationPolicy.state !== 'active' ||
       publicationPolicy.workflow !== '.github/workflows/article-publication-lifecycle.yml' ||
-      !sameSet(publicationPolicy.allowed_events || [], ['pull_request_target', 'push'])) {
-    fail('Actions event policy 5156 must remain active for article-publication-lifecycle.yml with pull_request_target + push only');
+      !sameSet(publicationPolicy.allowed_events || [], ['push'])) {
+    fail('Actions event policy 5156 must remain active for article-publication-lifecycle.yml with protected-main push only');
   }
 
   const activePolicyWorkflows = eventPolicyExpectations
@@ -368,30 +368,30 @@ if (!Array.isArray(eventPolicyExpectations)) {
     .map((entry) => entry.workflow)
     .filter(Boolean)
     .sort();
-  if (!sameSet(activePolicyWorkflows, allowed)) {
-    fail(`active Actions event-policy workflow ownership drifted: actual=${JSON.stringify(activePolicyWorkflows)} expected=${JSON.stringify(allowed)}`);
+  if (!sameSet(activePolicyWorkflows, ['.github/workflows/article-publication-lifecycle.yml'])) {
+    fail(`unexpected active Actions event-policy workflow ownership: ${JSON.stringify(activePolicyWorkflows)}`);
   }
 }
 
 const lifecycle = await readFile(path.join(root, '.github/workflows/article-publication-lifecycle.yml'), 'utf8');
 for (const invariant of [
-  "github.event.pull_request.head.repo.full_name == github.repository",
-  'ref: ${{ env.BASE_SHA }}',
-  'path: tooling',
-  'path: candidate',
-  'working-directory: tooling',
+  "branches: [main]",
+  'ref: ${{ env.SOURCE_SHA }}',
+  'OX0_ARTICLE_PREVIOUS_SHA: ${{ github.event.before }}',
+  'Prove source is a reviewed PR merge to main',
   'npm ci --ignore-scripts',
-  'Reverify exact PR head before Ghost access'
+  'environment: ox0-blog',
+  'node scripts/main-push-article.mjs "$manifest" publish'
 ]) {
   if (!lifecycle.includes(invariant)) fail(`publication trust-boundary invariant missing: ${invariant}`);
 }
-if (lifecycle.includes('working-directory: candidate\n        run: npm ci')) {
-  fail('candidate-controlled dependencies must not execute with Ghost authority');
+if (/^  (?:pull_request|pull_request_target|workflow_dispatch|schedule):/m.test(lifecycle) ||
+    !/^  push:\r?\n    branches: \[main\]/m.test(lifecycle)) {
+  fail('article publication lifecycle must retain only protected-main push authority');
 }
-for (const trigger of ['pull_request_target:', 'push:']) {
-  if (!lifecycle.includes(trigger)) {
-    fail(`article publication lifecycle lost event required by Actions policy 5156: ${trigger}`);
-  }
+const validation = workflowSources.get('validate.yml') || '';
+if (!validation.includes('npm run preview:articles') || /GHOST_ADMIN_API_KEY|environment: ox0-blog/.test(validation)) {
+  fail('PR source validation must preserve HTML preview without Ghost authority');
 }
 
 function sameSet(left, right) {

@@ -1,5 +1,7 @@
 # Target Article publication orchestration
 
+> The tag-stamped draft-promotion design below is historical. For the active workflow and operator recovery boundary, use [Published-only Ghost workflow](published-only-workflow.md).
+
 This document describes the target Article-level mutation library, low-level execution CLI, and guarded manual GitHub Actions control surface on the authoring branch.
 
 The durable workflow policy in `docs/workflow/` remains authoritative for deciding whether a task is authorized to mutate Ghost. Low-level repository mechanics consume authorization; they do not create evidence of user intent by themselves.

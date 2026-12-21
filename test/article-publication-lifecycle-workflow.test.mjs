@@ -5,39 +5,17 @@ import { fileURLToPath } from 'node:url';
 
 const WORKFLOW = fileURLToPath(new URL('../.github/workflows/article-publication-lifecycle.yml', import.meta.url));
 
-test('publication lifecycle separates trusted PR draft staging from main production publication', async () => {
+test('publication lifecycle is protected-main push only and never uses PR Ghost authority', async () => {
   const source = await readFile(WORKFLOW, 'utf8');
-  assert.ok(source.includes('name: Article Publication Lifecycle'));
-  assert.ok(source.includes('  pull_request_target:'));
-  assert.ok(source.includes('  push:'));
-  assert.ok(source.includes('    branches: [main]'));
-  assert.ok(source.includes("  push:\n    branches: [main]\n    paths:\n      - 'posts/**'\n      - 'host/**'"));
-  assert.ok(source.includes("github.event.pull_request.head.repo.full_name == github.repository"));
-  assert.ok(source.includes('  group: ox0-blog-ghost-control'));
-  assert.ok(source.includes('  cancel-in-progress: false'));
-});
-
-test('PR draft staging executes trusted base tooling against candidate data only', async () => {
-  const source = await readFile(WORKFLOW, 'utf8');
-  assert.ok(source.includes('path: tooling'));
-  assert.ok(source.includes('path: candidate'));
-  assert.ok(source.includes('working-directory: tooling'));
-  assert.ok(source.includes('npm ci --ignore-scripts'));
-  assert.ok(source.includes('node ../tooling/scripts/validate-repository.mjs'));
-  assert.ok(source.includes('node ../tooling/scripts/validate-articles.mjs --ready "$manifest"'));
-  assert.ok(source.includes('node ../tooling/scripts/plan-article.mjs "$manifest" draft'));
-  assert.ok(source.includes('node ../tooling/scripts/sync-article.mjs "$manifest" draft'));
-  assert.ok(source.includes('OX0_ARTICLE_SOURCE_SHA: ${{ github.event.pull_request.head.sha }}'));
-  assert.ok(!source.includes('working-directory: candidate\n        run: npm ci'));
-});
-
-test('PR draft staging selects only newly added canonical manifests and reverifies exact PR head', async () => {
-  const source = await readFile(WORKFLOW, 'utf8');
-  assert.ok(source.includes('$1 == "A"'));
-  assert.ok(source.includes('^posts\\/[^/]+\\/article[.]json$'));
-  assert.ok(source.includes('pulls/$PR_NUMBER'));
-  assert.ok(source.includes('test "$current_head" = "$HEAD_SHA"'));
-  assert.ok(source.indexOf('Reverify exact PR head before Ghost access') < source.indexOf('Synchronize READY/SYNCED candidates as drafts'));
+  const preview = await readFile(new URL('../.github/workflows/validate.yml', import.meta.url), 'utf8');
+  assert.match(source, /^name: Article Publication Lifecycle$/m);
+  assert.match(source, /^  push:\n    branches: \[main\]/m);
+  assert.doesNotMatch(source, /^  pull_request(?:_target)?:|pr-drafts|head.repo.full_name/m);
+  assert.match(source, /OX0_ARTICLE_PREVIOUS_SHA: \$\{\{ github.event.before \}\}/);
+  assert.match(source, /group: ox0-blog-ghost-control/);
+  assert.match(source, /cancel-in-progress: false/);
+  assert.match(preview, /npm run preview:articles/);
+  assert.doesNotMatch(preview, /environment: ox0-blog|GHOST_ADMIN_API_KEY/);
 });
 
 test('main publication requires a reviewed PR merge, selects affected Articles or all Articles after trusted host changes, and proves source stability', async () => {

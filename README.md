@@ -27,11 +27,11 @@ Every Markdown file under `posts/` must be owned by an Article manifest. The for
 - Translation generation alone never produces `SYNCED`; an exact-current review checkpoint is required.
 - Article `READY` never implies merge or production-publication authorization.
 - Production publication authorization is supplied by a trusted control surface and bound to the exact Article plus every required locale projection fingerprint. A reviewed merge to `main` authorizes publication of the exact affected Article source; manual dispatch remains an explicit recovery/operations path.
-- The normal PR validation workflow never mutates Ghost. A separate trusted `pull_request_target` publication workflow may stage **new same-repository `READY + SYNCED` Articles** as managed Ghost drafts; PR executable code is never run with Ghost secrets.
-- Planning is read-only with respect to Ghost and publication resource storage.
-- Draft preparation is a real mutation and may prepare body assets or upload a local feature image.
-- Published Articles are updated in place; they are never temporarily unpublished merely to stage a revision.
-- Partial locale failure is never aggregate success; fresh recovery reports each locale independently.
+- PR validation produces HTML previews only and cannot read Ghost credentials.
+- Planning is read-only. New Articles can stage an unpublished post only in the exact reviewed main publication run; exact readback and Ghost's version check are required before promotion.
+- Existing public Articles are updated in place only against an explicitly bound prior Git revision and their reviewed public Ghost IDs.
+- Partial locale failure is never aggregate success. Unknown outcomes stop later writes and require reconciliation.
+
 - Unmanaged Ghost content is never adopted merely because a slug matches.
 
 ## Validation
@@ -59,21 +59,7 @@ Normal validation permits work-in-progress states such as `DRAFT`, `UNREVIEWED`,
 
 ## Planning and synchronization
 
-Read-only Article planning:
-
-```bash
-npm run dry-run -- posts/example/article.json draft
-npm run dry-run -- posts/example/article.json publish
-```
-
-Low-level synchronization primitive:
-
-```bash
-npm run sync:article -- posts/example/article.json draft
-npm run sync:article -- posts/example/article.json publish
-```
-
-Planning may read Ghost ownership/collision/projection state but never writes Ghost or publication storage. Low-level production publish requires an externally supplied exact-source authorization envelope; repository mechanics never manufacture publication intent.
+Use the existing GitHub Actions control surface on protected `main` for read-only planning or explicitly authorized public revisions. Direct Ghost CLI mutation and the old Ghost-draft verifier have been retired.
 
 ## Pull-request Article preview
 
@@ -97,50 +83,13 @@ See `docs/article-preview.md`.
 
 ## Automatic Article publication lifecycle
 
-`.github/workflows/article-publication-lifecycle.yml` owns the normal Article projection lifecycle.
+`.github/workflows/article-publication-lifecycle.yml` publishes only after an exact reviewed merge to `main`. It selects the affected Article bundles, checks `READY + SYNCED`, uses the GitHub push's explicit previous SHA as a baseline, and requires the selected source still to be current before Ghost writes. It shares one concurrency group with the manual workflow.
 
-For same-repository non-draft pull requests, it executes only trusted base-branch tooling, treats the exact PR head as Article/source data, and stages **newly added** `READY + SYNCED` Articles as managed Ghost drafts. Existing published Article revisions continue to use the PR HTML preview instead of being unpublished or rewritten as drafts.
+For an Article absent at the previous source, attempt 1 stages each new Ghost post after the merge and verifies its exact returned ID, slug, body and metadata before promotion. This is not PR draft staging. Existing Articles require separately reviewed published bindings and compare against the exact prior compiled projection. A slug collision, changed Ghost version, partial locale failure or unknown response stops; no blind retry, implicit adoption or automatic deletion. After a successful automatic batch the existing profile refresh dispatch remains available.
 
-For `main` pushes that touch Article bundles, the workflow selects only Articles affected by that exact push, re-runs tests and readiness validation, proves that the selected Article directories have not changed on a later `main` commit, fresh-plans every production transition, and then publishes with mode pinning plus normal `PUBLISHED_CURRENT` post-verification.
-
-The merge is the normal production authorization boundary. The manual workflow remains available for recovery and operator-controlled retries.
-
-After every successful automatic publication batch, the workflow emits a `blog-publication` repository dispatch to the GitHub profile updater when `PROFILE_REPO_DISPATCH_TOKEN` is configured. The profile repository's own schedule remains the fallback.
 ## Manual GitHub Actions control surface
 
-`.github/workflows/article-ghost.yml` is `workflow_dispatch` only. Inputs are:
-
-```text
-manifest_path
-source_sha
-operation = plan-draft | draft | plan-publish | publish
-publish_confirmation
-```
-
-The workflow is bound to the exact current `main` SHA, checks out that SHA, validates before the selected operation, fresh-checks `main` again immediately before mutation, and serializes Ghost operations with the repository concurrency lock.
-
-Production `publish` additionally requires exact confirmation:
-
-```text
-publish:<manifest_path>@<source_sha>
-```
-
-The control surface supports two production modes:
-
-- `draft-promotion`: first publication promotes exact-current managed drafts to `published`; local body assets must already be `reuse` and feature images are preserved.
-- `published-revision`: an already-published READY/SYNCED revision updates stale managed public projections in place while exact-current siblings noop. New resource publication is allowed only when required by that exact authorized revision.
-
-The selected mode is pinned across the publication library's initial and refreshed plans. A mode change fails closed.
-
-## Live draft verification
-
-A second Ghost deployment is not required. Exact-candidate draft evidence can use the configured real Ghost instance:
-
-```bash
-npm run verify:article-live-draft
-```
-
-The verifier is explicitly opt-in, binds to an exact clean Git HEAD and expected Ghost URL, creates only temporary managed drafts, verifies both locales as `DRAFT_CURRENT`, and performs ownership-bound cleanup. It never constructs production authorization or requests `published` status.
+`.github/workflows/article-ghost.yml` accepts the manifest, exact current `source_sha`, explicit already-reviewed `previous_source_sha` and `plan-publish` or `publish`. Publish requires confirmation `publish:<manifest_path>@<source_sha>:before:<previous_source_sha>`. Manual dispatch can plan or update known public posts; it never reattempts an unresolved first create.
 
 ## Compiler and resource boundary
 
@@ -153,7 +102,7 @@ DocumentCompiler.compile(LocaleVariant, ProjectContext)
 
 `MarkedCompiler` is the current backend. Arkst remains a later backend after semantic/resource parity gates are available.
 
-Local body assets are source evidence. A host-owned `AssetPublisher` supplies stable HTTPS delivery. External HTTPS images require explicit current host trust approval for production publication. Local feature images are handled separately through Ghost's Image API with exact-byte snapshot checks and bounded side-effect evidence.
+Local body assets are source evidence. A host-owned `AssetPublisher` supplies stable HTTPS delivery. External HTTPS images require explicit current host trust approval for production publication. This transition deliberately holds local Ghost feature-image uploads until their previously published URL is provably bound to exact source bytes; the existing public remote-image approval policy still applies.
 
 Optional deployment-specific dependencies are loaded from an operator-controlled repository module:
 
@@ -165,17 +114,9 @@ The path must be an exact unaliased repository-relative `.mjs` file under `host/
 
 ## Ghost projection and recovery
 
-Stable locale projections use publisher-owned hidden Article/locale/variant identity plus revision/sync evidence. Fresh recovery derives states such as:
+Public topic tags are sourced from the Article; each Ghost post gets exactly one internal language tag. The publisher no longer stores identity, revision or drift state in Ghost tags. It does not transparently migrate old posts.
 
-```text
-NOT_PROJECTED
-DRAFT_CURRENT
-PUBLISHED_CURRENT
-OUTDATED(...)
-RECONCILIATION_REQUIRED(...)
-```
-
-If a Ghost mutation succeeds but final managed stamping fails, the projection remains visible as reconciliation-required rather than being silently forgotten.
+For revisions, an owner-reviewed `published-bindings.json` binds only already-public Ghost IDs to stable Article/LocaleVariant identities. See [published-only workflow](docs/published-only-workflow.md) for the data boundary, evidence limits, and manual recovery procedure.
 
 ## Documentation
 

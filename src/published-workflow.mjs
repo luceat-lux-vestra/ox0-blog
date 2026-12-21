@@ -1,0 +1,151 @@
+import {execFileSync} from 'node:child_process';
+import {mkdtemp, lstat, readFile, readdir, rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {prepareArticlePublicationSource} from './article-planning.mjs';
+import {desiredPublishedPayload,publishPreparedLocales} from './published-lifecycle.mjs';
+import {publishPlannedMaterialAssets} from './material-resource-delivery.mjs';
+import {parseStrictJson} from './strict-json.mjs';
+
+const SHA=/^[a-f0-9]{40}$/;
+const ID=/^[a-f0-9]{24}$/;
+const SAFE_REPO=/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/;
+const REF=/^posts\/[a-zA-Z0-9_.-]+\/article\.json$/;
+const REGISTRY='published-bindings.json';
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const encRef=r=>r.split('/').map(encodeURIComponent).join('/');
+function git(repoRoot,args, encoding) {
+ return execFileSync('git',args,{cwd:repoRoot,encoding,maxBuffer:64*1024*1024,stdio:['ignore','pipe','pipe']});
+}
+function requireSha(v,n){if(!SHA.test(v??'')||/^0+$/.test(v))throw Error(n+' must be a full nonzero Git SHA');return v}
+function assertAncestor(repoRoot, older, newer) { git(repoRoot,['merge-base','--is-ancestor',older,newer]); }
+function contentDigest(b){return 'sha256:'+createHash('sha256').update(b).digest('hex')}
+function requireSafeRef(ref){if(!REF.test(ref)||ref.split('/').some(x=>x==='.'||x==='..'))throw Error('invalid Article manifest ref');}
+
+export function validatePublicBindings(data){
+ if(!data||data.version!==1||!Array.isArray(data.entries)||Object.keys(data).some(k=>!['version','entries'].includes(k)))throw Error('invalid published bindings registry');
+ const byVariant=new Map(), ids=new Set();
+ for(const e of data.entries) {
+  if(!e||Object.keys(e).some(k=>!['articleId','variantId','locale','ghostPostId','priorAssetCarrier'].includes(k)) ||
+   ['articleId','variantId','locale'].some(k=>typeof e[k]!=='string'||!e[k].trim()||e[k].trim()!==e[k])||
+   !['ko-KR','en'].includes(e.locale)||!ID.test(e.ghostPostId??'')||
+   (own(e,'priorAssetCarrier')&&!SHA.test(e.priorAssetCarrier??'')))throw Error('invalid public binding entry');
+  if(byVariant.has(e.variantId)||ids.has(e.ghostPostId))throw Error('duplicate public binding ownership');
+  byVariant.set(e.variantId,Object.freeze({...e}));ids.add(e.ghostPostId);
+ }
+ return byVariant;
+}
+function readBindings(root, sourceSha) {
+ const record=git(root,['ls-tree',sourceSha,'--',REGISTRY],'utf8').trim();
+ if(!record)return new Map();
+ if(!/^100644 blob [a-f0-9]{40}\tpublished-bindings[.]json$/.test(record))throw Error('invalid published bindings file mode');
+ return validatePublicBindings(parseStrictJson(git(root,['show',sourceSha+':'+REGISTRY],'utf8')));
+}
+function assertExactInputs(repoRoot,sourceSha){
+ git(repoRoot,['diff','--quiet',sourceSha,'--','posts','assets','host',REGISTRY]);
+ if(git(repoRoot,['ls-files','--others','--','posts','assets','host',REGISTRY],'utf8').trim())throw Error('untracked publication input');
+}
+async function priorManifestByIdentity(root, articleId){
+ const refs=[];
+ for(const entry of await readdir(path.join(root,'posts'),{withFileTypes:true})){
+  if(!entry.isDirectory()) continue;
+  const ref='posts/'+entry.name+'/article.json';
+  requireSafeRef(ref);
+  const candidate=path.join(root,ref);
+  let parsed;try {
+   const stat=await lstat(candidate);
+   if(!stat.isFile()||stat.isSymbolicLink())throw Error('prior manifest is not a regular source file');
+   parsed=parseStrictJson(await readFile(candidate,'utf8'));
+  }catch(err){if(err.code==='ENOENT')continue;throw err;}
+  if(parsed?.articleId===articleId)refs.push(ref);
+ }
+ if(refs.length>1)throw Error('prior article identity is ambiguous');
+ return refs[0]??null;
+}
+function readOnlyPriorAssets({repoRoot,repository,carrier}) {
+ if(!carrier)return null;
+ return {async planAsset(asset){
+  const bytes=git(repoRoot,['show',carrier+':'+asset.ref]);
+  if(bytes.length!==asset.size||contentDigest(bytes)!==asset.fingerprint)throw Error('prior asset carrier does not contain compiled asset bytes');
+  return {action:'reuse',url:'https://raw.githubusercontent.com/'+repository+'/'+carrier+'/'+encRef(asset.ref),ref:asset.ref,fingerprint:asset.fingerprint};
+ }};
+}
+async function preparePrior({repoRoot,priorSha,repository,articleId,variants,bindings}) {
+ const r=await mkdtemp(path.join(tmpdir(),'ox0-pub-base-'));
+ try {
+  // Only reviewed source and bytes; no prior executable code is checked out/run.
+  const tree=git(repoRoot,['ls-tree','-r','-z',priorSha,'--','posts','assets'],'utf8');
+  if(tree.split('\0').some(line=>line&&(!/^100644 blob [a-f0-9]{40}\t/.test(line))))throw Error('prior source contains an unsupported file mode');
+  const bundle=git(repoRoot,['archive','--format=tar',priorSha,'--','posts','assets']);
+  execFileSync('tar',['-xf','-','-C',r],{input:bundle,maxBuffer:1024*1024,stdio:['pipe','pipe','pipe']});
+  const ref=await priorManifestByIdentity(r,articleId);
+  if(!ref)return {exists:false,byVariant:new Map()};
+  const carriers=new Set(variants.map(v=>bindings.get(v.variant.variantId)?.priorAssetCarrier).filter(Boolean));
+  if(carriers.size>1)throw Error('prior article has conflicting asset carriers');
+  const carrier=[...carriers][0]??null;
+  if(carrier)assertAncestor(repoRoot,carrier,priorSha);
+  const previous=await prepareArticlePublicationSource({
+   manifestPath:path.join(r,ref),repoRoot:r,action:'draft',
+   assetPublisher:readOnlyPriorAssets({repoRoot,repository,carrier})
+  });
+  return {exists:true,byVariant:new Map(previous.prepared.map(v=>[v.variant.variantId,v]))};
+ }finally{await rm(r,{recursive:true,force:true});}
+}
+function desiredAssets(prepared){
+ const assets=new Map();
+ for(const v of prepared)for(const a of v.assetPlans??[]){
+  if(assets.has(a.ref)&&JSON.stringify(assets.get(a.ref))!==JSON.stringify(a))throw Error('conflicting article asset plan');
+  assets.set(a.ref,a);
+ }
+ return [...assets.values()];
+}
+
+export async function runPublishedWorkflow({
+ context,repoRoot,priorSha,repository,client,hostRuntime,planningOnly,authorizedFirst,assertFreshAuthority
+}){
+ requireSafeRef(context.manifestRef);
+ requireSha(context.sourceSha,'source');requireSha(priorSha,'previous source');
+ if(priorSha===context.sourceSha)throw Error('previous source must precede approved source');
+ if(!SAFE_REPO.test(repository??''))throw Error('GitHub repository identity is missing');
+ if(git(repoRoot,['rev-parse','HEAD'],'utf8').trim()!==context.sourceSha)throw Error('publication source is not checked out');
+ assertAncestor(repoRoot,priorSha,context.sourceSha);
+ assertExactInputs(repoRoot,context.sourceSha);
+ await assertFreshAuthority();
+ const fresh=await prepareArticlePublicationSource({
+  repoRoot,manifestPath:path.join(repoRoot,context.manifestRef),action:'publish',...hostRuntime
+ });
+ const bindings=readBindings(repoRoot,context.sourceSha);
+ const articleId=fresh.context.loaded.bundle.article.articleId;
+ const prior=await preparePrior({repoRoot,priorSha,repository,articleId,variants:fresh.prepared,bindings});
+ const locales=fresh.prepared.map(v=>{
+  const {variantId,locale}=v.variant;
+  const bound=bindings.get(variantId)??null;
+  if(bound&&(bound.articleId!==articleId||bound.locale!==locale))throw Error('source identity differs from approved public binding');
+  const old=prior.byVariant.get(variantId)??null;
+  if(old&&old.variant.locale!==locale)throw Error('previous locale ownership differs');
+  return {locale, binding:bound, prior:old?desiredPublishedPayload(old):null, desired:desiredPublishedPayload(v),
+   authorizedFirst:authorizedFirst&&!prior.exists&&!bound};
+ });
+ return publishPreparedLocales({client,locales,planningOnly,assertFreshAuthority,
+  async prepareAssets(){
+   await publishPlannedMaterialAssets({plans:desiredAssets(fresh.prepared),repoRoot,assetPublisher:hostRuntime.assetPublisher});
+   await assertFreshAuthority();
+   assertExactInputs(repoRoot,context.sourceSha);
+   const again=await prepareArticlePublicationSource({repoRoot,manifestPath:path.join(repoRoot,context.manifestRef),action:'publish',...hostRuntime});
+   const snapshot=prepared=>JSON.stringify(prepared.map(x=>({source:x.sourceFingerprint,payload:desiredPublishedPayload(x),remote:x.remoteResourceApprovals,
+    assets:(x.assetPlans??[]).map(({action,...asset})=>asset)})));
+   if(snapshot(again.prepared)!==snapshot(fresh.prepared))throw Error('authorized source/output or asset target changed after preflight');
+  }
+ });
+}
+export function freshMainAuthority({repository,sourceSha,token,fetchImpl=globalThis.fetch}){
+ if(!SAFE_REPO.test(repository??'')||!token)throw Error('trusted GitHub main read is unavailable');
+ return async ()=>{
+   const response=await fetchImpl('https://api.github.com/repos/'+repository+'/git/ref/heads/main',{
+    headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},
+    redirect:'error',signal:AbortSignal.timeout(15000)
+   });
+   if(!response.ok||(await response.json()).object?.sha!==sourceSha)throw Error('protected main advanced or could not be verified');
+ };
+}

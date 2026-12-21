@@ -1,0 +1,134 @@
+import { createHtmlCardLexical } from './lexical.mjs';
+import { assertDesiredSlugAvailable, assertMutationApplied } from './publish-guards.mjs';
+
+const LANGUAGE_TAGS = new Map([['ko-KR', '#blog-list-ko'], ['en', '#blog-list-en']]);
+const HEX_ID = /^[a-f0-9]{24}$/;
+const STATUS = new Set(['draft','published']);
+class ProjectionStop extends Error {
+  constructor(reason){ super(reason); this.reason = reason; }
+}
+const refuse = (reason) => { throw new ProjectionStop(reason); };
+function tagNames(tags) { return (tags ?? []).map(t => typeof t === 'string' ? t : t?.name); }
+
+export function desiredPublishedPayload(prepared) {
+  const p = prepared.projection;
+  const language = LANGUAGE_TAGS.get(prepared.variant.locale);
+  if (!language || p.visibility !== 'public') refuse('PUBLIC_LOCALE_REQUIRED');
+  // Local Ghost feature-image uploads must bind the old public URL to exact
+  // source bytes in a future approved binding; do not accept arbitrary live data.
+  if (p.featureImage && !/^https:\/\//.test(p.featureImage)) refuse('LOCAL_FEATURE_IMAGE_REQUIRES_PROVENANCE');
+  if (p.tags.some(t => typeof t !== 'string' || t.startsWith('#'))) refuse('SUBJECT_TAGS_MUST_BE_PUBLIC');
+  return {
+    title: p.title, slug: p.slug, lexical: createHtmlCardLexical(prepared.compiledDocument.htmlFragment),
+    custom_excerpt: p.excerpt ?? null, tags: [...p.tags, language], feature_image: p.featureImage ?? null,
+    feature_image_alt: p.featureImageAlt ?? null, featured: p.featured, visibility: 'public',
+    canonical_url: p.canonicalUrl ?? null, status: 'published'
+  };
+}
+
+function exact(post, payload) {
+  try { assertMutationApplied(post, payload); return true; } catch { return false; }
+}
+function requirePost(post, id, status) {
+  if (!STATUS.has(status) || !HEX_ID.test(post?.id ?? '') || (id && post.id !== id) ||
+      post.status !== status || post.visibility !== 'public' || !post.updated_at) refuse('GHOST_ID_OR_VERSION_INVALID');
+  if (status === 'published' && (!post.url || !post.published_at)) refuse('PUBLISHED_URL_OR_DATE_INVALID');
+}
+function samePublication(a, b) {
+  return a.id === b.id && a.url === b.url && a.published_at === b.published_at;
+}
+async function requireSlug(client, desired, owner) {
+  try { await assertDesiredSlugAvailable(client, desired, owner); }
+  catch { refuse('SLUG_OWNERSHIP_OR_COLLISION'); }
+}
+
+export async function inspectPublishedLocale({ client, desired, prior, binding, authorizedFirst }) {
+  if (!binding) {
+    if (!authorizedFirst || prior != null) refuse('KNOWN_PUBLIC_BINDING_REQUIRED');
+    await requireSlug(client, desired.slug, null);
+    return { operation:'first', desired, prior:null, observed:null };
+  }
+  if (!HEX_ID.test(binding.ghostPostId) || !prior) refuse('KNOWN_PUBLIC_BASELINE_REQUIRED');
+  if (prior.slug !== desired.slug) refuse('PUBLIC_URL_CHANGE_REQUIRES_SEPARATE_REVIEW');
+  const observed = await client.getPostById(binding.ghostPostId);
+  requirePost(observed, binding.ghostPostId, 'published');
+  await requireSlug(client, desired.slug, observed);
+  if (exact(observed, desired)) return { operation:'noop', desired, prior, observed };
+  if (!exact(observed, prior)) refuse('MANUAL_DRIFT_OR_BASELINE_MISMATCH');
+  return { operation:'revision', desired, prior, observed };
+}
+
+async function verifyPublished(client, changed, desired, priorIdentity) {
+  requirePost(changed, priorIdentity?.id, 'published');
+  if (priorIdentity && !samePublication(priorIdentity, changed)) refuse('PUBLIC_ID_URL_DATE_CHANGED');
+  if (!exact(changed, desired)) refuse('POST_WRITE_ACK_PAYLOAD_MISMATCH');
+  const result = await client.getPostById(changed.id);
+  requirePost(result, changed.id, 'published');
+  if (!samePublication(changed, result) || result.updated_at !== changed.updated_at
+     || !exact(result, desired)) refuse('POST_WRITE_READBACK_MISMATCH');
+  await requireSlug(client, desired.slug, result);
+}
+async function publishFirst(client, plan, assertFreshAuthority) {
+  await assertFreshAuthority();
+  await requireSlug(client, plan.desired.slug, null);
+  let acknowledged;
+  try { acknowledged = await client.createPost({ ...plan.desired, status:'draft' }); }
+  catch { refuse('FIRST_CREATE_OUTCOME_UNKNOWN'); }
+  requirePost(acknowledged, null, 'draft');
+  if (!exact(acknowledged, { ...plan.desired, status:'draft' })) refuse('DRAFT_CREATE_ACK_MISMATCH_NO_PROMOTION');
+  const staged = await client.getPostById(acknowledged.id);
+  requirePost(staged, acknowledged.id, 'draft');
+  if (staged.updated_at !== acknowledged.updated_at || !exact(staged, { ...plan.desired, status:'draft' })) {
+    refuse('STAGED_DRAFT_CHANGED_NO_PROMOTION');
+  }
+  await assertFreshAuthority();
+  await requireSlug(client, plan.desired.slug, staged);
+  let promoted;
+  try { promoted = await client.updatePost(staged.id, { status:'published', updated_at:staged.updated_at }); }
+  catch { refuse('FIRST_PROMOTION_OUTCOME_OR_CONFLICT'); }
+  requirePost(promoted, staged.id, 'published');
+  await verifyPublished(client, promoted, plan.desired, null);
+  return 'PUBLISHED_FIRST';
+}
+async function publishKnown(client, plan, assertFreshAuthority) {
+  await assertFreshAuthority();
+  await requireSlug(client, plan.desired.slug, plan.observed);
+  const fresh = await client.getPostById(plan.observed.id);
+  requirePost(fresh, plan.observed.id, 'published');
+  if (!samePublication(plan.observed,fresh) || plan.observed.updated_at !== fresh.updated_at) refuse('PRE_WRITE_VERSION_CHANGED');
+  if (plan.operation === 'noop' && exact(fresh,plan.desired)) return 'ALREADY_MATCHING';
+  if (!exact(fresh,plan.prior)) refuse('MANUAL_DRIFT_OR_BASELINE_MISMATCH');
+  let changed;
+  try { changed = await client.updatePost(fresh.id, { ...plan.desired, updated_at:fresh.updated_at }); }
+  catch { refuse('REVISION_OUTCOME_OR_CONFLICT'); }
+  await verifyPublished(client, changed, plan.desired, plan.observed);
+  return 'PUBLISHED_REVISION';
+}
+
+export async function publishPreparedLocales({
+ client, locales, planningOnly, assertFreshAuthority, prepareAssets = async () => {}
+}) {
+  if (!Array.isArray(locales)||locales.length===0||new Set(locales.map(v=>v.locale)).size!==locales.length) refuse('LOCALE_SET_INVALID');
+  if (new Set(locales.map(v=>v.desired.slug)).size!==locales.length) refuse('DUPLICATE_SLUG');
+  const plans=[];
+  // Guard every locale before even the first asset-side effect.
+  for (const v of locales) plans.push(await inspectPublishedLocale({ client, ...v }));
+  if (planningOnly) return {status:'PLANNED',variants:plans.map((p,i)=>({locale:locales[i].locale,operation:p.operation}))};
+  await assertFreshAuthority();
+  await prepareAssets();
+  const variants=[];
+  let held=false;
+  for (const [i,p] of plans.entries()) {
+    const locale=locales[i].locale;
+    if (held) { variants.push({ locale,state:'NOT_ATTEMPTED' }); continue; }
+    try {
+      const state=p.operation==='first' ? await publishFirst(client,p,assertFreshAuthority) : await publishKnown(client,p,assertFreshAuthority);
+      variants.push({locale,state});
+    } catch(error) {
+      // Unknown structural/transport errors are treated as pending, not retried.
+      variants.push({locale,state:'RECONCILIATION_REQUIRED',reason:error instanceof ProjectionStop ? error.reason : 'AUTHORITY_OR_RESPONSE_NOT_VERIFIED'});
+      held=true;
+    }
+  }
+  return {status:held?'RECONCILIATION_REQUIRED':'VERIFIED',variants};
+}

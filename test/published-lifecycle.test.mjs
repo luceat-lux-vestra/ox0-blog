@@ -1,0 +1,106 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {desiredPublishedPayload,publishPreparedLocales} from '../src/published-lifecycle.mjs';
+import {validatePublicBindings,freshMainAuthority} from '../src/published-workflow.mjs';
+
+const c=(locale,html,slug='sample-'+locale)=>desiredPublishedPayload({
+ variant:{locale},projection:{title:slug,slug,excerpt:null,tags:['Subject'],featured:false,visibility:'public'},compiledDocument:{htmlFragment:html}
+});
+const K=c('ko-KR','<p>한국어</p>'),E=c('en','<p>English</p>');
+const ID='a'.repeat(24);
+class Ghost {
+  constructor(){this.posts=new Map();this.events=[];this.t=0;this.seq=0;}
+  read(id){const p=this.posts.get(id);return p?structuredClone(p):null}
+  addPost(post){this.posts.set(post.id,structuredClone(post))}
+  getPostBySlug(slug){return [...this.posts.values()].find(x=>x.slug===slug)??null}
+  async getPageBySlug(){return null}
+  async getPostById(id){return this.read(id)}
+  async createPost(payload){
+    this.events.push(['post',payload.slug,payload.status]); const id=(++this.seq).toString(16).padStart(24,'0');
+    this.addPost({...payload,id,updated_at:'v'+(++this.t)});
+    return this.read(id);
+  }
+  async updatePost(id,payload) {
+    this.events.push(['put',id,payload.updated_at,payload.status]);
+    const old=this.read(id);if(old.updated_at!==payload.updated_at)throw Object.assign(new Error('stale'),{status:409});
+    this.addPost({...old,...payload,updated_at:'v'+(++this.t),published_at:old.published_at??'at-publish',url:old.url??'https://example.invalid/'+old.slug+'/'});
+    return this.read(id);
+  }
+}
+const first=(locale,desired)=>({locale,desired,prior:null,binding:null,authorizedFirst:true});
+const run=(client,locales,options={})=>publishPreparedLocales({client,locales,planningOnly:false,assertFreshAuthority:async()=>{},...options});
+const prior={...E,lexical:c('en','<p>Previous</p>').lexical};
+const known={locale:'en',desired:E,prior,binding:{ghostPostId:ID},authorizedFirst:false};
+const publicPost={...prior,id:ID,updated_at:'v0',published_at:'date',url:'https://example.invalid/'+prior.slug+'/'};
+test('both-locale first publish uses post-merge temporary drafts, exact CAS, tags no internal state',async()=>{
+ const g=new Ghost(),assets=[];
+ const a=await run(g,[first('ko-KR',K),first('en',E)],{prepareAssets:async()=>assets.push(g.events.length)});
+ assert.equal(a.status,'VERIFIED');assert.deepEqual(assets,[0]);
+ assert.deepEqual(g.events.map(x=>[x[0],x.at(-1)]),[['post','draft'],['put','published'],['post','draft'],['put','published']]);
+ assert.deepEqual([...g.posts.values()].map(x=>x.tags),[['Subject','#blog-list-ko'],['Subject','#blog-list-en']]);
+});
+test('read-only plan and existing unowned slug are distinct',async()=>{
+ const g=new Ghost(), v=first('en',E);
+ assert.deepEqual(await run(g,[v],{planningOnly:true}),{status:'PLANNED',variants:[{locale:'en',operation:'first'}]});
+ assert.deepEqual(g.events,[]);
+ g.addPost(publicPost);await assert.rejects(()=>run(g,[v]),/COLLISION/);assert.deepEqual(g.events,[]);
+});
+test('asserts all locales before asset upload or the first create',async()=>{
+ const g=new Ghost();let assets=false;
+ g.addPost(publicPost);
+ await assert.rejects(()=>run(g,[first('ko-KR',K),first('en',E)],{prepareAssets:async()=>{assets=true}}),/COLLISION/);
+ assert.equal(assets,false);assert.deepEqual(g.events,[]);
+});
+test('unknown first-create result stops later locales with no retry or automatic adoption',async()=>{
+ const g=new Ghost(),post=g.createPost.bind(g);
+ g.createPost=async(p)=>{await post(p);throw Error('lost response')};
+ assert.deepEqual(await run(g,[first('en',E),first('ko-KR',K)]),
+  {status:'RECONCILIATION_REQUIRED',variants:[{locale:'en',state:'RECONCILIATION_REQUIRED',reason:'FIRST_CREATE_OUTCOME_UNKNOWN'},{locale:'ko-KR',state:'NOT_ATTEMPTED'}]});
+ assert.equal(g.events.length,1); assert.equal([...g.posts.values()][0].status,'draft');
+});
+test('Ghost-assigned suffix holds unpublished record and does not promote',async()=>{
+ const g=new Ghost(),post=g.createPost.bind(g);
+ g.createPost=async(p)=>post({...p,slug:p.slug+'-2'});
+ const r=await run(g,[first('en',E)]);assert.equal(r.variants[0].reason,'DRAFT_CREATE_ACK_MISMATCH_NO_PROMOTION');assert.equal(g.events.length,1);assert.equal([...g.posts.values()][0].status,'draft');
+});
+test('partial locale success reports both outcomes without automatic repeat',async()=>{
+ const g=new Ghost(),post=g.createPost.bind(g);
+ g.createPost=async(p)=>p.slug===E.slug?Promise.reject(Error('outcome unknown')):post(p);
+ const r=await run(g,[first('ko-KR',K),first('en',E)]);
+ assert.equal(r.status,'RECONCILIATION_REQUIRED');assert.deepEqual(r.variants.map(v=>v.state),['PUBLISHED_FIRST','RECONCILIATION_REQUIRED']);
+ assert.equal(g.posts.size,1);
+});
+test('known revision changes exact prior body in place and becomes no-op',async()=>{
+ const g=new Ghost();g.addPost(publicPost);
+ assert.equal((await run(g,[known])).variants[0].state,'PUBLISHED_REVISION');
+ assert.equal((await run(g,[known])).variants[0].state,'ALREADY_MATCHING');
+ assert.equal(g.events.length,1);assert.equal(g.read(ID).published_at,'date');assert.equal(g.read(ID).url,publicPost.url);
+});
+test('manual drift, stale frozen pre-read or prior identity mismatch never overwrite',async()=>{
+ const g=new Ghost();g.addPost({...publicPost,tags:['manual','#blog-list-en']});
+ await assert.rejects(()=>run(g,[known]),/DRIFT/);assert.deepEqual(g.events,[]);
+ g.addPost(publicPost);
+ const r=await run(g,[known],{prepareAssets:async()=>{g.addPost({...publicPost,updated_at:'later'})}});
+ assert.equal(r.variants[0].reason,'PRE_WRITE_VERSION_CHANGED');assert.deepEqual(g.events,[]);
+});
+test('CAS conflict on promotion is not retried',async()=>{
+ const g=new Ghost();g.updatePost=async()=>{g.events.push(['put']);throw Object.assign(Error('conflict'),{status:409});};
+ const r=await run(g,[first('en',E)]);assert.equal(r.variants[0].reason,'FIRST_PROMOTION_OUTCOME_OR_CONFLICT');
+ assert.equal(g.events.length,2);assert.equal([...g.posts.values()][0].status,'draft');
+});
+test('manual dispatch and reruns cannot first-create',async()=>{
+ const g=new Ghost();await assert.rejects(()=>run(g,[{...first('en',E),authorizedFirst:false}]),/KNOWN_PUBLIC_BINDING/);
+ assert.deepEqual(g.events,[]);
+});
+test('public registry rejects duplicate ownership, draft uuid and unknown fields',()=>{
+ const e={articleId:'a',variantId:'v',locale:'en',ghostPostId:ID};
+ assert.equal(validatePublicBindings({version:1,entries:[e]}).get('v').ghostPostId,ID);
+ assert.throws(()=>validatePublicBindings({version:1,entries:[e,{...e,variantId:'v2'}]}),/duplicate/);
+ assert.throws(()=>validatePublicBindings({version:1,entries:[{...e,ghostPostId:'draft-uuid'}]}),/invalid/);
+ assert.throws(()=>validatePublicBindings({version:1,entries:[{...e,note:'do not leak'}]}),/invalid/);
+});
+test('authority read is pinned to exact main and will not redirect or accept stale source',async()=>{
+ const sha='a'.repeat(40),make=x=>freshMainAuthority({repository:'test/example',sourceSha:sha,token:'fixture',fetchImpl:async(url,opts)=>{
+   assert.equal(url,'https://api.github.com/repos/test/example/git/ref/heads/main');assert.equal(opts.redirect,'error');return new Response(JSON.stringify({object:{sha:x}}))}});
+ await make(sha)();await assert.rejects(make('b'.repeat(40)),/advanced/);
+});
