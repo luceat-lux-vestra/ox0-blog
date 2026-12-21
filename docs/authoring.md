@@ -107,7 +107,7 @@ External HTTPS images remain authored URLs. Production use requires current expl
 
 ## Feature images
 
-Feature image metadata is stored per LocaleVariant publication metadata. A local feature image must resolve inside repository `assets/` and is fingerprinted by exact bytes. Publication uses Ghost's Image API and treats upload as a non-transactional side effect; a later post mutation failure may leave orphan media, which is reported as bounded evidence rather than silently rolled back.
+Feature image metadata is stored per locale. A local feature image must resolve inside repository `assets/` and is fingerprinted by exact bytes. The active publication path stops if a local feature image has no verified public delivery provenance. An external HTTPS feature image still requires current host approval.
 
 ## Authoring flow
 
@@ -119,9 +119,9 @@ create Article manifest + locale Markdown
 → translation review/checkpoint
 → semantic readiness review
 → same-repository PR
-→ trusted workflow stages managed draft
+→ credential-free PR HTML preview
 → explicit merge judgment + PASS + squash merge
-→ automatic exact-merge production publish
+→ first protected-main attempt stages an unpublished post, verifies exact Ghost readback, then publishes
 ```
 
 An already-published Article revision remains public:

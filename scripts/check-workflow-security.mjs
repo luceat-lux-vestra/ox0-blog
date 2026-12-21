@@ -149,11 +149,10 @@ function armRunnerOwnershipSelfTest() {
   console.log('ARM64 runner ownership controls: PASS');
 }
 
-// The hosted Ubuntu runner includes Ruby/Psych. Parse actual job/step mappings,
-// including YAML aliases; do not count shell text or comments as action uses.
-// Syntax-node traversal preserves literal scalar keys without object conversion.
-// Resolve anchors at the inspected paths; parse errors fail closed.
-function codeqlBoundaryViolations(sources) {
+// The hosted Ubuntu runner includes Ruby/Psych. Parse the actual event, job,
+// and step mappings without YAML 1.1 coercion of literal keys such as `on`.
+// Resolve aliases at inspected paths; malformed structures fail closed.
+function structuredWorkflowViolations(sources) {
   const parser = String.raw`
     sources = JSON.parse(STDIN.read)
     violations = []
@@ -191,7 +190,76 @@ function codeqlBoundaryViolations(sources) {
         end
         result
       end
-      jobs = mapping.call(mapping.call(root).fetch("jobs"))
+      workflow = mapping.call(root)
+      jobs = mapping.call(workflow.fetch("jobs"))
+      if ["article-publication-lifecycle.yml", "article-ghost.yml"].include?(name)
+        sequence = lambda do |node|
+          node = resolve.call(node)
+          raise "#{name}: expected sequence" unless node.is_a?(Psych::Nodes::Sequence)
+          node.children
+        end
+        scalar_list = ->(node) { sequence.call(node).map { |child| scalar.call(child) } }
+        auto = name == "article-publication-lifecycle.yml"
+        event, job_id = auto ? ["push", "main-publish"] : ["workflow_dispatch", "article"]
+        events = mapping.call(workflow.fetch("on"))
+        if events.keys != [event]
+          violations << "#{name} must declare exactly the #{event} event"
+        end
+        if jobs.keys != [job_id]
+          violations << "#{name} must declare only its #{job_id} publication job"
+        end
+        job = mapping.call(jobs.fetch(job_id))
+        actual_guard = scalar.call(job.fetch("if")).split.join(" ")
+        expected_guard = if auto
+          "github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.forced == false && github.event.deleted == false && github.event.before != '0000000000000000000000000000000000000000'"
+        else
+          "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.operation == 'plan-publish' || inputs.operation == 'publish')"
+        end
+        unless actual_guard == expected_guard
+          violations << "#{name}: #{job_id} must retain its exact protected-main job guard"
+        end
+
+        if auto
+          push = mapping.call(events.fetch("push"))
+          unless push.keys.sort == %w[branches paths] &&
+                 scalar_list.call(push.fetch("branches")) == ["main"] &&
+                 scalar_list.call(push.fetch("paths")).sort == ["host/**", "posts/**"]
+            violations << "#{name}: push must be restricted to main and the exact publication paths"
+          end
+
+          steps = sequence.call(job.fetch("steps")).map { |step| mapping.call(step) }
+          proof_indexes = steps.each_index.select do |i|
+            steps[i].key?("name") && scalar.call(steps[i]["name"]) == "Prove source is a reviewed PR merge to main"
+          end
+          proof_index = proof_indexes.first
+          has_ghost_authority = lambda do |step|
+            step.key?("env") && mapping.call(step["env"]).key?("GHOST_ADMIN_API_KEY")
+          end
+          first_ghost_index = steps.index { |step| has_ghost_authority.call(step) }
+          proof = proof_index && steps[proof_index]
+          if has_ghost_authority.call(workflow) || has_ghost_authority.call(job) ||
+             proof_indexes.length != 1 || first_ghost_index.nil? || proof_index >= first_ghost_index ||
+             !proof.key?("run") || proof.key?("if") || proof.key?("continue-on-error")
+            violations << "#{name}: exact reviewed-merge proof must run unconditionally before any Ghost authority"
+          else
+            # Inspect executable lines in the actual proof step, not its label,
+            # comments or a similarly named step in another job.
+            body = scalar.call(proof["run"]).lines.map(&:strip).reject { |line| line.start_with?("#") }
+            endpoint = '"https://api.github.com/repos/$GITHUB_REPOSITORY/commits/$SOURCE_SHA/pulls"'
+            refusal = 'test "$merged_match" -ge 1 || {'
+            predicates = ['pr.get("merged_at")', 'pr.get("base", {}).get("ref") == "main"', 'pr.get("merge_commit_sha") == sha']
+            json_check = body.find { |line| line.start_with?("| python3 -c ") }
+            reaches_endpoint = body.any? { |line| line.start_with?(endpoint) }
+            check_refusal = body.index(refusal)
+            exits_on_refusal = check_refusal && body.drop(check_refusal + 1).take_while { |line| line != "}" }.include?("exit 1")
+            unless body.include?("set -eu") && reaches_endpoint &&
+                   json_check && predicates.all? { |predicate| json_check.include?(predicate) } && exits_on_refusal
+              violations << "#{name}: reviewed-merge proof must check the exact API merge metadata and refuse no-match results"
+            end
+          end
+        end
+      end
+
       allowed_job = {"codeql.yml" => "analyze", "validate.yml" => "codeql-runtime"}[name]
       jobs.each do |job_id, job_node|
         job = mapping.call(job_node)
@@ -259,17 +327,41 @@ function codeqlBoundarySelfTest() {
     ['validate.yml', 'jobs: [', false],
   ];
   for (const [name, source, pass] of cases) {
-    const violations = codeqlBoundaryViolations({[name]: source});
+    const violations = structuredWorkflowViolations({[name]: source});
     if ((violations.length === 0) !== pass) {
       throw new Error('CodeQL execution boundary self-test failed: ' + name + ': ' + violations.join('; '));
     }
   }
 }
 
+async function publicationBoundarySelfTest() {
+  const autoName = 'article-publication-lifecycle.yml';
+  const manualName = 'article-ghost.yml';
+  const [auto, manual] = await Promise.all([autoName, manualName].map((name) =>
+    readFile(path.join(root, '.github/workflows', name), 'utf8')));
+  const cases = [
+    [autoName, auto, true, 'automatic workflow'],
+    [manualName, manual, true, 'manual workflow'],
+    [autoName, auto.replace('on:\n', 'on:\n  schedule: []\n'), false, 'unapproved event'],
+    [autoName, auto.replace("      - 'host/**'\n", ''), false, 'missing publication path'],
+    [autoName, auto.replace('pr.get("merge_commit_sha") == sha', 'pr.get("merged_at")'), false, 'proof omits exact merge identity'],
+    [autoName, auto.replace('name: Prove source is a reviewed PR merge to main\n', 'name: Prove source is a reviewed PR merge to main\n        continue-on-error: true\n'), false, 'proof must fail closed'],
+    [manualName, manual.replace("github.ref == 'refs/heads/main'", "github.ref == 'refs/heads/other'"), false, 'wrong manual job branch'],
+  ];
+  for (const [file, source, pass, label] of cases) {
+    const violations = structuredWorkflowViolations({[file]: source});
+    if ((violations.length === 0) !== pass) {
+      throw new Error('Publication boundary self-test failed: ' + label + ': ' + violations.join('; '));
+    }
+  }
+  console.log('Publication boundary controls: PASS');
+}
+
 if (process.argv.includes('--self-test')) {
   permissionSelfTest();
   armRunnerOwnershipSelfTest();
   codeqlBoundarySelfTest();
+  await publicationBoundarySelfTest();
   process.exit(0);
 }
 
@@ -321,7 +413,7 @@ for (const violation of armRunnerOwnershipViolations(dependencyRegistry, runnerS
 
 // New CodeQL execution authority must be designed explicitly rather than
 // silently appearing in an unrelated workflow outside the reviewed contract.
-for (const violation of codeqlBoundaryViolations(Object.fromEntries(workflowSources))) fail(violation);
+for (const violation of structuredWorkflowViolations(Object.fromEntries(workflowSources))) fail(violation);
 
 for (const publicationWorkflow of ['article-publication-lifecycle.yml', 'article-ghost.yml']) {
   const source = workflowSources.get(publicationWorkflow) || '';
@@ -352,6 +444,10 @@ if (!Array.isArray(eventPolicyExpectations)) {
     if (!['active', 'absent'].includes(expectation.state)) {
       fail(`Actions event policy ${expectation.id} has unsupported state ${JSON.stringify(expectation.state)}`);
     }
+    if (expectation.state === 'active' && (typeof expectation.workflow !== 'string' || !expectation.workflow.trim())) {
+      fail(`Active Actions event policy ${expectation.id} must name its workflow`);
+      continue;
+    }
     byId.set(expectation.id, expectation);
   }
 
@@ -366,7 +462,6 @@ if (!Array.isArray(eventPolicyExpectations)) {
   const activePolicyWorkflows = eventPolicyExpectations
     .filter((entry) => entry.state === 'active')
     .map((entry) => entry.workflow)
-    .filter(Boolean)
     .sort();
   if (!sameSet(activePolicyWorkflows, ['.github/workflows/article-publication-lifecycle.yml'])) {
     fail(`unexpected active Actions event-policy workflow ownership: ${JSON.stringify(activePolicyWorkflows)}`);
@@ -375,19 +470,13 @@ if (!Array.isArray(eventPolicyExpectations)) {
 
 const lifecycle = await readFile(path.join(root, '.github/workflows/article-publication-lifecycle.yml'), 'utf8');
 for (const invariant of [
-  "branches: [main]",
   'ref: ${{ env.SOURCE_SHA }}',
   'OX0_ARTICLE_PREVIOUS_SHA: ${{ github.event.before }}',
-  'Prove source is a reviewed PR merge to main',
   'npm ci --ignore-scripts',
   'environment: ox0-blog',
   'node scripts/main-push-article.mjs "$manifest" publish'
 ]) {
   if (!lifecycle.includes(invariant)) fail(`publication trust-boundary invariant missing: ${invariant}`);
-}
-if (/^  (?:pull_request|pull_request_target|workflow_dispatch|schedule):/m.test(lifecycle) ||
-    !/^  push:\r?\n    branches: \[main\]/m.test(lifecycle)) {
-  fail('article publication lifecycle must retain only protected-main push authority');
 }
 const validation = workflowSources.get('validate.yml') || '';
 if (!validation.includes('npm run preview:articles') || /GHOST_ADMIN_API_KEY|environment: ox0-blog/.test(validation)) {
