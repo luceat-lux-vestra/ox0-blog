@@ -13,7 +13,7 @@ concurrency:
 jobs:
   preflight:
     if: github.ref == 'refs/heads/main' && github.repository == 'luceat-lux-vestra/ox0-blog'
-    runs-on: ubuntu-26.04-arm
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: ox0-blog
     env:
