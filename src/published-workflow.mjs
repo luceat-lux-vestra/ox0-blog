@@ -123,7 +123,10 @@ function desiredAssets(prepared){
 
 export function verifiedAssetDelivery({priorPlans,hostPublisher,known,carrierContext}) {
  const existing=new Map(priorPlans.map(p=>[p.ref,p]));
- return {async planAsset(asset){
+ // Only the generic first-publication route may use the host's upload operation.
+ const publishFirstAsset=!known&&typeof hostPublisher?.planAssetAtSource!=='function'
+  &&typeof hostPublisher?.publishAsset==='function' ? hostPublisher.publishAsset.bind(hostPublisher) : null;
+ return {...(publishFirstAsset ? {publishAsset:publishFirstAsset} : {}),async planAsset(asset){
   const prior=existing.get(asset.ref);
   if(prior?.action==='reuse'&&prior.fingerprint===asset.fingerprint&&prior.size===asset.size)return prior;
   if(typeof hostPublisher?.planAssetAtSource!=='function'){

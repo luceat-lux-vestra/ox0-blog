@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {planAssetDelivery} from '../src/asset-publisher.mjs';
+import {publishPlannedMaterialAssets} from '../src/material-resource-delivery.mjs';
 import {cp,mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
@@ -193,4 +196,46 @@ test('known post with no source-aware host cannot switch to unverified image byt
  assert.deepEqual(await fromPrior.planAsset(prior),prior);
  await assert.rejects(()=>fromPrior.planAsset({...prior,fingerprint:'sha256:'+'2'.repeat(64)}),{reason:'LOCAL_BODY_ASSET_CHANGE_REQUIRES_PROVENANCE'});
  await assert.rejects(()=>fromPrior.planAsset({...prior,ref:'assets/new.svg'}),{reason:'LOCAL_BODY_ASSET_CHANGE_REQUIRES_PROVENANCE'});
+});
+
+test('first publication dispatches the approved new asset to the original generic host receiver',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'ox0-first-asset-proof-'));
+ try {
+  const bytes=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>');
+  const asset={ref:'assets/fixture.svg',filename:'fixture.svg',size:bytes.length,
+    fingerprint:'sha256:'+createHash('sha256').update(bytes).digest('hex')};
+  await mkdir(path.join(root,'assets'));
+  await writeFile(path.join(root,asset.ref),bytes);
+  const url='https://assets.example.invalid/fixture.svg';
+  const host={
+   writes:0,
+   async planAsset(a) {
+    assert.equal(this,host);
+    return {action:'publish',url,ref:a.ref,fingerprint:a.fingerprint};
+   },
+   async publishAsset(a,data,p) {
+    assert.equal(this,host);
+    assert.deepEqual(a,asset);
+    assert.deepEqual(data,bytes);
+    assert.equal(p.url,url);
+    this.writes++;
+    return {url};
+   }
+  };
+  const delivery=verifiedAssetDelivery({priorPlans:[],hostPublisher:host,known:false});
+  const {plan}=await planAssetDelivery(delivery,asset);
+  assert.equal(host.writes,0);
+  assert.deepEqual(await publishPlannedMaterialAssets({
+   plans:[{...asset,...plan}],repoRoot:root,assetPublisher:delivery
+  }),[{ref:asset.ref,url,fingerprint:asset.fingerprint,action:'publish'}]);
+  assert.equal(host.writes,1);
+  const known=verifiedAssetDelivery({priorPlans:[],hostPublisher:host,known:true});
+  assert.equal(known.publishAsset,undefined);
+  await assert.rejects(()=>known.planAsset(asset),{reason:'LOCAL_BODY_ASSET_CHANGE_REQUIRES_PROVENANCE'});
+  const sourceAware=verifiedAssetDelivery({priorPlans:[],hostPublisher:{
+   ...host,async planAssetAtSource(){throw Error('unexpected source lookup')}
+  },known:false});
+  assert.equal(sourceAware.publishAsset,undefined);
+  assert.equal(host.writes,1);
+ }finally{await rm(root,{recursive:true,force:true});}
 });
