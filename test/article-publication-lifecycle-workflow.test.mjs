@@ -10,7 +10,8 @@ test('publication lifecycle is protected-main push only and never uses PR Ghost 
   const preview = await readFile(new URL('../.github/workflows/validate.yml', import.meta.url), 'utf8');
   assert.match(source, /^name: Article Publication Lifecycle$/m);
   assert.match(source, /^  push:\n    branches: \[main\]/m);
-  assert.doesNotMatch(source, /^  pull_request(?:_target)?:|pr-drafts|head.repo.full_name/m);
+  assert.doesNotMatch(source, /^  pull_request(?:_target)?:|^  schedule:|pr-drafts|head.repo.full_name/m);
+  assert.match(source, /github\.event_name == 'push' &&\n      github\.ref == 'refs\/heads\/main' &&\n      github\.event\.forced == false &&\n      github\.event\.deleted == false/);
   assert.match(source, /OX0_ARTICLE_PREVIOUS_SHA: \$\{\{ github.event.before \}\}/);
   assert.match(source, /group: ox0-blog-ghost-control/);
   assert.match(source, /cancel-in-progress: false/);

@@ -203,7 +203,8 @@ export function requireArticleWorkflowDispatchContext({
   expectedSha,
   manifestRef,
   operation,
-  publishConfirmation = ''
+  publishConfirmation = '',
+  previousSourceSha
 }) {
   if (actions !== 'true') throw new Error('Article Ghost control surface requires GitHub Actions');
   if (eventName !== 'workflow_dispatch') {
@@ -224,9 +225,14 @@ export function requireArticleWorkflowDispatchContext({
 
   const normalizedManifestRef = normalizeManifestRef(manifestRef);
   const normalizedOperation = normalizeOperation(operation);
+  if (previousSourceSha !== undefined &&
+      (!SHA_RE.test(previousSourceSha ?? '') || /^0+$/.test(previousSourceSha) || previousSourceSha === sourceSha)) {
+    throw new Error('previous_source_sha must be a different nonzero lowercase 40-hex SHA');
+  }
   const confirmation = typeof publishConfirmation === 'string' ? publishConfirmation : '';
   if (normalizedOperation === 'publish') {
-    const expected = `publish:${normalizedManifestRef}@${sourceSha}`;
+    const previous=previousSourceSha === undefined ? '' : `:before:${previousSourceSha}`;
+    const expected = `publish:${normalizedManifestRef}@${sourceSha}${previous}`;
     if (confirmation !== expected) {
       throw new Error(`production workflow confirmation must equal ${expected}`);
     }

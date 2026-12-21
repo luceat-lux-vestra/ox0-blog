@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {runPublishedWorkflow} from '../src/published-workflow.mjs';
+import {MarkedCompiler} from '../src/compiler/marked-compiler.mjs';
 
 const ref='posts/request-scope-bean-context-boundary/article.json';
 const source=path.join(path.dirname(fileURLToPath(import.meta.url)),'..',path.dirname(ref));
@@ -37,7 +38,13 @@ test('real prior Git tree and compiler feed one active first/public revision eng
   await cp(source,path.join(root,path.dirname(ref)),{recursive:true});
   git(root,'add','.');git(root,'commit','-qm','reviewed first Article');
   const first=git(root,'rev-parse','HEAD');
-  const ghost=fixtureGhost();const common={repoRoot:root,repository:'fixture/ox0',client:ghost.client,hostRuntime:{},
+  const compiler=new MarkedCompiler();
+ const hostRuntime={projectContext:v=>({marker:v.locale}),compiler:{async compile(v,p){
+   const document=await compiler.compile(v,p);
+   assert.equal(p.marker,v.locale);
+   return {...document,htmlFragment:document.htmlFragment+'<p>fixture-renderer-'+p.marker+'</p>'};
+ }}};
+ const ghost=fixtureGhost();const common={repoRoot:root,repository:'fixture/ox0',client:ghost.client,hostRuntime,
     planningOnly:false,assertFreshAuthority:async()=>{}};
   const r=await runPublishedWorkflow({...common,context:{sourceSha:first,manifestRef:ref},priorSha:genesis,authorizedFirst:true});
   assert.equal(r.status,'VERIFIED');assert.equal(r.variants.length,2);

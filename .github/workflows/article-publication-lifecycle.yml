@@ -19,7 +19,12 @@ jobs:
     name: Publish exact merged Articles
     permissions:
       contents: read
-    if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      github.event.forced == false &&
+      github.event.deleted == false &&
+      github.event.before != '0000000000000000000000000000000000000000'
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 20
     environment: ox0-blog

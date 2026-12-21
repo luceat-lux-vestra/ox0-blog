@@ -71,7 +71,7 @@ function readOnlyPriorAssets({repoRoot,repository,carrier}) {
   return {action:'reuse',url:'https://raw.githubusercontent.com/'+repository+'/'+carrier+'/'+encRef(asset.ref),ref:asset.ref,fingerprint:asset.fingerprint};
  }};
 }
-async function preparePrior({repoRoot,priorSha,repository,articleId,variants,bindings}) {
+async function preparePrior({repoRoot,priorSha,repository,articleId,variants,bindings,hostRuntime}) {
  const r=await mkdtemp(path.join(tmpdir(),'ox0-pub-base-'));
  try {
   // Only reviewed source and bytes; no prior executable code is checked out/run.
@@ -87,6 +87,9 @@ async function preparePrior({repoRoot,priorSha,repository,articleId,variants,bin
   if(carrier)assertAncestor(repoRoot,carrier,priorSha);
   const previous=await prepareArticlePublicationSource({
    manifestPath:path.join(r,ref),repoRoot:r,action:'draft',
+   // Recompile as historical data with the trusted renderer and project
+   // context; the production remote policy is applied to the desired output.
+   compiler:hostRuntime.compiler,projectContext:hostRuntime.projectContext,
    assetPublisher:readOnlyPriorAssets({repoRoot,repository,carrier})
   });
   return {exists:true,byVariant:new Map(previous.prepared.map(v=>[v.variant.variantId,v]))};
@@ -117,7 +120,7 @@ export async function runPublishedWorkflow({
  });
  const bindings=readBindings(repoRoot,context.sourceSha);
  const articleId=fresh.context.loaded.bundle.article.articleId;
- const prior=await preparePrior({repoRoot,priorSha,repository,articleId,variants:fresh.prepared,bindings});
+ const prior=await preparePrior({repoRoot,priorSha,repository,articleId,variants:fresh.prepared,bindings,hostRuntime});
  const locales=fresh.prepared.map(v=>{
   const {variantId,locale}=v.variant;
   const bound=bindings.get(variantId)??null;

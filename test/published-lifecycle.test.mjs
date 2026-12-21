@@ -81,6 +81,7 @@ test('manual drift, stale frozen pre-read or prior identity mismatch never overw
  await assert.rejects(()=>run(g,[known]),/DRIFT/);assert.deepEqual(g.events,[]);
  g.addPost(publicPost);
  const r=await run(g,[known],{prepareAssets:async()=>{g.addPost({...publicPost,updated_at:'later'})}});
+ assert.equal(r.status,'STOPPED');assert.equal(r.variants[0].state,'NOT_ATTEMPTED');
  assert.equal(r.variants[0].reason,'PRE_WRITE_VERSION_CHANGED');assert.deepEqual(g.events,[]);
 });
 test('CAS conflict on promotion is not retried',async()=>{
@@ -103,4 +104,40 @@ test('authority read is pinned to exact main and will not redirect or accept sta
  const sha='a'.repeat(40),make=x=>freshMainAuthority({repository:'test/example',sourceSha:sha,token:'fixture',fetchImpl:async(url,opts)=>{
    assert.equal(url,'https://api.github.com/repos/test/example/git/ref/heads/main');assert.equal(opts.redirect,'error');return new Response(JSON.stringify({object:{sha:x}}))}});
  await make(sha)();await assert.rejects(make('b'.repeat(40)),/advanced/);
+});
+
+test('authority failure before the first locale write is not a reconciliation event',async()=>{
+ const g=new Ghost();let reads=0;
+ const r=await run(g,[first('en',E),first('ko-KR',K)],{assertFreshAuthority:async()=>{
+   if(++reads===2)throw Error('protected main changed before create');
+ }});
+ assert.deepEqual(r,{status:'STOPPED',variants:[
+  {locale:'en',state:'NOT_ATTEMPTED',reason:'PROTECTED_MAIN_NOT_VERIFIED'},
+  {locale:'ko-KR',state:'NOT_ATTEMPTED'}
+ ]});
+ assert.deepEqual(g.events,[]);
+});
+test('authority failure after create leaves the first draft for reconciliation, never promotion',async()=>{
+ const g=new Ghost();let reads=0;
+ const r=await run(g,[first('en',E),first('ko-KR',K)],{assertFreshAuthority:async()=>{
+   if(++reads===3)throw Error('protected main changed after create');
+ }});
+ assert.deepEqual(r,{status:'RECONCILIATION_REQUIRED',variants:[
+  {locale:'en',state:'RECONCILIATION_REQUIRED',reason:'PROTECTED_MAIN_NOT_VERIFIED'},
+  {locale:'ko-KR',state:'NOT_ATTEMPTED'}
+ ]});
+ assert.deepEqual(g.events,[['post',E.slug,'draft']]);
+ assert.equal([...g.posts.values()][0].status,'draft');
+});
+test('a verified locale stays published if the next locale loses authority before writing',async()=>{
+ const g=new Ghost();let reads=0;
+ const r=await run(g,[first('en',E),first('ko-KR',K)],{assertFreshAuthority:async()=>{
+   if(++reads===4)throw Error('protected main changed before second locale');
+ }});
+ assert.deepEqual(r,{status:'STOPPED',variants:[
+  {locale:'en',state:'PUBLISHED_FIRST'},
+  {locale:'ko-KR',state:'NOT_ATTEMPTED',reason:'PROTECTED_MAIN_NOT_VERIFIED'}
+ ]});
+ assert.equal(g.events.length,2);
+ assert.equal([...g.posts.values()][0].status,'published');
 });

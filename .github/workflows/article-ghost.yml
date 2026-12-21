@@ -41,7 +41,10 @@ jobs:
     name: Guarded Article Ghost operation
     permissions:
       contents: read
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      (inputs.operation == 'plan-publish' || inputs.operation == 'publish')
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 20
     environment: ox0-blog

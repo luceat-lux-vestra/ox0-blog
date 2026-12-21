@@ -68,10 +68,15 @@ async function verifyPublished(client, changed, desired, priorIdentity) {
      || !exact(result, desired)) refuse('POST_WRITE_READBACK_MISMATCH');
   await requireSlug(client, desired.slug, result);
 }
-async function publishFirst(client, plan, assertFreshAuthority) {
-  await assertFreshAuthority();
+async function requireCurrentAuthority(assertFreshAuthority) {
+  try { await assertFreshAuthority(); }
+  catch { refuse('PROTECTED_MAIN_NOT_VERIFIED'); }
+}
+async function publishFirst(client, plan, assertFreshAuthority, markWriteAttempted) {
   await requireSlug(client, plan.desired.slug, null);
+  await requireCurrentAuthority(assertFreshAuthority);
   let acknowledged;
+  markWriteAttempted();
   try { acknowledged = await client.createPost({ ...plan.desired, status:'draft' }); }
   catch { refuse('FIRST_CREATE_OUTCOME_UNKNOWN'); }
   requirePost(acknowledged, null, 'draft');
@@ -81,8 +86,8 @@ async function publishFirst(client, plan, assertFreshAuthority) {
   if (staged.updated_at !== acknowledged.updated_at || !exact(staged, { ...plan.desired, status:'draft' })) {
     refuse('STAGED_DRAFT_CHANGED_NO_PROMOTION');
   }
-  await assertFreshAuthority();
   await requireSlug(client, plan.desired.slug, staged);
+  await requireCurrentAuthority(assertFreshAuthority);
   let promoted;
   try { promoted = await client.updatePost(staged.id, { status:'published', updated_at:staged.updated_at }); }
   catch { refuse('FIRST_PROMOTION_OUTCOME_OR_CONFLICT'); }
@@ -90,15 +95,16 @@ async function publishFirst(client, plan, assertFreshAuthority) {
   await verifyPublished(client, promoted, plan.desired, null);
   return 'PUBLISHED_FIRST';
 }
-async function publishKnown(client, plan, assertFreshAuthority) {
-  await assertFreshAuthority();
+async function publishKnown(client, plan, assertFreshAuthority, markWriteAttempted) {
   await requireSlug(client, plan.desired.slug, plan.observed);
   const fresh = await client.getPostById(plan.observed.id);
   requirePost(fresh, plan.observed.id, 'published');
   if (!samePublication(plan.observed,fresh) || plan.observed.updated_at !== fresh.updated_at) refuse('PRE_WRITE_VERSION_CHANGED');
+  await requireCurrentAuthority(assertFreshAuthority);
   if (plan.operation === 'noop' && exact(fresh,plan.desired)) return 'ALREADY_MATCHING';
   if (!exact(fresh,plan.prior)) refuse('MANUAL_DRIFT_OR_BASELINE_MISMATCH');
   let changed;
+  markWriteAttempted();
   try { changed = await client.updatePost(fresh.id, { ...plan.desired, updated_at:fresh.updated_at }); }
   catch { refuse('REVISION_OUTCOME_OR_CONFLICT'); }
   await verifyPublished(client, changed, plan.desired, plan.observed);
@@ -117,18 +123,26 @@ export async function publishPreparedLocales({
   await assertFreshAuthority();
   await prepareAssets();
   const variants=[];
-  let held=false;
+  let stopped=false;
+  let requiresReconciliation=false;
   for (const [i,p] of plans.entries()) {
     const locale=locales[i].locale;
-    if (held) { variants.push({ locale,state:'NOT_ATTEMPTED' }); continue; }
+    if (stopped) { variants.push({ locale,state:'NOT_ATTEMPTED' }); continue; }
+    let writeAttempted=false;
+    const markWriteAttempted=()=>{writeAttempted=true;};
     try {
-      const state=p.operation==='first' ? await publishFirst(client,p,assertFreshAuthority) : await publishKnown(client,p,assertFreshAuthority);
+      const publish=p.operation==='first' ? publishFirst : publishKnown;
+      const state=await publish(client,p,assertFreshAuthority,markWriteAttempted);
       variants.push({locale,state});
     } catch(error) {
-      // Unknown structural/transport errors are treated as pending, not retried.
-      variants.push({locale,state:'RECONCILIATION_REQUIRED',reason:error instanceof ProjectionStop ? error.reason : 'AUTHORITY_OR_RESPONSE_NOT_VERIFIED'});
-      held=true;
+      // A failed check before dispatch did not write to this locale in Ghost.
+      // Once a mutation was sent, report reconciliation even if a later
+      // authority check fails (e.g. an unpublished first draft now exists).
+      const reason=error instanceof ProjectionStop ? error.reason : (writeAttempted?'RESPONSE_NOT_VERIFIED':'PRE_WRITE_CHECK_FAILED');
+      variants.push({locale,state:writeAttempted?'RECONCILIATION_REQUIRED':'NOT_ATTEMPTED',reason});
+      requiresReconciliation=writeAttempted;
+      stopped=true;
     }
   }
-  return {status:held?'RECONCILIATION_REQUIRED':'VERIFIED',variants};
+  return {status:requiresReconciliation?'RECONCILIATION_REQUIRED':stopped?'STOPPED':'VERIFIED',variants};
 }
