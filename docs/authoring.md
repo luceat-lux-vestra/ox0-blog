@@ -101,7 +101,7 @@ See `docs/article-preview.md`.
 
 Repository-owned body images are referenced from locale Markdown and must resolve inside repository `assets/`. Source evaluation fingerprints their exact bytes.
 
-Delivery is not owned by the compiler. A host `AssetPublisher` maps exact repository asset evidence to stable credential-free HTTPS delivery. Draft or published-revision operations may prepare an asset when required; production planning revalidates exact ref/digest/size/target evidence before Ghost mutation.
+Delivery is not owned by the compiler. A host `AssetPublisher` maps exact repository asset evidence to stable credential-free HTTPS delivery. Protected-main publication planning revalidates exact asset ref, digest, size and delivery target before Ghost mutation. PR HTML previews do not upload assets or access Ghost.
 
 External HTTPS images remain authored URLs. Production use requires current explicit host `remoteResourcePolicy` approval.
 

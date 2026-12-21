@@ -270,9 +270,9 @@ INCOMPLETE_MANAGED_EVIDENCE
 ### Meaning
 
 - `NOT_PROJECTED`: no prior managed mapping requires recovery and no uniquely owned managed Ghost post exists.
-- `DRAFT_CURRENT`: managed Ghost draft matches the explicitly targeted source/projection fingerprint.
+- `DRAFT_CURRENT`: historical observation: a managed Ghost draft matched an explicitly targeted source. This is not a current PR outcome or automatic recovery authority.
 - `PUBLISHED_CURRENT`: managed public Ghost post matches the canonical production projection fingerprint.
-- `OUTDATED(DRAFT)`: managed Ghost draft exists but its targeted source/projection fingerprint is older/different.
+- `OUTDATED(DRAFT)`: historical observation: a managed Ghost draft exists but differs from its previously tracked source. Reconcile explicitly; do not refresh it through a PR.
 - `OUTDATED(PUBLISHED)`: managed public post remains published, but canonical production source is newer/different.
 - `RECONCILIATION_REQUIRED`: safe ownership/current-state interpretation is not proven; automatic mutation stops.
 
@@ -280,13 +280,13 @@ Visibility is preserved for outdated projections because agent behavior differs 
 
 If publisher metadata says a managed target existed but the Ghost post is missing, use `RECONCILIATION_REQUIRED(MISSING_MANAGED_TARGET)`, not `NOT_PROJECTED`; do not silently recreate/adopt content without reconciliation.
 
-If Ghost create/update may have succeeded but final publisher revision/sync evidence is missing, malformed, or unverified, use `RECONCILIATION_REQUIRED(INCOMPLETE_MANAGED_EVIDENCE)`, not `NOT_PROJECTED`. A partially mutated post must remain visible for explicit repair rather than being silently forgotten or recreated.
+If Ghost create/update may have succeeded but exact post identity or managed-field readback is missing, malformed, or unverified, use `RECONCILIATION_REQUIRED(INCOMPLETE_MANAGED_EVIDENCE)`, not `NOT_PROJECTED`. A partially mutated post must remain visible for explicit repair rather than being silently forgotten or recreated.
 
 ### Canonical-vs-candidate source rule
 
 An unmerged Article branch does **not** make a currently published projection `OUTDATED(PUBLISHED)`. Published-currentness is evaluated against canonical production source, normally merged `main`.
 
-A draft projection may explicitly target a candidate source for preview/staging if the active task authorizes that mutation. Publisher metadata must retain enough source identity/fingerprint evidence to recover which source the draft represents.
+A candidate source may be rendered in the PR HTML preview only. Do not infer Ghost ownership, public readiness, or an authorized draft from that artifact.
 
 ### Dry-run / PublicationPlan
 
@@ -310,10 +310,8 @@ Host/resource-policy approval evidence is operation evidence, not durable public
 | From | Event | Guard / preconditions | Deterministic side effects | Semantic / agent review | To | User authorization required? |
 |---|---|---|---|---|---|---|
 | any non-reconciliation state | prepare/dry-run | source/translation/resource validation PASS; current host resource policy can be evaluated where applicable | resolve bounded resource targets/approvals; fresh-read Ghost; emit bounded plan; no write | inspect collision/ownership/publication intent and unresolved resource trust | unchanged | no |
-| NOT_PROJECTED | authorized draft projection | active task authorizes Ghost draft mutation; public-resource safety + plan/identity guards PASS | create managed draft; fresh-read verify | verify privacy/public-content policy | DRAFT_CURRENT | **yes for ad-hoc Ghost draft mutation** |
-| NOT_PROJECTED | newly added Article candidate under approved PR-draft policy | same-repository non-draft PR; exact current PR head; trusted base tooling; Article `READY`; translation `SYNCED`; repository/source guards PASS | synchronize managed drafts only; fresh-read verify | semantic/privacy review is already represented by exact readiness evidence | DRAFT_CURRENT | **no additional authorization; repository policy pre-authorizes this non-production automation** |
-| OUTDATED(DRAFT) | authorized draft refresh | active task authorizes Ghost draft mutation; public-resource safety + plan/identity guards PASS | update existing managed draft without publishing; fresh-read verify | review intended draft source | DRAFT_CURRENT | **yes for Ghost draft mutation** |
-| NOT_PROJECTED / DRAFT_CURRENT / OUTDATED(DRAFT) / OUTDATED(PUBLISHED) | production publish | Article READY for canonical production source; translation SYNCED; source canonical; public-resource safety PASS; every required external publication resource has current host approval bound to fresh plan; identity/drift guards PASS | create/publish or update managed public post; fresh-read verify | publication content/identity/resource checks PASS | PUBLISHED_CURRENT | **yes: explicit manual authorization OR approved reviewed-merge automation for the exact affected source** |
+| NOT_PROJECTED | first publication | Article `READY` and `SYNCED`; absent at approved previous source; first attempt of exact reviewed protected-main merge; source, resource and collision checks PASS | create unpublished in-run stage; exact readback by returned ID before promotion; verify publication | verify publication content, identity and resources | PUBLISHED_CURRENT | **yes: approved reviewed-merge automation for the exact affected source** |
+| OUTDATED(PUBLISHED) | published revision | Article `READY` and `SYNCED`; reviewed public binding and exact prior source; source, resource and drift checks PASS | update known post in place with observed version; verify exact outcome | verify publication content, identity and resources | PUBLISHED_CURRENT | **yes: exact reviewed merge or explicit protected-main manual publish** |
 | DRAFT_CURRENT | targeted draft source/projection fingerprint changes | uniquely owned draft exists | no Ghost write; recompute relation | none | OUTDATED(DRAFT) | no |
 | PUBLISHED_CURRENT | canonical production projection fingerprint changes | uniquely owned published projection exists | no Ghost write; keep current public post live | none | OUTDATED(PUBLISHED) | no |
 | OUTDATED(DRAFT) / OUTDATED(PUBLISHED) | source reverts/matches observed managed fingerprint | exact relation can be proven without write | recompute relation | none | DRAFT_CURRENT or PUBLISHED_CURRENT as observed | no |
@@ -335,13 +333,13 @@ If one locale succeeds and another fails:
 1. do not claim whole-Article publication success;
 2. fresh-read every targeted variant;
 3. preserve actual per-variant states, e.g. first-publish failure may yield `ko-KR=PUBLISHED_CURRENT`, `en=NOT_PROJECTED`; update failure may yield `en=OUTDATED(PUBLISHED)`;
-4. if a post create/update may have succeeded but final publisher revision/sync evidence is missing or invalid, recover that locale as `RECONCILIATION_REQUIRED`, never `NOT_PROJECTED`;
+4. if a post create/update may have succeeded but exact post identity or managed-field readback is missing or invalid, recover that locale as `RECONCILIATION_REQUIRED`, never `NOT_PROJECTED`;
 5. do not automatically roll back a successfully published sibling;
 6. within the same active authorized publish operation, re-plan/recheck source/resource/host-policy/Ghost guards before retry;
 7. after task/session loss, do **not** infer production authorization or reuse old host-policy evidence from the partial state—require fresh planning and a fresh explicit publication instruction unless a durable automation policy exists;
 8. never adopt/overwrite an ambiguous unmanaged post to complete the set.
 
-A Git merge does not by itself prove `PUBLISHED_CURRENT`. Under the approved Article lifecycle, a successful reviewed squash merge can authorize the exact affected merged source for automatic publication; the projection transitions to `PUBLISHED_CURRENT` only after fresh publication guards and post-verification PASS. Newly added Articles are staged as PR drafts before merge, not by a post-merge draft workflow.
+A Git merge does not by itself prove `PUBLISHED_CURRENT`. Under the approved Article lifecycle, a successful reviewed squash merge can authorize the exact affected merged source for automatic publication; the projection transitions to `PUBLISHED_CURRENT` only after fresh publication guards and post-verification PASS. PRs only render HTML. A new post can have an unpublished stage only inside the first authorized protected-main publication run.
 
 ---
 
@@ -388,7 +386,6 @@ EXTRACT_ARTICLE_TO_RTA
 PREPARE_MERGE
 MERGE
 PREPARE_PUBLISH
-PROJECT_GHOST_DRAFT
 PUBLISH
 ```
 
@@ -414,13 +411,13 @@ Examples:
   -> PREPARE_PUBLISH      # read-only Ghost/resource plan
 
 "Ghost draft로 올려"
-  -> PROJECT_GHOST_DRAFT  # explicit non-public Ghost mutation
+  -> no current draft operation; offer the credential-free HTML preview
 
 "발행해"
   -> PUBLISH              # explicit production authorization
 ```
 
-Conversation events never bypass repository guards. `PUBLISH` does not implicitly authorize `MERGE`. For Article PRs governed by the approved publication lifecycle, `MERGE` plus exact-HEAD PASS and a successful reviewed squash merge is the bounded production authorization event for the exact affected merged source; this does not generalize to unrelated Git merges. New Article draft staging occurs earlier on the same-repository PR through trusted automation.
+Conversation events never bypass repository guards. `PUBLISH` does not implicitly authorize `MERGE`. For Article PRs governed by the approved publication lifecycle, `MERGE` plus exact-HEAD PASS and a successful reviewed squash merge is the bounded production authorization event for the exact affected merged source; this does not generalize to unrelated Git merges. No PR event stages a Ghost draft.
 
 ---
 
@@ -499,18 +496,9 @@ AND Ghost can be fresh-read
 
 Effect is read-only: produce a fresh `PublicationPlan`; do not mutate Ghost or resource storage during preparation.
 
-### `may_project_ghost_draft`
+### Temporary first-publication stage
 
-```text
-(active task explicitly authorizes Ghost draft mutation
- OR approved same-repository PR-draft automation proves exact current PR head + trusted base tooling + newly added Article)
-AND target projection is NOT_PROJECTED or OUTDATED(DRAFT)
-AND source/translation/public-resource safety validation PASS
-AND fresh PublicationPlan guards PASS
-AND ownership/collision/drift checks PASS
-```
-
-A currently published managed projection is not a v1 draft-staging target.
+There is no standalone `PROJECT_GHOST_DRAFT` operation. Only the authorized first attempt for an exact reviewed protected-main merge may stage a new post; it requires absence at the exact prior source and successful source, resource and collision checks. Previously published posts must remain published.
 
 ### `may_publish_production`
 
@@ -553,7 +541,7 @@ This does not imply RTA promotion.
 | merge judgment explicitly started | READY | SYNCED | MERGE_REVIEW | prior projection map unchanged |
 | merged, never published | READY | SYNCED | MERGED | all `NOT_PROJECTED` |
 | merged update after prior publication | READY | SYNCED | MERGED | affected published variants `OUTDATED(PUBLISHED)` |
-| explicit candidate Ghost draft | READY or REVIEW_REQUIRED as applicable | source-specific state | ACTIVE/CANDIDATE | target variant may be `DRAFT_CURRENT` |
+| PR-only HTML preview | source-specific state | source-specific state | ACTIVE/CANDIDATE | no Ghost change |
 | fully current public Article | READY | SYNCED | latest work unit MERGED | all required variants `PUBLISHED_CURRENT` |
 | RTA evidence weakens published claim before source edit | REVIEW_REQUIRED | SYNCED | IDLE or ACTIVE | can remain `PUBLISHED_CURRENT` |
 | managed published Ghost post manually edited | Article unchanged | translation unchanged | Git unchanged | affected variant `RECONCILIATION_REQUIRED(DRIFT)` |
@@ -624,7 +612,7 @@ The following must fail closed or remain read-only:
 - changed/stale resource target or host-policy evidence after planning -> Ghost write without re-planning;
 - `OUTDATED(PUBLISHED)` -> `DRAFT_CURRENT` as routine staging;
 - prior managed mapping + missing Ghost target -> silently `NOT_PROJECTED` and recreated;
-- post create/update may have succeeded but final revision/sync evidence is missing/invalid -> `NOT_PROJECTED`;
+- post create/update may have succeeded but exact post identity or managed-field readback is missing/invalid -> `NOT_PROJECTED`;
 - partial locale publication -> whole-Article publication success;
 - recovered partial publication after session loss -> implicit reuse of old publish authorization or old host-policy evidence;
 - `CANDIDATE` -> merge without explicit merge judgment and exact-HEAD gate;
