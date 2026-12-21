@@ -5,7 +5,7 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {prepareArticlePublicationSource} from './article-planning.mjs';
 import {loadArticleManifest} from './article-manifest.mjs';
-import {desiredPublishedPayload,publishPreparedLocales} from './published-lifecycle.mjs';
+import {desiredPublishedPayload,publishPreparedLocales,validPublishedIdentity} from './published-lifecycle.mjs';
 import {publishPlannedMaterialAssets} from './material-resource-delivery.mjs';
 import {parseStrictJson} from './strict-json.mjs';
 
@@ -28,9 +28,9 @@ export function validatePublicBindings(data){
  if(!data||data.version!==1||!Array.isArray(data.entries)||Object.keys(data).some(k=>!['version','entries'].includes(k)))throw Error('invalid published bindings registry');
  const byVariant=new Map(), ids=new Set();
  for(const e of data.entries) {
-  if(!e||Object.keys(e).some(k=>!['articleId','variantId','locale','ghostPostId','priorAssetCarrier'].includes(k)) ||
+  if(!e||Object.keys(e).some(k=>!['articleId','variantId','locale','ghostPostId','publicUrl','publishedAt','priorAssetCarrier'].includes(k)) ||
    ['articleId','variantId','locale'].some(k=>typeof e[k]!=='string'||!e[k].trim()||e[k].trim()!==e[k])||
-   !['ko-KR','en'].includes(e.locale)||!ID.test(e.ghostPostId??'')||
+   !['ko-KR','en'].includes(e.locale)||!ID.test(e.ghostPostId??'')||!validPublishedIdentity(e)||
    (own(e,'priorAssetCarrier')&&!SHA.test(e.priorAssetCarrier??'')))throw Error('invalid public binding entry');
   if(byVariant.has(e.variantId)||ids.has(e.ghostPostId))throw Error('duplicate public binding ownership');
   byVariant.set(e.variantId,Object.freeze({...e}));ids.add(e.ghostPostId);

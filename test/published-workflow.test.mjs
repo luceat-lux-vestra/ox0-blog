@@ -23,10 +23,15 @@ function fixtureGhost(){
   async createPost(p){calls.push('post:'+p.status);const id=(nextId++).toString(16).padStart(24,'0');
    const v={...p,id,updated_at:'version-'+(++time)};posts.set(id,v);return structuredClone(v);},
   async updatePost(id,p){calls.push('put:'+p.status);const old=posts.get(id);assert.equal(old.updated_at,p.updated_at);
-   const v={...old,...p,updated_at:'version-'+(++time),published_at:'published-date',url:'https://fixture.invalid/'+old.slug+'/'};
+   const v={...old,...p,updated_at:'version-'+(++time),published_at:'2026-12-21T13:45:00.000Z',url:'https://fixture.invalid/'+old.slug+'/'};
    posts.set(id,v);return structuredClone(v);}
  };
  return {posts,calls,client};
+}
+function fixturePublicBinding(ghost, manifest, variant) {
+ const observed=[...ghost.posts.values()].find(p=>p.slug===variant.slug);
+ return {articleId:manifest.articleId,variantId:variant.variantId,locale:variant.locale,
+  ghostPostId:observed.id,publicUrl:observed.url,publishedAt:observed.published_at};
 }
 test('real prior Git tree and compiler feed one active first/public revision engine',async()=>{
  const root=await mkdtemp(path.join(tmpdir(),'ox0-source-proof-'));
@@ -52,10 +57,7 @@ test('real prior Git tree and compiler feed one active first/public revision eng
   assert.equal(r.status,'VERIFIED');assert.equal(r.variants.length,2);
   assert.deepEqual(ghost.calls,['post:draft','put:published','post:draft','put:published']);
   const manifest=JSON.parse(await readFile(path.join(root,ref),'utf8'));
-  const entries=manifest.variants.map(v=>({
-   articleId:manifest.articleId,variantId:v.variantId,locale:v.locale,
-   ghostPostId:[...ghost.posts.values()].find(p=>p.slug===v.slug).id
-  }));
+  const entries=manifest.variants.map(v=>fixturePublicBinding(ghost,manifest,v));
   await writeFile(path.join(root,'published-bindings.json'),JSON.stringify({version:1,entries})+'\n');
   for(const v of manifest.variants)v.publication.tags.push('Fixture subject');
   await writeFile(path.join(root,ref),JSON.stringify(manifest)+'\n');
@@ -101,8 +103,7 @@ test('known Article preserves unchanged images and safely changes or adds exact 
   const originalBodies=new Map([...ghost.posts.values()].map(p=>[p.id,p.lexical]));
   assert.ok([...originalBodies.values()].every(x=>x.includes(first)));
   const manifest=JSON.parse(await readFile(path.join(root,ref),'utf8'));
-  const entries=manifest.variants.map(v=>({articleId:manifest.articleId,variantId:v.variantId,
-    locale:v.locale,ghostPostId:[...ghost.posts.values()].find(p=>p.slug===v.slug).id,priorAssetCarrier:first}));
+  const entries=manifest.variants.map(v=>({...fixturePublicBinding(ghost,manifest,v),priorAssetCarrier:first}));
   await writeFile(path.join(root,'published-bindings.json'),JSON.stringify({version:1,entries})+'\n');
   for(const v of manifest.variants)v.publication.tags.push('Fixture subject');
   await writeFile(path.join(root,ref),JSON.stringify(manifest)+'\n');

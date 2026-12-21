@@ -4,6 +4,29 @@ import { assertDesiredSlugAvailable, assertMutationApplied } from './publish-gua
 const LANGUAGE_TAGS = new Map([['ko-KR', '#blog-list-ko'], ['en', '#blog-list-en']]);
 const HEX_ID = /^[a-f0-9]{24}$/;
 const STATUS = new Set(['draft','published']);
+const PUBLIC_TIMESTAMP = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,3}))?(?:Z|[+-]\d{2}:\d{2})$/;
+function publishedInstant(value) {
+  const fields = typeof value === 'string' ? PUBLIC_TIMESTAMP.exec(value) : null;
+  if (!fields) return NaN;
+  // Reject a silently normalized calendar date, while supporting Ghost's Z or offset notation.
+  const wall = fields[1] + '.' + (fields[2] ?? '').padEnd(3, '0') + 'Z';
+  const parsedWall = new Date(wall);
+  if (!Number.isFinite(parsedWall.getTime()) || parsedWall.toISOString() !== wall) return NaN;
+  return Date.parse(value);
+}
+export function validPublishedIdentity(binding) {
+  const url = binding?.publicUrl;
+  if (typeof url !== 'string' || /[?#]/.test(url) || !Number.isFinite(publishedInstant(binding.publishedAt))) {
+    return false;
+  }
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' && parsed.hostname !== '' && parsed.href === url
+      && !parsed.username && !parsed.password && parsed.pathname !== '/';
+  } catch {
+    return false;
+  }
+}
 class ProjectionStop extends Error {
   constructor(reason){ super(reason); this.reason = reason; }
 }
@@ -48,10 +71,15 @@ export async function inspectPublishedLocale({ client, desired, prior, binding, 
     await requireSlug(client, desired.slug, null);
     return { operation:'first', desired, prior:null, observed:null };
   }
-  if (!HEX_ID.test(binding.ghostPostId) || !prior) refuse('KNOWN_PUBLIC_BASELINE_REQUIRED');
+  if (!HEX_ID.test(binding.ghostPostId) || !prior || !validPublishedIdentity(binding)) {
+    refuse('KNOWN_PUBLIC_BASELINE_REQUIRED');
+  }
   if (prior.slug !== desired.slug) refuse('PUBLIC_URL_CHANGE_REQUIRES_SEPARATE_REVIEW');
   const observed = await client.getPostById(binding.ghostPostId);
   requirePost(observed, binding.ghostPostId, 'published');
+  if (observed.url !== binding.publicUrl || publishedInstant(observed.published_at) !== publishedInstant(binding.publishedAt)) {
+    refuse('PUBLIC_URL_OR_DATE_BASELINE_MISMATCH');
+  }
   await requireSlug(client, desired.slug, observed);
   if (exact(observed, desired)) return { operation:'noop', desired, prior, observed };
   if (!exact(observed, prior)) refuse('MANUAL_DRIFT_OR_BASELINE_MISMATCH');

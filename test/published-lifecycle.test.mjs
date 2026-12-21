@@ -30,8 +30,9 @@ class Ghost {
 const first=(locale,desired)=>({locale,desired,prior:null,binding:null,authorizedFirst:true});
 const run=(client,locales,options={})=>publishPreparedLocales({client,locales,planningOnly:false,assertFreshAuthority:async()=>{},...options});
 const prior={...E,lexical:c('en','<p>Previous</p>').lexical};
-const known={locale:'en',desired:E,prior,binding:{ghostPostId:ID},authorizedFirst:false};
-const publicPost={...prior,id:ID,updated_at:'v0',published_at:'date',url:'https://example.invalid/'+prior.slug+'/'};
+const publication={publicUrl:'https://example.invalid/'+prior.slug+'/',publishedAt:'2026-12-21T13:45:00.000Z'};
+const known={locale:'en',desired:E,prior,binding:{ghostPostId:ID,...publication},authorizedFirst:false};
+const publicPost={...prior,id:ID,updated_at:'v0',published_at:publication.publishedAt,url:publication.publicUrl};
 test('both-locale first publish uses post-merge temporary drafts, exact CAS, tags no internal state',async()=>{
  const g=new Ghost(),assets=[];
  const a=await run(g,[first('ko-KR',K),first('en',E)],{prepareAssets:async()=>assets.push(g.events.length)});
@@ -74,7 +75,7 @@ test('known revision changes exact prior body in place and becomes no-op',async(
  const g=new Ghost();g.addPost(publicPost);
  assert.equal((await run(g,[known])).variants[0].state,'PUBLISHED_REVISION');
  assert.equal((await run(g,[known])).variants[0].state,'ALREADY_MATCHING');
- assert.equal(g.events.length,1);assert.equal(g.read(ID).published_at,'date');assert.equal(g.read(ID).url,publicPost.url);
+ assert.equal(g.events.length,1);assert.equal(g.read(ID).published_at,publication.publishedAt);assert.equal(g.read(ID).url,publicPost.url);
 });
 test('manual drift, stale frozen pre-read or prior identity mismatch never overwrite',async()=>{
  const g=new Ghost();g.addPost({...publicPost,tags:['manual','#blog-list-en']});
@@ -83,6 +84,34 @@ test('manual drift, stale frozen pre-read or prior identity mismatch never overw
  const r=await run(g,[known],{prepareAssets:async()=>{g.addPost({...publicPost,updated_at:'later'})}});
  assert.equal(r.status,'STOPPED');assert.equal(r.variants[0].state,'NOT_ATTEMPTED');
  assert.equal(r.variants[0].reason,'PRE_WRITE_VERSION_CHANGED');assert.deepEqual(g.events,[]);
+});
+for(const [field,changed] of [
+ ['url','https://example.invalid/archive/'+prior.slug+'/'],
+ ['published_at','2026-12-21T13:45:01.000Z']
+]) {
+ test('approved publication identity refuses drift in '+field+' before any planning or writes',async()=>{
+  for(const projection of [prior,E]) {
+   for(const planningOnly of [false,true]) {
+    const g=new Ghost();
+    const observed={...publicPost,...projection,[field]:changed};
+    g.addPost(observed);
+    let assetPreparations=0;
+    await assert.rejects(()=>run(g,[known],{
+     planningOnly,prepareAssets:async()=>{assetPreparations++}
+    }),/PUBLIC_URL_OR_DATE_BASELINE_MISMATCH/);
+    assert.equal(assetPreparations,0);
+    assert.deepEqual(g.events,[]);
+    assert.deepEqual(g.read(ID),observed);
+   }
+  }
+ });
+}
+test('approved publication identity accepts equivalent ISO offset formatting',async()=>{
+ const g=new Ghost();
+ g.addPost({...publicPost,published_at:'2026-12-21T22:45:00.000+09:00'});
+ const baseline=await run(g,[known],{planningOnly:true});
+ assert.deepEqual(baseline.variants,[{locale:'en',operation:'revision'}]);
+ assert.deepEqual(g.events,[]);
 });
 test('CAS conflict on promotion is not retried',async()=>{
  const g=new Ghost();g.updatePost=async()=>{g.events.push(['put']);throw Object.assign(Error('conflict'),{status:409});};
@@ -94,11 +123,16 @@ test('manual dispatch and reruns cannot first-create',async()=>{
  assert.deepEqual(g.events,[]);
 });
 test('public registry rejects duplicate ownership, draft uuid and unknown fields',()=>{
- const e={articleId:'a',variantId:'v',locale:'en',ghostPostId:ID};
+ const e={articleId:'a',variantId:'v',locale:'en',ghostPostId:ID,...publication};
  assert.equal(validatePublicBindings({version:1,entries:[e]}).get('v').ghostPostId,ID);
  assert.throws(()=>validatePublicBindings({version:1,entries:[e,{...e,variantId:'v2'}]}),/duplicate/);
  assert.throws(()=>validatePublicBindings({version:1,entries:[{...e,ghostPostId:'draft-uuid'}]}),/invalid/);
  assert.throws(()=>validatePublicBindings({version:1,entries:[{...e,note:'do not leak'}]}),/invalid/);
+ for (const invalid of [
+  {publicUrl:undefined},{publishedAt:undefined},{publicUrl:'http://example.invalid/post/'},
+  {publicUrl:'https://example.invalid/post/?preview=1'},{publicUrl:'https://example.invalid/'},
+  {publishedAt:'2026-11-31T13:45:00.000Z'},{publishedAt:'not a date'}
+ ]) assert.throws(()=>validatePublicBindings({version:1,entries:[{...e,...invalid}]}),/invalid/);
 });
 test('authority read is pinned to exact main and will not redirect or accept stale source',async()=>{
  const sha='a'.repeat(40),make=x=>freshMainAuthority({repository:'test/example',sourceSha:sha,token:'fixture',fetchImpl:async(url,opts)=>{
