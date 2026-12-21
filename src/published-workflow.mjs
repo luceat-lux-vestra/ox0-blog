@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {prepareArticlePublicationSource} from './article-planning.mjs';
+import {loadArticleManifest} from './article-manifest.mjs';
 import {desiredPublishedPayload,publishPreparedLocales} from './published-lifecycle.mjs';
 import {publishPlannedMaterialAssets} from './material-resource-delivery.mjs';
 import {parseStrictJson} from './strict-json.mjs';
@@ -63,12 +64,28 @@ async function priorManifestByIdentity(root, articleId){
  if(refs.length>1)throw Error('prior article identity is ambiguous');
  return refs[0]??null;
 }
-function readOnlyPriorAssets({repoRoot,repository,carrier}) {
- if(!carrier)return null;
+function verifiedAssetBlob(repoRoot, carrier, asset) {
+ const entry=git(repoRoot,['ls-tree','-z',carrier,'--',':(literal)'+asset.ref],'utf8');
+ const match=/^100644 blob ([a-f0-9]{40})\t/.exec(entry);
+ if(!match||entry.slice(match[0].length)!==asset.ref+'\0')return null;
+ const bytes=git(repoRoot,['cat-file','blob',match[1]]);
+ return bytes.length===asset.size&&contentDigest(bytes)===asset.fingerprint ? match[1] : null;
+}
+function assetCarrier({repoRoot,repository,sourceSha,legacyCarrier=null},asset){
+ // Preserve already-published historical URLs when their exact bytes still
+ // match. Otherwise use the deterministic first-parent content carrier.
+ const legacyBlob=legacyCarrier ? verifiedAssetBlob(repoRoot,legacyCarrier,asset) : null;
+ const sha=legacyBlob ? legacyCarrier : requireSha(git(repoRoot,[
+  'log','--first-parent','-1','--format=%H',sourceSha,'--',':(literal)'+asset.ref
+ ],'utf8').trim(),'article asset carrier');
+ assertAncestor(repoRoot,sha,sourceSha);
+ const blob=legacyBlob??verifiedAssetBlob(repoRoot,sha,asset);
+ if(!blob)throw Error('asset carrier does not contain the exact compiled asset bytes');
+ return {sha,blob,url:'https://raw.githubusercontent.com/'+repository+'/'+sha+'/'+encRef(asset.ref)};
+}
+function readOnlyPriorAssets(context) {
  return {async planAsset(asset){
-  const bytes=git(repoRoot,['show',carrier+':'+asset.ref]);
-  if(bytes.length!==asset.size||contentDigest(bytes)!==asset.fingerprint)throw Error('prior asset carrier does not contain compiled asset bytes');
-  return {action:'reuse',url:'https://raw.githubusercontent.com/'+repository+'/'+carrier+'/'+encRef(asset.ref),ref:asset.ref,fingerprint:asset.fingerprint};
+  return {action:'reuse',url:assetCarrier(context,asset).url,ref:asset.ref,fingerprint:asset.fingerprint};
  }};
 }
 async function preparePrior({repoRoot,priorSha,repository,articleId,variants,bindings,hostRuntime}) {
@@ -81,7 +98,7 @@ async function preparePrior({repoRoot,priorSha,repository,articleId,variants,bin
   execFileSync('tar',['-xf','-','-C',r],{input:bundle,maxBuffer:1024*1024,stdio:['pipe','pipe','pipe']});
   const ref=await priorManifestByIdentity(r,articleId);
   if(!ref)return {exists:false,byVariant:new Map()};
-  const carriers=new Set(variants.map(v=>bindings.get(v.variant.variantId)?.priorAssetCarrier).filter(Boolean));
+  const carriers=new Set(variants.map(v=>bindings.get(v.variantId)?.priorAssetCarrier).filter(Boolean));
   if(carriers.size>1)throw Error('prior article has conflicting asset carriers');
   const carrier=[...carriers][0]??null;
   if(carrier)assertAncestor(repoRoot,carrier,priorSha);
@@ -90,9 +107,9 @@ async function preparePrior({repoRoot,priorSha,repository,articleId,variants,bin
    // Recompile as historical data with the trusted renderer and project
    // context; the production remote policy is applied to the desired output.
    compiler:hostRuntime.compiler,projectContext:hostRuntime.projectContext,
-   assetPublisher:readOnlyPriorAssets({repoRoot,repository,carrier})
+   assetPublisher:readOnlyPriorAssets({repoRoot,repository,sourceSha:priorSha,legacyCarrier:carrier})
   });
-  return {exists:true,byVariant:new Map(previous.prepared.map(v=>[v.variant.variantId,v]))};
+  return {exists:true,legacyCarrier:carrier,byVariant:new Map(previous.prepared.map(v=>[v.variant.variantId,v]))};
  }finally{await rm(r,{recursive:true,force:true});}
 }
 function desiredAssets(prepared){
@@ -102,6 +119,24 @@ function desiredAssets(prepared){
   assets.set(a.ref,a);
  }
  return [...assets.values()];
+}
+
+export function verifiedAssetDelivery({priorPlans,hostPublisher,known,carrierContext}) {
+ const existing=new Map(priorPlans.map(p=>[p.ref,p]));
+ return {async planAsset(asset){
+  const prior=existing.get(asset.ref);
+  if(prior?.action==='reuse'&&prior.fingerprint===asset.fingerprint&&prior.size===asset.size)return prior;
+  if(typeof hostPublisher?.planAssetAtSource!=='function'){
+   if(!known&&hostPublisher)return hostPublisher.planAsset(asset);
+   const e=Error('local body asset requires the trusted exact-source GitHub Raw publisher');
+   e.reason='LOCAL_BODY_ASSET_CHANGE_REQUIRES_PROVENANCE';
+   throw e;
+  }
+  const carrier=assetCarrier(carrierContext,asset);
+  const plan=await hostPublisher.planAssetAtSource(asset,carrier.sha,carrier.blob);
+  if(plan?.action!=='reuse'||plan.url!==carrier.url)throw Error('body asset delivery does not match the exact trusted carrier');
+  return plan;
+ }};
 }
 
 export async function runPublishedWorkflow({
@@ -115,12 +150,19 @@ export async function runPublishedWorkflow({
  assertAncestor(repoRoot,priorSha,context.sourceSha);
  assertExactInputs(repoRoot,context.sourceSha);
  await assertFreshAuthority();
- const fresh=await prepareArticlePublicationSource({
-  repoRoot,manifestPath:path.join(repoRoot,context.manifestRef),action:'publish',...hostRuntime
- });
+ const manifestPath=path.join(repoRoot,context.manifestRef);
+ const {bundle:{article}}=await loadArticleManifest({manifestPath,repoRoot});
+ const {articleId,variants}=article;
  const bindings=readBindings(repoRoot,context.sourceSha);
- const articleId=fresh.context.loaded.bundle.article.articleId;
- const prior=await preparePrior({repoRoot,priorSha,repository,articleId,variants:fresh.prepared,bindings,hostRuntime});
+ const prior=await preparePrior({repoRoot,priorSha,repository,articleId,variants,bindings,hostRuntime});
+ // The old public URL is part of the managed projection, not a version token
+ // to regenerate for unrelated source changes. Keep exact accepted bytes.
+ const assetPublisher=verifiedAssetDelivery({priorPlans:desiredAssets([...prior.byVariant.values()]),
+  hostPublisher:hostRuntime.assetPublisher,known:prior.exists,
+  carrierContext:{repoRoot,repository,sourceSha:context.sourceSha,legacyCarrier:prior.legacyCarrier}
+ });
+ const renderer={...hostRuntime,assetPublisher};
+ const fresh=await prepareArticlePublicationSource({repoRoot,manifestPath,action:'publish',...renderer});
  const locales=fresh.prepared.map(v=>{
   const {variantId,locale}=v.variant;
   const bound=bindings.get(variantId)??null;
@@ -132,10 +174,10 @@ export async function runPublishedWorkflow({
  });
  return publishPreparedLocales({client,locales,planningOnly,assertFreshAuthority,
   async prepareAssets(){
-   await publishPlannedMaterialAssets({plans:desiredAssets(fresh.prepared),repoRoot,assetPublisher:hostRuntime.assetPublisher});
+   await publishPlannedMaterialAssets({plans:desiredAssets(fresh.prepared),repoRoot,assetPublisher});
    await assertFreshAuthority();
    assertExactInputs(repoRoot,context.sourceSha);
-   const again=await prepareArticlePublicationSource({repoRoot,manifestPath:path.join(repoRoot,context.manifestRef),action:'publish',...hostRuntime});
+   const again=await prepareArticlePublicationSource({repoRoot,manifestPath,action:'publish',...renderer});
    const snapshot=prepared=>JSON.stringify(prepared.map(x=>({source:x.sourceFingerprint,payload:desiredPublishedPayload(x),remote:x.remoteResourceApprovals,
     assets:(x.assetPlans??[]).map(({action,...asset})=>asset)})));
    if(snapshot(again.prepared)!==snapshot(fresh.prepared))throw Error('authorized source/output or asset target changed after preflight');
