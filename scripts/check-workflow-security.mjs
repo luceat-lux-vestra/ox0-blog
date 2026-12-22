@@ -190,6 +190,20 @@ function structuredWorkflowViolations(sources) {
         end
         result
       end
+      # Inspect resolved scalar keys and values, including nested run/with/env
+      # fields. A repeated alias along one path is malformed for this policy.
+      ghost_reference = lambda do |node, active = []|
+        node = resolve.call(node)
+        raise "#{name}: recursive YAML alias" if active.include?(node.object_id)
+        if node.is_a?(Psych::Nodes::Scalar)
+          node.value.match?(/GHOST_ADMIN_/i)
+        else
+          (node.children || []).any? { |child| ghost_reference.call(child, active + [node.object_id]) }
+        end
+      end
+      ghost_mapping = lambda do |fields|
+        fields.any? { |key, value| key.match?(/GHOST_ADMIN_/i) || ghost_reference.call(value) }
+      end
       workflow = mapping.call(root)
       jobs = mapping.call(workflow.fetch("jobs"))
       if ["article-publication-lifecycle.yml", "article-ghost.yml"].include?(name)
@@ -227,37 +241,101 @@ function structuredWorkflowViolations(sources) {
             violations << "#{name}: push must be restricted to main and the exact publication paths"
           end
 
-          steps = sequence.call(job.fetch("steps")).map { |step| mapping.call(step) }
-          proof_indexes = steps.each_index.select do |i|
-            steps[i].key?("name") && scalar.call(steps[i]["name"]) == "Prove source is a reviewed PR merge to main"
-          end
-          proof_index = proof_indexes.first
-          has_ghost_authority = lambda do |step|
-            step.key?("env") && mapping.call(step["env"]).key?("GHOST_ADMIN_API_KEY")
-          end
-          first_ghost_index = steps.index { |step| has_ghost_authority.call(step) }
-          proof = proof_index && steps[proof_index]
-          if has_ghost_authority.call(workflow) || has_ghost_authority.call(job) ||
-             proof_indexes.length != 1 || first_ghost_index.nil? || proof_index >= first_ghost_index ||
-             !proof.key?("run") || proof.key?("if") || proof.key?("continue-on-error")
-            violations << "#{name}: exact reviewed-merge proof must run unconditionally before any Ghost authority"
-          else
-            # Inspect executable lines in the actual proof step, not its label,
-            # comments or a similarly named step in another job.
-            body = scalar.call(proof["run"]).lines.map(&:strip).reject { |line| line.start_with?("#") }
-            endpoint = '"https://api.github.com/repos/$GITHUB_REPOSITORY/commits/$SOURCE_SHA/pulls"'
-            refusal = 'test "$merged_match" -ge 1 || {'
-            predicates = ['pr.get("merged_at")', 'pr.get("base", {}).get("ref") == "main"', 'pr.get("merge_commit_sha") == sha']
-            json_check = body.find { |line| line.start_with?("| python3 -c ") }
-            reaches_endpoint = body.any? { |line| line.start_with?(endpoint) }
-            check_refusal = body.index(refusal)
-            exits_on_refusal = check_refusal && body.drop(check_refusal + 1).take_while { |line| line != "}" }.include?("exit 1")
-            unless body.include?("set -eu") && reaches_endpoint &&
-                   json_check && predicates.all? { |predicate| json_check.include?(predicate) } && exits_on_refusal
-              violations << "#{name}: reviewed-merge proof must check the exact API merge metadata and refuse no-match results"
+        end
+
+        steps = sequence.call(job.fetch("steps")).map { |step| mapping.call(step) }
+        step_name = ->(step) { step.key?("name") ? scalar.call(step["name"]) : "" }
+        expression = ->(text) { '$' + '{{ ' + text + ' }}' }
+        credential_env = {
+          "GITHUB_TOKEN" => expression.call("github.token"),
+          "GHOST_ADMIN_URL" => expression.call("vars.GHOST_ADMIN_URL || secrets.GHOST_ADMIN_URL"),
+          "GHOST_ADMIN_API_KEY" => expression.call("secrets.GHOST_ADMIN_API_KEY")
+        }
+        credential_steps = auto ? {
+          "Preflight every selected production transition" => "plan-publish",
+          "Publish exact merged Articles" => "publish"
+        } : { "Execute guarded Article operation" => nil }
+        # No named Ghost credentials at workflow/job scope or any unexpected
+        # step (including nested aliases). Only the two reviewed env bindings
+        # in these exact operations may carry Ghost authority.
+        if ghost_mapping.call(workflow.reject { |key, _| key == "jobs" }) ||
+           ghost_mapping.call(job.reject { |key, _| key == "steps" })
+          violations << "#{name}: Ghost authority is not allowed at workflow or job scope"
+        end
+        authority_indexes = []
+        steps.each_with_index do |step, i|
+          label = step_name.call(step)
+          unless credential_steps.key?(label)
+            if ghost_mapping.call(step)
+              violations << "#{name}: Ghost authority outside a reviewed operation"
             end
+            next
+          end
+          authority_indexes << i
+          expected_keys = auto ? %w[env if name run] : %w[env name run]
+          exact_env = step.key?("env") && mapping.call(step["env"]).transform_values { |value| scalar.call(value) }
+          remaining_fields = step.reject { |key, _| key == "env" }
+          actual_run = step.key?("run") && scalar.call(step["run"]).strip
+          expected_run = if auto
+            # Identical trusted, bounded Article loop; plan is read-only.
+            operation = credential_steps.fetch(label)
+            suffix = operation == "plan-publish" ? " > /dev/null" : ""
+            [
+              "set -eu",
+              'while IFS= read -r manifest; do',
+              '  [ -n "$manifest" ] || continue',
+              '  node scripts/main-push-article.mjs "$manifest" ' + operation + suffix,
+              'done < "$RUNNER_TEMP/publish-article-manifests.txt"'
+            ].join("\n")
+          else
+            'node scripts/workflow-dispatch-article.mjs "$MANIFEST_PATH"'
+          end
+          unless step.keys.sort == expected_keys && exact_env == credential_env &&
+                 !ghost_mapping.call(remaining_fields) && actual_run == expected_run &&
+                 (!auto || scalar.call(step["if"]) == "steps.discover.outputs.has_articles == 'true'")
+            violations << "#{name}: Ghost authority requires the exact reviewed operation and credential bindings"
           end
         end
+        if authority_indexes.map { |i| step_name.call(steps[i]) } != credential_steps.keys
+          violations << "#{name}: reviewed Ghost operations are missing, repeated, or reordered"
+        end
+
+        if auto
+          proof_indexes = steps.each_index.select { |i| step_name.call(steps[i]) == "Prove source is a reviewed PR merge to main" }
+          proof_index = proof_indexes.first
+          proof = proof_index && steps[proof_index]
+          # Bind the actual executable step, not merely labels or the
+          # presence of substrings that resemble the required predicate.
+          expected_proof = <<~'PROOF'
+            set -eu
+            merged_match="$(
+              curl --fail --silent --show-error \
+                --header "Authorization: Bearer $GITHUB_TOKEN" \
+                --header 'Accept: application/vnd.github+json' \
+                --header 'X-GitHub-Api-Version: 2022-11-28' \
+                "https://api.github.com/repos/$GITHUB_REPOSITORY/commits/$SOURCE_SHA/pulls" \
+              | python3 -c 'import json, os, sys; sha=os.environ["SOURCE_SHA"]; prs=json.load(sys.stdin); print(sum(1 for pr in prs if pr.get("merged_at") and pr.get("base", {}).get("ref") == "main" and pr.get("merge_commit_sha") == sha))'
+            )"
+            test "$merged_match" -ge 1 || {
+              echo 'main push is not the exact merge commit of a reviewed PR; refusing automatic publication' >&2
+              exit 1
+            }
+          PROOF
+          if proof_indexes.length != 1 || authority_indexes.empty? || proof_index >= authority_indexes.first ||
+             proof.keys.sort != %w[env name run] ||
+             mapping.call(proof["env"]).transform_values { |value| scalar.call(value) } != {"GITHUB_TOKEN" => expression.call("github.token")} ||
+             scalar.call(proof["run"]).strip != expected_proof.strip
+            violations << "#{name}: exact reviewed-merge proof must run unconditionally before any Ghost authority"
+          end
+        else
+          recheck = steps.each_index.select { |i| step_name.call(steps[i]) == "Reverify current main immediately before operation" }
+          if recheck.length != 1 || authority_indexes.length != 1 ||
+             recheck.first + 1 != authority_indexes.first
+            violations << "#{name}: manual Ghost operation must follow its exact-main recheck"
+          end
+        end
+      elsif ghost_reference.call(root)
+        violations << "#{name}: Ghost authority outside the two reviewed publication workflows"
       end
 
       allowed_job = {"codeql.yml" => "analyze", "validate.yml" => "codeql-runtime"}[name]
@@ -347,6 +425,13 @@ async function publicationBoundarySelfTest() {
     [autoName, auto.replace('pr.get("merge_commit_sha") == sha', 'pr.get("merged_at")'), false, 'proof omits exact merge identity'],
     [autoName, auto.replace('name: Prove source is a reviewed PR merge to main\n', 'name: Prove source is a reviewed PR merge to main\n        continue-on-error: true\n'), false, 'proof must fail closed'],
     [manualName, manual.replace("github.ref == 'refs/heads/main'", "github.ref == 'refs/heads/other'"), false, 'wrong manual job branch'],
+    [autoName, auto.replace("      - name: Check out exact merged main source", "      - name: Inert AST fixture\n        run: GHOST_ADMIN_API_KEY\n      - name: Check out exact merged main source"), false, 'unexpected Ghost reference in scalar'],
+    [autoName, auto.replace("      - name: Check out exact merged main source", "      - name: Inert AST fixture\n        with:\n          fixture: GHOST_ADMIN_API_KEY\n      - name: Check out exact merged main source"), false, 'unexpected nested Ghost reference'],
+    [autoName, auto.replace('GHOST_ADMIN_API_KEY: ', 'OTHER_FIXTURE_KEY: '), false, 'credential shape drift'],
+    [autoName, auto.replace('          set -eu\n          merged_match=', '          set -u\n          merged_match='), false, 'reviewed proof executable body drift'],
+    [autoName, auto.replace('node scripts/main-push-article.mjs "$manifest" plan-publish', 'node scripts/main-push-article.mjs "$manifest" unrelated'), false, 'reviewed execution step drift'],
+    [manualName, manual.replace('name: Reverify current main immediately before operation', 'name: unrelated verification'), false, 'manual authority ordering drift'],
+    ['other.yml', 'jobs:\n  fixture:\n    steps:\n      - run: GHOST_ADMIN_API_KEY\n', false, 'Ghost authority outside reviewed workflows'],
   ];
   for (const [file, source, pass, label] of cases) {
     const violations = structuredWorkflowViolations({[file]: source});

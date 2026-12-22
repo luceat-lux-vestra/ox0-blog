@@ -107,7 +107,7 @@ External HTTPS images remain authored URLs. Production use requires current expl
 
 ## Feature images
 
-Feature image metadata is stored per locale. A local feature image must resolve inside repository `assets/` and is fingerprinted by exact bytes. The active publication path stops if a local feature image has no verified public delivery provenance. An external HTTPS feature image still requires current host approval.
+Feature image metadata is stored per locale. A local feature image must resolve inside repository `assets/` and is fingerprinted by exact bytes. The active published-only workflow rejects every local feature image, even if source bytes are available; support requires a separately reviewed implementation of a verified public-URL binding. An external HTTPS feature image still requires current host approval.
 
 ## Authoring flow
 
@@ -148,6 +148,6 @@ Repository validation checks the complete Article corpus and rejects unclaimed M
 
 ## Publication authorization
 
-`draft|publish` remains an explicit low-level operation. Production publication authorization is not stored in `article.json`, inferred from Article readiness, or recovered from Ghost status. It comes either from an explicit manual/recovery publication task or from the approved Article lifecycle, where an explicitly authorized exact-HEAD Article merge that PASSes and is successfully squash-merged authorizes publication of that exact affected merged source.
+The active Ghost control surface accepts only `plan-publish` (read-only) and explicitly authorized `publish`; direct local publication and PR drafts are retired. Production publication authorization is not stored in `article.json`, inferred from Article readiness, or recovered from Ghost status. It comes either from an explicit manual/recovery publication task or from the approved Article lifecycle, where an explicitly authorized exact-HEAD Article merge that PASSes and is successfully squash-merged authorizes publication of that exact affected merged source.
 
 See `docs/article-manifest-v1.md`, `docs/article-review-operations.md`, `docs/article-operations.md`, and `docs/article-publication.md` for the detailed contracts.

@@ -102,7 +102,7 @@ DocumentCompiler.compile(LocaleVariant, ProjectContext)
 
 `MarkedCompiler` is the current backend. Arkst remains a later backend after semantic/resource parity gates are available.
 
-Local body assets are source evidence. A host-owned `AssetPublisher` supplies stable HTTPS delivery. External HTTPS images require explicit current host trust approval for production publication. This transition deliberately holds local Ghost feature-image uploads until their previously published URL is provably bound to exact source bytes; the existing public remote-image approval policy still applies.
+Local body assets are source evidence. A host-owned `AssetPublisher` supplies stable HTTPS delivery. External HTTPS images require explicit current host trust approval for production publication. The active published-only lifecycle blocks every local Ghost feature image until a separately reviewed public-URL binding is implemented; the existing public remote-image approval policy still applies.
 
 Optional deployment-specific dependencies are loaded from an operator-controlled repository module:
 
@@ -129,7 +129,7 @@ For revisions, an owner-reviewed `published-bindings.json` binds only already-pu
 - `docs/article-publication.md` — Article-level publication orchestration
 - `docs/asset-publisher.md` — body-resource publication contract
 - `docs/remote-resource-policy.md` — external resource trust policy
-- `docs/live-draft-verification.md` — draft-only live evidence
+- `docs/live-verification-policy.md` — current verification and activation evidence; the former live-draft verifier is retired
 - `docs/live-verification-policy.md` — personal-blog evidence policy
 - `docs/workflow/` — durable state, authorization, Git, and RTA policy
 

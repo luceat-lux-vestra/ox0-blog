@@ -225,14 +225,14 @@ export function requireArticleWorkflowDispatchContext({
 
   const normalizedManifestRef = normalizeManifestRef(manifestRef);
   const normalizedOperation = normalizeOperation(operation);
-  if (previousSourceSha !== undefined &&
-      (!SHA_RE.test(previousSourceSha ?? '') || /^0+$/.test(previousSourceSha) || previousSourceSha === sourceSha)) {
+  const requiresPrior = normalizedOperation === 'publish' || normalizedOperation === 'plan-publish';
+  if ((requiresPrior || previousSourceSha !== undefined) &&
+      (typeof previousSourceSha !== 'string' || !SHA_RE.test(previousSourceSha) || /^0+$/.test(previousSourceSha) || previousSourceSha === sourceSha)) {
     throw new Error('previous_source_sha must be a different nonzero lowercase 40-hex SHA');
   }
   const confirmation = typeof publishConfirmation === 'string' ? publishConfirmation : '';
   if (normalizedOperation === 'publish') {
-    const previous=previousSourceSha === undefined ? '' : `:before:${previousSourceSha}`;
-    const expected = `publish:${normalizedManifestRef}@${sourceSha}${previous}`;
+    const expected = `publish:${normalizedManifestRef}@${sourceSha}:before:${previousSourceSha}`;
     if (confirmation !== expected) {
       throw new Error(`production workflow confirmation must equal ${expected}`);
     }

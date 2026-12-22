@@ -7,6 +7,7 @@ import {prepareArticlePublicationSource} from './article-planning.mjs';
 import {loadArticleManifest} from './article-manifest.mjs';
 import {desiredPublishedPayload,publishPreparedLocales,validPublishedIdentity} from './published-lifecycle.mjs';
 import {publishPlannedMaterialAssets} from './material-resource-delivery.mjs';
+import {planAssetDelivery} from './asset-publisher.mjs';
 import {parseStrictJson} from './strict-json.mjs';
 
 const SHA=/^[a-f0-9]{40}$/;
@@ -83,8 +84,19 @@ function assetCarrier({repoRoot,repository,sourceSha,legacyCarrier=null},asset){
  if(!blob)throw Error('asset carrier does not contain the exact compiled asset bytes');
  return {sha,blob,url:'https://raw.githubusercontent.com/'+repository+'/'+sha+'/'+encRef(asset.ref)};
 }
-function readOnlyPriorAssets(context) {
+function readOnlyPriorAssets(context, hostPublisher) {
+ // An explicit historical Raw carrier takes precedence. A source-aware
+ // Raw host follows the existing exact Git carrier path. For a generic
+ // host without a carrier, ask only its read-only planner whether the
+ // archived asset identity already has a stable public delivery URL.
+ const generic = hostPublisher && typeof hostPublisher.planAssetAtSource !== 'function'
+  && !context.legacyCarrier;
  return {async planAsset(asset){
+  if(generic){
+   const {plan}=await planAssetDelivery(hostPublisher,asset);
+   if(plan.action!=='reuse')throw Error('prior body asset is not proven reusable; reconciliation required');
+   return plan;
+  }
   return {action:'reuse',url:assetCarrier(context,asset).url,ref:asset.ref,fingerprint:asset.fingerprint};
  }};
 }
@@ -107,7 +119,7 @@ async function preparePrior({repoRoot,priorSha,repository,articleId,variants,bin
    // Recompile as historical data with the trusted renderer and project
    // context; the production remote policy is applied to the desired output.
    compiler:hostRuntime.compiler,projectContext:hostRuntime.projectContext,
-   assetPublisher:readOnlyPriorAssets({repoRoot,repository,sourceSha:priorSha,legacyCarrier:carrier})
+   assetPublisher:readOnlyPriorAssets({repoRoot,repository,sourceSha:priorSha,legacyCarrier:carrier},hostRuntime.assetPublisher)
   });
   return {exists:true,legacyCarrier:carrier,byVariant:new Map(previous.prepared.map(v=>[v.variant.variantId,v]))};
  }finally{await rm(r,{recursive:true,force:true});}

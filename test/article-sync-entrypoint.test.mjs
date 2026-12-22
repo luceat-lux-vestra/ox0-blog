@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 test('retired Ghost entrypoint never performs live operations', () => {
   const script=fileURLToPath(new URL('../scripts/sync-article.mjs',import.meta.url));
   const r=spawnSync(process.execPath,[script,'posts/test/article.json','publish'],{
-    env:{...process.env,GHOST_ADMIN_URL:'https://invalid.example',GHOST_ADMIN_API_KEY:'fixture'},encoding:'utf8',timeout:3000
+    env:{GHOST_ADMIN_URL:'https://invalid.example',GHOST_ADMIN_API_KEY:'fixture'},encoding:'utf8',timeout:3000
   });
   assert.equal(r.status,1);
   assert.match(r.stderr,/retired/);

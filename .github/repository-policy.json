@@ -82,7 +82,7 @@
   },
   "publication": {
     "ghost_environment_split_required": false,
-    "invariant": "PRs use read-only HTML previews; Ghost authority is reachable only from protected main publication or dispatch."
+    "invariant": "PRs use credential-free read-only HTML previews; Ghost authority is restricted to an exact reviewed protected-main push or an exact-main workflow_dispatch for plan-publish or explicitly confirmed publish."
   },
   "manual_readback": {
     "controls": [
