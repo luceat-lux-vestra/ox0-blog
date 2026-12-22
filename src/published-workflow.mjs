@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process';
-import {mkdtemp, lstat, readFile, readdir, rm} from 'node:fs/promises';
+import {mkdtemp, lstat, readFile, readdir, rm, mkdir, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -15,10 +15,11 @@ const ID=/^[a-f0-9]{24}$/;
 const SAFE_REPO=/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/;
 const REF=/^posts\/[a-zA-Z0-9_.-]+\/article\.json$/;
 const REGISTRY='published-bindings.json';
+const GIT_MAX_BUFFER=64*1024*1024;
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const encRef=r=>r.split('/').map(encodeURIComponent).join('/');
 function git(repoRoot,args, encoding) {
- return execFileSync('git',args,{cwd:repoRoot,encoding,maxBuffer:64*1024*1024,stdio:['ignore','pipe','pipe']});
+ return execFileSync('git',args,{cwd:repoRoot,encoding,maxBuffer:GIT_MAX_BUFFER,stdio:['ignore','pipe','pipe']});
 }
 function requireSha(v,n){if(!SHA.test(v??'')||/^0+$/.test(v))throw Error(n+' must be a full nonzero Git SHA');return v}
 function assertAncestor(repoRoot, older, newer) { git(repoRoot,['merge-base','--is-ancestor',older,newer]); }
@@ -100,14 +101,42 @@ function readOnlyPriorAssets(context, hostPublisher) {
   return {action:'reuse',url:assetCarrier(context,asset).url,ref:asset.ref,fingerprint:asset.fingerprint};
  }};
 }
+async function materializePriorSource(repoRoot, priorSha, destination) {
+ // Read only reviewed regular blobs, never export-filtered files or executable
+ // code. Keep the total content within the existing Git buffer bound.
+ const tree=new TextDecoder('utf-8',{fatal:true}).decode(
+  git(repoRoot,['ls-tree','-r','-l','-z',priorSha,'--','posts','assets'])
+ );
+ if(tree && !tree.endsWith('\0'))throw Error('invalid prior source tree listing');
+ const entries=[];
+ let total=0;
+ for(const line of tree ? tree.slice(0,-1).split('\0') : []){
+  const match=/^100644 blob ([a-f0-9]{40}) +(\d+)\t([\s\S]+)$/.exec(line);
+  if(!match)throw Error('prior source contains an unsupported file mode or tree entry');
+  const [,blob,sizeText,ref]=match;
+  const parts=ref.split('/');
+  if(!['posts','assets'].includes(parts[0])||parts.length<2||
+     parts.some(part=>!part||part==='.'||part==='..'||part.includes('\\'))) {
+   throw Error('prior source contains an invalid file path');
+  }
+  const target=path.resolve(destination,...parts);
+  if(path.relative(destination,target)!==parts.join(path.sep))throw Error('prior source path escaped reconstruction root');
+  const size=Number(sizeText);
+  if(!Number.isSafeInteger(size)||size>GIT_MAX_BUFFER-total)throw Error('prior source exceeds the size bound');
+  total+=size;
+  entries.push({blob,size,target});
+ }
+ for(const {blob,size,target} of entries){
+  const bytes=git(repoRoot,['cat-file','blob',blob]);
+  if(bytes.length!==size)throw Error('prior source blob size mismatch');
+  await mkdir(path.dirname(target),{recursive:true});
+  await writeFile(target,bytes,{flag:'wx'});
+ }
+}
 async function preparePrior({repoRoot,priorSha,repository,articleId,variants,bindings,hostRuntime}) {
  const r=await mkdtemp(path.join(tmpdir(),'ox0-pub-base-'));
  try {
-  // Only reviewed source and bytes; no prior executable code is checked out/run.
-  const tree=git(repoRoot,['ls-tree','-r','-z',priorSha,'--','posts','assets'],'utf8');
-  if(tree.split('\0').some(line=>line&&(!/^100644 blob [a-f0-9]{40}\t/.test(line))))throw Error('prior source contains an unsupported file mode');
-  const bundle=git(repoRoot,['archive','--format=tar',priorSha,'--','posts','assets']);
-  execFileSync('tar',['-xf','-','-C',r],{input:bundle,maxBuffer:1024*1024,stdio:['pipe','pipe','pipe']});
+  await materializePriorSource(repoRoot,priorSha,r);
   const ref=await priorManifestByIdentity(r,articleId);
   if(!ref)return {exists:false,byVariant:new Map()};
   const carriers=new Set(variants.map(v=>bindings.get(v.variantId)?.priorAssetCarrier).filter(Boolean));

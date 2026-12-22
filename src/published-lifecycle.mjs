@@ -55,7 +55,10 @@ function exact(post, payload) {
 function requirePost(post, id, status) {
   if (!STATUS.has(status) || !HEX_ID.test(post?.id ?? '') || (id && post.id !== id) ||
       post.status !== status || post.visibility !== 'public' || !post.updated_at) refuse('GHOST_ID_OR_VERSION_INVALID');
-  if (status === 'published' && (!post.url || !post.published_at)) refuse('PUBLISHED_URL_OR_DATE_INVALID');
+  if (status === 'published' &&
+      !validPublishedIdentity({ publicUrl:post.url, publishedAt:post.published_at })) {
+    refuse('PUBLISHED_URL_OR_DATE_INVALID');
+  }
 }
 function samePublication(a, b) {
   return a.id === b.id && a.url === b.url && a.published_at === b.published_at;
@@ -86,15 +89,19 @@ export async function inspectPublishedLocale({ client, desired, prior, binding, 
   return { operation:'revision', desired, prior, observed };
 }
 
+async function verifyPublishedReadback(client, expected, desired, mismatchReason) {
+  const result = await client.getPostById(expected.id);
+  requirePost(result, expected.id, 'published');
+  if (!samePublication(expected, result) || result.updated_at !== expected.updated_at
+     || !exact(result, desired)) refuse(mismatchReason);
+  await requireSlug(client, desired.slug, result);
+  return result;
+}
 async function verifyPublished(client, changed, desired, priorIdentity) {
   requirePost(changed, priorIdentity?.id, 'published');
   if (priorIdentity && !samePublication(priorIdentity, changed)) refuse('PUBLIC_ID_URL_DATE_CHANGED');
   if (!exact(changed, desired)) refuse('POST_WRITE_ACK_PAYLOAD_MISMATCH');
-  const result = await client.getPostById(changed.id);
-  requirePost(result, changed.id, 'published');
-  if (!samePublication(changed, result) || result.updated_at !== changed.updated_at
-     || !exact(result, desired)) refuse('POST_WRITE_READBACK_MISMATCH');
-  await requireSlug(client, desired.slug, result);
+  return verifyPublishedReadback(client, changed, desired, 'POST_WRITE_READBACK_MISMATCH');
 }
 async function requireCurrentAuthority(assertFreshAuthority) {
   try { await assertFreshAuthority(); }
@@ -120,8 +127,8 @@ async function publishFirst(client, plan, assertFreshAuthority, markWriteAttempt
   try { promoted = await client.updatePost(staged.id, { status:'published', updated_at:staged.updated_at }); }
   catch { refuse('FIRST_PROMOTION_OUTCOME_OR_CONFLICT'); }
   requirePost(promoted, staged.id, 'published');
-  await verifyPublished(client, promoted, plan.desired, null);
-  return 'PUBLISHED_FIRST';
+  const observed = await verifyPublished(client, promoted, plan.desired, null);
+  return { state:'PUBLISHED_FIRST', observed };
 }
 async function publishKnown(client, plan, assertFreshAuthority, markWriteAttempted) {
   await requireSlug(client, plan.desired.slug, plan.observed);
@@ -129,14 +136,14 @@ async function publishKnown(client, plan, assertFreshAuthority, markWriteAttempt
   requirePost(fresh, plan.observed.id, 'published');
   if (!samePublication(plan.observed,fresh) || plan.observed.updated_at !== fresh.updated_at) refuse('PRE_WRITE_VERSION_CHANGED');
   await requireCurrentAuthority(assertFreshAuthority);
-  if (plan.operation === 'noop' && exact(fresh,plan.desired)) return 'ALREADY_MATCHING';
+  if (plan.operation === 'noop' && exact(fresh,plan.desired)) return { state:'ALREADY_MATCHING', observed:fresh };
   if (!exact(fresh,plan.prior)) refuse('MANUAL_DRIFT_OR_BASELINE_MISMATCH');
   let changed;
   markWriteAttempted();
   try { changed = await client.updatePost(fresh.id, { ...plan.desired, updated_at:fresh.updated_at }); }
   catch { refuse('REVISION_OUTCOME_OR_CONFLICT'); }
-  await verifyPublished(client, changed, plan.desired, plan.observed);
-  return 'PUBLISHED_REVISION';
+  const observed = await verifyPublished(client, changed, plan.desired, plan.observed);
+  return { state:'PUBLISHED_REVISION', observed };
 }
 
 export async function publishPreparedLocales({
@@ -151,6 +158,7 @@ export async function publishPreparedLocales({
   await assertFreshAuthority();
   await prepareAssets();
   const variants=[];
+  const successful=[];
   let stopped=false;
   let requiresReconciliation=false;
   for (const [i,p] of plans.entries()) {
@@ -160,8 +168,9 @@ export async function publishPreparedLocales({
     const markWriteAttempted=()=>{writeAttempted=true;};
     try {
       const publish=p.operation==='first' ? publishFirst : publishKnown;
-      const state=await publish(client,p,assertFreshAuthority,markWriteAttempted);
+      const {state,observed}=await publish(client,p,assertFreshAuthority,markWriteAttempted);
       variants.push({locale,state});
+      successful.push({index:i,observed,desired:p.desired});
     } catch(error) {
       // A failed check before dispatch did not write to this locale in Ghost.
       // Once a mutation was sent, report reconciliation even if a later
@@ -170,6 +179,18 @@ export async function publishPreparedLocales({
       variants.push({locale,state:writeAttempted?'RECONCILIATION_REQUIRED':'NOT_ATTEMPTED',reason});
       requiresReconciliation=writeAttempted;
       stopped=true;
+    }
+  }
+  // A locale may change while a sibling is processed (even when that
+  // sibling stops). Reconfirm all successful observations before reporting
+  // the aggregate outcome; these final reads never attempt another write.
+  for (const {index,observed,desired} of successful) {
+    try {
+      await verifyPublishedReadback(client, observed, desired, 'FINAL_READBACK_MISMATCH');
+    } catch (error) {
+      const reason=error instanceof ProjectionStop ? error.reason : 'FINAL_READBACK_NOT_VERIFIED';
+      variants[index]={locale:locales[index].locale,state:'RECONCILIATION_REQUIRED',reason};
+      requiresReconciliation=true;
     }
   }
   return {status:requiresReconciliation?'RECONCILIATION_REQUIRED':stopped?'STOPPED':'VERIFIED',variants};

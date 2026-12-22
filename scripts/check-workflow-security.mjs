@@ -223,6 +223,13 @@ function structuredWorkflowViolations(sources) {
           violations << "#{name} must declare only its #{job_id} publication job"
         end
         job = mapping.call(jobs.fetch(job_id))
+        # Reviewed publication steps have no inherited execution overrides.
+        # A future workflow or job default requires separate policy review.
+        {"workflow" => workflow, "job" => job}.each do |scope, fields|
+          if fields.key?("defaults")
+            violations << "#{name}: publication #{scope} must not declare inherited defaults"
+          end
+        end
         actual_guard = scalar.call(job.fetch("if")).split.join(" ")
         expected_guard = if auto
           "github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.forced == false && github.event.deleted == false && github.event.before != '0000000000000000000000000000000000000000'"
@@ -478,6 +485,25 @@ async function publicationBoundarySelfTest() {
     const violations = structuredWorkflowViolations({[file]: source});
     if ((violations.length === 0) !== pass) {
       throw new Error('Publication boundary self-test failed: ' + label + ': ' + violations.join('; '));
+    }
+  }
+  // Exercise benign YAML defaults as data only; inherited execution settings
+  // are outside the reviewed publication contract at either scope.
+  for (const [name, source, job] of [
+    [autoName, auto, 'main-publish'], [manualName, manual, 'article']
+  ]) {
+    const jobHeader = '  ' + job + ':\n';
+    const fixtures = [
+      ['workflow', 'defaults:\n  run:\n    shell: bash\n' + source],
+      ['job', source.replace(jobHeader, jobHeader + '    defaults:\n      run:\n        shell: bash\n')]
+    ];
+    for (const [scope, fixture] of fixtures) {
+      if (fixture === source) throw new Error('Inherited defaults fixture did not change');
+      const expected = name + ': publication ' + scope + ' must not declare inherited defaults';
+      const violations = structuredWorkflowViolations({[name]: fixture});
+      if (!violations.includes(expected)) {
+        throw new Error('Publication inherited defaults self-test failed: ' + scope + ': ' + violations.join('; '));
+      }
     }
   }
   console.log('Publication boundary controls: PASS');

@@ -23,7 +23,7 @@ class Ghost {
   async updatePost(id,payload) {
     this.events.push(['put',id,payload.updated_at,payload.status]);
     const old=this.read(id);if(old.updated_at!==payload.updated_at)throw Object.assign(new Error('stale'),{status:409});
-    this.addPost({...old,...payload,updated_at:'v'+(++this.t),published_at:old.published_at??'at-publish',url:old.url??'https://example.invalid/'+old.slug+'/'});
+    this.addPost({...old,...payload,updated_at:'v'+(++this.t),published_at:old.published_at??'2026-12-21T13:45:00.000Z',url:old.url??'https://example.invalid/'+old.slug+'/'});
     return this.read(id);
   }
 }
@@ -70,6 +70,107 @@ test('partial locale success reports both outcomes without automatic repeat',asy
  const r=await run(g,[first('ko-KR',K),first('en',E)]);
  assert.equal(r.status,'RECONCILIATION_REQUIRED');assert.deepEqual(r.variants.map(v=>v.state),['PUBLISHED_FIRST','RECONCILIATION_REQUIRED']);
  assert.equal(g.posts.size,1);
+});
+for(const [field,invalid] of [
+ ['url','not-a-url'],
+ ['published_at','not-a-date'],
+ ['published_at','2026-11-31T13:45:00.000Z']
+]) {
+ test('first publication requires valid returned '+field+' ('+invalid+') before verification',async()=>{
+  const g=new Ghost(),update=g.updatePost.bind(g);
+  g.updatePost=async(id,p)=>{
+   const changed={...await update(id,p),[field]:invalid};
+   g.addPost(changed);
+   return changed;
+  };
+  const r=await run(g,[first('en',E),first('ko-KR',K)]);
+  assert.deepEqual(r,{status:'RECONCILIATION_REQUIRED',variants:[
+   {locale:'en',state:'RECONCILIATION_REQUIRED',reason:'PUBLISHED_URL_OR_DATE_INVALID'},
+   {locale:'ko-KR',state:'NOT_ATTEMPTED'}
+  ]});
+  assert.equal(g.events.length,2);
+ });
+}
+test('first publication also requires valid readback identity',async()=>{
+ const g=new Ghost(),read=g.getPostById.bind(g);
+ g.getPostById=async(id)=>{
+  const p=await read(id);
+  return p?.status==='published'?{...p,published_at:'not-a-date'}:p;
+ };
+ const r=await run(g,[first('en',E)]);
+ assert.deepEqual(r,{status:'RECONCILIATION_REQUIRED',variants:[
+  {locale:'en',state:'RECONCILIATION_REQUIRED',reason:'PUBLISHED_URL_OR_DATE_INVALID'}
+ ]});
+ assert.equal(g.events.length,2);
+});
+test('final reads confirm earlier successful locales after every sibling write',async()=>{
+ const g=new Ghost(),update=g.updatePost.bind(g);
+ g.updatePost=async(id,p)=>{
+  const changed=await update(id,p);
+  if(changed.slug===E.slug){
+   const earlier=g.getPostBySlug(K.slug);
+   g.addPost({...earlier,title:'fixture external title change',updated_at:'fixture-later'});
+  }
+  return changed;
+ };
+ const r=await run(g,[first('ko-KR',K),first('en',E)]);
+ assert.deepEqual(r,{status:'RECONCILIATION_REQUIRED',variants:[
+  {locale:'ko-KR',state:'RECONCILIATION_REQUIRED',reason:'FINAL_READBACK_MISMATCH'},
+  {locale:'en',state:'PUBLISHED_FIRST'}
+ ]});
+ assert.equal(g.events.length,4);
+ assert.equal(g.getPostBySlug(K.slug).title,'fixture external title change');
+ assert.equal(g.getPostBySlug(E.slug).status,'published');
+});
+test('final reads recheck earlier successful locales on partial failure',async()=>{
+ const g=new Ghost(),post=g.createPost.bind(g);
+ g.createPost=async(p)=>{
+  if(p.slug===E.slug){
+   const earlier=g.getPostBySlug(K.slug);
+   g.addPost({...earlier,updated_at:'fixture-later'});
+   throw Error('fixture interrupted operation');
+  }
+  return post(p);
+ };
+ const r=await run(g,[first('ko-KR',K),first('en',E)]);
+ assert.deepEqual(r,{status:'RECONCILIATION_REQUIRED',variants:[
+  {locale:'ko-KR',state:'RECONCILIATION_REQUIRED',reason:'FINAL_READBACK_MISMATCH'},
+  {locale:'en',state:'RECONCILIATION_REQUIRED',reason:'FIRST_CREATE_OUTCOME_UNKNOWN'}
+ ]});
+ assert.equal(g.events.length,2);
+ assert.equal(g.getPostBySlug(K.slug).status,'published');
+});
+test('final reads require confirmation of already-matching locales too',async()=>{
+ const g=new Ghost(),update=g.updatePost.bind(g);
+ g.addPost({...publicPost,...E});
+ g.updatePost=async(id,p)=>{
+  const changed=await update(id,p);
+  if(changed.slug===K.slug){
+   g.addPost({...g.read(ID),title:'fixture external title change',updated_at:'fixture-later'});
+  }
+  return changed;
+ };
+ const r=await run(g,[known,first('ko-KR',K)]);
+ assert.deepEqual(r,{status:'RECONCILIATION_REQUIRED',variants:[
+  {locale:'en',state:'RECONCILIATION_REQUIRED',reason:'FINAL_READBACK_MISMATCH'},
+  {locale:'ko-KR',state:'PUBLISHED_FIRST'}
+ ]});
+ assert.equal(g.events.length,2);
+ assert.equal(g.read(ID).title,'fixture external title change');
+});
+test('unavailable final readback requires reconciliation without another write',async()=>{
+ const g=new Ghost(),read=g.getPostById.bind(g);let publishedReads=0;
+ g.getPostById=async(id)=>{
+  const p=await read(id);
+  if(p?.status==='published' && ++publishedReads===2)throw Error('fixture read unavailable');
+  return p;
+ };
+ const r=await run(g,[first('en',E)]);
+ assert.deepEqual(r,{status:'RECONCILIATION_REQUIRED',variants:[
+  {locale:'en',state:'RECONCILIATION_REQUIRED',reason:'FINAL_READBACK_NOT_VERIFIED'}
+ ]});
+ assert.equal(g.events.length,2);
+ assert.equal(g.getPostBySlug(E.slug).status,'published');
 });
 test('known revision changes exact prior body in place and becomes no-op',async()=>{
  const g=new Ghost();g.addPost(publicPost);

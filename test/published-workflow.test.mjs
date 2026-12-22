@@ -77,7 +77,7 @@ test('real prior Git tree and compiler feed one active first/public revision eng
  }finally{await rm(root,{recursive:true,force:true});}
 });
 
-test('known Article preserves unchanged images and safely changes or adds exact GitHub Raw assets',async()=>{
+test('known Article preserves exact committed images despite export exclusions and safely changes or adds GitHub Raw assets',async()=>{
  const root=await mkdtemp(path.join(tmpdir(),'ox0-pub-image-proof-'));
  const repo=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
  const ref='posts/rust-custom-allocators-oxidebatch-benchmark/article.json';
@@ -91,6 +91,9 @@ test('known Article preserves unchanged images and safely changes or adds exact 
   await cp(path.join(repo,path.dirname(ref)),path.join(root,path.dirname(ref)),{recursive:true});
   await cp(path.join(repo,'assets/articles/rust-custom-allocators-oxidebatch-benchmark'),
     path.join(root,'assets/articles/rust-custom-allocators-oxidebatch-benchmark'),{recursive:true});
+  // A normal distribution export excludes authoring assets; historical source
+  // compilation must still recover their reviewed exact Git bytes.
+  await writeFile(path.join(root,'.gitattributes'),'assets export-ignore\n');
   git(root,'add','.');git(root,'commit','-qm','first Article with data assets');
   const first=git(root,'rev-parse','HEAD');
   const ghost=fixtureGhost();
