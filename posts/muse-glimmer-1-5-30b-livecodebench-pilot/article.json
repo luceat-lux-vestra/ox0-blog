@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "articleId": "muse-glimmer-1-5-30b-livecodebench-pilot",
+  "requiredLocales": [
+    "ko-KR",
+    "en"
+  ],
+  "variants": [
+    {
+      "variantId": "muse-glimmer-1-5-30b-livecodebench-pilot-ko",
+      "locale": "ko-KR",
+      "source": "ko-KR.md",
+      "title": "M1 Max에서 Muse Glimmer 1.5 30B를 돌려 보니: LiveCodeBench 10문제의 가능성과 한계",
+      "excerpt": "64GB M1 Max에서 Muse Glimmer 1.5 30B GGUF를 LiveCodeBench v6의 고정 AtCoder 10문항으로 평가했다. 엄격 기준 9/10, 별도 허용 오차 기준 10/10. 공개 모델 점수와 비교할 수 있는 범위와 높은 추론 비용까지 살펴봤다.",
+      "slug": "muse-glimmer-1-5-30b-livecodebench-pilot",
+      "publication": {
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Benchmark",
+          "Engineering"
+        ],
+        "featureImage": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/cover.png",
+        "featureImageAlt": "엄격 비교 통과 9문항을 청록색, 오답 1문항을 황갈색 타일로 표현한 LiveCodeBench 10문항 파일럿 그래픽",
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    },
+    {
+      "variantId": "muse-glimmer-1-5-30b-livecodebench-pilot-en",
+      "locale": "en",
+      "source": "en.md",
+      "title": "Muse Glimmer 1.5 30B on an M1 Max: Ten LiveCodeBench Problems, and the Limits of a Small Benchmark",
+      "excerpt": "A fixed ten-item AtCoder slice of LiveCodeBench v6 on a 64 GB M1 Max: 9/10 strict passes and 10/10 under a separate tolerance rule, with carefully bounded public-score comparisons and measured reasoning latency.",
+      "slug": "muse-glimmer-1-5-30b-livecodebench-pilot-en",
+      "publication": {
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Benchmark",
+          "Engineering"
+        ],
+        "featureImage": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/cover.png",
+        "featureImageAlt": "Ten benchmark tiles, nine teal strict passes and one amber strict wrong answer, illustrating the local LiveCodeBench pilot",
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    }
+  ],
+  "translationCheckpoint": null,
+  "readiness": {
+    "epoch": 0,
+    "checkpoint": null,
+    "invalidations": []
+  }
+}
