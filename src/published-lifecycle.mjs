@@ -61,7 +61,7 @@ function requirePost(post, id, status) {
   }
 }
 function samePublication(a, b) {
-  return a.id === b.id && a.url === b.url && a.published_at === b.published_at;
+  return a.id === b.id && a.url === b.url && publishedInstant(a.published_at) === publishedInstant(b.published_at);
 }
 async function requireSlug(client, desired, owner) {
   try { await assertDesiredSlugAvailable(client, desired, owner); }

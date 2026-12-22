@@ -122,6 +122,29 @@ test('final reads confirm earlier successful locales after every sibling write',
  assert.equal(g.getPostBySlug(K.slug).title,'fixture external title change');
  assert.equal(g.getPostBySlug(E.slug).status,'published');
 });
+for(const [timestamp,expectedStatus,expectedEarlier] of [
+ ['2026-12-21T22:45:00.000+09:00','VERIFIED',{locale:'ko-KR',state:'PUBLISHED_FIRST'}],
+ ['2026-12-21T22:45:01.000+09:00','RECONCILIATION_REQUIRED',
+  {locale:'ko-KR',state:'RECONCILIATION_REQUIRED',reason:'FINAL_READBACK_MISMATCH'}]
+]) {
+ test('final reads compare the publication instant: '+expectedStatus,async()=>{
+  const g=new Ghost(),update=g.updatePost.bind(g);
+  g.updatePost=async(id,p)=>{
+   const changed=await update(id,p);
+   if(changed.slug===E.slug){
+    const earlier=g.getPostBySlug(K.slug);
+    g.addPost({...earlier,published_at:timestamp});
+   }
+   return changed;
+  };
+  const r=await run(g,[first('ko-KR',K),first('en',E)]);
+  assert.deepEqual(r,{status:expectedStatus,variants:[
+   expectedEarlier,{locale:'en',state:'PUBLISHED_FIRST'}
+  ]});
+  assert.equal(g.events.length,4);
+  assert.equal(g.getPostBySlug(K.slug).published_at,timestamp);
+ });
+}
 test('final reads recheck earlier successful locales on partial failure',async()=>{
  const g=new Ghost(),post=g.createPost.bind(g);
  g.createPost=async(p)=>{
@@ -177,6 +200,23 @@ test('known revision changes exact prior body in place and becomes no-op',async(
  assert.equal((await run(g,[known])).variants[0].state,'PUBLISHED_REVISION');
  assert.equal((await run(g,[known])).variants[0].state,'ALREADY_MATCHING');
  assert.equal(g.events.length,1);assert.equal(g.read(ID).published_at,publication.publishedAt);assert.equal(g.read(ID).url,publicPost.url);
+});
+test('known revision accepts equivalent publication instant formatting across reads and acknowledgement',async()=>{
+ const g=new Ghost(),read=g.getPostById.bind(g),update=g.updatePost.bind(g);
+ g.addPost(publicPost);
+ let reads=0;
+ const equivalent='2026-12-21T22:45:00.000+09:00';
+ g.getPostById=async(id)=>{
+  const post=await read(id);
+  if(post?.status==='published' && ++reads===2) return {...post,published_at:equivalent};
+  return post;
+ };
+ g.updatePost=async(id,p)=>({...await update(id,p),published_at:equivalent});
+ const r=await run(g,[known]);
+ assert.deepEqual(r,{status:'VERIFIED',variants:[{locale:'en',state:'PUBLISHED_REVISION'}]});
+ assert.equal(g.events.length,1);
+ assert.equal(g.read(ID).published_at,publication.publishedAt);
+ assert.equal(g.read(ID).url,publicPost.url);
 });
 test('manual drift, stale frozen pre-read or prior identity mismatch never overwrite',async()=>{
  const g=new Ghost();g.addPost({...publicPost,tags:['manual','#blog-list-en']});
