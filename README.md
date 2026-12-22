@@ -130,7 +130,6 @@ For revisions, an owner-reviewed `published-bindings.json` binds only already-pu
 - `docs/asset-publisher.md` — body-resource publication contract
 - `docs/remote-resource-policy.md` — external resource trust policy
 - `docs/live-verification-policy.md` — current verification and activation evidence; the former live-draft verifier is retired
-- `docs/live-verification-policy.md` — personal-blog evidence policy
 - `docs/workflow/` — durable state, authorization, Git, and RTA policy
 
 ## Verification status

@@ -328,9 +328,31 @@ function structuredWorkflowViolations(sources) {
             violations << "#{name}: exact reviewed-merge proof must run unconditionally before any Ghost authority"
           end
         else
-          recheck = steps.each_index.select { |i| step_name.call(steps[i]) == "Reverify current main immediately before operation" }
-          if recheck.length != 1 || authority_indexes.length != 1 ||
-             recheck.first + 1 != authority_indexes.first
+          recheck_indexes = steps.each_index.select { |i| step_name.call(steps[i]) == "Reverify current main immediately before operation" }
+          recheck_index = recheck_indexes.first
+          recheck = recheck_index && steps[recheck_index]
+          # As with the automatic merge proof, require the actual unconditional
+          # executable check and exact credential binding, not just its label.
+          expected_recheck = <<~'RECHECK'
+            set -eu
+            CURRENT_MAIN_SHA="$(
+              curl --fail --silent --show-error \
+                --header "Authorization: Bearer $GITHUB_TOKEN" \
+                --header 'Accept: application/vnd.github+json' \
+                --header 'X-GitHub-Api-Version: 2022-11-28' \
+                "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/heads/main" \
+              | python3 -c 'import json, sys; print(json.load(sys.stdin)["object"]["sha"])'
+            )"
+            test "$CURRENT_MAIN_SHA" = "$OX0_ARTICLE_SOURCE_SHA" || {
+              echo 'main advanced during workflow; refusing stale Article operation' >&2
+              exit 1
+            }
+          RECHECK
+          if recheck_indexes.length != 1 || authority_indexes.length != 1 ||
+             recheck_index + 1 != authority_indexes.first ||
+             recheck.keys.sort != %w[env name run] ||
+             mapping.call(recheck["env"]).transform_values { |value| scalar.call(value) } != {"GITHUB_TOKEN" => expression.call("github.token")} ||
+             scalar.call(recheck["run"]).strip != expected_recheck.strip
             violations << "#{name}: manual Ghost operation must follow its exact-main recheck"
           end
         end
@@ -417,6 +439,19 @@ async function publicationBoundarySelfTest() {
   const manualName = 'article-ghost.yml';
   const [auto, manual] = await Promise.all([autoName, manualName].map((name) =>
     readFile(path.join(root, '.github/workflows', name), 'utf8')));
+  const recheckLabel = '      - name: Reverify current main immediately before operation\n';
+  const operationLabel = '      - name: Execute guarded Article operation';
+  const recheckStart = manual.indexOf(recheckLabel);
+  const recheckEnd = manual.indexOf(operationLabel, recheckStart + recheckLabel.length);
+  if (recheckStart === -1 || recheckEnd === -1) {
+    throw new Error('Missing manual recheck fixture');
+  }
+  const recheckStep = manual.slice(recheckStart, recheckEnd);
+  const changeRecheck = (change) => {
+    const changed = change(recheckStep);
+    if (changed === recheckStep) throw new Error('Manual recheck fixture did not change');
+    return manual.slice(0, recheckStart) + changed + manual.slice(recheckEnd);
+  };
   const cases = [
     [autoName, auto, true, 'automatic workflow'],
     [manualName, manual, true, 'manual workflow'],
@@ -431,6 +466,12 @@ async function publicationBoundarySelfTest() {
     [autoName, auto.replace('          set -eu\n          merged_match=', '          set -u\n          merged_match='), false, 'reviewed proof executable body drift'],
     [autoName, auto.replace('node scripts/main-push-article.mjs "$manifest" plan-publish', 'node scripts/main-push-article.mjs "$manifest" unrelated'), false, 'reviewed execution step drift'],
     [manualName, manual.replace('name: Reverify current main immediately before operation', 'name: unrelated verification'), false, 'manual authority ordering drift'],
+    [manualName, changeRecheck((step) => step.replace('          set -eu\n', '          set -e\n')), false, 'manual recheck executable body drift'],
+    [manualName, changeRecheck(() => recheckLabel + '        uses: fixture/action@' + 'a'.repeat(40) + '\n\n'), false, 'manual recheck must be an executable run step'],
+    [manualName, changeRecheck((step) => step.replace('GITHUB_TOKEN: ', 'OTHER_FIXTURE_KEY: ')), false, 'manual recheck credential binding drift'],
+    [manualName, changeRecheck((step) => step.replace(recheckLabel, recheckLabel + '        if: false\n')), false, 'manual recheck must run unconditionally'],
+    [manualName, changeRecheck((step) => step.replace(recheckLabel, recheckLabel + '        continue-on-error: true\n')), false, 'manual recheck must fail closed'],
+    [manualName, changeRecheck((step) => step + step), false, 'manual recheck must be unique'],
     ['other.yml', 'jobs:\n  fixture:\n    steps:\n      - run: GHOST_ADMIN_API_KEY\n', false, 'Ghost authority outside reviewed workflows'],
   ];
   for (const [file, source, pass, label] of cases) {
