@@ -1,8 +1,2666 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "article_id": "muse-glimmer-1-5-30b-livecodebench-pilot",
-  "scope": "Sanitized measurement and review receipt for the ten retained GGUF programs and separate bounded three-problem controls; not a formal benchmark submission, raw result archive, or a record of all diagnostic attempts.",
-  "provenance": {
+  "scope": "Sanitized paired 25-task serving experiment and separate three-task frontier controls; not a formal pass@1 or leaderboard submission. No hidden fixtures, weights, complete generated code or reasoning traces.",
+  "method": {
+    "dataset": "LiveCodeBench code_generation_lite test6.jsonl incremental v6",
+    "dataset_revision": "0fe84c3912ea0c4d4a78037083943e8f0c4dd505",
+    "dataset_full_sha256_peer_verified": "bb4c364f71921c4495a6ad15abe1a927350b720009f4933e2e71f8af0f6fd1f5",
+    "original_bounded_prefix_sha256": "d2c80830cfc449381ea7ca1893203a779b388141abf91360df7da2faa4a51f85",
+    "original_selection": "Fixed Random(20261222) sample 3 easy/3 medium/4 hard from 35 complete AtCoder rows of bounded prefix. Convenience sample, not the full release.",
+    "expanded_selection": "Whole-release metadata fixed SHA256 selection seed ox0-glimmer-lcb-v6-expanded-20261223-v1 stratified 2 easy/6 medium/12 hard excluding original. Five selected LeetCode function-call tasks unevaluated due safe execution limitation; no substitutions. Remaining 15 AtCoder (4 medium/11 hard).",
+    "expanded_selection_manifest_sha256_peer": "afbc6d952ba7317061e782bb8c0c79d3effcc0dc9d50ddd6fbdb06255ba76fba",
+    "expanded_ranges_manifest_sha256_peer": "883660f859159a915c303c63c8a1735cd5a467d3df00c7f5ba493770b12edc9c",
+    "excluded_unevaluated_leetcode_ids": [
+      "3753",
+      "3811",
+      "3795",
+      "3737",
+      "3687"
+    ],
+    "prompt_manifest_sha256_original": "3597ba3f1c25f903ce87a9b358b71d1945baddc22bf51eb1c929c615b434863a",
+    "prompt_manifest_sha256_expanded": "fdb800c931d5c510548c02edf4ee05dd6d12f00c51866ad4cebc6b5661099718",
+    "official_generic_prompt_blob": "22ba3f82979598dd1fe828cfb6647df53d4e82d2",
+    "official_extraction_blob": "3491583ee6c4162896ec6e180cd8119069602892",
+    "official_comparator_blob": "ecc89474b813cb552ae060a53b3a7da534476968",
+    "evaluation": "Manual safety review of exact solution SHA before restricted local stdin evaluator; last fenced Python block, official LCB-style strict comparator including Decimal comparison, 6s per test, script worker budget and restrict imports. Not official full harness, not leaderboard or representative pass@1. NumPy/Numba optional branches not executed; pure Python fallback tested where present. No hidden tests included in evidence. Floating point public-spec tolerance separately 1e-8 abc392_d; primary strict results unchanged.",
+    "generation": "Sequential requests on same Mac M1 Max/64GB with oMLX 0.8.8/Splash 1.9.1-m1; original10 mixed first completed 4096-cap diagnostic easy, two natural retries for truncations, seven first natural. Expanded natural xhigh, temperature1.0 top_p.95 top_k64, preserve_thinking false, no explicit request max_tokens, server max 262144 and context1048576. Official assistant enabled for GGUF Splash; no QAD assistant. Not a fully controlled speed comparison; interruptions and resource changes documented separately. Weighted metrics include completed final replies only, not abandoned/interrupted time.",
+    "case_disposition": "QAD arc195_d user-stopped incomplete, no final code or metrics; GGUF arc195_d naturally completed before the equivalent cutoff. GGUF abc397_e evaluator-blocked; exact unchanged answer retained, not executed and not adjudicated. Interrupted cases without final output were resumed; no completed answer regenerated."
+  },
+  "model_provenance": {
+    "scope": "Actual served local model directory file lengths and HF download metadata revision/ETag only; not weight SHA recomputation, not inference-time snapshot. No raw weights read.",
+    "models": {
+      "QAD": {
+        "hub_repo": "seudonym/Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+        "weight_files": [
+          {
+            "file": "model-00001-of-00004.safetensors",
+            "bytes": 5852812245,
+            "download_metadata_revision": "d9104ae7bbff869ab182e12ae97e244d275c18b5",
+            "download_metadata_etag": "5e8aa1a344f284c0c539ec71ad5d27e456029b896cff24ab6a24ea6cc1f737ce"
+          },
+          {
+            "file": "model-00002-of-00004.safetensors",
+            "bytes": 5808543136,
+            "download_metadata_revision": "d9104ae7bbff869ab182e12ae97e244d275c18b5",
+            "download_metadata_etag": "07b571e4883151995b76c57929ae8577795226a4bb7ab6df8f422c10a2d3c1ec"
+          },
+          {
+            "file": "model-00003-of-00004.safetensors",
+            "bytes": 4009149577,
+            "download_metadata_revision": "d9104ae7bbff869ab182e12ae97e244d275c18b5",
+            "download_metadata_etag": "5d6beb52423a8a512202c65492565fdf02e3f4c91cbf18f8d106ac774cbc88b1"
+          },
+          {
+            "file": "model-00004-of-00004.safetensors",
+            "bytes": 1705738290,
+            "download_metadata_revision": "d9104ae7bbff869ab182e12ae97e244d275c18b5",
+            "download_metadata_etag": "b960ec03045f79829ccf1f2c0cd57a66399a36a96ccad94033629c16b9521ee2"
+          }
+        ]
+      },
+      "GGUF": {
+        "hub_repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+        "weight_files": [
+          {
+            "file": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+            "bytes": 15686273440,
+            "download_metadata_revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+            "download_metadata_etag": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91"
+          },
+          {
+            "file": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+            "bytes": 1883980192,
+            "download_metadata_revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+            "download_metadata_etag": "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2"
+          },
+          {
+            "file": "mmproj-Muse-Glimmer-1.5-30B-INT4.gguf",
+            "bytes": 1664293760,
+            "download_metadata_revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+            "download_metadata_etag": "7b7ccaf0d05732d42c6c41add16616086cffdf426c7c55b9460db82429da2827"
+          }
+        ]
+      },
+      "GGUF_official_assistant": {
+        "hub_repo": "meta-models/Muse-Glimmer-1.5-30B-assistant",
+        "weight_files": [
+          {
+            "file": "model.safetensors",
+            "bytes": 5544328424,
+            "download_metadata_revision": "f8417c127ef82fd30337acd210ea2a89c9f9f65c",
+            "download_metadata_etag": "8efd4ed1bdafd9f0b606a58a5c6d7fe36ae56cc0b64989140a0c5f1a8cbeecfa"
+          }
+        ]
+      }
+    }
+  },
+  "summary": {
+    "Muse-Glimmer-1.5-30B-INT4-Q4_K": {
+      "all25": {
+        "n": 25,
+        "strict_pass": 23,
+        "contest_tolerance_diagnostic_pass": 24,
+        "natural_or_completed_replies_with_metrics": 25,
+        "grade_counts": {
+          "PASS": 23,
+          "wrong_answer": 1,
+          "not_executed": 1
+        },
+        "evaluated_n": 24,
+        "evaluator_blocked_ids": [
+          "abc397_e"
+        ],
+        "sum_completed_elapsed_s": 16676.276,
+        "sum_completion_tokens": 471121,
+        "sum_reasoning_tokens": 456259,
+        "weighted_generation_tps": 28.6338,
+        "mean_generation_tps": 34.8932,
+        "mean_ttft_s": 3.7324,
+        "median_elapsed_s": 299.452,
+        "stopped_elapsed_upper_bound_s": []
+      },
+      "original10": {
+        "n": 10,
+        "strict_pass": 9,
+        "contest_tolerance_diagnostic_pass": 10,
+        "natural_or_completed_replies_with_metrics": 10,
+        "grade_counts": {
+          "PASS": 9,
+          "wrong_answer": 1
+        },
+        "evaluated_n": 10,
+        "evaluator_blocked_ids": [],
+        "sum_completed_elapsed_s": 3481.218,
+        "sum_completion_tokens": 100235,
+        "sum_reasoning_tokens": 94446,
+        "weighted_generation_tps": 29.8496,
+        "mean_generation_tps": 38.871,
+        "mean_ttft_s": 3.646,
+        "median_elapsed_s": 187.079,
+        "stopped_elapsed_upper_bound_s": []
+      },
+      "expanded15": {
+        "n": 15,
+        "strict_pass": 14,
+        "contest_tolerance_diagnostic_pass": 14,
+        "natural_or_completed_replies_with_metrics": 15,
+        "grade_counts": {
+          "PASS": 14,
+          "not_executed": 1
+        },
+        "evaluated_n": 14,
+        "evaluator_blocked_ids": [
+          "abc397_e"
+        ],
+        "sum_completed_elapsed_s": 13195.058,
+        "sum_completion_tokens": 370886,
+        "sum_reasoning_tokens": 361813,
+        "weighted_generation_tps": 28.322,
+        "mean_generation_tps": 32.2413,
+        "mean_ttft_s": 3.79,
+        "median_elapsed_s": 477.808,
+        "stopped_elapsed_upper_bound_s": []
+      },
+      "difficulty": {
+        "easy": {
+          "n": 3,
+          "strict_pass": 3,
+          "contest_tolerance_diagnostic_pass": 3,
+          "natural_or_completed_replies_with_metrics": 3,
+          "grade_counts": {
+            "PASS": 3
+          },
+          "evaluated_n": 3,
+          "evaluator_blocked_ids": [],
+          "sum_completed_elapsed_s": 122.644,
+          "sum_completion_tokens": 2929,
+          "sum_reasoning_tokens": 2514,
+          "weighted_generation_tps": 47.2801,
+          "mean_generation_tps": 49.2,
+          "mean_ttft_s": 3.6,
+          "median_elapsed_s": 21.3,
+          "stopped_elapsed_upper_bound_s": []
+        },
+        "medium": {
+          "n": 7,
+          "strict_pass": 6,
+          "contest_tolerance_diagnostic_pass": 7,
+          "natural_or_completed_replies_with_metrics": 7,
+          "grade_counts": {
+            "PASS": 6,
+            "wrong_answer": 1
+          },
+          "evaluated_n": 7,
+          "evaluator_blocked_ids": [],
+          "sum_completed_elapsed_s": 1376.856,
+          "sum_completion_tokens": 43524,
+          "sum_reasoning_tokens": 41236,
+          "weighted_generation_tps": 34.189,
+          "mean_generation_tps": 35.2071,
+          "mean_ttft_s": 3.63,
+          "median_elapsed_s": 190.897,
+          "stopped_elapsed_upper_bound_s": []
+        },
+        "hard": {
+          "n": 15,
+          "strict_pass": 14,
+          "contest_tolerance_diagnostic_pass": 14,
+          "natural_or_completed_replies_with_metrics": 15,
+          "grade_counts": {
+            "PASS": 14,
+            "not_executed": 1
+          },
+          "evaluated_n": 14,
+          "evaluator_blocked_ids": [
+            "abc397_e"
+          ],
+          "sum_completed_elapsed_s": 15176.776,
+          "sum_completion_tokens": 424668,
+          "sum_reasoning_tokens": 412509,
+          "weighted_generation_tps": 28.0896,
+          "mean_generation_tps": 31.8853,
+          "mean_ttft_s": 3.8067,
+          "median_elapsed_s": 558.367,
+          "stopped_elapsed_upper_bound_s": []
+        }
+      }
+    },
+    "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit": {
+      "all25": {
+        "n": 25,
+        "strict_pass": 22,
+        "contest_tolerance_diagnostic_pass": 23,
+        "natural_or_completed_replies_with_metrics": 24,
+        "grade_counts": {
+          "PASS": 22,
+          "wrong_answer": 2,
+          "user_stopped_incomplete": 1
+        },
+        "evaluated_n": 24,
+        "evaluator_blocked_ids": [],
+        "sum_completed_elapsed_s": 15533.584,
+        "sum_completion_tokens": 297045,
+        "sum_reasoning_tokens": 282725,
+        "weighted_generation_tps": 19.4041,
+        "mean_generation_tps": 22.5212,
+        "mean_ttft_s": 7.9267,
+        "median_elapsed_s": 412.442,
+        "stopped_elapsed_upper_bound_s": [
+          10158.0
+        ]
+      },
+      "original10": {
+        "n": 10,
+        "strict_pass": 9,
+        "contest_tolerance_diagnostic_pass": 10,
+        "natural_or_completed_replies_with_metrics": 10,
+        "grade_counts": {
+          "PASS": 9,
+          "wrong_answer": 1
+        },
+        "evaluated_n": 10,
+        "evaluator_blocked_ids": [],
+        "sum_completed_elapsed_s": 6372.397,
+        "sum_completion_tokens": 119885,
+        "sum_reasoning_tokens": 113684,
+        "weighted_generation_tps": 19.1557,
+        "mean_generation_tps": 24.198,
+        "mean_ttft_s": 7.985,
+        "median_elapsed_s": 232.167,
+        "stopped_elapsed_upper_bound_s": []
+      },
+      "expanded15": {
+        "n": 15,
+        "strict_pass": 13,
+        "contest_tolerance_diagnostic_pass": 13,
+        "natural_or_completed_replies_with_metrics": 14,
+        "grade_counts": {
+          "PASS": 13,
+          "user_stopped_incomplete": 1,
+          "wrong_answer": 1
+        },
+        "evaluated_n": 14,
+        "evaluator_blocked_ids": [],
+        "sum_completed_elapsed_s": 9161.187,
+        "sum_completion_tokens": 177160,
+        "sum_reasoning_tokens": 169041,
+        "weighted_generation_tps": 19.576,
+        "mean_generation_tps": 21.3236,
+        "mean_ttft_s": 7.885,
+        "median_elapsed_s": 546.743,
+        "stopped_elapsed_upper_bound_s": [
+          10158.0
+        ]
+      },
+      "difficulty": {
+        "easy": {
+          "n": 3,
+          "strict_pass": 3,
+          "contest_tolerance_diagnostic_pass": 3,
+          "natural_or_completed_replies_with_metrics": 3,
+          "grade_counts": {
+            "PASS": 3
+          },
+          "evaluated_n": 3,
+          "evaluator_blocked_ids": [],
+          "sum_completed_elapsed_s": 114.138,
+          "sum_completion_tokens": 2230,
+          "sum_reasoning_tokens": 1826,
+          "weighted_generation_tps": 29.6424,
+          "mean_generation_tps": 30.1767,
+          "mean_ttft_s": 6.5433,
+          "median_elapsed_s": 37.49,
+          "stopped_elapsed_upper_bound_s": []
+        },
+        "medium": {
+          "n": 7,
+          "strict_pass": 6,
+          "contest_tolerance_diagnostic_pass": 7,
+          "natural_or_completed_replies_with_metrics": 7,
+          "grade_counts": {
+            "PASS": 6,
+            "wrong_answer": 1
+          },
+          "evaluated_n": 7,
+          "evaluator_blocked_ids": [],
+          "sum_completed_elapsed_s": 1459.694,
+          "sum_completion_tokens": 31659,
+          "sum_reasoning_tokens": 29688,
+          "weighted_generation_tps": 22.78,
+          "mean_generation_tps": 24.5886,
+          "mean_ttft_s": 7.9171,
+          "median_elapsed_s": 116.911,
+          "stopped_elapsed_upper_bound_s": []
+        },
+        "hard": {
+          "n": 15,
+          "strict_pass": 13,
+          "contest_tolerance_diagnostic_pass": 13,
+          "natural_or_completed_replies_with_metrics": 14,
+          "grade_counts": {
+            "PASS": 13,
+            "user_stopped_incomplete": 1,
+            "wrong_answer": 1
+          },
+          "evaluated_n": 14,
+          "evaluator_blocked_ids": [],
+          "sum_completed_elapsed_s": 13959.752,
+          "sum_completion_tokens": 263156,
+          "sum_reasoning_tokens": 251211,
+          "weighted_generation_tps": 19.0096,
+          "mean_generation_tps": 19.8471,
+          "mean_ttft_s": 8.2279,
+          "median_elapsed_s": 793.761,
+          "stopped_elapsed_upper_bound_s": [
+            10158.0
+          ]
+        }
+      }
+    }
+  },
+  "paired_evaluated_summary": {
+    "n": 23,
+    "ids": [
+      "abc390_b",
+      "abc389_d",
+      "abc390_f",
+      "abc388_b",
+      "abc392_d",
+      "abc388_f",
+      "abc387_b",
+      "abc390_c",
+      "abc391_e",
+      "abc389_g",
+      "abc397_c",
+      "abc388_d",
+      "abc394_c",
+      "abc396_c",
+      "abc389_e",
+      "abc391_f",
+      "arc195_b",
+      "abc393_d",
+      "arc194_d",
+      "abc394_e",
+      "abc390_e",
+      "abc388_e",
+      "arc192_d"
+    ],
+    "models": {
+      "Muse-Glimmer-1.5-30B-INT4-Q4_K": {
+        "n": 23,
+        "strict_pass": 22,
+        "contest_tolerance_diagnostic_pass": 23,
+        "natural_or_completed_replies_with_metrics": 23,
+        "grade_counts": {
+          "PASS": 22,
+          "wrong_answer": 1
+        },
+        "evaluated_n": 23,
+        "evaluator_blocked_ids": [],
+        "sum_completed_elapsed_s": 8642.807,
+        "sum_completion_tokens": 262065,
+        "sum_reasoning_tokens": 249221,
+        "weighted_generation_tps": 31.0955,
+        "mean_generation_tps": 35.5765,
+        "mean_ttft_s": 3.7422,
+        "median_elapsed_s": 277.75,
+        "stopped_elapsed_upper_bound_s": []
+      },
+      "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit": {
+        "n": 23,
+        "strict_pass": 21,
+        "contest_tolerance_diagnostic_pass": 22,
+        "natural_or_completed_replies_with_metrics": 23,
+        "grade_counts": {
+          "PASS": 21,
+          "wrong_answer": 2
+        },
+        "evaluated_n": 23,
+        "evaluator_blocked_ids": [],
+        "sum_completed_elapsed_s": 15056.124,
+        "sum_completion_tokens": 287750,
+        "sum_reasoning_tokens": 273845,
+        "weighted_generation_tps": 19.3934,
+        "mean_generation_tps": 22.6422,
+        "mean_ttft_s": 7.9843,
+        "median_elapsed_s": 347.423,
+        "stopped_elapsed_upper_bound_s": []
+      }
+    }
+  },
+  "case_records": [
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc390_b",
+      "title": "Geometric Sequence",
+      "difficulty": "easy",
+      "date": "2025-01-25T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "531f099cf0363e6a1152048a33893a3646902d548250d18f37fd26acccc53c08",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "diagnostic-4096",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.003397375112399459
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 84.796,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": 49.85,
+        "ttft_s": 4.52,
+        "generation_s": 30.41,
+        "completion_tokens": 1275,
+        "reasoning_tokens": 1141,
+        "generation_tps": 41.93,
+        "prefill_tps": 124.45
+      },
+      "source": {
+        "sha256": "75cb00c8e6c96b7a6c4945f0db75718f43417d8c12a7998cb78b774614e27876",
+        "line_count": 19,
+        "ast_nodes": 130,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc389_d",
+      "title": "Squares in Circle",
+      "difficulty": "medium",
+      "date": "2025-01-18T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "bc7cedfd643d5149388b6d6e54f7cc069f4d15fea7192394b49490d0d09ef14b",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "natural-output",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.6722114579752088
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 323.813,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": 36.59,
+        "ttft_s": 2.94,
+        "generation_s": 284.25,
+        "completion_tokens": 10205,
+        "reasoning_tokens": 9837,
+        "generation_tps": 35.9,
+        "prefill_tps": 121.5
+      },
+      "source": {
+        "sha256": "c72c647347c241f3a1b96d7ea7f22eac48ff67bd2a5f74a6aed5afa9f1185f97",
+        "line_count": 48,
+        "ast_nodes": 355,
+        "imports": [
+          "math",
+          "numpy",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc390_f",
+      "title": "Double Sum 3",
+      "difficulty": "hard",
+      "date": "2025-01-25T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "2d88e0a90c4d11fe239a7527334e9a454006a63609e02509a557560cd2fb13f7",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "natural-output",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.03040408412925899
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 170.122,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 3.85,
+        "generation_s": 166.24,
+        "completion_tokens": 6745,
+        "reasoning_tokens": 6168,
+        "generation_tps": 40.57,
+        "prefill_tps": 158.5
+      },
+      "source": {
+        "sha256": "05ce611a559c810fca489356994eef061fe093b62ae0b8bd212ed557f33832a0",
+        "line_count": 78,
+        "ast_nodes": 570,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc388_b",
+      "title": "Heavy Snake",
+      "difficulty": "easy",
+      "date": "2025-01-11T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "6a21ce63478a7359aa26f352b2140d3d661b8fbcf2a4b2ac83d7e67e1e824b9a",
+      "public_test_count": 2,
+      "private_test_count": 40,
+      "protocol": "natural-output",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 42,
+        "total": 42,
+        "elapsed_s": 0.009304665960371494
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 21.3,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 3.43,
+        "generation_s": 17.85,
+        "completion_tokens": 891,
+        "reasoning_tokens": 724,
+        "generation_tps": 49.92,
+        "prefill_tps": 135.47
+      },
+      "source": {
+        "sha256": "1f8c869116b4e5928b1876023fdbf4a26f99c6bf99735664400d6952b1d97f63",
+        "line_count": 22,
+        "ast_nodes": 191,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc392_d",
+      "title": "Doubles",
+      "difficulty": "medium",
+      "date": "2025-02-08T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "5b8eac04f89154394e0a2fce91d8299a11e056d4ffd9eb4ae1a3b48caabb878f",
+      "public_test_count": 2,
+      "private_test_count": 40,
+      "protocol": "natural-output",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "wrong_answer",
+        "failed_test": 1,
+        "passed": 0,
+        "total": 42,
+        "elapsed_s": 0.0011699171736836433
+      },
+      "contest_tolerance_grade": {
+        "result": "PASS",
+        "passed": 42,
+        "total": 42,
+        "elapsed_s": 0.1777317919768393
+      },
+      "metrics": {
+        "elapsed_s": 345.991,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 3.65,
+        "generation_s": 342.31,
+        "completion_tokens": 11780,
+        "reasoning_tokens": 11125,
+        "generation_tps": 34.41,
+        "prefill_tps": 155.53
+      },
+      "source": {
+        "sha256": "28eb6e1e13e1d23aafc5b1112b390daaab0fb57c31f77ad993b21b82f83f3655",
+        "line_count": 92,
+        "ast_nodes": 680,
+        "imports": [
+          "collections",
+          "numpy",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc388_f",
+      "title": "Dangerous Sugoroku",
+      "difficulty": "hard",
+      "date": "2025-01-11T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "febcfd0cc4da6a5d122cbed19cde9f7cc6bbc14ea2244ef1846fbeebae39d387",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "natural-output",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.004169124877080321
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 1518.37,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 3.82,
+        "generation_s": 1514.47,
+        "completion_tokens": 33571,
+        "reasoning_tokens": 32448,
+        "generation_tps": 22.17,
+        "prefill_tps": 144.94
+      },
+      "source": {
+        "sha256": "45c858f5fd1191e2a290065a0db57c085b7537824eff464b6317816a746cf4fb",
+        "line_count": 147,
+        "ast_nodes": 964,
+        "imports": [
+          "numpy",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc387_b",
+      "title": "9x9 Sum",
+      "difficulty": "easy",
+      "date": "2025-01-04T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "7d1f6264a36b6807f348dc948eb8905057c9497f16023df5b61206f76b02ceba",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "natural-output",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.003179917111992836
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 16.548,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 2.85,
+        "generation_s": 13.69,
+        "completion_tokens": 763,
+        "reasoning_tokens": 649,
+        "generation_tps": 55.75,
+        "prefill_tps": 139.45
+      },
+      "source": {
+        "sha256": "7975700c39930cbdf0b7af3567ee95699241abab3284b47f6860eb75dca301c0",
+        "line_count": 17,
+        "ast_nodes": 104,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc390_c",
+      "title": "Paint to make a rectangle",
+      "difficulty": "medium",
+      "date": "2025-01-25T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "b668ec44b574ecb136ec2e11db888985c1c401e816155423d78aa56fe3baccb1",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "natural-output",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.003437250154092908
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 51.662,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 4.09,
+        "generation_s": 47.55,
+        "completion_tokens": 1647,
+        "reasoning_tokens": 1440,
+        "generation_tps": 34.63,
+        "prefill_tps": 168.91
+      },
+      "source": {
+        "sha256": "bc84fedcde09034adebfb00374997baaecc6c13f632fe9cde0913d8234a08201",
+        "line_count": 35,
+        "ast_nodes": 215,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc391_e",
+      "title": "Hierarchical Majority Vote",
+      "difficulty": "hard",
+      "date": "2025-02-01T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "59b42d8f6396f9784e6bf30804aa36a704c1e38c590273f98c2bbd2c6935deb0",
+      "public_test_count": 2,
+      "private_test_count": 40,
+      "protocol": "natural-output",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 42,
+        "total": 42,
+        "elapsed_s": 0.04119587503373623
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 204.037,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 3.65,
+        "generation_s": 200.36,
+        "completion_tokens": 7800,
+        "reasoning_tokens": 7066,
+        "generation_tps": 38.93,
+        "prefill_tps": 170.74
+      },
+      "source": {
+        "sha256": "b3702732a76aa9f34844ca9d84acfa2df6d06cd5a9f373ee98a52ff258acec9c",
+        "line_count": 84,
+        "ast_nodes": 685,
+        "imports": [
+          "numpy",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc389_g",
+      "title": "Odd Even Graph",
+      "difficulty": "hard",
+      "date": "2025-01-18T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "e482e8a4f5c74f0c9f427320d43f871eb7e355dc16dbae78f33069c868ded105",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "natural-output",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 2.7739878750871867
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 744.579,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 3.66,
+        "generation_s": 740.87,
+        "completion_tokens": 25558,
+        "reasoning_tokens": 23848,
+        "generation_tps": 34.5,
+        "prefill_tps": 162.18
+      },
+      "source": {
+        "sha256": "752b993cc438a64a0bfbc45acdfcb226fb4e05fc91b146ad83f004854c7e393c",
+        "line_count": 175,
+        "ast_nodes": 1696,
+        "imports": [
+          "numpy",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc397_c",
+      "title": "Variety Split Easy",
+      "difficulty": "medium",
+      "date": "2025-03-15T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "1cf89903f96b66dfa8dde44dbf1939edfbf00b7798b00e013ab236840431ee77",
+      "public_test_count": 2,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 42,
+        "total": 42,
+        "elapsed_s": 0.007707458000368206
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 98.084,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": 41.64,
+        "ttft_s": 3.81,
+        "generation_s": 52.62,
+        "completion_tokens": 2208,
+        "reasoning_tokens": 1887,
+        "generation_tps": 41.96,
+        "prefill_tps": 146.52
+      },
+      "source": {
+        "sha256": "3487dfa895608bc2a0829a197af79cea65f74d4ee50fd675207bfe94f8d2bec3",
+        "line_count": 43,
+        "ast_nodes": 319,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc388_d",
+      "title": "Coming of Age Celebration",
+      "difficulty": "medium",
+      "date": "2025-01-11T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "ea396bb310677a8bea9dedcec1ceef11e0d3889434cb2e65fab677fdf28a6e1e",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.40116866700191167
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 190.897,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 3.8,
+        "generation_s": 187.07,
+        "completion_tokens": 6492,
+        "reasoning_tokens": 6227,
+        "generation_tps": 34.7,
+        "prefill_tps": 163.91
+      },
+      "source": {
+        "sha256": "674bd1396d9539b155d9222ff95be14ee062809e0f8a1deab2de05af110d48f1",
+        "line_count": 39,
+        "ast_nodes": 264,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc394_c",
+      "title": "Debug",
+      "difficulty": "medium",
+      "date": "2025-02-22T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "cbdd60726bad433b4386342d6ac573ec992cad83def9cf9405463cca7640ef54",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.004565999999613268
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 277.75,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 3.81,
+        "generation_s": 273.91,
+        "completion_tokens": 8218,
+        "reasoning_tokens": 8019,
+        "generation_tps": 30.0,
+        "prefill_tps": 156.31
+      },
+      "source": {
+        "sha256": "929b9b9c36919ac8acd9643396c695a72e3a0ab9ae46036e45fb054543cfbf3e",
+        "line_count": 30,
+        "ast_nodes": 208,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc396_c",
+      "title": "Buy Balls",
+      "difficulty": "medium",
+      "date": "2025-03-08T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "a265382ac4814330de11493a32474701477be19a3a1b4e228c2b7f7ac3aac2a1",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.008398041001782985
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 88.659,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 3.31,
+        "generation_s": 85.33,
+        "completion_tokens": 2974,
+        "reasoning_tokens": 2701,
+        "generation_tps": 34.85,
+        "prefill_tps": 151.5
+      },
+      "source": {
+        "sha256": "2ea231388f33cb8f4b22a30abb2babc175ac96bd684cb431e12eb27212663919",
+        "line_count": 39,
+        "ast_nodes": 307,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "arc195_d",
+      "title": "Swap and Erase",
+      "difficulty": "hard",
+      "date": "2025-03-23T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "07bde9bffec1fc0df0fe7f69ccc2b55847fc27f82a4a98184bb9ae4264b95801",
+      "public_test_count": 1,
+      "private_test_count": 1,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 2,
+        "total": 2,
+        "elapsed_s": 0.06266704100562492
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 6746.986,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 3.87,
+        "generation_s": 6742.58,
+        "completion_tokens": 172522,
+        "reasoning_tokens": 171713,
+        "generation_tps": 25.59,
+        "prefill_tps": 159.32
+      },
+      "source": {
+        "sha256": "aa5a65102c8605b9a4872897addbe62ee608832fa9ba5a57390e13ca7db7c4e7",
+        "line_count": 98,
+        "ast_nodes": 784,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc389_e",
+      "title": "Square Price",
+      "difficulty": "hard",
+      "date": "2025-01-18T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "513935ccf4433ec275964067e8c6734e15269de78a399f25e1b62ec1d9f63c0f",
+      "public_test_count": 2,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 42,
+        "total": 42,
+        "elapsed_s": 0.1462723329968867
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 820.277,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 3.01,
+        "generation_s": 817.18,
+        "completion_tokens": 24730,
+        "reasoning_tokens": 23690,
+        "generation_tps": 30.26,
+        "prefill_tps": 135.25
+      },
+      "source": {
+        "sha256": "2318964b5822a2fdfa3daa6d109d2c00f4482f214eb0f94d56f4286ad1bfc1b7",
+        "line_count": 136,
+        "ast_nodes": 1029,
+        "imports": [
+          "math",
+          "numpy",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc391_f",
+      "title": "K",
+      "difficulty": "hard",
+      "date": "2025-02-01T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "f17aebcede18235253dd78b1308b359dbdaf1fefa9a278ec8178cfc61daa2691",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 3.1196739169972716
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 299.452,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 5.1,
+        "generation_s": 294.31,
+        "completion_tokens": 9309,
+        "reasoning_tokens": 8860,
+        "generation_tps": 31.63,
+        "prefill_tps": 180.03
+      },
+      "source": {
+        "sha256": "43b78887169f1e1ff26799d0498b13503537644da13532a96142ee68bc89bc44",
+        "line_count": 52,
+        "ast_nodes": 502,
+        "imports": [
+          "heapq",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "arc195_b",
+      "title": "Uniform Sum",
+      "difficulty": "hard",
+      "date": "2025-03-23T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "b70d148836c3a879c8727f2d619cdc0aeb85f383fb3fd48dfc62050ad75b52cd",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 3.498854375000519
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 477.808,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 3.9,
+        "generation_s": 473.86,
+        "completion_tokens": 15271,
+        "reasoning_tokens": 14685,
+        "generation_tps": 32.23,
+        "prefill_tps": 160.32
+      },
+      "source": {
+        "sha256": "ea43c593695475c207f67267d97ec2e8231bebd0cfcb1a62e8cadc8700ae0821",
+        "line_count": 77,
+        "ast_nodes": 627,
+        "imports": [
+          "collections",
+          "numpy",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc393_d",
+      "title": "Swap to Gather",
+      "difficulty": "hard",
+      "date": "2025-02-15T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "f2cd8a675d357db1204ae8103b608a024d1b5278ae8fe634e1c47bf048e4766d",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.004413041999214329
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 89.786,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 3.34,
+        "generation_s": 86.43,
+        "completion_tokens": 3071,
+        "reasoning_tokens": 2902,
+        "generation_tps": 35.53,
+        "prefill_tps": 153.49
+      },
+      "source": {
+        "sha256": "4ba241ef15c50545afef32ef39376744cab0d5022e9036fc695db5e2d20d1ca1",
+        "line_count": 23,
+        "ast_nodes": 168,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "arc194_d",
+      "title": "Reverse Brackets",
+      "difficulty": "hard",
+      "date": "2025-03-09T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "94fadb8d0c8e240dc198d3b5df76aa96cf0a180bbbb5f59157df7cb93211e0b3",
+      "public_test_count": 2,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 42,
+        "total": 42,
+        "elapsed_s": 0.008749374996114057
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 521.944,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 3.31,
+        "generation_s": 518.58,
+        "completion_tokens": 14511,
+        "reasoning_tokens": 13928,
+        "generation_tps": 27.98,
+        "prefill_tps": 146.8
+      },
+      "source": {
+        "sha256": "c02c6799b999140473e76fdd179727e847b59feb2abd97a7ad96d55db5ac9a52",
+        "line_count": 75,
+        "ast_nodes": 573,
+        "imports": [
+          "collections",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc394_e",
+      "title": "Palindromic Shortest Path",
+      "difficulty": "hard",
+      "date": "2025-02-22T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "6be334668c317f726d43852d49c2df5bd05fc62da4d19f849158ddbec29b52d8",
+      "public_test_count": 2,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 42,
+        "total": 42,
+        "elapsed_s": 0.17916054200031795
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 630.333,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 4.68,
+        "generation_s": 625.58,
+        "completion_tokens": 20098,
+        "reasoning_tokens": 19243,
+        "generation_tps": 32.13,
+        "prefill_tps": 170.57
+      },
+      "source": {
+        "sha256": "5605c78cc770d6817030729e55d6f8497f1297154f2df4e685004508b51c0f42",
+        "line_count": 111,
+        "ast_nodes": 908,
+        "imports": [
+          "collections",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc390_e",
+      "title": "Vitamin Balance",
+      "difficulty": "hard",
+      "date": "2025-01-25T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "75f8b625299de48897d386e18301197577e9d76885bc882a1ec4295e59eec85e",
+      "public_test_count": 2,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 42,
+        "total": 42,
+        "elapsed_s": 4.78721004199906
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 192.551,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 3.91,
+        "generation_s": 188.62,
+        "completion_tokens": 6103,
+        "reasoning_tokens": 5504,
+        "generation_tps": 32.36,
+        "prefill_tps": 161.49
+      },
+      "source": {
+        "sha256": "d43bf8a281d361d9abd1995976ea3f77a7995895eb529dbed432defdf36cfd12",
+        "line_count": 93,
+        "ast_nodes": 608,
+        "imports": [
+          "bisect",
+          "numpy",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc397_e",
+      "title": "Path Decomposition of a Tree",
+      "difficulty": "hard",
+      "date": "2025-03-15T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "abff224c01de65db5da38e629cfa9dd79e4754901c5de08935140dfd671d5771",
+      "public_test_count": 2,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "not_executed",
+        "passed": 0,
+        "total": 42
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 1286.483,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 3.37,
+        "generation_s": 1282.99,
+        "completion_tokens": 36534,
+        "reasoning_tokens": 35325,
+        "generation_tps": 28.48,
+        "prefill_tps": 152.54
+      },
+      "source": {
+        "sha256": "7155bf73dc114d4951803038405f5cef2bc4c9ab7be6b50a5e38572d33c139e3",
+        "line_count": 176,
+        "ast_nodes": 1158,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc388_e",
+      "title": "Simultaneous Kagamimochi",
+      "difficulty": "hard",
+      "date": "2025-01-11T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "44261bb37aa1c787abb744ec1af982d7e3c79b60a45682e37c12803f849b0cbd",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.003960125002777204
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 558.367,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 3.75,
+        "generation_s": 554.56,
+        "completion_tokens": 17478,
+        "reasoning_tokens": 17248,
+        "generation_tps": 31.52,
+        "prefill_tps": 147.84
+      },
+      "source": {
+        "sha256": "b6b536307a19d06f0f702b85b828a77bdaab6a8d97cb4e6c42ffba0bf3c7080e",
+        "line_count": 36,
+        "ast_nodes": 195,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "arc192_d",
+      "title": "Fraction Line",
+      "difficulty": "hard",
+      "date": "2025-02-09T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "c9e8f92045b386e36786e6ed3fcac75b0914b60bfdb87ec1c2236f3a927d2fc3",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 1.8501960420035175
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 915.681,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 3.88,
+        "generation_s": 911.7,
+        "completion_tokens": 31367,
+        "reasoning_tokens": 29881,
+        "generation_tps": 34.4,
+        "prefill_tps": 157.71
+      },
+      "source": {
+        "sha256": "db8ddca3d750667aed0a403c01d7e907a7603724cb45389cef7be4cd7dfb4d1e",
+        "line_count": 167,
+        "ast_nodes": 1504,
+        "imports": [
+          "numpy",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc390_b",
+      "title": "Geometric Sequence",
+      "difficulty": "easy",
+      "date": "2025-01-25T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "531f099cf0363e6a1152048a33893a3646902d548250d18f37fd26acccc53c08",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "diagnostic-4096",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.003933084197342396
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 47.902,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": 9.91,
+        "ttft_s": 6.63,
+        "generation_s": 31.34,
+        "completion_tokens": 809,
+        "reasoning_tokens": 685,
+        "generation_tps": 25.81,
+        "prefill_tps": 84.79
+      },
+      "source": {
+        "sha256": "2d827839bfa90d11f61c5e49b3dca0c8ce61f38d2b565b55147542577cd7555d",
+        "line_count": 17,
+        "ast_nodes": 133,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc389_d",
+      "title": "Squares in Circle",
+      "difficulty": "medium",
+      "date": "2025-01-18T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "bc7cedfd643d5149388b6d6e54f7cc069f4d15fea7192394b49490d0d09ef14b",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "natural-output",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.46287316689267755
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 486.76,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 5.57,
+        "generation_s": 481.13,
+        "completion_tokens": 10208,
+        "reasoning_tokens": 9817,
+        "generation_tps": 21.22,
+        "prefill_tps": 92.78
+      },
+      "source": {
+        "sha256": "3abcf5ed161575030e40cb91c4231789d8047ab82a2be16e386939c514488ea0",
+        "line_count": 56,
+        "ast_nodes": 333,
+        "imports": [
+          "math",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc390_f",
+      "title": "Double Sum 3",
+      "difficulty": "hard",
+      "date": "2025-01-25T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "2d88e0a90c4d11fe239a7527334e9a454006a63609e02509a557560cd2fb13f7",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "natural-output",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.06502112490125
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 347.423,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 8.18,
+        "generation_s": 339.21,
+        "completion_tokens": 7485,
+        "reasoning_tokens": 7107,
+        "generation_tps": 22.07,
+        "prefill_tps": 94.28
+      },
+      "source": {
+        "sha256": "574a28d955454543a357b5d2462e1971e70357a59484cbf39bd1a28ab8ec303b",
+        "line_count": 47,
+        "ast_nodes": 380,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc388_b",
+      "title": "Heavy Snake",
+      "difficulty": "easy",
+      "date": "2025-01-11T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "6a21ce63478a7359aa26f352b2140d3d661b8fbcf2a4b2ac83d7e67e1e824b9a",
+      "public_test_count": 2,
+      "private_test_count": 40,
+      "protocol": "natural-output",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 42,
+        "total": 42,
+        "elapsed_s": 0.009492333047091961
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 37.49,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": 9.32,
+        "ttft_s": 6.31,
+        "generation_s": 21.85,
+        "completion_tokens": 647,
+        "reasoning_tokens": 477,
+        "generation_tps": 29.61,
+        "prefill_tps": 99.05
+      },
+      "source": {
+        "sha256": "433f9308abe199f0f0f33c73d1cc7ec4cb16fa4be253be862ffdd00e3ad6232d",
+        "line_count": 26,
+        "ast_nodes": 188,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc392_d",
+      "title": "Doubles",
+      "difficulty": "medium",
+      "date": "2025-02-08T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "5b8eac04f89154394e0a2fce91d8299a11e056d4ffd9eb4ae1a3b48caabb878f",
+      "public_test_count": 2,
+      "private_test_count": 40,
+      "protocol": "natural-output",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "wrong_answer",
+        "failed_test": 3,
+        "passed": 2,
+        "total": 42,
+        "elapsed_s": 0.001574832999949649
+      },
+      "contest_tolerance_grade": {
+        "result": "PASS",
+        "passed": 42,
+        "total": 42,
+        "elapsed_s": 0.3443388339999274
+      },
+      "metrics": {
+        "elapsed_s": 116.911,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": 14.24,
+        "ttft_s": 12.5,
+        "generation_s": 90.09,
+        "completion_tokens": 2218,
+        "reasoning_tokens": 1894,
+        "generation_tps": 24.62,
+        "prefill_tps": 58.22
+      },
+      "source": {
+        "sha256": "ff519a2681f2e019a39f98bbe89b31495e9e3faefdfc67b0f4eac83daaea1187",
+        "line_count": 51,
+        "ast_nodes": 340,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc388_f",
+      "title": "Dangerous Sugoroku",
+      "difficulty": "hard",
+      "date": "2025-01-11T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "febcfd0cc4da6a5d122cbed19cde9f7cc6bbc14ea2244ef1846fbeebae39d387",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "natural-output",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 2.5487899579998157
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 1998.1,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 10.14,
+        "generation_s": 1987.79,
+        "completion_tokens": 33893,
+        "reasoning_tokens": 33005,
+        "generation_tps": 17.05,
+        "prefill_tps": 70.43
+      },
+      "source": {
+        "sha256": "ca6ed23664de340c01c95ea1ec9ac7e3b746fb7eabd5070489f00bc435f8579d",
+        "line_count": 110,
+        "ast_nodes": 829,
+        "imports": [
+          "numpy",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc387_b",
+      "title": "9x9 Sum",
+      "difficulty": "easy",
+      "date": "2025-01-04T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "7d1f6264a36b6807f348dc948eb8905057c9497f16023df5b61206f76b02ceba",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "natural-output",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.003425750000133121
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 28.746,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 6.69,
+        "generation_s": 22.04,
+        "completion_tokens": 774,
+        "reasoning_tokens": 664,
+        "generation_tps": 35.11,
+        "prefill_tps": 83.44
+      },
+      "source": {
+        "sha256": "35c575dbe3d7a53934b01cf9a993a639186e3400415b47f07ebac13f15c2d01e",
+        "line_count": 17,
+        "ast_nodes": 97,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc390_c",
+      "title": "Paint to make a rectangle",
+      "difficulty": "medium",
+      "date": "2025-01-25T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "b668ec44b574ecb136ec2e11db888985c1c401e816155423d78aa56fe3baccb1",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "natural-output",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.0038599160002377175
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 79.884,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 8.37,
+        "generation_s": 71.5,
+        "completion_tokens": 1977,
+        "reasoning_tokens": 1727,
+        "generation_tps": 27.65,
+        "prefill_tps": 101.7
+      },
+      "source": {
+        "sha256": "dc9bfa31e134d4256adaba891010a0b20d702590702beec7d2c4882b7114e6e3",
+        "line_count": 38,
+        "ast_nodes": 218,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc391_e",
+      "title": "Hierarchical Majority Vote",
+      "difficulty": "hard",
+      "date": "2025-02-01T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "59b42d8f6396f9784e6bf30804aa36a704c1e38c590273f98c2bbd2c6935deb0",
+      "public_test_count": 2,
+      "private_test_count": 40,
+      "protocol": "natural-output",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 42,
+        "total": 42,
+        "elapsed_s": 0.029552082999998674
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 610.542,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 7.76,
+        "generation_s": 602.73,
+        "completion_tokens": 11865,
+        "reasoning_tokens": 11242,
+        "generation_tps": 19.69,
+        "prefill_tps": 101.05
+      },
+      "source": {
+        "sha256": "5bef7e3674c266a099186942d02eba6a14da363af857ff4e8bc6a15a190b8403",
+        "line_count": 73,
+        "ast_nodes": 570,
+        "imports": [
+          "numpy",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc389_g",
+      "title": "Odd Even Graph",
+      "difficulty": "hard",
+      "date": "2025-01-18T00:00:00",
+      "cohort": "original10",
+      "prompt_sha256": "e482e8a4f5c74f0c9f427320d43f871eb7e355dc16dbae78f33069c868ded105",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "natural-output",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 5.690654500000164
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 2618.639,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 7.7,
+        "generation_s": 2610.78,
+        "completion_tokens": 50009,
+        "reasoning_tokens": 47066,
+        "generation_tps": 19.15,
+        "prefill_tps": 97.88
+      },
+      "source": {
+        "sha256": "7e55191b94f6c38bf132864cbee2f7cabd2c0cc5840f684ecc0b84d5adbf066a",
+        "line_count": 307,
+        "ast_nodes": 2774,
+        "imports": [
+          "math",
+          "numba",
+          "numpy",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc397_c",
+      "title": "Variety Split Easy",
+      "difficulty": "medium",
+      "date": "2025-03-15T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "1cf89903f96b66dfa8dde44dbf1939edfbf00b7798b00e013ab236840431ee77",
+      "public_test_count": 2,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 42,
+        "total": 42,
+        "elapsed_s": 0.007888874999480322
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 78.685,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 6.87,
+        "generation_s": 71.8,
+        "completion_tokens": 1971,
+        "reasoning_tokens": 1646,
+        "generation_tps": 27.45,
+        "prefill_tps": 104.53
+      },
+      "source": {
+        "sha256": "4f569038a878a298e3a3fce8a98a75efe19b253eb3bedc711661da2e333e5c57",
+        "line_count": 46,
+        "ast_nodes": 316,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc388_d",
+      "title": "Coming of Age Celebration",
+      "difficulty": "medium",
+      "date": "2025-01-11T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "ea396bb310677a8bea9dedcec1ceef11e0d3889434cb2e65fab677fdf28a6e1e",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.37090379200071766
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 260.762,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 7.45,
+        "generation_s": 253.28,
+        "completion_tokens": 6048,
+        "reasoning_tokens": 5829,
+        "generation_tps": 23.88,
+        "prefill_tps": 105.13
+      },
+      "source": {
+        "sha256": "ad89fa1a399ce98019fd40e0e3fb1916e7850955e7b7d354cdf04f9c99b4ca26",
+        "line_count": 28,
+        "ast_nodes": 226,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc394_c",
+      "title": "Debug",
+      "difficulty": "medium",
+      "date": "2025-02-22T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "cbdd60726bad433b4386342d6ac573ec992cad83def9cf9405463cca7640ef54",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.004349083000306564
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 323.339,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 7.98,
+        "generation_s": 315.32,
+        "completion_tokens": 6335,
+        "reasoning_tokens": 6186,
+        "generation_tps": 20.09,
+        "prefill_tps": 94.7
+      },
+      "source": {
+        "sha256": "661b8d8ef3d6f28ca73d02a39ee1289b106214c564ab1eacccac3619da3c2e0f",
+        "line_count": 21,
+        "ast_nodes": 141,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc396_c",
+      "title": "Buy Balls",
+      "difficulty": "medium",
+      "date": "2025-03-08T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "a265382ac4814330de11493a32474701477be19a3a1b4e228c2b7f7ac3aac2a1",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.007554041999355832
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 113.353,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 6.68,
+        "generation_s": 106.65,
+        "completion_tokens": 2902,
+        "reasoning_tokens": 2589,
+        "generation_tps": 27.21,
+        "prefill_tps": 99.07
+      },
+      "source": {
+        "sha256": "09857e49cb116b680b4d9b6c27a5d5d63c0e1e42ef02cfe5864e8b210ccc8007",
+        "line_count": 43,
+        "ast_nodes": 329,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "arc195_d",
+      "title": "Swap and Erase",
+      "difficulty": "hard",
+      "date": "2025-03-23T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "07bde9bffec1fc0df0fe7f69ccc2b55847fc27f82a4a98184bb9ae4264b95801",
+      "public_test_count": 1,
+      "private_test_count": 1,
+      "protocol": "expanded15",
+      "finish_reason": null,
+      "disposition": "user_stopped_incomplete",
+      "strict_grade": {
+        "result": "user_stopped_incomplete",
+        "passed": null,
+        "total": 2,
+        "tests_executed": 0
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": null,
+        "elapsed_s_upper_bound": 10158.0,
+        "model_load_s": null,
+        "ttft_s": null,
+        "generation_s": null,
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "generation_tps": null,
+        "prefill_tps": null
+      },
+      "source": null
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc389_e",
+      "title": "Square Price",
+      "difficulty": "hard",
+      "date": "2025-01-18T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "513935ccf4433ec275964067e8c6734e15269de78a399f25e1b62ec1d9f63c0f",
+      "public_test_count": 2,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "wrong_answer",
+        "failed_test": 39,
+        "passed": 38,
+        "total": 42,
+        "elapsed_s": 0.13276279199999408
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 1014.632,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 5.82,
+        "generation_s": 1008.66,
+        "completion_tokens": 18984,
+        "reasoning_tokens": 18242,
+        "generation_tps": 18.82,
+        "prefill_tps": 97.43
+      },
+      "source": {
+        "sha256": "df4d2ce4831952eed30a608103941e4f464edfeef6e4ed76b549d5835436ff7e",
+        "line_count": 106,
+        "ast_nodes": 636,
+        "imports": [
+          "math",
+          "numpy",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc391_f",
+      "title": "K",
+      "difficulty": "hard",
+      "date": "2025-02-01T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "f17aebcede18235253dd78b1308b359dbdaf1fefa9a278ec8178cfc61daa2691",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 3.2035796249983832
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 1473.16,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 12.97,
+        "generation_s": 1460.08,
+        "completion_tokens": 28525,
+        "reasoning_tokens": 26942,
+        "generation_tps": 19.54,
+        "prefill_tps": 83.18
+      },
+      "source": {
+        "sha256": "7c233845937c3edf9658bff22b27126ff4909410fa92abac048212227afefbcf",
+        "line_count": 185,
+        "ast_nodes": 1730,
+        "imports": [
+          "heapq",
+          "numba",
+          "numpy",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "arc195_b",
+      "title": "Uniform Sum",
+      "difficulty": "hard",
+      "date": "2025-03-23T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "b70d148836c3a879c8727f2d619cdc0aeb85f383fb3fd48dfc62050ad75b52cd",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 3.8922427500001504
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 616.026,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 7.82,
+        "generation_s": 608.07,
+        "completion_tokens": 12563,
+        "reasoning_tokens": 12006,
+        "generation_tps": 20.66,
+        "prefill_tps": 100.42
+      },
+      "source": {
+        "sha256": "0f31b43d127da9cb9bc40ee8647f7150a28868cde71b5a64509a8eda6ac01885",
+        "line_count": 79,
+        "ast_nodes": 520,
+        "imports": [
+          "collections",
+          "numpy",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc393_d",
+      "title": "Swap to Gather",
+      "difficulty": "hard",
+      "date": "2025-02-15T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "f2cd8a675d357db1204ae8103b608a024d1b5278ae8fe634e1c47bf048e4766d",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.004091374998097308
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 91.969,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 7.48,
+        "generation_s": 84.47,
+        "completion_tokens": 2065,
+        "reasoning_tokens": 1892,
+        "generation_tps": 24.45,
+        "prefill_tps": 89.92
+      },
+      "source": {
+        "sha256": "fd2878e91be59d5155ca61494ef339e79a85854a97a2e4c1b906a79d9c066091",
+        "line_count": 23,
+        "ast_nodes": 171,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "arc194_d",
+      "title": "Reverse Brackets",
+      "difficulty": "hard",
+      "date": "2025-03-09T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "94fadb8d0c8e240dc198d3b5df76aa96cf0a180bbbb5f59157df7cb93211e0b3",
+      "public_test_count": 2,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 42,
+        "total": 42,
+        "elapsed_s": 0.01237720800054376
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 923.93,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 6.53,
+        "generation_s": 917.36,
+        "completion_tokens": 16357,
+        "reasoning_tokens": 15783,
+        "generation_tps": 17.83,
+        "prefill_tps": 98.91
+      },
+      "source": {
+        "sha256": "d1252374850b06019e068dea87d209a5030ddf2358baca3c0f91cc8778b01752",
+        "line_count": 71,
+        "ast_nodes": 583,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc394_e",
+      "title": "Palindromic Shortest Path",
+      "difficulty": "hard",
+      "date": "2025-02-22T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "6be334668c317f726d43852d49c2df5bd05fc62da4d19f849158ddbec29b52d8",
+      "public_test_count": 2,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 42,
+        "total": 42,
+        "elapsed_s": 0.24575379199814051
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 663.593,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 10.1,
+        "generation_s": 653.42,
+        "completion_tokens": 13329,
+        "reasoning_tokens": 12572,
+        "generation_tps": 20.4,
+        "prefill_tps": 94.82
+      },
+      "source": {
+        "sha256": "624e05c84f8782c28ff1bfc7d9b9e0f9e1a77545bc27daedb82fc8b71cc53fb7",
+        "line_count": 94,
+        "ast_nodes": 778,
+        "imports": [
+          "collections",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc390_e",
+      "title": "Vitamin Balance",
+      "difficulty": "hard",
+      "date": "2025-01-25T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "75f8b625299de48897d386e18301197577e9d76885bc882a1ec4295e59eec85e",
+      "public_test_count": 2,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 42,
+        "total": 42,
+        "elapsed_s": 3.9530864160005876
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 341.143,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 8.41,
+        "generation_s": 332.7,
+        "completion_tokens": 6970,
+        "reasoning_tokens": 6166,
+        "generation_tps": 20.95,
+        "prefill_tps": 94.08
+      },
+      "source": {
+        "sha256": "d6b9277768889ab47c4449492a053418a19cec123e1d50b5233ba5a383bb5b86",
+        "line_count": 103,
+        "ast_nodes": 817,
+        "imports": [
+          "bisect",
+          "numpy",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc397_e",
+      "title": "Path Decomposition of a Tree",
+      "difficulty": "hard",
+      "date": "2025-03-15T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "abff224c01de65db5da38e629cfa9dd79e4754901c5de08935140dfd671d5771",
+      "public_test_count": 2,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 42,
+        "total": 42,
+        "elapsed_s": 0.07308795800054213
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 477.46,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 6.6,
+        "generation_s": 470.81,
+        "completion_tokens": 9295,
+        "reasoning_tokens": 8880,
+        "generation_tps": 19.74,
+        "prefill_tps": 102.07
+      },
+      "source": {
+        "sha256": "1e8323466a9a501e189383b93cfc40538d578ce1a20e1bfecedb8a248f433cfe",
+        "line_count": 72,
+        "ast_nodes": 432,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc388_e",
+      "title": "Simultaneous Kagamimochi",
+      "difficulty": "hard",
+      "date": "2025-01-11T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "44261bb37aa1c787abb744ec1af982d7e3c79b60a45682e37c12803f849b0cbd",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.0037644590011041146
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 1100.985,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 6.94,
+        "generation_s": 1093.95,
+        "completion_tokens": 20686,
+        "reasoning_tokens": 20418,
+        "generation_tps": 18.91,
+        "prefill_tps": 102.92
+      },
+      "source": {
+        "sha256": "1f57c9b69f3b638ff3fc0cbc276eabeb4fee1c028c6e31f5a447352da0cfa104",
+        "line_count": 40,
+        "ast_nodes": 236,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "arc192_d",
+      "title": "Fraction Line",
+      "difficulty": "hard",
+      "date": "2025-02-09T00:00:00",
+      "cohort": "expanded15",
+      "prompt_sha256": "c9e8f92045b386e36786e6ed3fcac75b0914b60bfdb87ec1c2236f3a927d2fc3",
+      "public_test_count": 3,
+      "private_test_count": 40,
+      "protocol": "expanded15",
+      "finish_reason": "stop",
+      "disposition": null,
+      "strict_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 1.5471185420028633
+      },
+      "contest_tolerance_grade": null,
+      "metrics": {
+        "elapsed_s": 1682.15,
+        "elapsed_s_upper_bound": null,
+        "model_load_s": null,
+        "ttft_s": 8.74,
+        "generation_s": 1673.3,
+        "completion_tokens": 31130,
+        "reasoning_tokens": 29890,
+        "generation_tps": 18.6,
+        "prefill_tps": 88.35
+      },
+      "source": {
+        "sha256": "c51b1a0c4cc8b708f79d1eef2975dfceb40a6ce7eca3b23bfdc359a11b37e87c",
+        "line_count": 152,
+        "ast_nodes": 1269,
+        "imports": [
+          "numpy",
+          "sys"
+        ]
+      }
+    }
+  ],
+  "frontier_controls": [
+    {
+      "model": "GPT-6-Luna-max",
+      "task_id": "abc390_b",
+      "title": "Geometric Sequence",
+      "difficulty": "easy",
+      "contest_date": "2025-01-25T00:00:00",
+      "prompt_sha256": "531f099cf0363e6a1152048a33893a3646902d548250d18f37fd26acccc53c08",
+      "protocol": "frontier-control-condensed",
+      "strict_lcb_style_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.003611708991229534
+      },
+      "source": {
+        "sha256": "f70645e9596e15c9323296f276e48f1ec7f35fb3c665ddcdc55975254d15abf9",
+        "line_count": 8,
+        "ast_nodes": 104,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "GPT-6-Luna-max",
+      "task_id": "abc389_d",
+      "title": "Squares in Circle",
+      "difficulty": "medium",
+      "contest_date": "2025-01-18T00:00:00",
+      "prompt_sha256": "bc7cedfd643d5149388b6d6e54f7cc069f4d15fea7192394b49490d0d09ef14b",
+      "protocol": "frontier-control-condensed",
+      "strict_lcb_style_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 1.6894295420497656
+      },
+      "source": {
+        "sha256": "5637d248da9a9178176ecccda774ab62481133fb8ffbf3bc6be1e0c9a8257ba2",
+        "line_count": 14,
+        "ast_nodes": 103,
+        "imports": [
+          "math",
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "GPT-6-Luna-max",
+      "task_id": "abc390_f",
+      "title": "Double Sum 3",
+      "difficulty": "hard",
+      "contest_date": "2025-01-25T00:00:00",
+      "prompt_sha256": "2d88e0a90c4d11fe239a7527334e9a454006a63609e02509a557560cd2fb13f7",
+      "protocol": "frontier-control-condensed",
+      "strict_lcb_style_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.029539124807342887
+      },
+      "source": {
+        "sha256": "b577b602c6da14ced6bf55e9ff727dbc5d906041d9c710997323fada50cb5dc1",
+        "line_count": 25,
+        "ast_nodes": 177,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "GPT-6-Terra-medium",
+      "task_id": "abc390_b",
+      "title": "Geometric Sequence",
+      "difficulty": "easy",
+      "contest_date": "2025-01-25T00:00:00",
+      "prompt_sha256": "531f099cf0363e6a1152048a33893a3646902d548250d18f37fd26acccc53c08",
+      "protocol": "frontier-control-condensed",
+      "strict_lcb_style_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.004732999950647354
+      },
+      "source": {
+        "sha256": "15352dc5e179ec44b55f53e9f20d812ebe052ac5a7e4d84a8a2f9f187f9b7e80",
+        "line_count": 8,
+        "ast_nodes": 94,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "GPT-6-Terra-medium",
+      "task_id": "abc389_d",
+      "title": "Squares in Circle",
+      "difficulty": "medium",
+      "contest_date": "2025-01-18T00:00:00",
+      "prompt_sha256": "bc7cedfd643d5149388b6d6e54f7cc069f4d15fea7192394b49490d0d09ef14b",
+      "protocol": "frontier-control-condensed",
+      "strict_lcb_style_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 2.8958393330685794
+      },
+      "source": {
+        "sha256": "a5a430d5baead870c88e30f9cd60b555e5027eaeabf75e907f476418c240cfd6",
+        "line_count": 15,
+        "ast_nodes": 126,
+        "imports": [
+          "sys"
+        ]
+      }
+    },
+    {
+      "model": "GPT-6-Terra-medium",
+      "task_id": "abc390_f",
+      "title": "Double Sum 3",
+      "difficulty": "hard",
+      "contest_date": "2025-01-25T00:00:00",
+      "prompt_sha256": "2d88e0a90c4d11fe239a7527334e9a454006a63609e02509a557560cd2fb13f7",
+      "protocol": "frontier-control-condensed",
+      "strict_lcb_style_grade": {
+        "result": "PASS",
+        "passed": 43,
+        "total": 43,
+        "elapsed_s": 0.09511650004424155
+      },
+      "source": {
+        "sha256": "22d7b37727829d8ff1e9295affdc5909d255904ef9ce9884f7ddbf79ef55bb2c",
+        "line_count": 62,
+        "ast_nodes": 551,
+        "imports": [
+          "sys"
+        ]
+      }
+    }
+  ],
+  "quality_notes": [
+    {
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "id": "abc389_e",
+      "code_sha256": "df4d2ce4831952eed30a608103941e4f464edfeef6e4ed76b549d5835436ff7e",
+      "assessment": "Binary search counts every marginal cost <= threshold. It never uses residual budget to purchase a subset of equally priced next marginal items. For public-spec synthetic N=2,M=1,P=[1,1], candidate chooses lo=0 and returns 0 although one unit is affordable. Static reasoning, not hidden-fixture disclosure or revised answer. Both NumPy and pure Python branches have same threshold omission; only pure-Python fallback tested.",
+      "synthetic_counterexample": {
+        "input": "2 1\n1 1\n",
+        "expected": 1,
+        "deduced_candidate_output": 0
+      },
+      "scope": "static code-quality review, no candidate rerun"
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc389_e",
+      "code_sha256": "2318964b5822a2fdfa3daa6d109d2c00f4482f214eb0f94d56f4286ad1bfc1b7",
+      "assessment": "Unlike QAD, tracks cumulative cost and remaining budget after threshold search, computes smallest next marginal price and counts ties, purchases affordable subset. Handles independent public-spec N=2,M=1,P=[1,1] by deduced output1. Strict PASS42/42 using pure-Python fallback. NumPy optional path not tested. No candidate rerun.",
+      "scope": "paired static code-quality analysis (not hidden-fixture disclosure)"
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc391_f",
+      "code_sha256": "43b78887169f1e1ff26799d0498b13503537644da13532a96142ee68bc89bc44",
+      "assessment": "Single pure Python heap traversal with monotone constrained generators/unique parent; strict PASS43/43. QAD same task PASS43/43 but produced additional custom NumPy/Numba heap/JIT path (untested), substantially larger/complex source and longer inference. Compare actual line counts from archived SHA, not broad quality ranking.",
+      "scope": "paired static design simplicity (no extra execution)"
+    },
+    {
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "id": "abc397_e",
+      "code_sha256": "7155bf73dc114d4951803038405f5cef2bc4c9ab7be6b50a5e38572d33c139e3",
+      "assessment": "Natural final answer with set-valued tree DP, lazy shifted set and small-to-large unions. Static inspection only: ordinary class declares __slots__, rejected by established dunder-name guard, no code executed. QAD produced substantially shorter residual-size DP and PASS42/42. Cannot certify GGUF correctness from static inspection or count as WA. Preserve exact answer unchanged and explicit evaluator limitation.",
+      "scope": "paired static design complexity, not correctness judgment"
+    }
+  ],
+  "matched_elapsed_faster_count": {
+    "Muse-Glimmer-1.5-30B-INT4-Q4_K": 20,
+    "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit": 3
+  },
+  "limitations": [
+    "One GGUF answer is evaluator-blocked; do not classify as WA.",
+    "One QAD attempt user-stopped with no final response; practical nonpass, not official WA/TLE.",
+    "Mixed original attempt history and later interrupted attempts excluded from completed metrics.",
+    "Five selected LeetCode items not evaluated; fixed AtCoder-only sample, no substitutions.",
+    "No no-assistant control, controlled hardware benchmarking, contamination guarantee or statistical ranking.",
+    "Frontier controls use condensed specs in one turn, no comparable timings."
+  ],
+  "earlier_pilot_provenance": {
+    "recorded_prior_candidate_commit": "a1961a1b06412c79d6d045c78c393f9a1dd2da1a",
+    "scope": "Selected carry-forward factual records from the earlier staged ten-item pilot. They are not new measurements of the expanded runs. Public benchmark ranking context is not reused.",
     "dataset": {
       "repository": "livecodebench/code_generation_lite",
       "release": "v6",
@@ -21,132 +2679,22 @@
         "note": "Separate later verification of the full official pinned file; original pilot did not use the full file."
       }
     },
-    "selection": {
-      "seed": 20261222,
-      "prompt_manifest_sha256": "3597ba3f1c25f903ce87a9b358b71d1945baddc22bf51eb1c929c615b434863a",
-      "selection_locked_before_inference": true,
-      "method": "Random(20261222) on IDs sorted within three difficulty pools from 35 complete AtCoder rows",
-      "difficulty_counts": {
-        "easy": 3,
-        "medium": 3,
-        "hard": 4
-      },
-      "contests_date_range": "2025-01-04 to 2025-02-08"
-    },
-    "official_implementation": {
-      "repository": "LiveCodeBench/LiveCodeBench",
-      "commit": "28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24",
-      "files": [
-        {
-          "repository_path": "lcb_runner/prompts/code_generation.py",
-          "git_blob_sha1": "22ba3f82979598dd1fe828cfb6647df53d4e82d2"
-        },
-        {
-          "repository_path": "lcb_runner/utils/extraction_utils.py",
-          "git_blob_sha1": "3491583ee6c4162896ec6e180cd8119069602892"
-        },
-        {
-          "repository_path": "lcb_runner/evaluation/testing_util.py",
-          "git_blob_sha1": "ecc89474b813cb552ae060a53b3a7da534476968"
-        }
-      ]
-    },
-    "public_score_data": {
-      "repository": "LiveCodeBench/livecodebench.github.io",
-      "commit": "f186ab5041d6b768733b8ae8145151c867942134",
-      "repository_path": "build/performances_generation.json",
-      "git_blob_sha1": "4fa9459b4a3a4e638304e4a7d00ca3be49bbcf06",
-      "url": "https://github.com/LiveCodeBench/livecodebench.github.io/blob/f186ab5041d6b768733b8ae8145151c867942134/build/performances_generation.json"
-    }
-  },
-  "configuration": {
-    "host": {
+    "initial_host": {
       "processor": "Apple M1 Max",
       "unified_memory_gb": 64,
       "os": "macOS 27.0.1",
       "architecture": "arm64"
     },
-    "engine": {
+    "initial_engine": {
       "omlx": "0.8.8",
       "splash": "1.9.1-m1",
       "kv_cache": "int8",
       "speculative_decoding": "DFlash2; official assistant selected in runtime log"
     },
-    "target": {
-      "serving_id": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
-      "hub_repository": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
-      "filename": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
-      "bytes": 15686273440,
-      "download_metadata_revision": "916bf4e6737f6e99751310a7d4c569f21da516aa",
-      "download_metadata_etag": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91"
-    },
-    "assistant": {
-      "hub_repository": "meta-models/Muse-Glimmer-1.5-30B-assistant",
-      "filename": "model.safetensors",
-      "bytes": 5544328424,
-      "download_metadata_revision": "f8417c127ef82fd30337acd210ea2a89c9f9f65c",
-      "download_metadata_etag": "8efd4ed1bdafd9f0b606a58a5c6d7fe36ae56cc0b64989140a0c5f1a8cbeecfa"
-    },
-    "metadata_limit": "Download revision and ETag were rechecked after run; not fresh hashes of model weights, and inference-time revisions were not independently snapshotted.",
-    "sampling": {
-      "reasoning_effort": "xhigh",
-      "enable_thinking": true,
-      "preserve_thinking": false,
-      "temperature": 1,
-      "top_p": 0.95,
-      "top_k": 64,
-      "generation_seed_requested": false
-    },
-    "generation_limits": {
-      "natural_runs": {
-        "per_request_max_tokens": "omitted",
-        "artificial_generation_timeout": "none"
-      },
-      "diagnostic_request": {
-        "max_tokens": 4096,
-        "retained_problem": "abc390_b",
-        "completion": "natural"
-      },
-      "engine_reported_output_limit_tokens": 262144,
-      "engine_reported_context_limit_tokens": 1048576,
-      "note": "Engine limits are reported configuration, not validated model context capacity."
-    }
-  },
-  "evaluation": {
-    "protocol": "Restricted local harness; last fenced-block extraction; exact stripped lines and Decimal token equality; 6 seconds per test; stop on first failure; not an unmodified official LiveCodeBench runner.",
-    "attempts": {
-      "scored_responses_per_item": 1,
-      "first_attempt_protocol": false,
-      "retained_capped_diagnostic_natural_finish": [
-        "abc390_b"
-      ],
-      "retained_natural_output_after_capped_diagnostic": [
-        "abc389_d",
-        "abc390_f"
-      ],
-      "remaining_first_completed_natural_responses": 7,
-      "earlier_unscored_capped_and_interrupted_attempts_excluded": true,
-      "all_retained_responses_untruncated": true
-    },
-    "primary_strict": {
-      "passed_items": 9,
-      "selected_items": 10,
-      "passed_by_difficulty": {
-        "easy": 3,
-        "medium": 2,
-        "hard": 4
-      },
-      "nominal_fixtures": 427,
-      "executed_fixtures": 386,
-      "passed_fixtures": 385,
-      "failed_fixtures": 1,
-      "short_circuit": true,
-      "not_formal_pass_at_1": true
-    },
-    "separate_tolerance_adjudication": {
+    "initial_float_example": {
       "problem": "abc392_d",
       "public_spec_url": "https://atcoder.jp/contests/abc392/tasks/abc392_d?lang=en",
-      "absolute_or_relative_error_limit": 1e-8,
+      "absolute_or_relative_error_limit": 1e-08,
       "observed_absolute_error": 3.1e-16,
       "unchanged_generated_program": true,
       "fixtures_passed": 42,
@@ -155,437 +2703,49 @@
       "selected_items": 10,
       "strict_result_unchanged": true
     },
-    "optional_numpy": {
-      "available_in_evaluator": false,
-      "affected_items": [
-        "abc389_d",
-        "abc392_d",
-        "abc388_f",
-        "abc391_e",
-        "abc389_g"
+    "separate_control_static_observations": {
+      "definition": "Condensed versions of the same three specifications in a single no-tool turn per model, not identical prompts/tokens/sessions; no comparable timing or token count. Limited correctness check and static audit, not a matched leaderboard score.",
+      "models": [
+        "GPT-6-Luna-max",
+        "GPT-6-Terra-medium"
       ],
-      "pure_python_fallback_only": true
-    }
-  },
-  "aggregate": {
-    "scored_elapsed_sum_seconds": 3481.218,
-    "scored_elapsed_includes_cold_loads": true,
-    "completion_tokens": 100235,
-    "reported_reasoning_tokens": 94446,
-    "weighted_decode_tokens_per_second": 29.85,
-    "mean_per_case_decode_tokens_per_second": 38.87,
-    "mean_ttft_seconds": 3.646,
-    "median_case_elapsed_seconds": 187.079,
-    "hard_items_elapsed_sum_seconds": 2637.108,
-    "slowest_scored_case": "abc388_f",
-    "slowest_elapsed_seconds": 1518.37,
-    "display_topology_change_during_slowest_case": true,
-    "not_controlled_latency_comparison": true
-  },
-  "cases": [
-    {
-      "id": "abc390_b",
-      "difficulty": "easy",
-      "retained_attempt": "capped_diagnostic_natural_finish",
-      "strict_verdict": "PASS",
-      "nominal_fixtures": 43,
-      "strict_executed_fixtures": 43,
-      "strict_passed_fixtures": 43,
-      "elapsed_seconds": 84.796,
-      "cold_load_seconds": 49.85,
-      "time_to_first_token_seconds": 4.52,
-      "decode_duration_seconds": 30.41,
-      "prompt_token_count": 562,
-      "completion_token_count": 1275,
-      "reported_reasoning_token_count": 1141,
-      "decode_tokens_per_second": 41.93,
-      "prefill_tokens_per_second": 124.45,
-      "recorded_code_line_count": 19,
-      "generated_code_sha256": "75cb00c8e6c96b7a6c4945f0db75718f43417d8c12a7998cb78b774614e27876",
-      "public_prompt_sha256": "531f099cf0363e6a1152048a33893a3646902d548250d18f37fd26acccc53c08",
-      "optional_numpy_path_present": false,
-      "optional_numpy_path_tested": null,
-      "static_quality": {
-        "algorithm_resource_fit": 2,
-        "robustness": 2,
-        "clarity": 2,
-        "observation": "O(N) exact integer cross-multiplication; appropriate for task constraints."
-      }
-    },
-    {
-      "id": "abc389_d",
-      "difficulty": "medium",
-      "retained_attempt": "natural_output_after_capped_diagnostic",
-      "strict_verdict": "PASS",
-      "nominal_fixtures": 43,
-      "strict_executed_fixtures": 43,
-      "strict_passed_fixtures": 43,
-      "elapsed_seconds": 323.813,
-      "cold_load_seconds": 36.59,
-      "time_to_first_token_seconds": 2.94,
-      "decode_duration_seconds": 284.25,
-      "prompt_token_count": 517,
-      "completion_token_count": 10205,
-      "reported_reasoning_token_count": 9837,
-      "decode_tokens_per_second": 35.9,
-      "prefill_tokens_per_second": 121.5,
-      "recorded_code_line_count": 48,
-      "generated_code_sha256": "c72c647347c241f3a1b96d7ea7f22eac48ff67bd2a5f74a6aed5afa9f1185f97",
-      "public_prompt_sha256": "bc7cedfd643d5149388b6d6e54f7cc069f4d15fea7192394b49490d0d09ef14b",
-      "optional_numpy_path_present": true,
-      "optional_numpy_path_tested": false,
-      "static_quality": {
-        "algorithm_resource_fit": 2,
-        "robustness": 1,
-        "clarity": 1,
-        "observation": "O(R) integer geometry fallback; optional NumPy path untested and dual implementation adds complexity."
-      }
-    },
-    {
-      "id": "abc390_f",
-      "difficulty": "hard",
-      "retained_attempt": "natural_output_after_capped_diagnostic",
-      "strict_verdict": "PASS",
-      "nominal_fixtures": 43,
-      "strict_executed_fixtures": 43,
-      "strict_passed_fixtures": 43,
-      "elapsed_seconds": 170.122,
-      "cold_load_seconds": 0,
-      "time_to_first_token_seconds": 3.85,
-      "decode_duration_seconds": 166.24,
-      "prompt_token_count": 771,
-      "completion_token_count": 6745,
-      "reported_reasoning_token_count": 6168,
-      "decode_tokens_per_second": 40.57,
-      "prefill_tokens_per_second": 158.5,
-      "recorded_code_line_count": 78,
-      "generated_code_sha256": "05ce611a559c810fca489356994eef061fe093b62ae0b8bd212ed557f33832a0",
-      "public_prompt_sha256": "2d88e0a90c4d11fe239a7527334e9a454006a63609e02509a557560cd2fb13f7",
-      "optional_numpy_path_present": false,
-      "optional_numpy_path_tested": null,
-      "static_quality": {
-        "algorithm_resource_fit": 2,
-        "robustness": 2,
-        "clarity": 2,
-        "observation": "Amortized O(N) occurrence-list and inclusion/exclusion approach; more state than single-pass alternative."
-      }
-    },
-    {
-      "id": "abc388_b",
-      "difficulty": "easy",
-      "retained_attempt": "first_completed_natural_output",
-      "strict_verdict": "PASS",
-      "nominal_fixtures": 42,
-      "strict_executed_fixtures": 42,
-      "strict_passed_fixtures": 42,
-      "elapsed_seconds": 21.3,
-      "cold_load_seconds": 0,
-      "time_to_first_token_seconds": 3.43,
-      "decode_duration_seconds": 17.85,
-      "prompt_token_count": 625,
-      "completion_token_count": 891,
-      "reported_reasoning_token_count": 724,
-      "decode_tokens_per_second": 49.92,
-      "prefill_tokens_per_second": 135.47,
-      "recorded_code_line_count": 22,
-      "generated_code_sha256": "1f8c869116b4e5928b1876023fdbf4a26f99c6bf99735664400d6952b1d97f63",
-      "public_prompt_sha256": "6a21ce63478a7359aa26f352b2140d3d661b8fbcf2a4b2ac83d7e67e1e824b9a",
-      "optional_numpy_path_present": false,
-      "optional_numpy_path_tested": null,
-      "static_quality": {
-        "algorithm_resource_fit": 2,
-        "robustness": 2,
-        "clarity": 2,
-        "observation": "Direct O(ND) evaluation fits small constraints."
-      }
-    },
-    {
-      "id": "abc392_d",
-      "difficulty": "medium",
-      "retained_attempt": "first_completed_natural_output",
-      "strict_verdict": "WA_FIRST_PUBLIC_EXAMPLE",
-      "nominal_fixtures": 42,
-      "strict_executed_fixtures": 1,
-      "strict_passed_fixtures": 0,
-      "elapsed_seconds": 345.991,
-      "cold_load_seconds": 0,
-      "time_to_first_token_seconds": 3.65,
-      "decode_duration_seconds": 342.31,
-      "prompt_token_count": 728,
-      "completion_token_count": 11780,
-      "reported_reasoning_token_count": 11125,
-      "decode_tokens_per_second": 34.41,
-      "prefill_tokens_per_second": 155.53,
-      "recorded_code_line_count": 92,
-      "generated_code_sha256": "28eb6e1e13e1d23aafc5b1112b390daaab0fb57c31f77ad993b21b82f83f3655",
-      "public_prompt_sha256": "5b8eac04f89154394e0a2fce91d8299a11e056d4ffd9eb4ae1a3b48caabb878f",
-      "optional_numpy_path_present": true,
-      "optional_numpy_path_tested": false,
-      "static_quality": {
-        "algorithm_resource_fit": 2,
-        "robustness": 1,
-        "clarity": 1,
-        "observation": "Inverted-map pairwise counting fallback; numeric representation differs under strict evaluation; optional NumPy matrix path untested."
-      }
-    },
-    {
-      "id": "abc388_f",
-      "difficulty": "hard",
-      "retained_attempt": "first_completed_natural_output",
-      "strict_verdict": "PASS",
-      "nominal_fixtures": 43,
-      "strict_executed_fixtures": 43,
-      "strict_passed_fixtures": 43,
-      "elapsed_seconds": 1518.37,
-      "cold_load_seconds": 0,
-      "time_to_first_token_seconds": 3.82,
-      "decode_duration_seconds": 1514.47,
-      "prompt_token_count": 714,
-      "completion_token_count": 33571,
-      "reported_reasoning_token_count": 32448,
-      "decode_tokens_per_second": 22.17,
-      "prefill_tokens_per_second": 144.94,
-      "recorded_code_line_count": 147,
-      "generated_code_sha256": "45c858f5fd1191e2a290065a0db57c085b7537824eff464b6317816a746cf4fb",
-      "public_prompt_sha256": "febcfd0cc4da6a5d122cbed19cde9f7cc6bbc14ea2244ef1846fbeebae39d387",
-      "optional_numpy_path_present": true,
-      "optional_numpy_path_tested": false,
-      "static_quality": {
-        "algorithm_resource_fit": 2,
-        "robustness": 1,
-        "clarity": 1,
-        "observation": "Bitmask reachability fallback; optional NumPy branch untested; global worst-case bound not independently proven."
-      }
-    },
-    {
-      "id": "abc387_b",
-      "difficulty": "easy",
-      "retained_attempt": "first_completed_natural_output",
-      "strict_verdict": "PASS",
-      "nominal_fixtures": 43,
-      "strict_executed_fixtures": 43,
-      "strict_passed_fixtures": 43,
-      "elapsed_seconds": 16.548,
-      "cold_load_seconds": 0,
-      "time_to_first_token_seconds": 2.85,
-      "decode_duration_seconds": 13.69,
-      "prompt_token_count": 558,
-      "completion_token_count": 763,
-      "reported_reasoning_token_count": 649,
-      "decode_tokens_per_second": 55.75,
-      "prefill_tokens_per_second": 139.45,
-      "recorded_code_line_count": 17,
-      "generated_code_sha256": "7975700c39930cbdf0b7af3567ee95699241abab3284b47f6860eb75dca301c0",
-      "public_prompt_sha256": "7d1f6264a36b6807f348dc948eb8905057c9497f16023df5b61206f76b02ceba",
-      "optional_numpy_path_present": false,
-      "optional_numpy_path_tested": null,
-      "static_quality": {
-        "algorithm_resource_fit": 2,
-        "robustness": 2,
-        "clarity": 2,
-        "observation": "Constant-size enumeration of multiplication table; straightforward."
-      }
-    },
-    {
-      "id": "abc390_c",
-      "difficulty": "medium",
-      "retained_attempt": "first_completed_natural_output",
-      "strict_verdict": "PASS",
-      "nominal_fixtures": 43,
-      "strict_executed_fixtures": 43,
-      "strict_passed_fixtures": 43,
-      "elapsed_seconds": 51.662,
-      "cold_load_seconds": 0,
-      "time_to_first_token_seconds": 4.09,
-      "decode_duration_seconds": 47.55,
-      "prompt_token_count": 851,
-      "completion_token_count": 1647,
-      "reported_reasoning_token_count": 1440,
-      "decode_tokens_per_second": 34.63,
-      "prefill_tokens_per_second": 168.91,
-      "recorded_code_line_count": 35,
-      "generated_code_sha256": "bc84fedcde09034adebfb00374997baaecc6c13f632fe9cde0913d8234a08201",
-      "public_prompt_sha256": "b668ec44b574ecb136ec2e11db888985c1c401e816155423d78aa56fe3baccb1",
-      "optional_numpy_path_present": false,
-      "optional_numpy_path_tested": null,
-      "static_quality": {
-        "algorithm_resource_fit": 2,
-        "robustness": 2,
-        "clarity": 2,
-        "observation": "O(HW) bounding rectangle scan; straightforward."
-      }
-    },
-    {
-      "id": "abc391_e",
-      "difficulty": "hard",
-      "retained_attempt": "first_completed_natural_output",
-      "strict_verdict": "PASS",
-      "nominal_fixtures": 42,
-      "strict_executed_fixtures": 42,
-      "strict_passed_fixtures": 42,
-      "elapsed_seconds": 204.037,
-      "cold_load_seconds": 0,
-      "time_to_first_token_seconds": 3.65,
-      "decode_duration_seconds": 200.36,
-      "prompt_token_count": 784,
-      "completion_token_count": 7800,
-      "reported_reasoning_token_count": 7066,
-      "decode_tokens_per_second": 38.93,
-      "prefill_tokens_per_second": 170.74,
-      "recorded_code_line_count": 84,
-      "generated_code_sha256": "b3702732a76aa9f34844ca9d84acfa2df6d06cd5a9f373ee98a52ff258acec9c",
-      "public_prompt_sha256": "59b42d8f6396f9784e6bf30804aa36a704c1e38c590273f98c2bbd2c6935deb0",
-      "optional_numpy_path_present": true,
-      "optional_numpy_path_tested": false,
-      "static_quality": {
-        "algorithm_resource_fit": 2,
-        "robustness": 1,
-        "clarity": 1,
-        "observation": "O(3^N) bottom-up ternary-tree dynamic programming; optional vectorized branch untested."
-      }
-    },
-    {
-      "id": "abc389_g",
-      "difficulty": "hard",
-      "retained_attempt": "first_completed_natural_output",
-      "strict_verdict": "PASS",
-      "nominal_fixtures": 43,
-      "strict_executed_fixtures": 43,
-      "strict_passed_fixtures": 43,
-      "elapsed_seconds": 744.579,
-      "cold_load_seconds": 0,
-      "time_to_first_token_seconds": 3.66,
-      "decode_duration_seconds": 740.87,
-      "prompt_token_count": 754,
-      "completion_token_count": 25558,
-      "reported_reasoning_token_count": 23848,
-      "decode_tokens_per_second": 34.5,
-      "prefill_tokens_per_second": 162.18,
-      "recorded_code_line_count": 175,
-      "generated_code_sha256": "752b993cc438a64a0bfbc45acdfcb226fb4e05fc91b146ad83f004854c7e393c",
-      "public_prompt_sha256": "e482e8a4f5c74f0c9f427320d43f871eb7e355dc16dbae78f33069c868ded105",
-      "optional_numpy_path_present": true,
-      "optional_numpy_path_tested": false,
-      "static_quality": {
-        "algorithm_resource_fit": 1,
-        "robustness": 1,
-        "clarity": 1,
-        "observation": "Layer-based dynamic programming with coarse O(N^7) time/O(N^5) memory upper-bound concern at N ≤ 30; maximum-constraint fallback latency not independently established; optional NumPy branch untested."
-      }
-    }
-  ],
-  "static_review": {
-    "method": "Independent static review of retained solutions against public contest specifications. No demonstrated contest-spec mathematical error in the ten reviewed solutions; strict WA retained. No formal proof or independently established worst-case fallback performance.",
-    "rubric": {
-      "dimensions": [
-        "algorithm_resource_fit",
-        "robustness",
-        "clarity"
-      ],
-      "grades": {
-        "0": "demonstrated defect",
-        "1": "unresolved concern or avoidable complexity",
-        "2": "appropriate"
+      "per_model_strict": {
+        "passed_items": 3,
+        "selected_items": 3,
+        "passed_fixtures": 129,
+        "executed_fixtures": 129,
+        "each_answer_arc": [
+          2,
+          2,
+          2
+        ]
       },
-      "no_summed_quality_leaderboard": true
-    },
-    "line_counts_include_comments_and_blank_lines": true
-  },
-  "public_context": {
-    "definition": "Published mean per-problem pass@1 over same ten IDs and same four hard IDs; different generation and evaluation protocol from mixed local sample. Values are descriptive context, not new local runs or direct ranking.",
-    "models": [
-      {
-        "model": "DeepSeek-R1-0528",
-        "matched_10_mean_percent": 83,
-        "matched_hard_4_mean_percent": 57.5
-      },
-      {
-        "model": "o3 High",
-        "matched_10_mean_percent": 80,
-        "matched_hard_4_mean_percent": 75
-      },
-      {
-        "model": "EXAONE 4.0 32B",
-        "matched_10_mean_percent": 70,
-        "matched_hard_4_mean_percent": 50
-      },
-      {
-        "model": "o3-mini High",
-        "matched_10_mean_percent": 70,
-        "matched_hard_4_mean_percent": 50
-      },
-      {
-        "model": "OpenReasoning-Nemotron 32B",
-        "matched_10_mean_percent": 69,
-        "matched_hard_4_mean_percent": 50
-      },
-      {
-        "model": "OpenCodeReasoning-Nemotron 1.1 32B",
-        "matched_10_mean_percent": 67,
-        "matched_hard_4_mean_percent": 42.5
-      },
-      {
-        "model": "Claude Sonnet 4 Thinking",
-        "matched_10_mean_percent": 60,
-        "matched_hard_4_mean_percent": 25
-      },
-      {
-        "model": "Gemini 2.5 Flash (May 20)",
-        "matched_10_mean_percent": 60,
-        "matched_hard_4_mean_percent": 25
-      }
-    ]
-  },
-  "separate_three_problem_controls": {
-    "definition": "Condensed versions of the same three specifications in a single no-tool turn per model, not identical prompts/tokens/sessions; no comparable timing or token count. Limited correctness check and static audit, not a matched leaderboard score.",
-    "models": [
-      "GPT-6-Luna-max",
-      "GPT-6-Terra-medium"
-    ],
-    "per_model_strict": {
-      "passed_items": 3,
-      "selected_items": 3,
-      "passed_fixtures": 129,
-      "executed_fixtures": 129,
-      "each_answer_arc": [
-        2,
-        2,
-        2
+      "items": [
+        {
+          "id": "abc390_b",
+          "gguf_loc": 19,
+          "luna_loc": 8,
+          "terra_loc": 8,
+          "strict_fixtures_passed_each_control": 43,
+          "observation": "All use O(N) exact integer cross multiplication."
+        },
+        {
+          "id": "abc389_d",
+          "gguf_loc": 48,
+          "luna_loc": 14,
+          "terra_loc": 15,
+          "strict_fixtures_passed_each_control": 43,
+          "observation": "All use O(R) integer geometry; controls more concise."
+        },
+        {
+          "id": "abc390_f",
+          "gguf_loc": 78,
+          "luna_loc": 25,
+          "terra_loc": 62,
+          "strict_fixtures_passed_each_control": 43,
+          "observation": "All O(N); Luna has simpler state representation."
+        }
       ]
-    },
-    "items": [
-      {
-        "id": "abc390_b",
-        "gguf_loc": 19,
-        "luna_loc": 8,
-        "terra_loc": 8,
-        "strict_fixtures_passed_each_control": 43,
-        "observation": "All use O(N) exact integer cross multiplication."
-      },
-      {
-        "id": "abc389_d",
-        "gguf_loc": 48,
-        "luna_loc": 14,
-        "terra_loc": 15,
-        "strict_fixtures_passed_each_control": 43,
-        "observation": "All use O(R) integer geometry; controls more concise."
-      },
-      {
-        "id": "abc390_f",
-        "gguf_loc": 78,
-        "luna_loc": 25,
-        "terra_loc": 62,
-        "strict_fixtures_passed_each_control": 43,
-        "observation": "All O(N); Luna has simpler state representation."
-      }
-    ]
-  },
-  "limitations": [
-    "One retained answer per item is not a uniform first-attempt experiment.",
-    "Restricted prefix and ten tasks are not representative of full release.",
-    "Public 2025 tasks may have been seen during training; no contamination guarantee.",
-    "No paired no-draft baseline, controlled latency comparison, or general model superiority inference.",
-    "Unexercised optional NumPy paths and no independent worst-case latency proof remain.",
-    "No private fixture content, answer code, reasoning text, credentials, model weight bytes, or unrelated experiment data are included."
-  ]
+    }
+  }
 }

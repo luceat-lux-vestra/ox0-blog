@@ -10,8 +10,8 @@
       "variantId": "muse-glimmer-1-5-30b-livecodebench-pilot-ko",
       "locale": "ko-KR",
       "source": "ko-KR.md",
-      "title": "M1 Max에서 Muse Glimmer 1.5 30B를 돌려 보니: LiveCodeBench 10문제의 가능성과 한계",
-      "excerpt": "64GB M1 Max에서 Muse Glimmer 1.5 30B GGUF를 LiveCodeBench v6의 고정 AtCoder 10문항으로 평가했다. 엄격 기준 9/10, 별도 허용 오차 기준 10/10. 공개 모델 점수와 비교할 수 있는 범위와 높은 추론 비용까지 살펴봤다.",
+      "title": "M1 Max에서 Muse Glimmer 1.5 30B 비교: GGUF와 QAD의 LiveCodeBench 25문항 실험",
+      "excerpt": "64GB M1 Max에서 Muse Glimmer 1.5 30B GGUF와 QAD를 고정 AtCoder 25문항으로 비교했다. 엄격 통과 23개와 22개, 공통 채점 범위, 디코딩 속도, 추론 비용 및 코드 품질의 차이를 살펴봤다.",
       "slug": "muse-glimmer-1-5-30b-livecodebench-pilot",
       "publication": {
         "tags": [
@@ -21,7 +21,7 @@
           "Engineering"
         ],
         "featureImage": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/cover.png",
-        "featureImageAlt": "엄격 비교 통과 9문항을 청록색, 오답 1문항을 황갈색 타일로 표현한 LiveCodeBench 10문항 파일럿 그래픽",
+        "featureImageAlt": "25문항 중 GGUF 엄격 통과 23개, 별도 허용 오차에서만 통과 1개, 미채점 1개와 QAD 엄격 통과 22개, 별도 허용 오차에서만 통과 1개, 오답 1개, 중단 1개를 비교한 그래픽",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -31,8 +31,8 @@
       "variantId": "muse-glimmer-1-5-30b-livecodebench-pilot-en",
       "locale": "en",
       "source": "en.md",
-      "title": "Muse Glimmer 1.5 30B on an M1 Max: Ten LiveCodeBench Problems, and the Limits of a Small Benchmark",
-      "excerpt": "A fixed ten-item AtCoder slice of LiveCodeBench v6 on a 64 GB M1 Max: 9/10 strict passes and 10/10 under a separate tolerance rule, with carefully bounded public-score comparisons and measured reasoning latency.",
+      "title": "Muse Glimmer 1.5 30B on an M1 Max: GGUF vs QAD Across 25 LiveCodeBench Problems",
+      "excerpt": "Two Muse Glimmer 1.5 30B serving configurations on a 64 GB M1 Max: 23 vs 22 strict passes across 25 planned AtCoder tasks, with matched-case decode speed, reasoning costs, and code-review observations.",
       "slug": "muse-glimmer-1-5-30b-livecodebench-pilot-en",
       "publication": {
         "tags": [
@@ -42,7 +42,7 @@
           "Engineering"
         ],
         "featureImage": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/cover.png",
-        "featureImageAlt": "Ten benchmark tiles, nine teal strict passes and one amber strict wrong answer, illustrating the local LiveCodeBench pilot",
+        "featureImageAlt": "Twenty-five planned problems per model, showing GGUF 23 strict passes, one tolerance-only pass and one not evaluated; QAD 22 strict passes, one tolerance-only pass, one wrong answer and one stopped attempt.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
