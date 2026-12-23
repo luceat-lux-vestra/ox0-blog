@@ -23,9 +23,9 @@
     "official_generic_prompt_blob": "22ba3f82979598dd1fe828cfb6647df53d4e82d2",
     "official_extraction_blob": "3491583ee6c4162896ec6e180cd8119069602892",
     "official_comparator_blob": "ecc89474b813cb552ae060a53b3a7da534476968",
-    "evaluation": "Manual safety review of exact solution SHA before restricted local stdin evaluator; last fenced Python block, official LCB-style strict comparator including Decimal comparison, 6s per test, script worker budget and restrict imports. Not official full harness, not leaderboard or representative pass@1. NumPy/Numba optional branches not executed; pure Python fallback tested where present. No hidden tests included in evidence. Floating point public-spec tolerance separately 1e-8 abc392_d; primary strict results unchanged.",
-    "generation": "Sequential requests on same Mac M1 Max/64GB with oMLX 0.8.8/Splash 1.9.1-m1; original10 mixed first completed 4096-cap diagnostic easy, two natural retries for truncations, seven first natural. Expanded natural xhigh, temperature1.0 top_p.95 top_k64, preserve_thinking false, no explicit request max_tokens, server max 262144 and context1048576. Official assistant enabled for GGUF Splash; no QAD assistant. Not a fully controlled speed comparison; interruptions and resource changes documented separately. Weighted metrics include completed final replies only, not abandoned/interrupted time.",
-    "case_disposition": "QAD arc195_d user-stopped incomplete, no final code or metrics; GGUF arc195_d naturally completed before the equivalent cutoff. GGUF abc397_e evaluator-blocked; exact unchanged answer retained, not executed and not adjudicated. Interrupted cases without final output were resumed; no completed answer regenerated."
+    "evaluation": "Manual safety review of exact solution SHA before restricted local stdin evaluator; last fenced Python block, official LCB-style strict comparator including Decimal comparison, 6s per test, script worker budget and restrict imports. Not official full harness, not leaderboard or representative pass@1. Archived evaluator deliberately made NumPy and Numba unavailable; exact pure-Python fallbacks were exercised where submitted code handled the import failure, not accelerated implementations. No hidden tests included in evidence. Floating point public-spec tolerance separately 1e-8 abc392_d; primary strict results unchanged.",
+    "generation": "Sequential requests on same Mac M1 Max/64GB with oMLX 0.8.8/Splash 1.9.1-m1; original10 mixed first completed 4096-cap diagnostic easy, two natural retries for truncations, seven first natural. Expanded natural xhigh, temperature1.0 top_p.95 top_k64, preserve_thinking false, no explicit request max_tokens, server max 262144 and context1048576. Successful recorded GGUF Splash startup events selected the official Muse-Glimmer-1.5-30B-assistant. QAD MLX startup events attached separate Muse-Glimmer-1.5-30B-QAT-INT4-DFlash2-MLX-4bit (DFlash2), not the official assistant. Per-case metadata confirms backend, not per-request speculative acceptance or exclusive drafter identity. Not a fully controlled speed comparison; interruptions and resource changes documented separately. Weighted metrics include completed final replies only, not abandoned/interrupted time.",
+    "case_disposition": "QAD arc195_d user-stopped incomplete, no final code or metrics; GGUF arc195_d naturally completed before the equivalent cutoff. GGUF abc397_e evaluator-blocked; exact unchanged answer retained, not executed and not adjudicated. Interrupted cases without final output were resumed; no completed answer regenerated. GGUF returned 25 final responses naturally, including the completed 4096-token diagnostic; zero GGUF user-stopped cases. Only QAD arc195_d was user-stopped."
   },
   "model_provenance": {
     "scope": "Actual served local model directory file lengths and HF download metadata revision/ETag only; not weight SHA recomputation, not inference-time snapshot. No raw weights read.",
@@ -1348,7 +1348,8 @@
       "strict_grade": {
         "result": "not_executed",
         "passed": 0,
-        "total": 42
+        "total": 42,
+        "tests_executed": 0
       },
       "contest_tolerance_grade": null,
       "metrics": {
@@ -1369,6 +1370,16 @@
         "imports": [
           "sys"
         ]
+      },
+      "evaluation_disposition": {
+        "final_response_received": true,
+        "generation_finish_reason": "stop",
+        "stage": "post-generation evaluation",
+        "reason": "evaluator policy restriction",
+        "available_tests": 42,
+        "tests_executed": 0,
+        "correctness_verdict": null,
+        "recorded_pass_count_note": "Recorded passed=0 refers to no executed test; it is not 0/42 failures, a wrong answer or user cancellation."
       }
     },
     {
@@ -2055,7 +2066,17 @@
         "generation_tps": null,
         "prefill_tps": null
       },
-      "source": null
+      "source": null,
+      "evaluation_disposition": {
+        "final_response_received": false,
+        "generation_finish_reason": null,
+        "stage": "generation",
+        "reason": "user directed cancellation",
+        "available_tests": 2,
+        "tests_executed": 0,
+        "correctness_verdict": null,
+        "recorded_pass_count_note": "No final response; practical nonpass in the planned denominator, not a correctness verdict."
+      }
     },
     {
       "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
@@ -2477,7 +2498,8 @@
       "title": "Geometric Sequence",
       "difficulty": "easy",
       "contest_date": "2025-01-25T00:00:00",
-      "prompt_sha256": "531f099cf0363e6a1152048a33893a3646902d548250d18f37fd26acccc53c08",
+      "local_task_prompt_sha256": "531f099cf0363e6a1152048a33893a3646902d548250d18f37fd26acccc53c08",
+      "actual_condensed_request_sha256": null,
       "protocol": "frontier-control-condensed",
       "strict_lcb_style_grade": {
         "result": "PASS",
@@ -2500,7 +2522,8 @@
       "title": "Squares in Circle",
       "difficulty": "medium",
       "contest_date": "2025-01-18T00:00:00",
-      "prompt_sha256": "bc7cedfd643d5149388b6d6e54f7cc069f4d15fea7192394b49490d0d09ef14b",
+      "local_task_prompt_sha256": "bc7cedfd643d5149388b6d6e54f7cc069f4d15fea7192394b49490d0d09ef14b",
+      "actual_condensed_request_sha256": null,
       "protocol": "frontier-control-condensed",
       "strict_lcb_style_grade": {
         "result": "PASS",
@@ -2524,7 +2547,8 @@
       "title": "Double Sum 3",
       "difficulty": "hard",
       "contest_date": "2025-01-25T00:00:00",
-      "prompt_sha256": "2d88e0a90c4d11fe239a7527334e9a454006a63609e02509a557560cd2fb13f7",
+      "local_task_prompt_sha256": "2d88e0a90c4d11fe239a7527334e9a454006a63609e02509a557560cd2fb13f7",
+      "actual_condensed_request_sha256": null,
       "protocol": "frontier-control-condensed",
       "strict_lcb_style_grade": {
         "result": "PASS",
@@ -2547,7 +2571,8 @@
       "title": "Geometric Sequence",
       "difficulty": "easy",
       "contest_date": "2025-01-25T00:00:00",
-      "prompt_sha256": "531f099cf0363e6a1152048a33893a3646902d548250d18f37fd26acccc53c08",
+      "local_task_prompt_sha256": "531f099cf0363e6a1152048a33893a3646902d548250d18f37fd26acccc53c08",
+      "actual_condensed_request_sha256": null,
       "protocol": "frontier-control-condensed",
       "strict_lcb_style_grade": {
         "result": "PASS",
@@ -2570,7 +2595,8 @@
       "title": "Squares in Circle",
       "difficulty": "medium",
       "contest_date": "2025-01-18T00:00:00",
-      "prompt_sha256": "bc7cedfd643d5149388b6d6e54f7cc069f4d15fea7192394b49490d0d09ef14b",
+      "local_task_prompt_sha256": "bc7cedfd643d5149388b6d6e54f7cc069f4d15fea7192394b49490d0d09ef14b",
+      "actual_condensed_request_sha256": null,
       "protocol": "frontier-control-condensed",
       "strict_lcb_style_grade": {
         "result": "PASS",
@@ -2593,7 +2619,8 @@
       "title": "Double Sum 3",
       "difficulty": "hard",
       "contest_date": "2025-01-25T00:00:00",
-      "prompt_sha256": "2d88e0a90c4d11fe239a7527334e9a454006a63609e02509a557560cd2fb13f7",
+      "local_task_prompt_sha256": "2d88e0a90c4d11fe239a7527334e9a454006a63609e02509a557560cd2fb13f7",
+      "actual_condensed_request_sha256": null,
       "protocol": "frontier-control-condensed",
       "strict_lcb_style_grade": {
         "result": "PASS",
@@ -2642,7 +2669,7 @@
       "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
       "id": "abc397_e",
       "code_sha256": "7155bf73dc114d4951803038405f5cef2bc4c9ab7be6b50a5e38572d33c139e3",
-      "assessment": "Natural final answer with set-valued tree DP, lazy shifted set and small-to-large unions. Static inspection only: ordinary class declares __slots__, rejected by established dunder-name guard, no code executed. QAD produced substantially shorter residual-size DP and PASS42/42. Cannot certify GGUF correctness from static inspection or count as WA. Preserve exact answer unchanged and explicit evaluator limitation.",
+      "assessment": "Natural final answer with set-valued tree DP, lazy shifted set and small-to-large unions. Static inspection only: ordinary class declaration fell outside the evaluator execution policy; no generated code executed and zero tests ran. QAD produced substantially shorter residual-size DP and PASS42/42. Cannot certify GGUF correctness from static inspection or count as WA. Preserve exact answer unchanged and explicit evaluator limitation.",
       "scope": "paired static design complexity, not correctness judgment"
     }
   ],
@@ -2655,8 +2682,8 @@
     "One QAD attempt user-stopped with no final response; practical nonpass, not official WA/TLE.",
     "Mixed original attempt history and later interrupted attempts excluded from completed metrics.",
     "Five selected LeetCode items not evaluated; fixed AtCoder-only sample, no substitutions.",
-    "No no-assistant control, controlled hardware benchmarking, contamination guarantee or statistical ranking.",
-    "Frontier controls use condensed specs in one turn, no comparable timings."
+    "No matched speculative-decoding-disabled control, controlled hardware benchmarking, contamination guarantee or statistical ranking.",
+    "Frontier controls use condensed specs in one turn, no comparable inference timings. local_task_prompt_sha256 refers to the corresponding original local benchmark task prompt, not the condensed request actually sent. The actual condensed request digest is unavailable (null)."
   ],
   "earlier_pilot_provenance": {
     "recorded_prior_candidate_commit": "a1961a1b06412c79d6d045c78c393f9a1dd2da1a",
@@ -2689,7 +2716,7 @@
       "omlx": "0.8.8",
       "splash": "1.9.1-m1",
       "kv_cache": "int8",
-      "speculative_decoding": "DFlash2; official assistant selected in runtime log"
+      "speculative_decoding": "Historical DFlash2 configuration label; official assistant selected in successful GGUF Splash startup logs. Separate QAD MLX DFlash2 drafter identified by subsequent archive review. A file inventory or configuration label is not per-request runtime evidence."
     },
     "initial_float_example": {
       "problem": "abc392_d",
@@ -2704,7 +2731,7 @@
       "strict_result_unchanged": true
     },
     "separate_control_static_observations": {
-      "definition": "Condensed versions of the same three specifications in a single no-tool turn per model, not identical prompts/tokens/sessions; no comparable timing or token count. Limited correctness check and static audit, not a matched leaderboard score.",
+      "definition": "Condensed versions of the same three specifications in a single no-tool turn per model, not identical prompts/tokens/sessions; no comparable timing or token count. Limited correctness check and static audit, not a matched leaderboard score. The local task prompt hashes reference the original task prompts; digests of the actual condensed requests are unavailable.",
       "models": [
         "GPT-6-Luna-max",
         "GPT-6-Terra-medium"
@@ -2747,5 +2774,170 @@
         }
       ]
     }
+  },
+  "published_reference_scores": {
+    "lookup_date": "2026-12-23",
+    "scope": "External model-level published context, not newly measured local results or a matched LCB comparison.",
+    "artificial_analysis": {
+      "index_version": "5.1",
+      "terminal_bench_version": "4.1",
+      "frontiercode_aa_version": "2.0",
+      "sources": [
+        "https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5",
+        "https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gpt-6-luna",
+        "https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-claude-haiku-5-5",
+        "https://artificialanalysis.ai/models/comparisons/gemini-helium-vs-gemini-4-hydrogen"
+      ],
+      "rows": [
+        {
+          "model": "Muse Glimmer 1.5",
+          "effort": "xhigh",
+          "intelligence_index": 31,
+          "terminal_bench_percent": 34.8,
+          "frontiercode_aa_percent": 26.2
+        },
+        {
+          "model": "GPT-6 Luna",
+          "effort": "max",
+          "intelligence_index": 24,
+          "terminal_bench_percent": 12.6,
+          "frontiercode_aa_percent": 25.2
+        },
+        {
+          "model": "GPT-6.1 Terra",
+          "effort": "medium",
+          "intelligence_index": 34,
+          "terminal_bench_percent": 31.8,
+          "frontiercode_aa_percent": 34.5
+        },
+        {
+          "model": "Claude Haiku 5.5",
+          "effort": "xhigh",
+          "intelligence_index": 31,
+          "terminal_bench_percent": 28.8,
+          "frontiercode_aa_percent": 29.9
+        },
+        {
+          "model": "Claude Haiku 5.5",
+          "effort": "max",
+          "intelligence_index": 34,
+          "terminal_bench_percent": 33.3,
+          "frontiercode_aa_percent": 34.9
+        },
+        {
+          "model": "Gemini Helium",
+          "effort": "medium",
+          "intelligence_index": 40,
+          "terminal_bench_percent": 39.4,
+          "frontiercode_aa_percent": 23.8
+        }
+      ],
+      "limitation": "Agentic benchmark scores and composite index; AA model-level Glimmer results do not designate the exact local GGUF/QAD configurations. Actual three-task Terra control is separately labelled and not resolved to the published GPT-6.1 Terra model.",
+      "methodology": {
+        "terminal_bench": {
+          "source": "https://artificialanalysis.ai/evaluations/terminalbench-4-1",
+          "tasks": 66,
+          "harness": "mini-swe-agent",
+          "attempts_per_task": 3,
+          "score": "mean pass@1"
+        },
+        "frontiercode_aa": {
+          "source": "https://artificialanalysis.ai/evaluations/frontiercode-2-0",
+          "tasks": 132,
+          "harness": "Stirrup",
+          "attempts_per_task": 3,
+          "score": "mean rubric score; blocking criterion failure zero"
+        }
+      }
+    },
+    "google_deepmind": {
+      "publication": "2026-03",
+      "window": "2025-01-01 to 2025-05-01",
+      "task_count": 175,
+      "source": "https://deepmind.google/models/model-cards/gemini-3-1-flash-lite/",
+      "methodology": "https://deepmind.google/models/evals-methodology/gemini-3-1-flash-lite",
+      "rows": [
+        {
+          "model": "Gemini 3.1 Flash-Lite",
+          "effort": "High",
+          "lcb_percent": 72.0
+        },
+        {
+          "model": "GPT-5 mini",
+          "effort": "High",
+          "lcb_percent": 80.4
+        },
+        {
+          "model": "Claude 4.5 Haiku",
+          "effort": "Extended Thinking",
+          "lcb_percent": 53.2
+        }
+      ],
+      "limitation": "Google self-computed LCB scores for all models. Gemini 3.1 Flash-Lite preview uses high thinking/default sampling and single attempt unless noted. Historical 175 UI problem evaluation is not our fixed selected 25 AtCoder sample or local harness; no direct score/rank comparison. Exact published LCB scores for the current Luna/Terra settings not established."
+    }
+  },
+  "runtime_and_evaluator_audit": {
+    "runtime": {
+      "basis": "Read-only independent examination of archived startup events by serving model and backend. No new inference.",
+      "gguf": {
+        "backend": "Splash",
+        "observed_successful_startup_selection_count": 4,
+        "selected_drafter": "Muse-Glimmer-1.5-30B-assistant",
+        "observation": "An earlier alternative QAT DFlash2 draft load failed; no scored answer from that failed load."
+      },
+      "qad": {
+        "backend": "native MLX",
+        "observed_successful_drafter_attachment_events": 4,
+        "selected_drafter": "Muse-Glimmer-1.5-30B-QAT-INT4-DFlash2-MLX-4bit",
+        "kind": "dflash2",
+        "observation": "Separate speculative drafter, not the official assistant used with GGUF."
+      },
+      "per_case_backend_records": {
+        "GGUF_completed": 25,
+        "QAD_completed": 24
+      },
+      "limitation": "Startup selection/attachment and per-completed-case backend records do not establish per-request speculative drafter identity, token acceptance, weight hash, or causal acceleration."
+    },
+    "evaluator": {
+      "basis": "Independent read-only review of trusted evaluator provenance and retained approved source hash sets; no model-generated code executed.",
+      "strict_evaluator_sha256": "86e950a98592f0059b662cfa2a32e7f7f5cdf50e011e187d128f5c6c0456e041",
+      "strict_evaluator_identical_across_cohorts": true,
+      "unavailable_modules": [
+        "numpy",
+        "numba"
+      ],
+      "tolerance_evaluator_sha256": "818599e1f07cd459b8d92bf2a84be9526d704a75d029375db65724f46ba13d11",
+      "grade_driver_sha256": "282ac4d1cc39830f9e1dd3e46bfad12e6a6d3684fa15dc39735dbf9296866c3c",
+      "reviewed_final_source_hashes_match": 49,
+      "final_sources_mentioning_numpy_or_numba_imports": 17,
+      "same_17_hashes_match_reviewed_sets": true,
+      "same_17_strict_outcomes": {
+        "PASS": 15,
+        "wrong_answer": 2
+      },
+      "limitation": "Import names indicate code contains optional dependencies, not that modules were present or accelerated paths executed. Only the pure-Python fallback ran for submissions that handled missing imports; accelerated paths were not verified."
+    }
+  },
+  "completion_and_scoring_disposition": {
+    "GGUF": {
+      "planned": 25,
+      "final_responses": 25,
+      "user_stopped": 0,
+      "evaluator_ungraded": 1,
+      "strict_passes": 23,
+      "separate_tolerance_only": 1,
+      "other_wrong_answers": 0
+    },
+    "QAD": {
+      "planned": 25,
+      "final_responses": 24,
+      "user_stopped": 1,
+      "evaluator_ungraded": 0,
+      "strict_passes": 22,
+      "separate_tolerance_only": 1,
+      "other_wrong_answers": 1
+    },
+    "common_actually_evaluated": 23,
+    "clarification": "GGUF abc397_e finished generation; zero tests were executed by evaluator policy and the retained raw zero passed count must not be read as 42 failed tests. GGUF arc195_d naturally completed and passed 2/2. Only QAD arc195_d was stopped by user instruction before a final response."
   }
 }

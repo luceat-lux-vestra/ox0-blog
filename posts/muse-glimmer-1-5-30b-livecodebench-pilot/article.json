@@ -62,7 +62,7 @@
     }
   },
   "readiness": {
-    "epoch": 1,
+    "epoch": 2,
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
@@ -79,6 +79,15 @@
         "contractVersion": 1
       }
     },
-    "invalidations": []
+    "invalidations": [
+      {
+        "version": 1,
+        "id": "8b4e8464-3ef9-4a44-8b8a-d00dfdc3d1f3",
+        "epoch": 2,
+        "reason": "PROVENANCE_WEAKENED",
+        "origin": "external",
+        "reference": "https://github.com/luceat-lux-vestra/ox0-blog/pull/114#discussion_r5027769526"
+      }
+    ]
   }
 }
