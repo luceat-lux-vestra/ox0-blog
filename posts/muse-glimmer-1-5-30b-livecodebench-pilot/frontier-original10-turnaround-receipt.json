@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "comparison_receipt_sha256": "f9bcf27dd7b9fc77165343af1970f0dfdbfc461e052eaa30eaeee0b5d1d4bebd",
+  "scope": "Original-ten native hosted task experiment (parallel independent tasks, unchanged grading; previously completed local responses reused).",
+  "events": [
+    {
+      "event": "request_received",
+      "utc": "2026-12-23T11:06:46+00:00",
+      "evidence": "recorded request receipt time (second precision)"
+    },
+    {
+      "event": "prompt_manifest_last_write",
+      "utc": "2026-12-23T11:08:24.606292+00:00",
+      "evidence": "working archive observed file last-write time"
+    },
+    {
+      "event": "first_answer_archive_creation",
+      "utc": "2026-12-23T11:08:59.186766+00:00",
+      "evidence": "working archive observed file creation time"
+    },
+    {
+      "event": "last_answer_archive_write",
+      "utc": "2026-12-23T11:17:52.044745+00:00",
+      "evidence": "working archive observed last-write time"
+    },
+    {
+      "event": "last_grade_archive_write",
+      "utc": "2026-12-23T11:17:58.391209+00:00",
+      "evidence": "working archive observed last-write time"
+    },
+    {
+      "event": "result_reported",
+      "utc": "2026-12-23T11:18:10.838000+00:00",
+      "evidence": "recorded result-delivery time (millisecond precision)"
+    }
+  ],
+  "elapsed_seconds": {
+    "request_to_report": 684.838,
+    "manifest_last_write_to_last_grade_write": 573.784917,
+    "first_to_last_answer_archive_write": 532.857979
+  },
+  "interpretation": "Observed request-to-report and file archival intervals capture portions of parallel scheduling, orchestration, generation, review, archival, grading and reporting; none is an isolated model inference interval. Timestamp precision is observational and no native generation metrics are inferred. Frozen original-ten local measurements were reused, not repeated. Request-to-report is arithmetic on recorded timestamps; the request receipt is only second-precision, so the public figure is approximately 11m25s (not millisecond-accurate).",
+  "unavailable": [
+    "per-native-task submission timestamp",
+    "per-native-task final response receipt timestamp",
+    "per-model start-to-finish wall-clock",
+    "native internal inference latency",
+    "native time to first token",
+    "native completion/reasoning tokens",
+    "native decode throughput",
+    "native finish-reason metadata"
+  ],
+  "privacy": "Event categories and UTC timestamps only; no request text, message IDs, task/session identifiers, credentials, paths, raw answers, tests or private reasoning."
+}
