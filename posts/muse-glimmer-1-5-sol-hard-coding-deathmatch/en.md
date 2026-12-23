@@ -28,7 +28,7 @@ Actual observation window (KST, UTC+09): local first dispatch 2026-12-23 21:41:3
 | Wrong answer (strict comparator) | 1 | 1 |
 | Runtime error (strict harness) | 3 | 1 |
 | Not executed by strict guard | 0 | 1 |
-| Final response with fenced code | 10 | 10 |
+| Final code response | 10 | 10 |
 | Separate problem-spec diagnostic: passed / executable | 8/8 | 9/9* |
 | Separate problem-spec diagnostic: ungraded | 2 | 1 |
 
@@ -36,7 +36,7 @@ Actual observation window (KST, UTC+09): local first dispatch 2026-12-23 21:41:3
 
 Why do the strict and diagnostic outcomes differ?
 
-- **ARC191 C** accepts any valid mathematical witness. The strict reference-output comparator rejected the first alternative, but an independent mathematical checker verified each model's witnesses on both fixtures.
+- **ARC191 C** accepts any valid mathematical witness. The strict reference-output comparator rejected an alternative, but an independent mathematical checker verified each model's witnesses on both fixtures.
 - **ABC392 F** has two pinned fixtures outside the published input-rank constraint. Both models fail on these invalid fixtures; both pass all 40 in-spec fixtures. The original runtime-error result remains unchanged.
 - **ABC394 G:** Sol used a benign special-method access rejected by the unchanged execution guard; Glimmer used mandatory NumPy and therefore encountered the restricted module error. Neither implementation was graded as mathematically incorrect.
 - **ARC196 D:** Sol passed all 42 strict fixtures; Glimmer again required NumPy (no pure-Python NumPy replacement). Its algorithm could not be dynamically evaluated under the approved restrictions.
@@ -85,7 +85,7 @@ Each anonymized pair was independently examined on four 0–3 ordinal dimensions
 
 The reviews identified no concrete algorithmic defect on in-spec inputs in either model's final programs. That is static review evidence, not proof of dynamic correctness for blocked code. The largest difference was the strategy used to realize the solution:
 
-- **ABC393 F:** Sol used the patience-sorting LIS tails invariant and two binary searches. Glimmer used coordinate compression, a Fenwick tree and sorted query processing. Both solve the problem, but the tails approach is simpler and performs fewer Python-level operations.
+- **ABC393 F:** Sol used the patience-sorting LIS tails invariant and binary searches. Glimmer used coordinate compression, a Fenwick tree and sorted query processing. Both solve the problem, but the tails approach is simpler and performs fewer Python-level operations.
 - **ARC190 D:** Sol packed matrix rows into carry-free integer slots, permitting fast standard-library matrix multiplication. Glimmer used optional NumPy with a cubic Python fallback. Both pass the strict fixtures; their implementations differ substantially in practical overhead.
 - **ABC394 G:** Sol's union-by-size forest stores merge heights directly, using linear auxiliary storage. Glimmer constructs a maximum spanning tree and vectorized binary-lifting tables, with higher asymptotic memory and a mandatory dependency. Neither code was dynamically verified in the harness.
 - **ABC388 G:** Sol used a segment-tree prefix search, O(N+Q log N) time and O(N+Q) memory including I/O. Glimmer chose a sparse table plus binary search, O(N log N+Q log N) time and O(N log N+Q) memory, with optional NumPy and a pure-Python fallback. Both passed.
