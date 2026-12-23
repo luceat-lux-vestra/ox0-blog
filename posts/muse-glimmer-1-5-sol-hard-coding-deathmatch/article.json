@@ -68,7 +68,7 @@
       "sourceFingerprintVersion": 1,
       "sourceFingerprint": "sha256:909299d8ecb02e88e4d267a0564378c87e9cdbaebaac4e30dd77ed727e3e5065",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:e690b6882c98daf3d3b9bdb883588c3cc3185c02a03d0e36a5315d73eea2fb74",
+      "claimProofFingerprint": "sha256:7e4c9f03a59c458d002b27757d15a81c6a314ccf84ef3169ad1ba3774d2a374c",
       "priorReviewedEpoch": 1,
       "reviewedEpoch": 1,
       "resolvedInvalidationIds": [],
