@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "articleId": "muse-glimmer-1-5-sol-hard-coding-deathmatch",
+  "requiredLocales": [
+    "ko-KR",
+    "en"
+  ],
+  "variants": [
+    {
+      "variantId": "muse-glimmer-1-5-sol-hard-coding-deathmatch-ko",
+      "locale": "ko-KR",
+      "source": "ko-KR.md",
+      "title": "어려운 코딩 문제 10개 데스매치: Muse Glimmer 1.5와 GPT-6.2 Sol",
+      "excerpt": "AtCoder Hard 10문항에서 Glimmer 6개, Sol 7개 엄격 통과. 명세 진단·응답 시간·정적 코드 품질을 분리 비교한 별도 실험.",
+      "slug": "muse-glimmer-1-5-sol-hard-coding-deathmatch",
+      "publication": {
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Benchmark",
+          "Engineering"
+        ],
+        "featureImage": "assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/cover.png",
+        "featureImageAlt": "선정 10문제 엄격 통과 GGUF 6, Sol 7. 별도 명세 진단 GGUF 8/8, Sol 9/9, 미채점 2와 1. Sol ARC192 E는 자체 테스트 수행 공개.",
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    },
+    {
+      "variantId": "muse-glimmer-1-5-sol-hard-coding-deathmatch-en",
+      "locale": "en",
+      "source": "en.md",
+      "title": "Ten Hard Problems, Two Very Different Coding Styles",
+      "excerpt": "Ten selected AtCoder hard tasks: 6 Glimmer and 7 Sol strict passes, with separate specification diagnostics, observed wall time, and independent source-quality review.",
+      "slug": "muse-glimmer-1-5-sol-hard-coding-deathmatch-en",
+      "publication": {
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Benchmark",
+          "Engineering"
+        ],
+        "featureImage": "assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/cover.png",
+        "featureImageAlt": "Ten selected tasks: strict GGUF 6, Sol 7. Separate spec diagnostic GGUF 8/8, Sol 9/9; 2 and 1 ungraded. Sol ARC192 E self-tested.",
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    }
+  ],
+  "translationCheckpoint": null,
+  "readiness": {
+    "epoch": 0,
+    "checkpoint": null,
+    "invalidations": []
+  }
+}
