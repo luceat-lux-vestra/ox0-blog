@@ -1,0 +1,528 @@
+{
+  "version": 1,
+  "coveredTranslationFingerprints": {
+    "ko-KR": "sha256:a01eaa8736b17de9a53e453284fe7e4e7158e57a9ba86fbb0c03207c5f76a8ae",
+    "en": "sha256:7196fef160345ac988c81f64bca321a020cd79f91d738132765b8f8d3a4fa171"
+  },
+  "claims": [
+    {
+      "id": "fixed-selection-and-scope",
+      "kind": "classification",
+      "statement": "The experiment is a selected AtCoder-only v6 sample: ten original bounded-prefix selections, fifteen later metadata-selected AtCoder items, five selected LeetCode functions not executed or substituted, 25 planned per model (3 easy, 7 medium, 15 hard); it is not a full-release or formal pass@1 evaluation.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L5-L29",
+          "relevance": "Exact dataset revision, selection seeds/method, excluded IDs, manifest digests and mixed attempt protocol in the audited and signed paired experiment receipt."
+        },
+        {
+          "role": "official_reference",
+          "url": "https://huggingface.co/datasets/livecodebench/code_generation_lite/tree/0fe84c3912ea0c4d4a78037083943e8f0c4dd505",
+          "relevance": "Official pinned LiveCodeBench dataset file listing establishes the v6 incremental source; it does not establish the local score."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2664-L2681",
+          "relevance": "Retained prior-pilot bounded prefix and independently verified full dataset metadata document how the original and extension sources differ."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2653-L2660",
+          "relevance": "Limitations explicitly record interrupted attempts, missing function-call execution, absence of full-release ranking and contamination guarantee."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Compared source selection receipts, immutable dataset link and the exact paired case-record list; no substitution was made. Scope is intentionally convenience sample plus fixed expansion, not independent representative sampling.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "serving-configuration-identity",
+      "kind": "fact",
+      "statement": "The same M1 Max 64 GB host sequentially served the recorded GGUF/Splash configuration with the official assistant enabled and the community QAD/native MLX configuration without assistant. Recorded HF revisions/ETags and file sizes are download metadata, not fresh inference-time weight SHA. The natural requests used the same xhigh and sampling parameters with no request-level token cap.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L30-L97",
+          "relevance": "Exact local model repo IDs, file sizes, download revision and ETag metadata for both checkpoints and GGUF official assistant."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L5-L29",
+          "relevance": "Serving stack, generation configuration, full/pilot protocol and reported engine limits."
+        },
+        {
+          "role": "official_reference",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+          "relevance": "Official GGUF model repository identifies the checkpoint format; it does not prove the local loaded bytes."
+        },
+        {
+          "role": "official_reference",
+          "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-assistant",
+          "relevance": "Official assistant repository identifies the auxiliary checkpoint."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://huggingface.co/seudonym/Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+          "relevance": "Community MLX checkpoint model card identifies the QAD conversion."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2653-L2660",
+          "relevance": "Evidence expressly lacks a no-assistant control and controlled host conditions."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Reviewed local download metadata and prior pilot runtime record; model-card repository pages exist, while the exact revisions are taken from recorded download metadata rather than a fresh weight hash. No isolated quantization claim.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "restricted-evaluation-contract",
+      "kind": "classification",
+      "statement": "The restricted implementation uses last fenced-block extraction, exact stripped-line/Decimal-token comparison, six-second per-test bound and first-failure stop, with optional NumPy/Numba unavailable. It is not the unmodified official runner, and one evaluator-blocked answer did not run.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L5-L29",
+          "relevance": "Recorded custom execution/comparison constraints, optional fallback and deliberate absence of full official runner."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/LiveCodeBench/LiveCodeBench/blob/28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24/lcb_runner/prompts/code_generation.py",
+          "relevance": "Pinned upstream generic prompt contract."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/LiveCodeBench/LiveCodeBench/blob/28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24/lcb_runner/utils/extraction_utils.py",
+          "relevance": "Pinned upstream fenced-code extraction."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/LiveCodeBench/LiveCodeBench/blob/28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24/lcb_runner/evaluation/testing_util.py",
+          "relevance": "Pinned upstream test comparison semantics."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L1337-L1378",
+          "relevance": "The GGUF abc397_e candidate has a recorded evaluator-blocked disposition, demonstrating incomplete execution coverage."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Compared pinned prompt/extraction/comparison source against the documented restricted adaptation and case dispositions. Strict and supplemental tolerance modes are kept distinct.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "fixed-and-common-score-denominators",
+      "kind": "fact",
+      "statement": "On the planned 25 per model, GGUF has 23 strict proven passes, one tolerance-only rejection and one evaluator-blocked answer. QAD has 22 strict passes, one tolerance-only rejection, one genuine wrong answer and one user-stopped incomplete. Each evaluated 24 answers, but only 23 identical problem IDs were actually evaluated by both (strict 22 vs 21, alternate tolerance 23 vs 22).",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L98-L361",
+          "relevance": "Fixed denominator, difficulty and original/expanded counts, evaluated counts, explicit ungraded/stopped outcomes and completed reply totals."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L362-L431",
+          "relevance": "Exact 23 common actually evaluated task IDs and per-model summaries."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2029-L2061",
+          "relevance": "QAD arc195_d has user-stopped no-answer disposition."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L1337-L1378",
+          "relevance": "GGUF abc397_e has a returned but non-executed program, so no correctness verdict."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Recomputed all 50 case dispositions and per-cohort totals from immutable receipt. The matched subset excludes only the two unequally evaluable cases; it is reported beside, never instead of, fixed denominator. No false WA/TLE inference.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "floating-point-tolerance-diagnostic",
+      "kind": "example_interpretation",
+      "statement": "Both unchanged abc392_d answers fail the strict comparator but pass 42/42 under AtCoder permitted absolute/relative error 1e-8; this is a separate evaluation-contract diagnostic, not better generation or substituted strict score. The prior GGUF public example differs by 3.1e-16.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L597-L637",
+          "relevance": "GGUF strict and problem-tolerance outcome with exact unchanged-program metadata."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L1618-L1658",
+          "relevance": "QAD strict and separate contestant-tolerance outcome."
+        },
+        {
+          "role": "specification",
+          "url": "https://atcoder.jp/contests/abc392/tasks/abc392_d?lang=en",
+          "relevance": "Official AtCoder numerical answer rule permits absolute or relative error within 1e-8; public example supplies expected representation."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2694-L2705",
+          "relevance": "Prior pilot numeric discrepancy and public example verification record."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/LiveCodeBench/LiveCodeBench/blob/28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24/lcb_runner/evaluation/testing_util.py",
+          "relevance": "Strict upstream comparison treats exact numeric tokens differently from the problem-specific tolerance rule; reason to report both outcomes."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Parent independently verified the official problem tolerance and sample; both unchanged programs have separate tolerance grades. The strict comparator is intentionally different; no score rewriting.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "matched-latency-and-throughput",
+      "kind": "fact",
+      "statement": "For common evaluated 23, GGUF elapsed sum 8642.807 s vs QAD 15056.124 s, 262065 vs 287750 completion tokens, weighted decode 31.0955 vs 19.3934 tok/s, mean TTFT 3.7422 vs 7.9843 s, medians 277.750 vs 347.423 s and lower elapsed in 20/23. The measured ratio is approximately 1.60x, not isolated backend causality.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L362-L431",
+          "relevance": "Exact common-evaluated subset aggregate and metric definitions."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2649-L2652",
+          "relevance": "Count of cases where one completed request elapsed faster on the same common evaluated subset."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L98-L361",
+          "relevance": "Full completed-reply GGUF elapsed sum is larger than QAD; completed-only totals omit QAD stopped time and interrupted attempts, demonstrating that throughput alone does not determine total observed latency."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2653-L2660",
+          "relevance": "Explicit absence of controlled hardware/no-assistant experiment."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Recomputed exact paired 23 values from immutable case metrics; matched elapsed counts and throughput denominator checked. Sequential conditions and distinct model/draft paths bar causal performance claims.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "full-latency-and-arc195-outlier",
+      "kind": "fact",
+      "statement": "Full completed replies: GGUF 25 final, 471121 completion/456259 reasoning tokens, 16676.276 s, weighted decode 28.6338; QAD 24 final 297045/282725, 15533.584 s, weighted 19.4041. GGUF arc195_d naturally completed 6746.986 s, 172522 completion/171713 reasoning and PASS 2/2; QAD no final response before cancellation verified within 10158 s. Completed sums exclude abandoned attempts.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L98-L361",
+          "relevance": "Exact full cohort aggregate plus stopped upper-bound and completed-only scope."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L1008-L1047",
+          "relevance": "Remaining hard case GGUF natural response/usage/strict test result."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2029-L2061",
+          "relevance": "QAD stopped attempt with null response metrics and recorded elapsed upper bound."
+        },
+        {
+          "role": "public_example",
+          "url": "https://atcoder.jp/contests/arc195/tasks/arc195_d?lang=en",
+          "relevance": "Official public swap-and-erase problem supplies the example context independently of private tests."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2653-L2660",
+          "relevance": "Explicit non-representativeness and stopped/ungraded limitations; no claim that isolated result proves general superiority."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Compared natural final response evidence and canceled disposition; elapsed QAD is verification upper bound, not official TLE or decode duration.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "square-price-tie-example",
+      "kind": "example_interpretation",
+      "statement": "ABC389 E illustrates a demonstrated algorithmic difference: QAD threshold-only solution omitted buying an affordable subset of next-priced tied products (first failure after 38/42); GGUF handles residual budget/ties and passes 42/42. Synthetic N=2, M=1, prices 1 and 1 allows one purchase even though the all-ties threshold includes two.",
+      "evidence": [
+        {
+          "role": "specification",
+          "url": "https://atcoder.jp/contests/abc389/tasks/abc389_e?lang=en",
+          "relevance": "Official public task cost k^2 P, product/budget constraints and maximum purchase objective support the independently constructed two-item example."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L1048-L1089",
+          "relevance": "GGUF accepted result, token and static code metadata."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2062-L2104",
+          "relevance": "QAD failure and exact case metadata."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2614-L2635",
+          "relevance": "Independent static review documents the omitted tied-next-item budget handling and synthetic public-spec counterexample; not hidden fixture disclosure."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2653-L2660",
+          "relevance": "Optional accelerated branches not evaluated; do not infer universal correctness or quality from the specific counterexample/pass counts."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Parent checked the official statement afresh before first public signed source commit. Derived N=2,M=1,P=[1,1] directly from its public cost rule, not a hidden fixture or private payment scenario; a single unit costs 1 while two cost 2. No generated code re-execution.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "bounded-code-complexity-examples",
+      "kind": "example_interpretation",
+      "statement": "ABC391 F both PASS 43/43; GGUF 52-line Python heap traversal vs QAD 185 lines including untested optional JIT path, with 299.452 vs 1473.160 s. ABC397 E QAD 72 lines PASS 42/42; GGUF 176-line set-valued DP returned but blocked on ordinary __slots__ declaration, no correctness/WA verdict.",
+      "evidence": [
+        {
+          "role": "public_example",
+          "url": "https://atcoder.jp/contests/abc391/tasks/abc391_f?lang=en",
+          "relevance": "Official public kth-largest-triplet task independently identifies heap-comparison example."
+        },
+        {
+          "role": "public_example",
+          "url": "https://atcoder.jp/contests/abc397/tasks/abc397_e?lang=en",
+          "relevance": "Official public tree-path-decomposition task independently identifies the two designs."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L1090-L1130",
+          "relevance": "GGUF abc391_f exact tested outcome, line count, elapsed and usage."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2105-L2145",
+          "relevance": "QAD abc391_f exact tested outcome, line count, elapsed and optional branch metadata."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L1337-L1378",
+          "relevance": "GGUF abc397_e exact final static metadata and evaluator-blocked disposition."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2353-L2393",
+          "relevance": "QAD abc397_e accepted exact static metadata."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2636-L2648",
+          "relevance": "Independent paired code inspection observations, not complete source redistribution."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2653-L2660",
+          "relevance": "Evaluator limitations preserve missing optional paths, blocked case and restricted scope."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Fresh public statements plus independent static review establish example origin, tested scope and complexity distinction. Line counts include blanks/comments and alone do not certify quality. The GGUF blocked case remains unexecuted.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "limited-frontier-controls",
+      "kind": "classification",
+      "statement": "Separate no-tool condensed three-problem controls each passed 3/3 and 129/129 fixtures; line-count and bounded state-complexity observations are qualitative only. Sessions, prompts and grouping differ, timing/token measurements unavailable; no public leaderboard or head-to-head ranking.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2473-L2613",
+          "relevance": "Three exact control records per model retain task IDs, result and code-size metrics."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2706-L2749",
+          "relevance": "Earlier signed pilot control observations and definition, carried forward without fresh model trials."
+        },
+        {
+          "role": "public_example",
+          "url": "https://atcoder.jp/contests/abc390/tasks/abc390_b?lang=en",
+          "relevance": "Public geometric-progression task underlying the first condensed control."
+        },
+        {
+          "role": "public_example",
+          "url": "https://atcoder.jp/contests/abc389/tasks/abc389_d?lang=en",
+          "relevance": "Public squares-in-circle task underlying the second condensed control."
+        },
+        {
+          "role": "public_example",
+          "url": "https://atcoder.jp/contests/abc390/tasks/abc390_f?lang=en",
+          "relevance": "Public double-sum task underlying the third condensed control."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2653-L2660",
+          "relevance": "Different protocols, no comparable timings, selected sample and no leaderboard inference."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Verified all six control rows/metrics against immutable evidence and earlier pilot review; no new control generation. Fresh public task descriptions establish provenance. Code brevity does not establish general superiority.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "bounded-practical-judgment",
+      "kind": "recommendation",
+      "statement": "For the measured Mac and exact end-to-end configurations only, GGUF is worth considering as a local coding-assistance candidate, not a general default or inherent checkpoint advantage. Practical deployment still warrants suitable latency/reasoning budgets, test/review and escalation for difficult cases.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L362-L431",
+          "relevance": "Common evaluated sample shows higher observed GGUF decode throughput and one additional strict pass under this serving configuration."
+        },
+        {
+          "role": "specification",
+          "url": "https://atcoder.jp/contests/abc389/tasks/abc389_e?lang=en",
+          "relevance": "Public exact optimization contract illustrates why a plausible output requires correctness testing and review."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/LiveCodeBench/LiveCodeBench/blob/28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24/lcb_runner/evaluation/testing_util.py",
+          "relevance": "Official comparison implementation clarifies the evaluation contract; a fast answer alone does not establish a pass."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L1008-L1047",
+          "relevance": "GGUF long-running case required almost two hours despite passing only two fixtures."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L1337-L1378",
+          "relevance": "GGUF returned but ungraded complex answer; not a correctness triumph."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/31622ed0a2fef63ac4d0ed8c433208964ce1b35a/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2653-L2660",
+          "relevance": "No no-assistant control, no controlled speed experiment, no contamination guarantee or broad model ranking."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Challenged the strongest recommendation with the full-cohort GGUF latency outlier, one evaluator-blocked case, both numeric mismatches, QAD stop, and code quality differences. Conclusion is limited to an interesting candidate, with explicit budgets and verification, not an unconditional recommendation.",
+      "recommendationBasis": {
+        "kind": "bounded_judgment",
+        "conditions": [
+          "Same measured machine and serving configurations; selected contest tasks only.",
+          "Verify candidate outputs using applicable real-workload tests/review and a practical time budget.",
+          "Do not infer quantization or assistant contribution, formal pass@1, or productivity."
+        ],
+        "alternatives": [
+          "QAD configuration or a different reasoning budget; measure exact real workloads.",
+          "Use stronger or alternative approved models for difficult cases.",
+          "Larger preregistered, repeated, identical-protocol tests and separate no-assistant control before stronger recommendation."
+        ]
+      },
+      "verdict": "PASS"
+    }
+  ],
+  "claimCoverage": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "material_claims_extracted",
+        "result": "PASS"
+      },
+      {
+        "id": "recommendation_language_scanned",
+        "result": "PASS"
+      },
+      {
+        "id": "responsibility_classifications_scanned",
+        "result": "PASS"
+      },
+      {
+        "id": "examples_and_tutorials_scanned",
+        "result": "PASS"
+      }
+    ],
+    "summary": "Reviewed both exact final locale variants, titles/excerpts, chart and source-bound receipt. Extracted experimental selection, serving configuration, restricted scoring, dispositions/denominators, numeric diagnostic, latency/outlier, static pair examples, frontier control and bounded recommendation. PUBLIC_SANITIZATION passed independent reviews of the exact five public files: no hidden fixtures, full generated solutions, private paths, credentials, reasoning traces, internal provenance or conversation identifiers. PUBLIC_EXAMPLE_RESEARCH independently checked official public task statements (ABC392 D tolerance, ABC389 E square-price synthetic example, ARC195 D, ABC391 F, ABC397 E and three control task specs) and pinned comparator. Examples can be independently constructed from public problem specifications plus deliberately released bounded experiment observations; no private scenario is relabeled."
+  },
+  "crossClaimConsistency": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "examples_follow_rules",
+        "result": "PASS"
+      },
+      {
+        "id": "descriptive_normative_separation",
+        "result": "PASS"
+      },
+      {
+        "id": "responsibility_consistency",
+        "result": "PASS"
+      },
+      {
+        "id": "dedicated_abstraction_boundary",
+        "result": "PASS"
+      },
+      {
+        "id": "exceptions_not_defaults",
+        "result": "PASS"
+      }
+    ],
+    "summary": "Independently reconciled per-task and summary tables in both locales and chart, original mixed attempt history and excluded LeetCode items. Strict result remains strict, tolerance secondary, evaluator-blocked and user-stopped distinct. Common23 results do not replace 25 planned; source metadata is not inference-time weight hash; sequential serving speed is not causal quantization improvement; frontier controls are not leaderboard evidence. Examples and practical recommendation remain bounded by scores, actual execution scope and time budgets."
+  },
+  "adversarialReview": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "strongest_claim_challenged",
+        "result": "PASS"
+      },
+      {
+        "id": "recommendation_source_role_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "source_overreach_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "alternatives_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "expert_challenge_checked",
+        "result": "PASS"
+      }
+    ],
+    "summary": "An independent adversarial reviewer recomputed the 50 case dispositions, paired counts and timing aggregates, and challenged the apparent GGUF advantage against the full-cohort elapsed reversal, unequal evaluability, mixed attempt history, nonrepresentative sample, unknown contamination, and competing serving variables. The paired pilot supports only a conditional candidate-selection judgment, not a quantization/backend causal claim or a leaderboard ranking. Alternative QAD use, time limits or escalation, larger preregistered repeats, identical coverage, matched assistant conditions and repository tasks remain explicit. Public example specifications, strict versus numeric-tolerance outcomes and source roles were checked without new measurement or generated-code execution. No blocking semantic issue remained."
+  }
+}

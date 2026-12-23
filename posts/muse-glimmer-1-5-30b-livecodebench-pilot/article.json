@@ -49,10 +49,36 @@
       }
     }
   ],
-  "translationCheckpoint": null,
+  "translationCheckpoint": {
+    "version": 1,
+    "fingerprintVersion": 1,
+    "accepted": {
+      "ko-KR": "sha256:a01eaa8736b17de9a53e453284fe7e4e7158e57a9ba86fbb0c03207c5f76a8ae",
+      "en": "sha256:7196fef160345ac988c81f64bca321a020cd79f91d738132765b8f8d3a4fa171"
+    },
+    "review": {
+      "kind": "agent",
+      "contractVersion": 1
+    }
+  },
   "readiness": {
-    "epoch": 0,
-    "checkpoint": null,
+    "epoch": 1,
+    "checkpoint": {
+      "version": 2,
+      "sourceFingerprintVersion": 1,
+      "sourceFingerprint": "sha256:8e1a7966d6e09058e6e5301f47aeea4f1f8d068ea062c5aace7b427420b53c8a",
+      "claimProofFingerprintVersion": 1,
+      "claimProofFingerprint": "sha256:a5ffdb2ed690ee4a16ce93818be2975404c0b529cdee56163a073d26ecaecafc",
+      "priorReviewedEpoch": 0,
+      "reviewedEpoch": 1,
+      "resolvedInvalidationIds": [
+        "dd38a326-2b3e-4ffc-bfd1-f96374c5a76d"
+      ],
+      "review": {
+        "kind": "agent",
+        "contractVersion": 1
+      }
+    },
     "invalidations": []
   }
 }
