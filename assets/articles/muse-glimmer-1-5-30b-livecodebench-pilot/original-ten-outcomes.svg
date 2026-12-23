@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="725" viewBox="0 0 900 725" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">Same ten problems, four configurations</title>
+<desc id="figure-description">Rows show all ten selected AtCoder problems, grouped by difficulty; cells use PASS, tolerance-only, or no code. Strict scores 9, 9, 9, 8 out of ten; separate contest-aware scores 10, 10, 10, 9 out of ten.</desc>
+<rect x="1" y="1" width="898" height="723" fill="#ffffff" rx="12" stroke="#cedade" stroke-width="1.5"/>
+<text x="28" y="30" fill="#4d6670" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="600">LCB V6  /  ORIGINAL 10  /  EXACT STORED RESULTS</text>
+<text x="28" y="70" fill="#18313b" font-size="28" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Same ten problems, four configurations</text>
+<line x1="28" y1="86" x2="872" y2="86" stroke="#cedade" stroke-width="1"/>
+<text x="30" y="117" fill="#4d6670" font-size="17" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">Identical public problem text; native task transport differs.</text>
+<text x="340" y="152" fill="#006b61" font-size="17" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">GGUF xhigh</text>
+<rect x="278" y="157" width="124" height="3" fill="#006b61" rx="1"/>
+<text x="486" y="152" fill="#a3430b" font-size="17" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">QAD xhigh</text>
+<rect x="424" y="157" width="124" height="3" fill="#a3430b" rx="1"/>
+<text x="632" y="152" fill="#6b4592" font-size="17" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">Luna max</text>
+<rect x="570" y="157" width="124" height="3" fill="#6b4592" rx="1"/>
+<text x="778" y="152" fill="#285ea8" font-size="17" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">Terra medium</text>
+<rect x="716" y="157" width="124" height="3" fill="#285ea8" rx="1"/>
+<text x="32" y="151" fill="#4d6670" font-size="14" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">DIFFICULTY</text>
+<text x="135" y="151" fill="#4d6670" font-size="14" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">PROBLEM</text>
+<text x="32" y="191" fill="#4d6670" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">EASY</text>
+<text x="135" y="191" fill="#18313b" font-size="19" font-family="monospace" text-anchor="start" font-weight="400">abc390_b</text>
+<rect x="278" y="170" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="340" y="191" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="424" y="170" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="486" y="191" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="570" y="170" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="632" y="191" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="716" y="170" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="778" y="191" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<text x="135" y="226" fill="#18313b" font-size="19" font-family="monospace" text-anchor="start" font-weight="400">abc388_b</text>
+<rect x="278" y="205" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="340" y="226" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="424" y="205" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="486" y="226" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="570" y="205" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="632" y="226" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="716" y="205" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="778" y="226" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<text x="135" y="261" fill="#18313b" font-size="19" font-family="monospace" text-anchor="start" font-weight="400">abc387_b</text>
+<rect x="278" y="240" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="340" y="261" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="424" y="240" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="486" y="261" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="570" y="240" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="632" y="261" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="716" y="240" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="778" y="261" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<line x1="30" y1="273" x2="870" y2="273" stroke="#cedade" stroke-width="1"/>
+<text x="32" y="303" fill="#4d6670" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">MEDIUM</text>
+<text x="135" y="303" fill="#18313b" font-size="19" font-family="monospace" text-anchor="start" font-weight="400">abc389_d</text>
+<rect x="278" y="282" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="340" y="303" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="424" y="282" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="486" y="303" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="570" y="282" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="632" y="303" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="716" y="282" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="778" y="303" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<text x="135" y="338" fill="#18313b" font-size="19" font-family="monospace" text-anchor="start" font-weight="400">abc392_d</text>
+<rect x="278" y="317" width="124" height="30" fill="#fff1cf" rx="7" stroke="#8a4b08" stroke-width="1.5"/>
+<text x="340" y="338" fill="#8a4b08" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">TOL</text>
+<rect x="424" y="317" width="124" height="30" fill="#fff1cf" rx="7" stroke="#8a4b08" stroke-width="1.5"/>
+<text x="486" y="338" fill="#8a4b08" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">TOL</text>
+<rect x="570" y="317" width="124" height="30" fill="#fff1cf" rx="7" stroke="#8a4b08" stroke-width="1.5"/>
+<text x="632" y="338" fill="#8a4b08" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">TOL</text>
+<rect x="716" y="317" width="124" height="30" fill="#fff1cf" rx="7" stroke="#8a4b08" stroke-width="1.5"/>
+<text x="778" y="338" fill="#8a4b08" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">TOL</text>
+<text x="135" y="373" fill="#18313b" font-size="19" font-family="monospace" text-anchor="start" font-weight="400">abc390_c</text>
+<rect x="278" y="352" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="340" y="373" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="424" y="352" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="486" y="373" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="570" y="352" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="632" y="373" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="716" y="352" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="778" y="373" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<line x1="30" y1="385" x2="870" y2="385" stroke="#cedade" stroke-width="1"/>
+<text x="32" y="415" fill="#4d6670" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">HARD</text>
+<text x="135" y="415" fill="#18313b" font-size="19" font-family="monospace" text-anchor="start" font-weight="400">abc390_f</text>
+<rect x="278" y="394" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="340" y="415" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="424" y="394" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="486" y="415" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="570" y="394" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="632" y="415" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="716" y="394" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="778" y="415" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<text x="135" y="450" fill="#18313b" font-size="19" font-family="monospace" text-anchor="start" font-weight="400">abc388_f</text>
+<rect x="278" y="429" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="340" y="450" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="424" y="429" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="486" y="450" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="570" y="429" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="632" y="450" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="716" y="429" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="778" y="450" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<text x="135" y="485" fill="#18313b" font-size="19" font-family="monospace" text-anchor="start" font-weight="400">abc391_e</text>
+<rect x="278" y="464" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="340" y="485" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="424" y="464" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="486" y="485" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="570" y="464" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="632" y="485" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="716" y="464" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="778" y="485" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<text x="135" y="520" fill="#18313b" font-size="19" font-family="monospace" text-anchor="start" font-weight="400">abc389_g</text>
+<rect x="278" y="499" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="340" y="520" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="424" y="499" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="486" y="520" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="570" y="499" width="124" height="30" fill="#e7f6f2" rx="7" stroke="#006b61" stroke-width="1.5"/>
+<text x="632" y="520" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">PASS</text>
+<rect x="716" y="499" width="124" height="30" fill="#edf1f3" rx="7" stroke="#4d6670" stroke-width="1.5"/>
+<text x="778" y="520" fill="#4d6670" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">NO CODE</text>
+<line x1="30" y1="542" x2="870" y2="542" stroke="#cedade" stroke-width="1"/>
+<text x="32" y="565" fill="#18313b" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Strict / 10</text>
+<text x="340" y="565" fill="#18313b" font-size="22" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">9/10</text>
+<text x="486" y="565" fill="#18313b" font-size="22" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">9/10</text>
+<text x="632" y="565" fill="#18313b" font-size="22" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">9/10</text>
+<text x="778" y="565" fill="#18313b" font-size="22" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">8/10</text>
+<text x="32" y="596" fill="#4d6670" font-size="17" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">Contest-aware / 10</text>
+<text x="340" y="596" fill="#4d6670" font-size="19" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">10/10</text>
+<text x="486" y="596" fill="#4d6670" font-size="19" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">10/10</text>
+<text x="632" y="596" fill="#4d6670" font-size="19" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">10/10</text>
+<text x="778" y="596" fill="#4d6670" font-size="19" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">9/10</text>
+<circle cx="37" cy="629" r="5" fill="#006b61"/>
+<text x="49" y="634" fill="#006b61" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">PASS: strict pass</text>
+<circle cx="284" cy="629" r="5" fill="#8a4b08"/>
+<text x="296" y="634" fill="#8a4b08" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">TOL: separate tolerance pass</text>
+<circle cx="645" cy="629" r="5" fill="#4d6670"/>
+<text x="657" y="634" fill="#4d6670" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">NO CODE: unsolved</text>
+<text x="32" y="661" fill="#4d6670" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">TOL retains strict failure. NO CODE: 0 tests executed. Not public leaderboard pass@1.</text>
+</svg>

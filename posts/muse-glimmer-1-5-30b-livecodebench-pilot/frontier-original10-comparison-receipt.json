@@ -1,0 +1,1871 @@
+{
+  "schema_version": 1,
+  "scope": "Same fixed original 10 AtCoder problems (3 easy, 3 medium, 4 hard); 40 recorded final responses, 39 fenced programs, one model-declared unsolved. Separate from full 25-case local comparison and earlier condensed 3-case controls. Not a published leaderboard, not universally comparable pass@1.",
+  "dataset": "LiveCodeBench code_generation_lite test6.jsonl v6",
+  "dataset_revision": "0fe84c3912ea0c4d4a78037083943e8f0c4dd505",
+  "task_manifest_sha256": "3597ba3f1c25f903ce87a9b358b71d1945baddc22bf51eb1c929c615b434863a",
+  "native_prompt_manifest_sha256": "136df6d7fb24ad80e2d44fb15a5fb7706a564b361313ba6e6aecc473e5604016",
+  "unchanged_fixture_sha256": "cee4dd428aec728682eb044bb7adc4140477afe78ff178901a6f29c4f38a9b8d",
+  "unchanged_strict_grader_sha256": "282ac4d1cc39830f9e1dd3e46bfad12e6a6d3684fa15dc39735dbf9296866c3c",
+  "unchanged_strict_evaluator_sha256": "86e950a98592f0059b662cfa2a32e7f7f5cdf50e011e187d128f5c6c0456e041",
+  "unchanged_tolerance_evaluator_sha256": "818599e1f07cd459b8d92bf2a84be9526d704a75d029375db65724f46ba13d11",
+  "native_responses_sha256": "19460b5a24e734a84445db35efc354a9f87d8988f7af8aedc632ac33c0e36f7e",
+  "native_grades_sha256": "8546318bb43ce5457f3cdfff0127f62045f269f0dd42bcfc7e62b9bd6e99a72f",
+  "native_tolerance_sha256": "66b4f8ac8ed4045442c26df58e91f48049e749b50d7c44e0dd6f578b2695cc3d",
+  "native_eligible_manual_review_count": 19,
+  "methodology": {
+    "local": "Existing immutable local original10 records reused; one diagnostic capped easy, uncapped retries of two truncated diagnostics, seven first natural outputs. No local inference reruns.",
+    "native": "Fresh independent no-history task per model and problem, with the same public content concatenated (system + two LF + user), no tool use observed, no hidden tests/answers shared, no refinement after grading. Native role/wrapper/tokenization/sampling metadata unavailable, unlike local API; the full attempt history is not retry-free.",
+    "exclusion": {
+      "model": "gpt-6-luna",
+      "effort": "max",
+      "id": "abc389_g",
+      "classification": "orchestration_prompt_transcription_truncation",
+      "status": "interrupted while running before returned final",
+      "prompt_sha256": "d41791aad835bb34f3e73ad1c6b4dbbe6ab8e24bff7ade4368788cc75beea53a",
+      "expected_prompt_sha256": "c0848cb20b8157823698e956a1d02ecdf1a4dca632d72d8d614223e0557d8c21",
+      "response_inspected": false,
+      "score": null,
+      "eligible_replacement": "fresh task with intact frozen prompt; only eligible response"
+    },
+    "strict": "Exact existing bounded LCB-style Decimal/text comparator and original frozen fixture; manual source review per exact code hash, preserved outer sandbox; not official full leaderboard runner. Early stop means passed_before_stop is not total-case accuracy.",
+    "tolerance": "Separate unchanged contest tolerance diagnostic for abc392_d; not replacement of strict comparator. All four pass 42/42; original strict outcomes retained.",
+    "source_stats": "Physical line count via splitlines, includes comments/blanks; AST nodes reflect source structure, not general quality; local source hash includes saved file newline, native extracted hash excludes final newline.",
+    "native_latency": "Native internal generation time, TTFT, completion/reasoning tokens, decode TPS and finish_reason unavailable (null); evaluator elapsed is code-test runtime and not inference speed.",
+    "privacy": "Only derived hashes, aggregate outcomes, source size/import summaries and public task metadata; no exact solutions, hidden tests, raw outputs, reasoning, credential values or local paths."
+  },
+  "tasks": [
+    {
+      "id": "abc390_b",
+      "title": "Geometric Sequence",
+      "difficulty": "easy",
+      "contest_date": "2025-01-25T00:00:00",
+      "user_prompt_sha256": "531f099cf0363e6a1152048a33893a3646902d548250d18f37fd26acccc53c08",
+      "canonical_message_sha256": "933ca759b4990158c0f6d9777f025bbce2b19e076d4da7e4ec4aa5080b692e74",
+      "agent_task_message_sha256": "44405e9ea6e05a2ebc7bf41b9c03dca5632809ffabcb6c98f40b50363ded0e8e"
+    },
+    {
+      "id": "abc389_d",
+      "title": "Squares in Circle",
+      "difficulty": "medium",
+      "contest_date": "2025-01-18T00:00:00",
+      "user_prompt_sha256": "bc7cedfd643d5149388b6d6e54f7cc069f4d15fea7192394b49490d0d09ef14b",
+      "canonical_message_sha256": "7e2985aac5bfd7684b122fdb8576cf47085699aa4d3b9a6cdefe35a9c9ecb8fa",
+      "agent_task_message_sha256": "51a176252142e7e26c323f36621a7aecd9f86fbbe73563c5e93b8da3bb499a8a"
+    },
+    {
+      "id": "abc390_f",
+      "title": "Double Sum 3",
+      "difficulty": "hard",
+      "contest_date": "2025-01-25T00:00:00",
+      "user_prompt_sha256": "2d88e0a90c4d11fe239a7527334e9a454006a63609e02509a557560cd2fb13f7",
+      "canonical_message_sha256": "4ffd1430ec0a26f909c87e9ff593d108d36fa247ea9b4ba7c6032e4759dd790b",
+      "agent_task_message_sha256": "3b90020464b80bc15738c8e8b1d4f7271a5525b50ee98d5ab05625c9106560ca"
+    },
+    {
+      "id": "abc388_b",
+      "title": "Heavy Snake",
+      "difficulty": "easy",
+      "contest_date": "2025-01-11T00:00:00",
+      "user_prompt_sha256": "6a21ce63478a7359aa26f352b2140d3d661b8fbcf2a4b2ac83d7e67e1e824b9a",
+      "canonical_message_sha256": "f93a01de9e080b7745d9f5dfb8f797bae149b1ee62f4abcc09346395f8165349",
+      "agent_task_message_sha256": "99ad260e9355aad15451f779e4d46696866661cf561845df3ef30fd1ac1b2d48"
+    },
+    {
+      "id": "abc392_d",
+      "title": "Doubles",
+      "difficulty": "medium",
+      "contest_date": "2025-02-08T00:00:00",
+      "user_prompt_sha256": "5b8eac04f89154394e0a2fce91d8299a11e056d4ffd9eb4ae1a3b48caabb878f",
+      "canonical_message_sha256": "12229033b5ebc1b05552b5cb90798d6195402d56382f21d76f27f095a561bbac",
+      "agent_task_message_sha256": "9271abb8396b8a19c394b679d2bd75db02850ef17257ab7529955761dc315d1d"
+    },
+    {
+      "id": "abc388_f",
+      "title": "Dangerous Sugoroku",
+      "difficulty": "hard",
+      "contest_date": "2025-01-11T00:00:00",
+      "user_prompt_sha256": "febcfd0cc4da6a5d122cbed19cde9f7cc6bbc14ea2244ef1846fbeebae39d387",
+      "canonical_message_sha256": "22a493b3fb1b58a5c619a181bbb0e9c4f33487b0bbfc8429a95346faa09fe6bc",
+      "agent_task_message_sha256": "d27ba70738e3d72db652af5ceb34e6361cf47c2bf848adb8104c086f908e0f6d"
+    },
+    {
+      "id": "abc387_b",
+      "title": "9x9 Sum",
+      "difficulty": "easy",
+      "contest_date": "2025-01-04T00:00:00",
+      "user_prompt_sha256": "7d1f6264a36b6807f348dc948eb8905057c9497f16023df5b61206f76b02ceba",
+      "canonical_message_sha256": "53092aa8566ce214837dea9b7466a246bccf7b28209733e3d39433e6fd81f5d3",
+      "agent_task_message_sha256": "060e1297839ef25ac2534e5ef995515ff9ae87d3fa3896cc9b69eee4d45cf88d"
+    },
+    {
+      "id": "abc390_c",
+      "title": "Paint to make a rectangle",
+      "difficulty": "medium",
+      "contest_date": "2025-01-25T00:00:00",
+      "user_prompt_sha256": "b668ec44b574ecb136ec2e11db888985c1c401e816155423d78aa56fe3baccb1",
+      "canonical_message_sha256": "6b3214ce217e47a1a3e134c94a302fe55acb13b73856838b85da5c24a5cbf877",
+      "agent_task_message_sha256": "66c2a698d94693781ac6bc48b635061f981a2c37de99d23b748cfbccc60694b8"
+    },
+    {
+      "id": "abc391_e",
+      "title": "Hierarchical Majority Vote",
+      "difficulty": "hard",
+      "contest_date": "2025-02-01T00:00:00",
+      "user_prompt_sha256": "59b42d8f6396f9784e6bf30804aa36a704c1e38c590273f98c2bbd2c6935deb0",
+      "canonical_message_sha256": "a4e8e0db73fa22dcf95b0744980119042d7d2dae60976cddf92c6a97d897eeb4",
+      "agent_task_message_sha256": "441f8338f997d00d146955d48b3e25c5a2d259c5c8f55270be7057eb6612d713"
+    },
+    {
+      "id": "abc389_g",
+      "title": "Odd Even Graph",
+      "difficulty": "hard",
+      "contest_date": "2025-01-18T00:00:00",
+      "user_prompt_sha256": "e482e8a4f5c74f0c9f427320d43f871eb7e355dc16dbae78f33069c868ded105",
+      "canonical_message_sha256": "005284ab7124ad05e3ba5406465c38aaccb47acfd93ab5936669d5f6d5f93fd1",
+      "agent_task_message_sha256": "c0848cb20b8157823698e956a1d02ecdf1a4dca632d72d8d614223e0557d8c21"
+    }
+  ],
+  "summary": {
+    "Muse-Glimmer-1.5-30B-INT4-Q4_K": {
+      "final_responses": 10,
+      "strict_passed": 9,
+      "spec_solved": 10,
+      "planned_tasks": 10,
+      "code_submissions": 10,
+      "by_difficulty": {
+        "easy": {
+          "count": 3,
+          "strict_passed": 3,
+          "spec_solved": 3
+        },
+        "medium": {
+          "count": 3,
+          "strict_passed": 2,
+          "spec_solved": 3
+        },
+        "hard": {
+          "count": 4,
+          "strict_passed": 4,
+          "spec_solved": 4
+        }
+      },
+      "common_first9_code_lines": {
+        "sum": 542,
+        "median": 48,
+        "min": 17,
+        "max": 147
+      }
+    },
+    "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit": {
+      "final_responses": 10,
+      "strict_passed": 9,
+      "spec_solved": 10,
+      "planned_tasks": 10,
+      "code_submissions": 10,
+      "by_difficulty": {
+        "easy": {
+          "count": 3,
+          "strict_passed": 3,
+          "spec_solved": 3
+        },
+        "medium": {
+          "count": 3,
+          "strict_passed": 2,
+          "spec_solved": 3
+        },
+        "hard": {
+          "count": 4,
+          "strict_passed": 4,
+          "spec_solved": 4
+        }
+      },
+      "common_first9_code_lines": {
+        "sum": 435,
+        "median": 47,
+        "min": 17,
+        "max": 110
+      }
+    },
+    "gpt-6-luna": {
+      "final_responses": 10,
+      "strict_passed": 9,
+      "spec_solved": 10,
+      "planned_tasks": 10,
+      "code_submissions": 10,
+      "by_difficulty": {
+        "easy": {
+          "count": 3,
+          "strict_passed": 3,
+          "spec_solved": 3
+        },
+        "medium": {
+          "count": 3,
+          "strict_passed": 2,
+          "spec_solved": 3
+        },
+        "hard": {
+          "count": 4,
+          "strict_passed": 4,
+          "spec_solved": 4
+        }
+      },
+      "common_first9_code_lines": {
+        "sum": 219,
+        "median": 19,
+        "min": 4,
+        "max": 52
+      }
+    },
+    "gpt-6.1-terra": {
+      "final_responses": 10,
+      "strict_passed": 8,
+      "spec_solved": 9,
+      "planned_tasks": 10,
+      "code_submissions": 9,
+      "by_difficulty": {
+        "easy": {
+          "count": 3,
+          "strict_passed": 3,
+          "spec_solved": 3
+        },
+        "medium": {
+          "count": 3,
+          "strict_passed": 2,
+          "spec_solved": 3
+        },
+        "hard": {
+          "count": 4,
+          "strict_passed": 3,
+          "spec_solved": 3
+        }
+      },
+      "common_first9_code_lines": {
+        "sum": 213,
+        "median": 27,
+        "min": 2,
+        "max": 49
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "abc390_b",
+      "title": "Geometric Sequence",
+      "difficulty": "easy",
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "user_prompt_sha256": "531f099cf0363e6a1152048a33893a3646902d548250d18f37fd26acccc53c08",
+      "protocol": "diagnostic-4096",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "75cb00c8e6c96b7a6c4945f0db75718f43417d8c12a7998cb78b774614e27876",
+        "line_count": 19,
+        "ast_nodes": 130,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 84.796,
+        "model_load_s": 49.85,
+        "ttft_s": 4.52,
+        "generation_s": 30.41,
+        "completion_tokens": 1275,
+        "reasoning_tokens": 1141,
+        "generation_tps": 41.93,
+        "prefill_tps": 124.45
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.003397375112399459
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc390_b",
+      "title": "Geometric Sequence",
+      "difficulty": "easy",
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "user_prompt_sha256": "531f099cf0363e6a1152048a33893a3646902d548250d18f37fd26acccc53c08",
+      "protocol": "diagnostic-4096",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "2d827839bfa90d11f61c5e49b3dca0c8ce61f38d2b565b55147542577cd7555d",
+        "line_count": 17,
+        "ast_nodes": 133,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 47.902,
+        "model_load_s": 9.91,
+        "ttft_s": 6.63,
+        "generation_s": 31.34,
+        "completion_tokens": 809,
+        "reasoning_tokens": 685,
+        "generation_tps": 25.81,
+        "prefill_tps": 84.79
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.003933084197342396
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc390_b",
+      "title": "Geometric Sequence",
+      "difficulty": "easy",
+      "model": "gpt-6-luna",
+      "user_prompt_sha256": "531f099cf0363e6a1152048a33893a3646902d548250d18f37fd26acccc53c08",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "max",
+      "agent_task_message_sha256": "44405e9ea6e05a2ebc7bf41b9c03dca5632809ffabcb6c98f40b50363ded0e8e",
+      "final_response_sha256": "7564af524a68172023b0b7701ab12cc2467a60c63898ba70f8f2bae2649b15d5",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "57eaf4537eb90cc6e83bf48dc7ca1abd5e59740060f602ea0afed389b1e1b6c1",
+        "line_count": 12,
+        "ast_nodes": 103,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.003021415992407128
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc390_b",
+      "title": "Geometric Sequence",
+      "difficulty": "easy",
+      "model": "gpt-6.1-terra",
+      "user_prompt_sha256": "531f099cf0363e6a1152048a33893a3646902d548250d18f37fd26acccc53c08",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "medium",
+      "agent_task_message_sha256": "44405e9ea6e05a2ebc7bf41b9c03dca5632809ffabcb6c98f40b50363ded0e8e",
+      "final_response_sha256": "b858644a66761a872e24c23691fd0034907161c525acec7b486949ab7d7ca118",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "33078993815a9a5dfd3caf5e11dd67d2292f84f0f4c336a918d75e12c71127a1",
+        "line_count": 10,
+        "ast_nodes": 98,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.0031957920000422746
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc389_d",
+      "title": "Squares in Circle",
+      "difficulty": "medium",
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "user_prompt_sha256": "bc7cedfd643d5149388b6d6e54f7cc069f4d15fea7192394b49490d0d09ef14b",
+      "protocol": "natural-output",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "c72c647347c241f3a1b96d7ea7f22eac48ff67bd2a5f74a6aed5afa9f1185f97",
+        "line_count": 48,
+        "ast_nodes": 355,
+        "imports": [
+          "math",
+          "numpy",
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 323.813,
+        "model_load_s": 36.59,
+        "ttft_s": 2.94,
+        "generation_s": 284.25,
+        "completion_tokens": 10205,
+        "reasoning_tokens": 9837,
+        "generation_tps": 35.9,
+        "prefill_tps": 121.5
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.6722114579752088
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc389_d",
+      "title": "Squares in Circle",
+      "difficulty": "medium",
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "user_prompt_sha256": "bc7cedfd643d5149388b6d6e54f7cc069f4d15fea7192394b49490d0d09ef14b",
+      "protocol": "natural-output",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "3abcf5ed161575030e40cb91c4231789d8047ab82a2be16e386939c514488ea0",
+        "line_count": 56,
+        "ast_nodes": 333,
+        "imports": [
+          "math",
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 486.76,
+        "model_load_s": null,
+        "ttft_s": 5.57,
+        "generation_s": 481.13,
+        "completion_tokens": 10208,
+        "reasoning_tokens": 9817,
+        "generation_tps": 21.22,
+        "prefill_tps": 92.78
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.46287316689267755
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc389_d",
+      "title": "Squares in Circle",
+      "difficulty": "medium",
+      "model": "gpt-6-luna",
+      "user_prompt_sha256": "bc7cedfd643d5149388b6d6e54f7cc069f4d15fea7192394b49490d0d09ef14b",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "max",
+      "agent_task_message_sha256": "51a176252142e7e26c323f36621a7aecd9f86fbbe73563c5e93b8da3bb499a8a",
+      "final_response_sha256": "57792162272fd9698f087abe1d76c9d99753fff2b8c6934eb7766e771e54dd8a",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "3ada887d86ae7a20c2e14f576872d6a530fc1dd8850dcd1c004d6e32aef50317",
+        "line_count": 16,
+        "ast_nodes": 120,
+        "imports": [
+          "math",
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 1.5162097919965163
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc389_d",
+      "title": "Squares in Circle",
+      "difficulty": "medium",
+      "model": "gpt-6.1-terra",
+      "user_prompt_sha256": "bc7cedfd643d5149388b6d6e54f7cc069f4d15fea7192394b49490d0d09ef14b",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "medium",
+      "agent_task_message_sha256": "51a176252142e7e26c323f36621a7aecd9f86fbbe73563c5e93b8da3bb499a8a",
+      "final_response_sha256": "e40cf38a8f2667fcdaa0316941db55dbeb844c134d07e29e121c1b87dbaad8b3",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "9ddfc40369b6171f2971c9b380fce68950cdaa9b18ec814c2c0643fde4a36dda",
+        "line_count": 20,
+        "ast_nodes": 143,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 1.284469459002139
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc390_f",
+      "title": "Double Sum 3",
+      "difficulty": "hard",
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "user_prompt_sha256": "2d88e0a90c4d11fe239a7527334e9a454006a63609e02509a557560cd2fb13f7",
+      "protocol": "natural-output",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "05ce611a559c810fca489356994eef061fe093b62ae0b8bd212ed557f33832a0",
+        "line_count": 78,
+        "ast_nodes": 570,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 170.122,
+        "model_load_s": null,
+        "ttft_s": 3.85,
+        "generation_s": 166.24,
+        "completion_tokens": 6745,
+        "reasoning_tokens": 6168,
+        "generation_tps": 40.57,
+        "prefill_tps": 158.5
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.03040408412925899
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc390_f",
+      "title": "Double Sum 3",
+      "difficulty": "hard",
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "user_prompt_sha256": "2d88e0a90c4d11fe239a7527334e9a454006a63609e02509a557560cd2fb13f7",
+      "protocol": "natural-output",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "574a28d955454543a357b5d2462e1971e70357a59484cbf39bd1a28ab8ec303b",
+        "line_count": 47,
+        "ast_nodes": 380,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 347.423,
+        "model_load_s": null,
+        "ttft_s": 8.18,
+        "generation_s": 339.21,
+        "completion_tokens": 7485,
+        "reasoning_tokens": 7107,
+        "generation_tps": 22.07,
+        "prefill_tps": 94.28
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.06502112490125
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc390_f",
+      "title": "Double Sum 3",
+      "difficulty": "hard",
+      "model": "gpt-6-luna",
+      "user_prompt_sha256": "2d88e0a90c4d11fe239a7527334e9a454006a63609e02509a557560cd2fb13f7",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "max",
+      "agent_task_message_sha256": "3b90020464b80bc15738c8e8b1d4f7271a5525b50ee98d5ab05625c9106560ca",
+      "final_response_sha256": "cc8e259cdd699da2cfb2701f79217a501b59a57766f60fc68c1ab380887abaa8",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "ba16cecb71cca3f8572985b32c3e44c28034dbfca505bdb693ae6cc895e83dee",
+        "line_count": 30,
+        "ast_nodes": 237,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.012199000004329719
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc390_f",
+      "title": "Double Sum 3",
+      "difficulty": "hard",
+      "model": "gpt-6.1-terra",
+      "user_prompt_sha256": "2d88e0a90c4d11fe239a7527334e9a454006a63609e02509a557560cd2fb13f7",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "medium",
+      "agent_task_message_sha256": "3b90020464b80bc15738c8e8b1d4f7271a5525b50ee98d5ab05625c9106560ca",
+      "final_response_sha256": "34eb9e0e08a8fb047fb7ea55e63fd559d0368d4bf946adddd046b7c4b533969c",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "e4aa96677eefa628bad6d9a6bfbcabe15c209f155b5b8d6753ee8662ced21be7",
+        "line_count": 33,
+        "ast_nodes": 235,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.017221292000613175
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc388_b",
+      "title": "Heavy Snake",
+      "difficulty": "easy",
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "user_prompt_sha256": "6a21ce63478a7359aa26f352b2140d3d661b8fbcf2a4b2ac83d7e67e1e824b9a",
+      "protocol": "natural-output",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "1f8c869116b4e5928b1876023fdbf4a26f99c6bf99735664400d6952b1d97f63",
+        "line_count": 22,
+        "ast_nodes": 191,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 21.3,
+        "model_load_s": null,
+        "ttft_s": 3.43,
+        "generation_s": 17.85,
+        "completion_tokens": 891,
+        "reasoning_tokens": 724,
+        "generation_tps": 49.92,
+        "prefill_tps": 135.47
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 42,
+        "available_tests": 42,
+        "tests_executed": 42,
+        "evaluator_elapsed_s": 0.009304665960371494
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc388_b",
+      "title": "Heavy Snake",
+      "difficulty": "easy",
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "user_prompt_sha256": "6a21ce63478a7359aa26f352b2140d3d661b8fbcf2a4b2ac83d7e67e1e824b9a",
+      "protocol": "natural-output",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "433f9308abe199f0f0f33c73d1cc7ec4cb16fa4be253be862ffdd00e3ad6232d",
+        "line_count": 26,
+        "ast_nodes": 188,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 37.49,
+        "model_load_s": 9.32,
+        "ttft_s": 6.31,
+        "generation_s": 21.85,
+        "completion_tokens": 647,
+        "reasoning_tokens": 477,
+        "generation_tps": 29.61,
+        "prefill_tps": 99.05
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 42,
+        "available_tests": 42,
+        "tests_executed": 42,
+        "evaluator_elapsed_s": 0.009492333047091961
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc388_b",
+      "title": "Heavy Snake",
+      "difficulty": "easy",
+      "model": "gpt-6-luna",
+      "user_prompt_sha256": "6a21ce63478a7359aa26f352b2140d3d661b8fbcf2a4b2ac83d7e67e1e824b9a",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "max",
+      "agent_task_message_sha256": "99ad260e9355aad15451f779e4d46696866661cf561845df3ef30fd1ac1b2d48",
+      "final_response_sha256": "4446af0b61c1c4a15660c85c1e64c7093519d17ec415a3b1e67e124fd2772a48",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "291f8a83c39ed168bf274ea1f06e8a3fec7d76371b6b7d91b13a3815a6ae465a",
+        "line_count": 10,
+        "ast_nodes": 126,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 42,
+        "available_tests": 42,
+        "tests_executed": 42,
+        "evaluator_elapsed_s": 0.007811083007254638
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc388_b",
+      "title": "Heavy Snake",
+      "difficulty": "easy",
+      "model": "gpt-6.1-terra",
+      "user_prompt_sha256": "6a21ce63478a7359aa26f352b2140d3d661b8fbcf2a4b2ac83d7e67e1e824b9a",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "medium",
+      "agent_task_message_sha256": "99ad260e9355aad15451f779e4d46696866661cf561845df3ef30fd1ac1b2d48",
+      "final_response_sha256": "097ff684f7ea488a0aef0c1242d43508d265614032433a4e216219f9e1314646",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "49dc48bc760c2f4158e37f36cfc6c01a85d09a1248baf21396d3f8e3a38bf0bb",
+        "line_count": 7,
+        "ast_nodes": 123,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 42,
+        "available_tests": 42,
+        "tests_executed": 42,
+        "evaluator_elapsed_s": 0.007664415999897756
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc392_d",
+      "title": "Doubles",
+      "difficulty": "medium",
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "user_prompt_sha256": "5b8eac04f89154394e0a2fce91d8299a11e056d4ffd9eb4ae1a3b48caabb878f",
+      "protocol": "natural-output",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "28eb6e1e13e1d23aafc5b1112b390daaab0fb57c31f77ad993b21b82f83f3655",
+        "line_count": 92,
+        "ast_nodes": 680,
+        "imports": [
+          "collections",
+          "numpy",
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 345.991,
+        "model_load_s": null,
+        "ttft_s": 3.65,
+        "generation_s": 342.31,
+        "completion_tokens": 11780,
+        "reasoning_tokens": 11125,
+        "generation_tps": 34.41,
+        "prefill_tps": 155.53
+      },
+      "strict": {
+        "result": "wrong_answer",
+        "passed_before_stop": 0,
+        "available_tests": 42,
+        "tests_executed": 1,
+        "evaluator_elapsed_s": 0.0011699171736836433
+      },
+      "contest_tolerance_diagnostic": {
+        "result": "PASS",
+        "passed_before_stop": 42,
+        "available_tests": 42,
+        "tests_executed": 42
+      },
+      "spec_solved": true
+    },
+    {
+      "id": "abc392_d",
+      "title": "Doubles",
+      "difficulty": "medium",
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "user_prompt_sha256": "5b8eac04f89154394e0a2fce91d8299a11e056d4ffd9eb4ae1a3b48caabb878f",
+      "protocol": "natural-output",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "ff519a2681f2e019a39f98bbe89b31495e9e3faefdfc67b0f4eac83daaea1187",
+        "line_count": 51,
+        "ast_nodes": 340,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 116.911,
+        "model_load_s": 14.24,
+        "ttft_s": 12.5,
+        "generation_s": 90.09,
+        "completion_tokens": 2218,
+        "reasoning_tokens": 1894,
+        "generation_tps": 24.62,
+        "prefill_tps": 58.22
+      },
+      "strict": {
+        "result": "wrong_answer",
+        "passed_before_stop": 2,
+        "available_tests": 42,
+        "tests_executed": 3,
+        "evaluator_elapsed_s": 0.001574832999949649
+      },
+      "contest_tolerance_diagnostic": {
+        "result": "PASS",
+        "passed_before_stop": 42,
+        "available_tests": 42,
+        "tests_executed": 42
+      },
+      "spec_solved": true
+    },
+    {
+      "id": "abc392_d",
+      "title": "Doubles",
+      "difficulty": "medium",
+      "model": "gpt-6-luna",
+      "user_prompt_sha256": "5b8eac04f89154394e0a2fce91d8299a11e056d4ffd9eb4ae1a3b48caabb878f",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "max",
+      "agent_task_message_sha256": "9271abb8396b8a19c394b679d2bd75db02850ef17257ab7529955761dc315d1d",
+      "final_response_sha256": "567d219d2b1a9e7f6b4ae79aa1e5615e1d263e80e61cdf58bd1b087763c97c9a",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "697c432a4d60a20e8fe6fc843b5dd131580982970530ad3f432962373916e275",
+        "line_count": 31,
+        "ast_nodes": 278,
+        "imports": [
+          "collections",
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "wrong_answer",
+        "passed_before_stop": 2,
+        "available_tests": 42,
+        "tests_executed": 3,
+        "evaluator_elapsed_s": 0.0022659160022158176
+      },
+      "contest_tolerance_diagnostic": {
+        "result": "PASS",
+        "passed_before_stop": 42,
+        "available_tests": 42,
+        "tests_executed": 42,
+        "evaluator_elapsed_s": 0.4399708340060897
+      },
+      "spec_solved": true
+    },
+    {
+      "id": "abc392_d",
+      "title": "Doubles",
+      "difficulty": "medium",
+      "model": "gpt-6.1-terra",
+      "user_prompt_sha256": "5b8eac04f89154394e0a2fce91d8299a11e056d4ffd9eb4ae1a3b48caabb878f",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "medium",
+      "agent_task_message_sha256": "9271abb8396b8a19c394b679d2bd75db02850ef17257ab7529955761dc315d1d",
+      "final_response_sha256": "aecf72d01f79608693cd63a82660e26e6b3d2cacef5e2f1446cb4abe8a68440a",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "dbe2275fef6a553e7fbc35eb9f4f4f1e2011d1c5c83e80b449cca76870a52eb9",
+        "line_count": 31,
+        "ast_nodes": 265,
+        "imports": [
+          "collections",
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "wrong_answer",
+        "passed_before_stop": 2,
+        "available_tests": 42,
+        "tests_executed": 3,
+        "evaluator_elapsed_s": 0.0003893329994753003
+      },
+      "contest_tolerance_diagnostic": {
+        "result": "PASS",
+        "passed_before_stop": 42,
+        "available_tests": 42,
+        "tests_executed": 42,
+        "evaluator_elapsed_s": 0.44627954201132525
+      },
+      "spec_solved": true
+    },
+    {
+      "id": "abc388_f",
+      "title": "Dangerous Sugoroku",
+      "difficulty": "hard",
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "user_prompt_sha256": "febcfd0cc4da6a5d122cbed19cde9f7cc6bbc14ea2244ef1846fbeebae39d387",
+      "protocol": "natural-output",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "45c858f5fd1191e2a290065a0db57c085b7537824eff464b6317816a746cf4fb",
+        "line_count": 147,
+        "ast_nodes": 964,
+        "imports": [
+          "numpy",
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 1518.37,
+        "model_load_s": null,
+        "ttft_s": 3.82,
+        "generation_s": 1514.47,
+        "completion_tokens": 33571,
+        "reasoning_tokens": 32448,
+        "generation_tps": 22.17,
+        "prefill_tps": 144.94
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.004169124877080321
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc388_f",
+      "title": "Dangerous Sugoroku",
+      "difficulty": "hard",
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "user_prompt_sha256": "febcfd0cc4da6a5d122cbed19cde9f7cc6bbc14ea2244ef1846fbeebae39d387",
+      "protocol": "natural-output",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "ca6ed23664de340c01c95ea1ec9ac7e3b746fb7eabd5070489f00bc435f8579d",
+        "line_count": 110,
+        "ast_nodes": 829,
+        "imports": [
+          "numpy",
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 1998.1,
+        "model_load_s": null,
+        "ttft_s": 10.14,
+        "generation_s": 1987.79,
+        "completion_tokens": 33893,
+        "reasoning_tokens": 33005,
+        "generation_tps": 17.05,
+        "prefill_tps": 70.43
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 2.5487899579998157
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc388_f",
+      "title": "Dangerous Sugoroku",
+      "difficulty": "hard",
+      "model": "gpt-6-luna",
+      "user_prompt_sha256": "febcfd0cc4da6a5d122cbed19cde9f7cc6bbc14ea2244ef1846fbeebae39d387",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "max",
+      "agent_task_message_sha256": "d27ba70738e3d72db652af5ceb34e6361cf47c2bf848adb8104c086f908e0f6d",
+      "final_response_sha256": "b7f7678c69192464195068434cb7e75522bd3c2581db9a45b096e545ab4142d1",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "02686518edf0d05fbe890a20bbed33aed2510b6ca7a3144ccbb1ea4637e2e34d",
+        "line_count": 52,
+        "ast_nodes": 379,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.004306750008254312
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc388_f",
+      "title": "Dangerous Sugoroku",
+      "difficulty": "hard",
+      "model": "gpt-6.1-terra",
+      "user_prompt_sha256": "febcfd0cc4da6a5d122cbed19cde9f7cc6bbc14ea2244ef1846fbeebae39d387",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "medium",
+      "agent_task_message_sha256": "d27ba70738e3d72db652af5ceb34e6361cf47c2bf848adb8104c086f908e0f6d",
+      "final_response_sha256": "260c84951f75f75db74b3d14659bfa033db3642515952d97547e59282f6cd5c0",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "b320e77ae293091370e3a8031f13fcf8d773589444d54d3006dd82e715e77547",
+        "line_count": 49,
+        "ast_nodes": 333,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.00399654200009536
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc387_b",
+      "title": "9x9 Sum",
+      "difficulty": "easy",
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "user_prompt_sha256": "7d1f6264a36b6807f348dc948eb8905057c9497f16023df5b61206f76b02ceba",
+      "protocol": "natural-output",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "7975700c39930cbdf0b7af3567ee95699241abab3284b47f6860eb75dca301c0",
+        "line_count": 17,
+        "ast_nodes": 104,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 16.548,
+        "model_load_s": null,
+        "ttft_s": 2.85,
+        "generation_s": 13.69,
+        "completion_tokens": 763,
+        "reasoning_tokens": 649,
+        "generation_tps": 55.75,
+        "prefill_tps": 139.45
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.003179917111992836
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc387_b",
+      "title": "9x9 Sum",
+      "difficulty": "easy",
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "user_prompt_sha256": "7d1f6264a36b6807f348dc948eb8905057c9497f16023df5b61206f76b02ceba",
+      "protocol": "natural-output",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "35c575dbe3d7a53934b01cf9a993a639186e3400415b47f07ebac13f15c2d01e",
+        "line_count": 17,
+        "ast_nodes": 97,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 28.746,
+        "model_load_s": null,
+        "ttft_s": 6.69,
+        "generation_s": 22.04,
+        "completion_tokens": 774,
+        "reasoning_tokens": 664,
+        "generation_tps": 35.11,
+        "prefill_tps": 83.44
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.003425750000133121
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc387_b",
+      "title": "9x9 Sum",
+      "difficulty": "easy",
+      "model": "gpt-6-luna",
+      "user_prompt_sha256": "7d1f6264a36b6807f348dc948eb8905057c9497f16023df5b61206f76b02ceba",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "max",
+      "agent_task_message_sha256": "060e1297839ef25ac2534e5ef995515ff9ae87d3fa3896cc9b69eee4d45cf88d",
+      "final_response_sha256": "934731839206bee093490021989d2a474b708f87f9dab8d4879b62dfc42a177b",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "89c28e58961ad98a670b77a95bb0db7af7947a30fed35684997aeba3c4a5cf16",
+        "line_count": 4,
+        "ast_nodes": 87,
+        "imports": []
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.003050166997127235
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc387_b",
+      "title": "9x9 Sum",
+      "difficulty": "easy",
+      "model": "gpt-6.1-terra",
+      "user_prompt_sha256": "7d1f6264a36b6807f348dc948eb8905057c9497f16023df5b61206f76b02ceba",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "medium",
+      "agent_task_message_sha256": "060e1297839ef25ac2534e5ef995515ff9ae87d3fa3896cc9b69eee4d45cf88d",
+      "final_response_sha256": "991dddd60d03b9b10bbb4c5a4d1b0a0c061941962734e37b51b6584888019879",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "a62f197f8e56560fa40b5b55ed55512e75812b2b96c377abd6e447995bb947e4",
+        "line_count": 2,
+        "ast_nodes": 50,
+        "imports": []
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.0029639580025104806
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc390_c",
+      "title": "Paint to make a rectangle",
+      "difficulty": "medium",
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "user_prompt_sha256": "b668ec44b574ecb136ec2e11db888985c1c401e816155423d78aa56fe3baccb1",
+      "protocol": "natural-output",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "bc84fedcde09034adebfb00374997baaecc6c13f632fe9cde0913d8234a08201",
+        "line_count": 35,
+        "ast_nodes": 215,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 51.662,
+        "model_load_s": null,
+        "ttft_s": 4.09,
+        "generation_s": 47.55,
+        "completion_tokens": 1647,
+        "reasoning_tokens": 1440,
+        "generation_tps": 34.63,
+        "prefill_tps": 168.91
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.003437250154092908
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc390_c",
+      "title": "Paint to make a rectangle",
+      "difficulty": "medium",
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "user_prompt_sha256": "b668ec44b574ecb136ec2e11db888985c1c401e816155423d78aa56fe3baccb1",
+      "protocol": "natural-output",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "dc9bfa31e134d4256adaba891010a0b20d702590702beec7d2c4882b7114e6e3",
+        "line_count": 38,
+        "ast_nodes": 218,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 79.884,
+        "model_load_s": null,
+        "ttft_s": 8.37,
+        "generation_s": 71.5,
+        "completion_tokens": 1977,
+        "reasoning_tokens": 1727,
+        "generation_tps": 27.65,
+        "prefill_tps": 101.7
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.0038599160002377175
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc390_c",
+      "title": "Paint to make a rectangle",
+      "difficulty": "medium",
+      "model": "gpt-6-luna",
+      "user_prompt_sha256": "b668ec44b574ecb136ec2e11db888985c1c401e816155423d78aa56fe3baccb1",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "max",
+      "agent_task_message_sha256": "66c2a698d94693781ac6bc48b635061f981a2c37de99d23b748cfbccc60694b8",
+      "final_response_sha256": "a6bb893fd51f8ba310a3c42d07a1d1975816b5563b6c9548737e0ab388ce0239",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "8c5e1845ae65f562069cbda0d58e499e25eb774cfa1cc3ff37188a70d4ad7286",
+        "line_count": 19,
+        "ast_nodes": 203,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.0032685420010238886
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc390_c",
+      "title": "Paint to make a rectangle",
+      "difficulty": "medium",
+      "model": "gpt-6.1-terra",
+      "user_prompt_sha256": "b668ec44b574ecb136ec2e11db888985c1c401e816155423d78aa56fe3baccb1",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "medium",
+      "agent_task_message_sha256": "66c2a698d94693781ac6bc48b635061f981a2c37de99d23b748cfbccc60694b8",
+      "final_response_sha256": "d1c9bcbcb5160b271c9fd61cc756eb8e3a29967a702e12a4acd2111b05aade42",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "79abe8b112115c929fb6cceebed8bad7be54f34f7496427574a864ce3745d034",
+        "line_count": 27,
+        "ast_nodes": 202,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 0.0032717499998398125
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc391_e",
+      "title": "Hierarchical Majority Vote",
+      "difficulty": "hard",
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "user_prompt_sha256": "59b42d8f6396f9784e6bf30804aa36a704c1e38c590273f98c2bbd2c6935deb0",
+      "protocol": "natural-output",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "b3702732a76aa9f34844ca9d84acfa2df6d06cd5a9f373ee98a52ff258acec9c",
+        "line_count": 84,
+        "ast_nodes": 685,
+        "imports": [
+          "numpy",
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 204.037,
+        "model_load_s": null,
+        "ttft_s": 3.65,
+        "generation_s": 200.36,
+        "completion_tokens": 7800,
+        "reasoning_tokens": 7066,
+        "generation_tps": 38.93,
+        "prefill_tps": 170.74
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 42,
+        "available_tests": 42,
+        "tests_executed": 42,
+        "evaluator_elapsed_s": 0.04119587503373623
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc391_e",
+      "title": "Hierarchical Majority Vote",
+      "difficulty": "hard",
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "user_prompt_sha256": "59b42d8f6396f9784e6bf30804aa36a704c1e38c590273f98c2bbd2c6935deb0",
+      "protocol": "natural-output",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "5bef7e3674c266a099186942d02eba6a14da363af857ff4e8bc6a15a190b8403",
+        "line_count": 73,
+        "ast_nodes": 570,
+        "imports": [
+          "numpy",
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 610.542,
+        "model_load_s": null,
+        "ttft_s": 7.76,
+        "generation_s": 602.73,
+        "completion_tokens": 11865,
+        "reasoning_tokens": 11242,
+        "generation_tps": 19.69,
+        "prefill_tps": 101.05
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 42,
+        "available_tests": 42,
+        "tests_executed": 42,
+        "evaluator_elapsed_s": 0.029552082999998674
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc391_e",
+      "title": "Hierarchical Majority Vote",
+      "difficulty": "hard",
+      "model": "gpt-6-luna",
+      "user_prompt_sha256": "59b42d8f6396f9784e6bf30804aa36a704c1e38c590273f98c2bbd2c6935deb0",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "max",
+      "agent_task_message_sha256": "441f8338f997d00d146955d48b3e25c5a2d259c5c8f55270be7057eb6612d713",
+      "final_response_sha256": "ea9c910fcc9718d8639cf46ec90753ada3a85010da343440658ade0068da83dd",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "017967f0d365bcc0af3e0609daab87487d2ff35ff559c75110e849b2b529792a",
+        "line_count": 45,
+        "ast_nodes": 414,
+        "imports": [
+          "array",
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 42,
+        "available_tests": 42,
+        "tests_executed": 42,
+        "evaluator_elapsed_s": 0.0802127500064671
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc391_e",
+      "title": "Hierarchical Majority Vote",
+      "difficulty": "hard",
+      "model": "gpt-6.1-terra",
+      "user_prompt_sha256": "59b42d8f6396f9784e6bf30804aa36a704c1e38c590273f98c2bbd2c6935deb0",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "medium",
+      "agent_task_message_sha256": "441f8338f997d00d146955d48b3e25c5a2d259c5c8f55270be7057eb6612d713",
+      "final_response_sha256": "acfeea1533c5bbfbe5e5d34540ee677300b70c1d7c858c82681f62dbb21583af",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "6514f3173993c8e2a93eb1b7249b9c968156491cd352697b257abe7f1ea18c94",
+        "line_count": 34,
+        "ast_nodes": 312,
+        "imports": [
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 42,
+        "available_tests": 42,
+        "tests_executed": 42,
+        "evaluator_elapsed_s": 0.021458082992467098
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc389_g",
+      "title": "Odd Even Graph",
+      "difficulty": "hard",
+      "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+      "user_prompt_sha256": "e482e8a4f5c74f0c9f427320d43f871eb7e355dc16dbae78f33069c868ded105",
+      "protocol": "natural-output",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "752b993cc438a64a0bfbc45acdfcb226fb4e05fc91b146ad83f004854c7e393c",
+        "line_count": 175,
+        "ast_nodes": 1696,
+        "imports": [
+          "numpy",
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 744.579,
+        "model_load_s": null,
+        "ttft_s": 3.66,
+        "generation_s": 740.87,
+        "completion_tokens": 25558,
+        "reasoning_tokens": 23848,
+        "generation_tps": 34.5,
+        "prefill_tps": 162.18
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 2.7739878750871867
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc389_g",
+      "title": "Odd Even Graph",
+      "difficulty": "hard",
+      "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+      "user_prompt_sha256": "e482e8a4f5c74f0c9f427320d43f871eb7e355dc16dbae78f33069c868ded105",
+      "protocol": "natural-output",
+      "generation_effort": "xhigh",
+      "source": {
+        "sha256": "7e55191b94f6c38bf132864cbee2f7cabd2c0cc5840f684ecc0b84d5adbf066a",
+        "line_count": 307,
+        "ast_nodes": 2774,
+        "imports": [
+          "math",
+          "numba",
+          "numpy",
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "elapsed_s": 2618.639,
+        "model_load_s": null,
+        "ttft_s": 7.7,
+        "generation_s": 2610.78,
+        "completion_tokens": 50009,
+        "reasoning_tokens": 47066,
+        "generation_tps": 19.15,
+        "prefill_tps": 97.88
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 5.690654500000164
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc389_g",
+      "title": "Odd Even Graph",
+      "difficulty": "hard",
+      "model": "gpt-6-luna",
+      "user_prompt_sha256": "e482e8a4f5c74f0c9f427320d43f871eb7e355dc16dbae78f33069c868ded105",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "max",
+      "agent_task_message_sha256": "c0848cb20b8157823698e956a1d02ecdf1a4dca632d72d8d614223e0557d8c21",
+      "final_response_sha256": "62dbbff34a9f8974d7aa1797f645d6d36fe1e8ed3723f6a4671911d490de84da",
+      "source": {
+        "sha256_extracted_code_without_trailing_newline": "a1f31347f55ca417f649f8a9ac7734b31281c352c092abbd098e7d8557ae2955",
+        "line_count": 98,
+        "ast_nodes": 910,
+        "imports": [
+          "math",
+          "sys"
+        ]
+      },
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "PASS",
+        "passed_before_stop": 43,
+        "available_tests": 43,
+        "tests_executed": 43,
+        "evaluator_elapsed_s": 2.0307194170018192
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": true
+    },
+    {
+      "id": "abc389_g",
+      "title": "Odd Even Graph",
+      "difficulty": "hard",
+      "model": "gpt-6.1-terra",
+      "user_prompt_sha256": "e482e8a4f5c74f0c9f427320d43f871eb7e355dc16dbae78f33069c868ded105",
+      "protocol": "fresh native no-history per-task; concatenated original public system + two LF + user text; different API/wrapper transport",
+      "generation_effort": "medium",
+      "agent_task_message_sha256": "c0848cb20b8157823698e956a1d02ecdf1a4dca632d72d8d614223e0557d8c21",
+      "final_response_sha256": "df7b8d1a17d322c13c32872b162026be0dc8afb242952507cec5805f11210654",
+      "source": null,
+      "generation_metrics": {
+        "completion_tokens": null,
+        "reasoning_tokens": null,
+        "ttft_s": null,
+        "decode_tps": null,
+        "inference_elapsed_s": null,
+        "finish_reason": null
+      },
+      "strict": {
+        "result": "no_fenced_code",
+        "passed_before_stop": 0,
+        "available_tests": 43,
+        "tests_executed": 0,
+        "evaluator_elapsed_s": null
+      },
+      "contest_tolerance_diagnostic": null,
+      "spec_solved": false,
+      "disposition": "Model final explicitly declared unsolved; no code submitted; zero tests executed; not WA/TLE."
+    }
+  ],
+  "quality_observations": [
+    {
+      "id": "abc388_f",
+      "observation": "Native Luna bit-state cycle detection, Terra bitmask with full-state shortcut and fixed-jump rotation; all four strict PASS. Native source 52/49 lines versus local147/110. Local approaches use optional acceleration/fallback; line counts do not establish general maintainability."
+    },
+    {
+      "id": "abc390_f",
+      "observation": "Luna previous/next blocker arrays and Terra per-value position lists/two-pointer counting are linear-time approaches; both PASS. Distinct designs can be concise."
+    },
+    {
+      "id": "abc391_e",
+      "observation": "Luna bytearray + array cost storage; Terra bytearray + cost lists. Both use bottom-up majority/minimum flip costs, both PASS."
+    },
+    {
+      "id": "abc389_g",
+      "observation": "Luna Python BFS-layer polynomial DP in the basis y=1+x and binomial conversion PASS 43/43; both local variants PASS, while Terra final declared unsolved, no code or test execution. Small task-specific signal, not general intelligence ordering."
+    }
+  ],
+  "load_duration_provenance": {
+    "supersedes_receipt_sha256": "f9bcf27dd7b9fc77165343af1970f0dfdbfc461e052eaa30eaeee0b5d1d4bebd",
+    "reason": "Earlier original-ten archived case_records represented missing model-load events with zero. For the public receipt, use saved eligible original response usage.model_load_duration only: absent field is null (not observed; not a measured zero). Retain all explicitly recorded values, including a real zero only if present. Corrected local 25-case receipt has the same load-duration interpretation. No model generation, measured request elapsed, TTFT, generation throughput/tokens, outcome, source hash or timing interval changed. Timing receipt remains linked to the original comparison receipt and unaffected by this nullable-field correction.",
+    "raw_response_archive_sha256": {
+      "retained_diagnostic_responses": "b113b734eea80527a5dcff2f6914afeb5889e472507620ee640819c15c2e2203",
+      "retained_natural_responses": "800338228a817b68be84c14ec7693d5ab50d17dd07ebfbfbcc9ee1714c81821b"
+    },
+    "local_original_case_count": 20,
+    "missing_event_corrected_count": 15,
+    "recorded_event_retained_count": 5,
+    "missing_event_cases": [
+      {
+        "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+        "id": "abc389_d",
+        "previous_archived_default": 0,
+        "corrected_value": null
+      },
+      {
+        "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+        "id": "abc390_f",
+        "previous_archived_default": 0,
+        "corrected_value": null
+      },
+      {
+        "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+        "id": "abc390_f",
+        "previous_archived_default": 0,
+        "corrected_value": null
+      },
+      {
+        "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+        "id": "abc388_b",
+        "previous_archived_default": 0,
+        "corrected_value": null
+      },
+      {
+        "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+        "id": "abc392_d",
+        "previous_archived_default": 0,
+        "corrected_value": null
+      },
+      {
+        "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+        "id": "abc388_f",
+        "previous_archived_default": 0,
+        "corrected_value": null
+      },
+      {
+        "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+        "id": "abc388_f",
+        "previous_archived_default": 0,
+        "corrected_value": null
+      },
+      {
+        "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+        "id": "abc387_b",
+        "previous_archived_default": 0,
+        "corrected_value": null
+      },
+      {
+        "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+        "id": "abc387_b",
+        "previous_archived_default": 0,
+        "corrected_value": null
+      },
+      {
+        "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+        "id": "abc390_c",
+        "previous_archived_default": 0,
+        "corrected_value": null
+      },
+      {
+        "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+        "id": "abc390_c",
+        "previous_archived_default": 0,
+        "corrected_value": null
+      },
+      {
+        "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+        "id": "abc391_e",
+        "previous_archived_default": 0,
+        "corrected_value": null
+      },
+      {
+        "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+        "id": "abc391_e",
+        "previous_archived_default": 0,
+        "corrected_value": null
+      },
+      {
+        "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+        "id": "abc389_g",
+        "previous_archived_default": 0,
+        "corrected_value": null
+      },
+      {
+        "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+        "id": "abc389_g",
+        "previous_archived_default": 0,
+        "corrected_value": null
+      }
+    ],
+    "recorded_event_cases": [
+      {
+        "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+        "id": "abc390_b",
+        "recorded_model_load_duration_s": 49.85
+      },
+      {
+        "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+        "id": "abc390_b",
+        "recorded_model_load_duration_s": 9.91
+      },
+      {
+        "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+        "id": "abc389_d",
+        "recorded_model_load_duration_s": 36.59
+      },
+      {
+        "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+        "id": "abc388_b",
+        "recorded_model_load_duration_s": 9.32
+      },
+      {
+        "model": "Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit",
+        "id": "abc392_d",
+        "recorded_model_load_duration_s": 14.24
+      }
+    ]
+  }
+}

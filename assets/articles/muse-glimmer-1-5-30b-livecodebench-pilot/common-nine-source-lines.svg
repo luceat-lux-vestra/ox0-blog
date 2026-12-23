@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="460" viewBox="0 0 900 460" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">Source size on the common nine</title>
+<desc id="figure-description">Nine tasks passed by all four in the contest-tolerance diagnostic view. Each dot is one solution; vertical marker shows median physical source lines; totals at right. Medians 48,47,19,27; totals 542,435,219,213.</desc>
+<rect x="1" y="1" width="898" height="458" fill="#ffffff" rx="12" stroke="#cedade" stroke-width="1.5"/>
+<text x="28" y="30" fill="#4d6670" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="600">LCB V6  /  COMMON 9  /  PHYSICAL SOURCE LINES</text>
+<text x="28" y="70" fill="#18313b" font-size="28" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Source size on the common nine</text>
+<line x1="28" y1="86" x2="872" y2="86" stroke="#cedade" stroke-width="1"/>
+<text x="28" y="113" fill="#4d6670" font-size="17" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">Includes blank lines and comments; source size is not a quality score.</text>
+<line x1="202.0" y1="146" x2="202.0" y2="384" stroke="#cedade" stroke-width="1"/>
+<text x="202.0" y="137" fill="#4d6670" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">0</text>
+<line x1="288.3333333333333" y1="146" x2="288.3333333333333" y2="384" stroke="#cedade" stroke-width="1"/>
+<text x="288.3333333333333" y="137" fill="#4d6670" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">25</text>
+<line x1="374.66666666666663" y1="146" x2="374.66666666666663" y2="384" stroke="#cedade" stroke-width="1"/>
+<text x="374.66666666666663" y="137" fill="#4d6670" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">50</text>
+<line x1="461.0" y1="146" x2="461.0" y2="384" stroke="#cedade" stroke-width="1"/>
+<text x="461.0" y="137" fill="#4d6670" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">75</text>
+<line x1="547.3333333333333" y1="146" x2="547.3333333333333" y2="384" stroke="#cedade" stroke-width="1"/>
+<text x="547.3333333333333" y="137" fill="#4d6670" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">100</text>
+<line x1="633.6666666666667" y1="146" x2="633.6666666666667" y2="384" stroke="#cedade" stroke-width="1"/>
+<text x="633.6666666666667" y="137" fill="#4d6670" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">125</text>
+<line x1="720.0" y1="146" x2="720.0" y2="384" stroke="#cedade" stroke-width="1"/>
+<text x="720.0" y="137" fill="#4d6670" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">150</text>
+<text x="820" y="137" fill="#4d6670" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">TOTAL</text>
+<text x="28" y="182" fill="#006b61" font-size="21" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">GGUF xhigh</text>
+<circle cx="260.70666666666665" cy="167" r="5" fill="#006b61"/>
+<circle cx="267.61333333333334" cy="172" r="5" fill="#006b61"/>
+<circle cx="277.97333333333336" cy="177" r="5" fill="#006b61"/>
+<circle cx="322.8666666666667" cy="182" r="5" fill="#006b61"/>
+<circle cx="367.76" cy="187" r="5" fill="#006b61"/>
+<circle cx="471.36" cy="167" r="5" fill="#006b61"/>
+<circle cx="492.08" cy="172" r="5" fill="#006b61"/>
+<circle cx="519.7066666666667" cy="177" r="5" fill="#006b61"/>
+<circle cx="709.64" cy="182" r="5" fill="#006b61"/>
+<line x1="367.76" y1="157" x2="367.76" y2="197" stroke="#18313b" stroke-width="2.5"/>
+<text x="367.76" y="206" fill="#18313b" font-size="14" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">median 48</text>
+<text x="820" y="183" fill="#006b61" font-size="22" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">542</text>
+<text x="28" y="241" fill="#a3430b" font-size="21" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">QAD xhigh</text>
+<circle cx="260.70666666666665" cy="226" r="5" fill="#a3430b"/>
+<circle cx="260.70666666666665" cy="231" r="5" fill="#a3430b"/>
+<circle cx="291.78666666666663" cy="236" r="5" fill="#a3430b"/>
+<circle cx="333.2266666666667" cy="241" r="5" fill="#a3430b"/>
+<circle cx="364.3066666666667" cy="246" r="5" fill="#a3430b"/>
+<circle cx="378.12" cy="226" r="5" fill="#a3430b"/>
+<circle cx="395.38666666666666" cy="231" r="5" fill="#a3430b"/>
+<circle cx="454.09333333333336" cy="236" r="5" fill="#a3430b"/>
+<circle cx="581.8666666666667" cy="241" r="5" fill="#a3430b"/>
+<line x1="364.3066666666667" y1="216" x2="364.3066666666667" y2="256" stroke="#18313b" stroke-width="2.5"/>
+<text x="364.3066666666667" y="265" fill="#18313b" font-size="14" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">median 47</text>
+<text x="820" y="242" fill="#a3430b" font-size="22" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">435</text>
+<text x="28" y="300" fill="#6b4592" font-size="21" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Luna max</text>
+<circle cx="215.81333333333333" cy="285" r="5" fill="#6b4592"/>
+<circle cx="236.53333333333333" cy="290" r="5" fill="#6b4592"/>
+<circle cx="243.44" cy="295" r="5" fill="#6b4592"/>
+<circle cx="257.25333333333333" cy="300" r="5" fill="#6b4592"/>
+<circle cx="267.61333333333334" cy="305" r="5" fill="#6b4592"/>
+<circle cx="305.6" cy="285" r="5" fill="#6b4592"/>
+<circle cx="309.05333333333334" cy="290" r="5" fill="#6b4592"/>
+<circle cx="357.4" cy="295" r="5" fill="#6b4592"/>
+<circle cx="381.5733333333333" cy="300" r="5" fill="#6b4592"/>
+<line x1="267.61333333333334" y1="275" x2="267.61333333333334" y2="315" stroke="#18313b" stroke-width="2.5"/>
+<text x="267.61333333333334" y="324" fill="#18313b" font-size="14" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">median 19</text>
+<text x="820" y="301" fill="#6b4592" font-size="22" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">219</text>
+<text x="28" y="359" fill="#285ea8" font-size="21" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Terra medium</text>
+<circle cx="208.90666666666667" cy="344" r="5" fill="#285ea8"/>
+<circle cx="226.17333333333335" cy="349" r="5" fill="#285ea8"/>
+<circle cx="236.53333333333333" cy="354" r="5" fill="#285ea8"/>
+<circle cx="271.06666666666666" cy="359" r="5" fill="#285ea8"/>
+<circle cx="295.24" cy="364" r="5" fill="#285ea8"/>
+<circle cx="309.05333333333334" cy="344" r="5" fill="#285ea8"/>
+<circle cx="315.96" cy="349" r="5" fill="#285ea8"/>
+<circle cx="319.4133333333333" cy="354" r="5" fill="#285ea8"/>
+<circle cx="371.21333333333337" cy="359" r="5" fill="#285ea8"/>
+<line x1="295.24" y1="334" x2="295.24" y2="374" stroke="#18313b" stroke-width="2.5"/>
+<text x="295.24" y="383" fill="#18313b" font-size="14" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">median 27</text>
+<text x="820" y="360" fill="#285ea8" font-size="22" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="700">213</text>
+<line x1="28" y1="399" x2="872" y2="399" stroke="#cedade" stroke-width="1"/>
+<text x="28" y="423" fill="#4d6670" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">Each dot = one task; dark marker = median. All four groups contain nine submissions.</text>
+<text x="28" y="444" fill="#4d6670" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">ABC389 G excluded from this size comparison: Terra returned no code.</text>
+</svg>

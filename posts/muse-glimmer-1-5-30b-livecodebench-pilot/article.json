@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "articleId": "muse-glimmer-1-5-30b-livecodebench-pilot",
+  "requiredLocales": [
+    "ko-KR",
+    "en"
+  ],
+  "variants": [
+    {
+      "variantId": "muse-glimmer-1-5-30b-livecodebench-pilot-ko",
+      "locale": "ko-KR",
+      "source": "ko-KR.md",
+      "title": "M1 Max에서 Muse Glimmer 1.5 30B 비교: GGUF와 QAD의 LiveCodeBench 선정 25문항 실험",
+      "excerpt": "64GB M1 Max에서 선정 AtCoder 25문항의 엄격 통과는 GGUF 23개, QAD 22개였다. 최초 10문항에서는 Luna max 및 Terra medium과 동일 문제 대조군을 추가해 정확성과 코드 품질을 비교했다.",
+      "slug": "muse-glimmer-1-5-30b-livecodebench-pilot",
+      "publication": {
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Benchmark",
+          "Engineering"
+        ],
+        "featureImage": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/cover.png",
+        "featureImageAlt": "선정 25문항 중 GGUF 최종 답변 25개, 사용자 중단 0개, 엄격 통과 23개, 허용 오차에서만 통과 1개, 채점 환경 제한으로 테스트 실행 0건인 미채점 1개. QAD 최종 답변 24개, 엄격 통과 22개, 허용 오차에서만 통과 1개, 그 외 오답 1개, 최종 답변 없이 사용자 지시로 중단 1개. 공통 채점 문항 23개.",
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    },
+    {
+      "variantId": "muse-glimmer-1-5-30b-livecodebench-pilot-en",
+      "locale": "en",
+      "source": "en.md",
+      "title": "Muse Glimmer 1.5 30B on an M1 Max: GGUF vs QAD Across 25 Selected LiveCodeBench Problems",
+      "excerpt": "On a 64 GB M1 Max, GGUF passed 23 and QAD 22 of 25 selected AtCoder tasks under strict scoring. A same-task control on the original ten compares Luna max and Terra medium, with code-quality observations.",
+      "slug": "muse-glimmer-1-5-30b-livecodebench-pilot-en",
+      "publication": {
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Benchmark",
+          "Engineering"
+        ],
+        "featureImage": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/cover.png",
+        "featureImageAlt": "25 selected tasks per model: GGUF 25 final answers, zero user-stopped, 23 strict passes, one tolerance-only pass and one evaluator-ungraded answer with zero tests executed. QAD 24 final answers, 22 strict passes, one tolerance-only pass, one other wrong answer and one user-stopped generation with no final answer. 23 common evaluated tasks.",
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    }
+  ],
+  "translationCheckpoint": {
+    "version": 1,
+    "fingerprintVersion": 1,
+    "accepted": {
+      "ko-KR": "sha256:1aa253c41c2c18e86f06e073cbe849501a9407b929aacc26858f08248f171f38",
+      "en": "sha256:39b62bb0e4a72c6929814e542f9cd5885bae30c7a1c4e7c393bc548b14ce7c2f"
+    },
+    "review": {
+      "kind": "agent",
+      "contractVersion": 1
+    }
+  },
+  "readiness": {
+    "epoch": 5,
+    "checkpoint": {
+      "version": 2,
+      "sourceFingerprintVersion": 1,
+      "sourceFingerprint": "sha256:4deca3e4f64e66a82e22af2039b51375dcefeda04d22a2516a0b83768e54eafc",
+      "claimProofFingerprintVersion": 1,
+      "claimProofFingerprint": "sha256:b80600a2807f55f145c4c0920a002f0854cb946b341e935d7e61d49c23ddd0a0",
+      "priorReviewedEpoch": 5,
+      "reviewedEpoch": 5,
+      "resolvedInvalidationIds": [],
+      "review": {
+        "kind": "agent",
+        "contractVersion": 1
+      }
+    },
+    "invalidations": []
+  }
+}
