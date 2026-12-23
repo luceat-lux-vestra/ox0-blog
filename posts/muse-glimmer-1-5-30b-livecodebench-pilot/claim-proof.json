@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:460687da20274aee29abc2e4c055522c69cfb153799ee95aa129099fe94dff0a",
-    "en": "sha256:fd588776ffc268a45c37ecccc8eb9545b7e09955658e38278771ed5667598ec2"
+    "ko-KR": "sha256:4748a3e427913088f8371bdf225e12f7521b8fb2e47191809da677367bc6dc51",
+    "en": "sha256:6380330835d4e40603ac31fdbe1027750763c50e46bf0a6ceeceacccadec783b"
   },
   "claims": [
     {
@@ -251,7 +251,7 @@
     {
       "id": "matched-latency-and-throughput",
       "kind": "fact",
-      "statement": "For common evaluated 23, GGUF elapsed sum 8642.807 s vs QAD 15056.124 s, 262065 vs 287750 completion tokens, weighted decode 31.0955 vs 19.3934 tok/s, mean TTFT 3.7422 vs 7.9843 s, medians 277.750 vs 347.423 s and lower elapsed in 20/23. The measured ratio is approximately 1.60x, not isolated backend causality.",
+      "statement": "For common evaluated 23, GGUF elapsed sum 8642.807 s vs QAD 15056.124 s, 262065 vs 287750 completion tokens, weighted decode 31.0955 vs 19.3934 tok/s, mean TTFT 3.7422 vs 7.9843 s, medians 277.750 vs 347.423 s and lower elapsed in 20/23. The measured ratio is approximately 1.60x, not isolated backend causality. ABC392 D case-specific request elapsed/completion token contrast (both same strict mismatch, separate tolerance passes) does not isolate inference efficiency.",
       "evidence": [
         {
           "role": "experiment",
@@ -262,6 +262,16 @@
           "role": "experiment",
           "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a0f620f200737dcf813a6226c0b51f2384b308c9/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2676-L2679",
           "relevance": "Count of cases where one completed request elapsed faster on the same common evaluated subset."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a0f620f200737dcf813a6226c0b51f2384b308c9/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L597-L637",
+          "relevance": "GGUF ABC392 D exact completion count, elapsed and strict/tolerance dispositions."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a0f620f200737dcf813a6226c0b51f2384b308c9/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L1629-L1669",
+          "relevance": "QAD ABC392 D exact completion count, elapsed and strict/tolerance dispositions."
         }
       ],
       "counterEvidence": [
@@ -560,6 +570,69 @@
       "verdict": "PASS"
     },
     {
+      "id": "deterministic-figure-scopes",
+      "kind": "fact",
+      "statement": "Four light editorial in-body SVG figures are deterministically derived from the two SHA-verified signed receipts using an article-scoped standard-library generator; no new measurements or generation. Figure 1 depicts all 40 original-ten cells and separate strict/tolerance/no-code dispositions. Figure 2 depicts two logarithmic axes (completed-request elapsed and completion tokens) for the exact 23 common locally evaluated IDs, with separate exclusions and elapsed wins 20/23; not hosted latency. Figure 3 depicts 36 submitted source-size values, four medians/totals on the common nine contest-aware solved tasks; blanks/comments included, not a quality score. Figure 4 depicts six published AA model/effort rows on two separately labeled metrics. Direct model/effort labels, consistent distinct colors, additive locale-specific alt/captions and numeric tables retain scope and exact data. Existing local25 cover remains separate.",
+      "evidence": [
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/2a3a2fccca596c48e8580c1b0ac1d58c23fafe80/assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/generate-benchmark-figures.py#L17-L207",
+          "relevance": "Exact SHA checks, outcome mapping, formula, common-nine plots, paired logarithmic mapping, AA bars and deterministic output from immutable inputs. No runtime workflow changes."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/2a3a2fccca596c48e8580c1b0ac1d58c23fafe80/assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/original-ten-outcomes.svg",
+          "relevance": "Exact inert SVG matrix of 40 raw dispositions and eight totals; model label colors distinct from status cells."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/2a3a2fccca596c48e8580c1b0ac1d58c23fafe80/assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/local-common23-request-cost.svg",
+          "relevance": "Exact paired time/token plot with log axes, distinct shapes, 23 IDs and excluded stopped/ungraded cases."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/2a3a2fccca596c48e8580c1b0ac1d58c23fafe80/assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/common-nine-source-lines.svg",
+          "relevance": "Exact common-nine source size plot with per-task dots, median marker and totals."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/2a3a2fccca596c48e8580c1b0ac1d58c23fafe80/assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/published-aa-context.svg",
+          "relevance": "Exact six published model/effort rows, separate zero-based panels and metric labels."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/377eaad01a124851108bf43266b59790e98683e8/posts/muse-glimmer-1-5-30b-livecodebench-pilot/frontier-original10-comparison-receipt.json#L129-L250",
+          "relevance": "Original ten scores and common-nine physical line metrics."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a0f620f200737dcf813a6226c0b51f2384b308c9/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L362-L431",
+          "relevance": "Exact paired 23 local IDs and summary measurements."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a0f620f200737dcf813a6226c0b51f2384b308c9/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2778-L2852",
+          "relevance": "Published AA table and methodology, distinct from local experiments."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/377eaad01a124851108bf43266b59790e98683e8/posts/muse-glimmer-1-5-30b-livecodebench-pilot/frontier-original10-comparison-receipt.json#L16-L32",
+          "relevance": "Native transport and generation metrics unavailable; line count is not quality, matched sample not universal pass@1."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a0f620f200737dcf813a6226c0b51f2384b308c9/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json#L2680-L2687",
+          "relevance": "Restricted selected tasks, mixed protocol and serving variables limit causal or generalized interpretation."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Independent earlier visual/data audit accepted the four current figure bytes, verifying all 40 outcome cells, eight totals, 36 size dots and four medians/totals, 92 paired log positions and exact exclusions, six AA rows and 12 labels/bars, SVG inert allowlist, min text/white contrast 6.09:1, legibility and bilingual captions. Owner removed proposed relative-index chart as redundant; all four retained figure bytes and existing numeric table blocks unchanged. Independent final exact generator/deletion and four-chart source review confirmed deterministic four-output bytes, no relative-index asset or source claim, all 11 numerical table blocks byte-identical per locale, unchanged three receipts and 93 valid immutable evidence/range references; no remaining issue.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
       "id": "native-generation-metrics-unavailable",
       "kind": "fact",
       "statement": "Observed original-ten request-to-report turnaround roughly 11m25s (approx. 684.8 seconds) based on recorded receipt/delivery timestamps; archival prompt manifest final write to final grade write 573.784917s and first answer file creation to last answer write 532.857979s. These workflow intervals include parallel generation, orchestration, archiving, grading and reporting as applicable. Native per-task/per-model submission-to-final wall-clock, completion/reasoning tokens, inference elapsed time, TTFT, decode throughput and finish-reason metadata unavailable. Evaluator duration is code-test runtime, not generation latency; no comparable hosted/local generation speed.",
@@ -653,7 +726,7 @@
     {
       "id": "published-agentic-model-context",
       "kind": "classification",
-      "statement": "Artificial Analysis evaluation context as retrieved 2026-12-23: Intelligence Index v5.1 / Terminal-Bench 4.1 / FrontierCode-AA 2.0 are respectively Glimmer1.5 xhigh 31 / 34.8% / 26.2%; GPT-6 Luna max 24 / 12.6% / 25.2%; GPT-6.1 Terra medium 34 / 31.8% / 34.5%; Claude Haiku5.5 xhigh 31 / 28.8% / 29.9%, max 34 / 33.3% / 34.9%; Gemini Helium medium 40 / 39.4% / 23.8%. Terminal-Bench reports 66 mini-swe-agent tasks, mean pass@1 across three repeats; FrontierCode-AA 132 Stirrup tasks, mean rubric over three attempts, blocking criterion failure zero. This is externally published model-level context and not local exact quantization or LCB ranking.",
+      "statement": "Artificial Analysis evaluation context as retrieved 2026-12-23: Intelligence Index v5.1 / Terminal-Bench 4.1 / FrontierCode-AA 2.0 are respectively Glimmer1.5 xhigh 31 / 34.8% / 26.2%; GPT-6 Luna max 24 / 12.6% / 25.2%; GPT-6.1 Terra medium 34 / 31.8% / 34.5%; Claude Haiku5.5 xhigh 31 / 28.8% / 29.9%, max 34 / 33.3% / 34.9%; Gemini Helium medium 40 / 39.4% / 23.8%. Terminal-Bench reports 66 mini-swe-agent tasks, mean pass@1 across three repeats; FrontierCode-AA 132 Stirrup tasks, mean rubric over three attempts, blocking criterion failure zero. This is externally published model-level context and not local exact quantization or LCB ranking. Among six selected AA rows Helium medium leads Terminal-Bench while Terra medium/Haiku max exceed Helium medium on FrontierCode-AA. Both Terra and Luna ordering reverses the selected original-ten descriptive count; no cross-benchmark projection.",
       "evidence": [
         {
           "role": "official_reference",
@@ -701,6 +774,11 @@
           "role": "experiment",
           "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/377eaad01a124851108bf43266b59790e98683e8/posts/muse-glimmer-1-5-30b-livecodebench-pilot/frontier-original10-comparison-receipt.json#L16-L32",
           "relevance": "Separate native per-task ten control is not AA model-level evaluation or comparable native/MLX serving speed."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/377eaad01a124851108bf43266b59790e98683e8/posts/muse-glimmer-1-5-30b-livecodebench-pilot/frontier-original10-comparison-receipt.json#L129-L250",
+          "relevance": "Original-ten strict and contest-aware ordering differs from both published AA Luna/Terra panels; no predictive scale implied."
         }
       ],
       "counterEvidenceStatus": "PRESENT",
@@ -832,7 +910,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Reviewed both exact final locale variants, titles/excerpts, chart and source-bound receipt. Extracted experimental selection, serving configuration, restricted scoring, dispositions/denominators, numeric diagnostic, latency/outlier, static pair examples, frontier control and bounded recommendation. PUBLIC_SANITIZATION passed independent reviews of the exact five public files: no hidden fixtures, full generated solutions, private paths, credentials, reasoning traces, internal provenance or conversation identifiers. PUBLIC_EXAMPLE_RESEARCH independently checked official public task statements (ABC392 D tolerance, ABC389 E square-price synthetic example, ARC195 D, ABC391 F, ABC397 E and three control task specs) and pinned comparator. Examples can be independently constructed from public problem specifications plus deliberately released bounded experiment observations; no private scenario is relabeled. Follow-up review adds exact external AA version/settings and historical Google LCB methodology, distinguishes 25/24 completed generations from 24/24 evaluated, and corrects runtime/evaluator provenance from read-only archive examination. Both locale sources link the signed corrected immutable receipt. Previous 50 measurements and six frontier grades/code metrics remain unchanged. New material claims separately identify per-task original-ten protocol, exact four-way result and difficulty tables, native no-code and numeric dispositions, native metric unavailability, and source-only code quality. Final independent bilingual review verified exact source, both locale tables, metadata and cover scope, all 40 original-ten outcomes and timing interval wording. A separate sanitized timing receipt verifies observed request-to-report and archive intervals only; no native inference/latency figures inferred. A narrow model-load-duration provenance correction distinguishes missing raw usage field from a measured zero. Independent locale and adversarial review accepted the exact correction and eighteenth claim; all prior visible content unchanged."
+    "summary": "Reviewed both exact final locale variants, titles/excerpts, chart and source-bound receipt. Extracted experimental selection, serving configuration, restricted scoring, dispositions/denominators, numeric diagnostic, latency/outlier, static pair examples, frontier control and bounded recommendation. PUBLIC_SANITIZATION passed independent reviews of the exact five public files: no hidden fixtures, full generated solutions, private paths, credentials, reasoning traces, internal provenance or conversation identifiers. PUBLIC_EXAMPLE_RESEARCH independently checked official public task statements (ABC392 D tolerance, ABC389 E square-price synthetic example, ARC195 D, ABC391 F, ABC397 E and three control task specs) and pinned comparator. Examples can be independently constructed from public problem specifications plus deliberately released bounded experiment observations; no private scenario is relabeled. Follow-up review adds exact external AA version/settings and historical Google LCB methodology, distinguishes 25/24 completed generations from 24/24 evaluated, and corrects runtime/evaluator provenance from read-only archive examination. Both locale sources link the signed corrected immutable receipt. Previous 50 measurements and six frontier grades/code metrics remain unchanged. New material claims separately identify per-task original-ten protocol, exact four-way result and difficulty tables, native no-code and numeric dispositions, native metric unavailability, and source-only code quality. Final independent bilingual review verified exact source, both locale tables, metadata and cover scope, all 40 original-ten outcomes and timing interval wording. A separate sanitized timing receipt verifies observed request-to-report and archive intervals only; no native inference/latency figures inferred. A narrow model-load-duration provenance correction distinguishes missing raw usage field from a measured zero. Independent locale and adversarial review accepted the exact correction and eighteenth claim; all prior visible content unchanged. The original-ten controls move earlier; four additive, distinct light charts are retained with all exact table blocks and localized captions. The owner removed redundant normalized index. Independent exact bilingual and adversarial review accepted all 19 material claims, including the four-figure source and bounded interpretation; no removed-index claim remains."
   },
   "crossClaimConsistency": {
     "verdict": "PASS",
@@ -858,7 +936,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Independently reconciled per-task and summary tables in both locales and chart, original mixed attempt history and excluded LeetCode items. Strict result remains strict, tolerance secondary, evaluator-blocked and user-stopped distinct. Common23 results do not replace 25 planned; source metadata is not inference-time weight hash; sequential serving speed is not causal quantization improvement; frontier controls are not leaderboard evidence. Examples and practical recommendation remain bounded by scores, actual execution scope and time budgets. Corrected startup drafter identity, fallback-only execution and distinct QAD user cancellation, GGUF evaluator-ungraded final/zero tests; external scores remain separate context. The actual condensed control request hashes are unavailable. Initial audit distinguishes original-ten native control from historical condensed three controls and published AA/Google values. Local25 and paired23 metrics are unchanged. New code-size examples remain bounded; no native inference speed inferred. Independent final review accepted all 17 material claims and matched the 20 reused local source/hash/strict records, the 40 original-ten rows, and all six historical control records. No contradictions or overreach identified. The workflow intervals are explicitly separate from isolated timing/TPs, and not compared against aggregate local sequential duration. Independently reconciled all 20 original local load metrics with previously corrected 25-case receipt; exactly 15 null replacements only, no score, speed or timing change."
+    "summary": "Independently reconciled per-task and summary tables in both locales and chart, original mixed attempt history and excluded LeetCode items. Strict result remains strict, tolerance secondary, evaluator-blocked and user-stopped distinct. Common23 results do not replace 25 planned; source metadata is not inference-time weight hash; sequential serving speed is not causal quantization improvement; frontier controls are not leaderboard evidence. Examples and practical recommendation remain bounded by scores, actual execution scope and time budgets. Corrected startup drafter identity, fallback-only execution and distinct QAD user cancellation, GGUF evaluator-ungraded final/zero tests; external scores remain separate context. The actual condensed control request hashes are unavailable. Initial audit distinguishes original-ten native control from historical condensed three controls and published AA/Google values. Local25 and paired23 metrics are unchanged. New code-size examples remain bounded; no native inference speed inferred. Independent final review accepted all 17 material claims and matched the 20 reused local source/hash/strict records, the 40 original-ten rows, and all six historical control records. No contradictions or overreach identified. The workflow intervals are explicitly separate from isolated timing/TPs, and not compared against aggregate local sequential duration. Independently reconciled all 20 original local load metrics with previously corrected 25-case receipt; exactly 15 null replacements only, no score, speed or timing change. Four retained chart scopes separate original-ten outcomes, common nine, common23 local timing and published AA panels. Existing local25 cover, receipt bytes and all numeric table blocks unchanged. No extrapolation or inferred native latency. Independent exact review confirms all four retained figure scopes, 11 numerical tables (103 rows) per locale, all immutable receipts and 93 cited evidence/range references, no normalized index or external extrapolation."
   },
   "adversarialReview": {
     "verdict": "PASS",
@@ -884,6 +962,6 @@
         "result": "PASS"
       }
     ],
-    "summary": "An independent adversarial reviewer recomputed the 50 case dispositions, paired counts and timing aggregates, and challenged the apparent GGUF advantage against the full-cohort elapsed reversal, unequal evaluability, mixed attempt history, nonrepresentative sample, unknown contamination, and competing serving variables. The paired pilot supports only a conditional candidate-selection judgment, not a quantization/backend causal claim or a leaderboard ranking. Alternative QAD use, time limits or escalation, larger preregistered repeats, identical coverage, matched assistant conditions and repository tasks remain explicit. Public example specifications, strict versus numeric-tolerance outcomes and source roles were checked without new measurement or generated-code execution. No blocking semantic issue remained. Follow-up independent archive/receipt review challenged original drafter and optional-dependency claims, correcting separate QAD DFlash2 and evaluator module unavailability, while preserving all original observed metrics. Independent published table and methodology verification established bounded hosted-model context, not a new ranking. User-stopped and ungraded are never conflated. Original measurements not regenerated. An independent receipt-only audit accepted all 40 exact case records, 39 code submissions, four tolerance outcomes, source-size/algorithm observations, prompt exclusion and sanitation without executing submissions. Fresh independent adversarial review of the exact final locale source and draft proof accepted all 17 claims: strongest bounded recommendation, evidence/source roles, overreach, omitted alternatives and expert challenge passed. It independently recomputed all 50 local outcomes, common23/all-final metrics, 40 original-ten entries and difficulty/line counts, and six historical records; checked immutable evidence ranges, primary AtCoder specifications and privacy. No generated-code execution or new inference, no isolated native timing, leaderboard or causal quantization claim. A narrow independent timing-receipt audit accepted archive timestamps and arithmetic; request and report events are directly observed workflow boundaries, not independently timed model calls. Independent read-only correction audit accepted exact superseding receipt, 15 missing fields corrected and five explicit positive values unchanged; no real measured zeros observed. It verified exact semantic diff and raw archive hashes without executing submissions. Independent adversarial review accepted the exact updated source and 18th claim, checked all immutable evidence ranges and source linkage, preserved earlier receipt and timing reference, and verified no other result/metric or timing evidence changed. No blocking correction."
+    "summary": "An independent adversarial reviewer recomputed the 50 case dispositions, paired counts and timing aggregates, and challenged the apparent GGUF advantage against the full-cohort elapsed reversal, unequal evaluability, mixed attempt history, nonrepresentative sample, unknown contamination, and competing serving variables. The paired pilot supports only a conditional candidate-selection judgment, not a quantization/backend causal claim or a leaderboard ranking. Alternative QAD use, time limits or escalation, larger preregistered repeats, identical coverage, matched assistant conditions and repository tasks remain explicit. Public example specifications, strict versus numeric-tolerance outcomes and source roles were checked without new measurement or generated-code execution. No blocking semantic issue remained. Follow-up independent archive/receipt review challenged original drafter and optional-dependency claims, correcting separate QAD DFlash2 and evaluator module unavailability, while preserving all original observed metrics. Independent published table and methodology verification established bounded hosted-model context, not a new ranking. User-stopped and ungraded are never conflated. Original measurements not regenerated. An independent receipt-only audit accepted all 40 exact case records, 39 code submissions, four tolerance outcomes, source-size/algorithm observations, prompt exclusion and sanitation without executing submissions. Fresh independent adversarial review of the exact final locale source and draft proof accepted all 17 claims: strongest bounded recommendation, evidence/source roles, overreach, omitted alternatives and expert challenge passed. It independently recomputed all 50 local outcomes, common23/all-final metrics, 40 original-ten entries and difficulty/line counts, and six historical records; checked immutable evidence ranges, primary AtCoder specifications and privacy. No generated-code execution or new inference, no isolated native timing, leaderboard or causal quantization claim. A narrow independent timing-receipt audit accepted archive timestamps and arithmetic; request and report events are directly observed workflow boundaries, not independently timed model calls. Independent read-only correction audit accepted exact superseding receipt, 15 missing fields corrected and five explicit positive values unchanged; no real measured zeros observed. It verified exact semantic diff and raw archive hashes without executing submissions. Independent adversarial review accepted the exact updated source and 18th claim, checked all immutable evidence ranges and source linkage, preserved earlier receipt and timing reference, and verified no other result/metric or timing evidence changed. No blocking correction. An independent visual/data audit accepted all four retained asset bytes including palette, geometry, legibility, data integrity and inertness. At owner request removed redundant relative chart; no evidence/results changed. Independent final exact four-chart adversarial review accepted all 19 material claims, bounded current timing/AA comparisons, evidence/counterevidence references and original table data. No blocking counterexample, scope overreach, new measurements or generated-code execution."
   }
 }

@@ -60,6 +60,46 @@ For the **23 common actually evaluated problems**, excluding only `arc195_d` (QA
 
 On ABC392 D, the strict comparison rejected both generated programs. AtCoder permits absolute or relative error of up to 10⁻⁸; a separate test using that published rule accepted both unchanged programs on 42/42 fixtures each. For the GGUF public example, the outputs differed by only 3.1 × 10⁻¹⁶. The strict result remains unchanged. The contest-aware result is a diagnostic of the evaluation contract, not an improved model answer.
 
+### Same-task hosted controls: the original ten
+
+I ran fresh, no-history native tasks for each of the original ten problem IDs at the selected efforts `gpt-6-luna` max and `gpt-6.1-terra` medium. Each task received the exact same public text as the local experiment, concatenating the original system message, two line breaks and the original user message. No tool use was observed, no hidden fixtures or solutions were supplied, and no submitted answer was revised after seeing its grade. The native task host's wrapper and role transport, sampling settings and tokenization are not the local API's controlled parameters. One Luna dispatch for ABC389 G accidentally truncated the prompt and was interrupted before returning an answer; it was excluded as an orchestration error, then the intact prompt was submitted to a fresh task. Thus this is not an entirely retry-free or formal pass@1 protocol.
+
+The original ten already recorded for GGUF and QAD were reused, with their mixed attempt histories noted above. The new hosted responses were checked against the same original fixtures by the unchanged restricted evaluator, with separate safety review of the exact source before execution.
+
+| Model / selected effort | Strict passes / 10 | Contest-aware / 10 | Easy strict / 3 | Medium strict / 3 | Hard strict / 4 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GGUF xhigh | 9/10 | 10/10 | 3/3 | 2/3 | 4/4 |
+| QAD xhigh | 9/10 | 10/10 | 3/3 | 2/3 | 4/4 |
+| GPT-6 Luna max | 9/10 | 10/10 | 3/3 | 2/3 | 4/4 |
+| GPT-6.1 Terra medium | 8/10 | 9/10 | 3/3 | 2/3 | 3/4 |
+
+![Original ten AtCoder tasks by difficulty. GGUF, QAD and Luna pass nine strictly; Terra passes eight. ABC392 D is tolerance-only for all four; Terra returns no code on ABC389 G, zero tests executed. Contest-aware totals 10, 10, 10, 9 of ten.](../../assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/original-ten-outcomes.svg)
+
+*Figure 1. Same original-ten public problem text, different native host transport. TOL preserves a strict failure and adds a separate problem-tolerance pass; NO CODE is a model-declared unsolved response, not an observed wrong answer or TLE. The 25-task local benchmark and published scores are separate.*
+
+The per-problem pattern matters more than the tied nine-pass totals: the four-way numeric-comparator mismatch is shared, while the graph problem separates one unsolved hosted submission from three passing implementations. This is a narrow comparison of these submissions, not an overall capability rank.
+
+| Problem | Difficulty | GGUF | QAD | Luna max | Terra medium |
+| --- | --- | --- | --- | --- | --- |
+| abc390_b | Easy | Pass | Pass | Pass | Pass |
+| abc389_d | Medium | Pass | Pass | Pass | Pass |
+| abc390_f | Hard | Pass | Pass | Pass | Pass |
+| abc388_b | Easy | Pass | Pass | Pass | Pass |
+| abc392_d | Medium | Strict fail¹ | Strict fail¹ | Strict fail¹ | Strict fail¹ |
+| abc388_f | Hard | Pass | Pass | Pass | Pass |
+| abc387_b | Easy | Pass | Pass | Pass | Pass |
+| abc390_c | Medium | Pass | Pass | Pass | Pass |
+| abc391_e | Hard | Pass | Pass | Pass | Pass |
+| abc389_g | Hard | Pass | Pass | Pass | No solution² |
+
+¹ The unchanged separate contest-tolerance evaluator accepted all four solutions to ABC392 D on 42/42 fixtures. Strict grades remain failures. ² Terra returned a final response explicitly stating it had not found a suitable Python solution, with no fenced program. Zero of the 43 available tests were executed. This is an unsolved problem within the ten-task denominator, not an observed wrong answer or time-limit failure.
+
+Observed request-to-reported-result turnaround for the parallel hosted-control work was approximately **11m25s** (684.8 seconds). The archived prompt-manifest final write to final grade write spanned 9m33.785s; the first-to-last answer archival interval was 8m52.858s. These are recorded workflow intervals including orchestration, parallel generation, review, archiving, grading and reporting where applicable. They are not per-model or per-task start-to-finish wall-clock times, and cannot be compared to the sum of the local sequential request elapsed times.
+
+Native completion/reasoning token counts, time to first token, model inference elapsed time, decode throughput and finish-reason metadata were not exposed. I therefore do not report a hosted-vs-local generation-speed comparison. The [separate turnaround receipt](https://github.com/luceat-lux-vestra/ox0-blog/blob/f0a90b32c14ff0cb7c2c74eb4dd7d0487b5258ef/posts/muse-glimmer-1-5-30b-livecodebench-pilot/frontier-original10-turnaround-receipt.json) preserves the observed interval boundaries and precision limitations. The reproduction receipt separately records **evaluator runtime** where measured; that is the time spent evaluating submitted code, not the time a model took to generate it.
+
+An earlier, separate control used three condensed specifications in one turn per model (GPT-6 Luna max and GPT-6 Terra medium, not the verified GPT-6.1 model ID of the new control); each passed 3/3 (129/129 fixtures per model). That exploratory comparison is not pooled into the new ten tasks. None of these runs is a published LCB leaderboard score.
+
 ## 3. Speed, latency, and the reasoning-token budget
 
 For the 23 common actually evaluated problems, the same problem IDs give the clearest descriptive comparison.
@@ -73,6 +113,12 @@ For the 23 common actually evaluated problems, the same problem IDs give the cle
 | Median request elapsed time | 277.750 s | 347.423 s |
 
 The observed weighted decode ratio was approximately 1.60×, and GGUF's request elapsed time was lower in 20 of these 23 cases. Token-weighted throughput is total completion tokens divided by total generation duration; it is not the ratio of median times. The elapsed-time sums include cold starts and other completed-request overhead. This comparison does not control for different token counts, speculative-drafter configurations, or host load.
+
+![23 common locally evaluated tasks, paired GGUF and QAD elapsed seconds and completion tokens on logarithmic axes. GGUF lower elapsed in 20/23. Excludes arc195_d (QAD stopped) and abc397_e (GGUF ungraded).](../../assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/local-common23-request-cost.svg)
+
+*Figure 2. Paired completed requests on the same 23 evaluated IDs. Elapsed times include model loading and other completed-request overhead; both axes are logarithmic. The excluded stopped/ungraded cases and full-cohort outlier remain reported elsewhere. Neither native hosted generation latency nor an isolated backend-speed experiment.*
+
+The paired plot also makes the distinction between request duration and token volume concrete: on ABC392 D QAD generated fewer completion tokens (2,218 versus 11,780) and completed sooner, but both answers share the same strict mismatch. This is an observed task-specific timing and token-count difference, not an isolated inference-efficiency result.
 
 The complete planned cohort gives a different view.
 
@@ -132,38 +178,6 @@ The actual answers reveal useful differences that a binary score hides. These ar
 
 **ABC397 E.** QAD's 72-line residual tree-path solution passed 42/42. GGUF produced a 176-line set-valued tree DP with lazy offsets and small-to-large merging. The latter was excluded by the evaluator's existing execution policy after generation completed. Zero tests ran; neither correctness nor failure is inferred. A static comparison can still identify greater complexity. The restriction was not relaxed just to obtain a score.
 
-### Same-task hosted controls: the original ten
-
-I ran fresh, no-history native tasks for each of the original ten problem IDs at the selected efforts `gpt-6-luna` max and `gpt-6.1-terra` medium. Each task received the exact same public text as the local experiment, concatenating the original system message, two line breaks and the original user message. No tool use was observed, no hidden fixtures or solutions were supplied, and no submitted answer was revised after seeing its grade. The native task host's wrapper and role transport, sampling settings and tokenization are not the local API's controlled parameters. One Luna dispatch for ABC389 G accidentally truncated the prompt and was interrupted before returning an answer; it was excluded as an orchestration error, then the intact prompt was submitted to a fresh task. Thus this is not an entirely retry-free or formal pass@1 protocol.
-
-The original ten already recorded for GGUF and QAD were reused, with their mixed attempt histories noted above. The new hosted responses were checked against the same original fixtures by the unchanged restricted evaluator, with separate safety review of the exact source before execution.
-
-| Model / selected effort | Strict passes / 10 | Contest-aware / 10 | Easy strict / 3 | Medium strict / 3 | Hard strict / 4 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| GGUF xhigh | 9/10 | 10/10 | 3/3 | 2/3 | 4/4 |
-| QAD xhigh | 9/10 | 10/10 | 3/3 | 2/3 | 4/4 |
-| GPT-6 Luna max | 9/10 | 10/10 | 3/3 | 2/3 | 4/4 |
-| GPT-6.1 Terra medium | 8/10 | 9/10 | 3/3 | 2/3 | 3/4 |
-
-| Problem | Difficulty | GGUF | QAD | Luna max | Terra medium |
-| --- | --- | --- | --- | --- | --- |
-| abc390_b | Easy | Pass | Pass | Pass | Pass |
-| abc389_d | Medium | Pass | Pass | Pass | Pass |
-| abc390_f | Hard | Pass | Pass | Pass | Pass |
-| abc388_b | Easy | Pass | Pass | Pass | Pass |
-| abc392_d | Medium | Strict fail¹ | Strict fail¹ | Strict fail¹ | Strict fail¹ |
-| abc388_f | Hard | Pass | Pass | Pass | Pass |
-| abc387_b | Easy | Pass | Pass | Pass | Pass |
-| abc390_c | Medium | Pass | Pass | Pass | Pass |
-| abc391_e | Hard | Pass | Pass | Pass | Pass |
-| abc389_g | Hard | Pass | Pass | Pass | No solution² |
-
-¹ The unchanged separate contest-tolerance evaluator accepted all four solutions to ABC392 D on 42/42 fixtures. Strict grades remain failures. ² Terra returned a final response explicitly stating it had not found a suitable Python solution, with no fenced program. Zero of the 43 available tests were executed. This is an unsolved problem within the ten-task denominator, not an observed wrong answer or time-limit failure.
-
-Observed request-to-reported-result turnaround for the parallel hosted-control work was approximately **11m25s** (684.8 seconds). The archived prompt-manifest final write to final grade write spanned 9m33.785s; the first-to-last answer archival interval was 8m52.858s. These are recorded workflow intervals including orchestration, parallel generation, review, archiving, grading and reporting where applicable. They are not per-model or per-task start-to-finish wall-clock times, and cannot be compared to the sum of the local sequential request elapsed times.
-
-Native completion/reasoning token counts, time to first token, model inference elapsed time, decode throughput and finish-reason metadata were not exposed. I therefore do not report a hosted-vs-local generation-speed comparison. The [separate turnaround receipt](https://github.com/luceat-lux-vestra/ox0-blog/blob/f0a90b32c14ff0cb7c2c74eb4dd7d0487b5258ef/posts/muse-glimmer-1-5-30b-livecodebench-pilot/frontier-original10-turnaround-receipt.json) preserves the observed interval boundaries and precision limitations. The reproduction receipt separately records **evaluator runtime** where measured; that is the time spent evaluating submitted code, not the time a model took to generate it.
-
 ### Same-task code quality examples
 
 The common first nine tasks, which all four configurations passed under the contest-aware view, also show a difference in source size. These counts include blank lines and comments; smaller code is not necessarily better code.
@@ -173,13 +187,16 @@ The common first nine tasks, which all four configurations passed under the cont
 | Total | 542 | 435 | 219 | 213 |
 | Median | 48 | 47 | 19 | 27 |
 
+![Common nine contest-aware passes, source physical line totals/medians: GGUF 542/48, QAD 435/47, Luna 219/19, Terra 213/27; nine submissions each.](../../assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/common-nine-source-lines.svg)
+
+*Figure 3. All four passed the nine tasks in the contest-aware view. Counts include blank lines and comments. ABC389 G is outside this matched source-size comparison because Terra supplied no code; fewer lines are not inherently better.*
+
+On the matched nine, both native groups had substantially smaller median source sizes than the local groups. This illustrates how different implementations can reach the same contest-aware verdict; it does not measure engineering correctness or maintainability independently.
 **ABC388 F — Dangerous Sugoroku.** Luna used a bit-state recurrence with cycle detection (52 lines), while Terra used a bitmask with a full-state shortcut and rotation for fixed-length jumps (49 lines). The local answers were 147 and 110 lines, including optional acceleration and fallback paths. All four passed 43/43 under the same restricted evaluator. The simpler tested source is easier to inspect here, without proving general maintainability or the speed of an untested acceleration path.
 
 **ABC390 F and ABC391 E.** Luna's previous/next-blocker arrays and Terra's position-list traversal are distinct linear-time counting approaches for the former. For the latter, both use bottom-up majority and minimum-flip costs, but Luna uses a compact byte array plus integer array, whereas Terra uses byte arrays and cost lists. Both hosted solutions to each problem passed the strict comparator. Their source representations are useful review contrasts, not a universal quality metric.
 
 **ABC389 G — Odd Even Graph.** Luna produced 98 lines of Python using shortest-distance-layer polynomial DP in the basis `y = 1 + x` followed by a binomial transform; it passed 43/43. The local GGUF and QAD answers (175 and 307 lines respectively) also passed 43/43. Terra returned no solution. A single difficult contest problem can discriminate these particular submissions, but the ten-task sample cannot establish a general intelligence ordering.
-
-An earlier, separate control used three condensed specifications in one turn per model (GPT-6 Luna max and GPT-6 Terra medium, not the verified GPT-6.1 model ID of the new control); each passed 3/3 (129/129 fixtures per model). That exploratory comparison is not pooled into the new ten tasks. None of these runs is a published LCB leaderboard score.
 
 ### Published context: selected hosted model settings
 
@@ -193,6 +210,12 @@ For a reference point on more recent agentic benchmarks, Artificial Analysis (AA
 | Claude Haiku 5.5 xhigh | 31 | 28.8% | 29.9% |
 | Claude Haiku 5.5 max | 34 | 33.3% | 34.9% |
 | Gemini Helium medium | 40 | 39.4% | 23.8% |
+
+![Artificial Analysis published six model/effort rows on Terminal-Bench 4.1 and FrontierCode-AA 2.0: Glimmer xhigh 34.8/26.2%, Luna max 12.6/25.2%, Terra medium 31.8/34.5%, Haiku xhigh 28.8/29.9%, Haiku max 33.3/34.9%, Helium medium 39.4/23.8%.](../../assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/published-aa-context.svg)
+
+*Figure 4. Model-level published AA results, looked up 2026-12-23: Terminal-Bench 4.1 is 66 tasks and mean pass@1; FrontierCode-AA 2.0 is 132 tasks and mean rubric-based percentage. Separate evaluation protocols and task sets, not this local AtCoder cohort or the local quantizations; do not infer a general rank from either metric.*
+
+The panel contrast illustrates why these results should not be reduced to a single rank. Among these selected settings Helium medium has the largest Terminal-Bench entry, while Terra medium and Haiku max have larger FrontierCode-AA scores than Helium medium. Terra medium is above Luna max on both published AA panels, but below Luna on the selected ten here. This reversal illustrates that two reference points do not establish a reliable mapping across task families. I do not project a local Glimmer percentage onto either published benchmark.
 
 The values are from the evaluator's [Glimmer report](https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5), [Terra–Luna comparison](https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gpt-6-luna), [Terra–Haiku comparison](https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-claude-haiku-5-5), and [Helium–Hydrogen comparison](https://artificialanalysis.ai/models/comparisons/gemini-helium-vs-gemini-4-hydrogen). Glimmer's public agentic results are competitive with selected hosted settings in these measures: for example, its FrontierCode-AA 2.0 score is near that of Luna max, while Terra medium and Haiku max are higher on that measure. This does not establish equivalent overall engineering proficiency. The index mixes nine evaluations. AA uses [Terminal-Bench 4.1](https://artificialanalysis.ai/evaluations/terminalbench-4-1) with 66 tasks and the mini-swe-agent harness, reporting mean pass@1 across three attempts per task; [FrontierCode-AA 2.0](https://artificialanalysis.ai/evaluations/frontiercode-2-0) uses 132 tasks, the Stirrup harness and mean rubric-based scores across three attempts, with a failed blocking criterion scoring zero. Neither benchmark is our local AtCoder study. The AA model-level Glimmer results do not identify the two quantized M1 Max serving configurations measured here. The ten-task hosted control above measures the selected native Luna and Terra settings on our sample; AA’s published benchmark values are separate experiments. The earlier three-task Terra control also must not be identified as the published GPT-6.1 Terra score.
 
@@ -224,4 +247,4 @@ For this particular Mac and these serving configurations, the measurements make 
 
 The original prefix was 15,439,965 bytes, SHA-256 `d2c80830cfc449381ea7ca1893203a779b388141abf91360df7da2faa4a51f85`. The original prompt manifest SHA-256 is `3597ba3f1c25f903ce87a9b358b71d1945baddc22bf51eb1c929c615b434863a`; the expansion manifest is `fdb800c931d5c510548c02edf4ee05dd6d12f00c51866ad4cebc6b5661099718`. The expansion selection used SHA-256 order within difficulty pools with seed `ox0-glimmer-lcb-v6-expanded-20261223-v1`; the five selected but not evaluated LeetCode IDs are 3753, 3811, 3795, 3737, and 3687.
 
-The [immutable reproduction receipt](https://github.com/luceat-lux-vestra/ox0-blog/blob/a0f620f200737dcf813a6226c0b51f2384b308c9/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json) records selected task IDs, prompt hashes, metric definitions, outcomes, checkpoint metadata and code-size/hash evidence. The separate [corrected immutable original-ten comparison receipt](https://github.com/luceat-lux-vestra/ox0-blog/blob/377eaad01a124851108bf43266b59790e98683e8/posts/muse-glimmer-1-5-30b-livecodebench-pilot/frontier-original10-comparison-receipt.json) records all 40 final responses by disposition, the 39 code-source metrics and hashes, native prompt hashes, strict and tolerance outcomes, and absence of comparable native inference metrics. SHA-256: `2fc9740ad035f5ce318d8597f928aa5fe2e01ce514f03689d633bcd645727d92`. For the 20 retained local original-ten requests, model-load durations come from the original response usage field `model_load_duration` when present. The earlier archive defaulted 15 absent fields to zero; those are now null (no observed duration), not measured zeros. The five explicit positive values remain unchanged. This supersedes the [previous immutable comparison receipt](https://github.com/luceat-lux-vestra/ox0-blog/blob/2a2a2bb291d280037385cbcad3154bf365a6bb7d/posts/muse-glimmer-1-5-30b-livecodebench-pilot/frontier-original10-comparison-receipt.json), which remains in history and is the version linked by the timing receipt. No request elapsed time, throughput, token count, correctness outcome, source hash or observed workflow interval changed. Hidden fixtures, model weights, complete generated solutions and private reasoning traces are not redistributed. The result is not a full-release LCB submission, a contamination-controlled score, a general coding-agent ranking, or evidence for other hardware and settings.
+The [immutable reproduction receipt](https://github.com/luceat-lux-vestra/ox0-blog/blob/a0f620f200737dcf813a6226c0b51f2384b308c9/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json) records selected task IDs, prompt hashes, metric definitions, outcomes, checkpoint metadata and code-size/hash evidence. The separate [corrected immutable original-ten comparison receipt](https://github.com/luceat-lux-vestra/ox0-blog/blob/377eaad01a124851108bf43266b59790e98683e8/posts/muse-glimmer-1-5-30b-livecodebench-pilot/frontier-original10-comparison-receipt.json) records all 40 final responses by disposition, the 39 code-source metrics and hashes, native prompt hashes, strict and tolerance outcomes, and absence of comparable native inference metrics. SHA-256: `2fc9740ad035f5ce318d8597f928aa5fe2e01ce514f03689d633bcd645727d92`. For the 20 retained local original-ten requests, model-load durations come from the original response usage field `model_load_duration` when present. The earlier archive defaulted 15 absent fields to zero; those are now null (no observed duration), not measured zeros. The five explicit positive values remain unchanged. This supersedes the [previous immutable comparison receipt](https://github.com/luceat-lux-vestra/ox0-blog/blob/2a2a2bb291d280037385cbcad3154bf365a6bb7d/posts/muse-glimmer-1-5-30b-livecodebench-pilot/frontier-original10-comparison-receipt.json), which remains in history and is the version linked by the timing receipt. No request elapsed time, throughput, token count, correctness outcome, source hash or observed workflow interval changed. The four in-body figures are generated deterministically from the two SHA-verified signed benchmark receipts using a [source-only figure generator](https://github.com/luceat-lux-vestra/ox0-blog/blob/2a3a2fccca596c48e8580c1b0ac1d58c23fafe80/assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/generate-benchmark-figures.py). It adds no measurements; the outcome matrix uses only the original-ten records, source sizes use the nine shared contest-aware solved tasks, the elapsed/token plot uses the common 23 local tasks, and the AA panel uses independent published rows. Exact data remain in the tables. Hidden fixtures, model weights, complete generated solutions and private reasoning traces are not redistributed. The result is not a full-release LCB submission, a contamination-controlled score, a general coding-agent ranking, or evidence for other hardware and settings.
