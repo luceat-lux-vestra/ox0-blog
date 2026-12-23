@@ -11,7 +11,7 @@
       "locale": "ko-KR",
       "source": "ko-KR.md",
       "title": "M1 Max에서 Muse Glimmer 1.5 30B 비교: GGUF와 QAD의 LiveCodeBench 선정 25문항 실험",
-      "excerpt": "64GB M1 Max에서 선정 AtCoder 25문항을 비교했다. GGUF는 최종 답변 25개(미채점 1개, 사용자 중단 0개), QAD는 최종 답변 24개(사용자 중단 1개), 엄격 통과 23개와 22개였다. 지연 시간과 코드 품질도 살펴봤다.",
+      "excerpt": "64GB M1 Max에서 선정 AtCoder 25문항의 엄격 통과는 GGUF 23개, QAD 22개였다. 최초 10문항에서는 Luna max 및 Terra medium과 동일 문제 대조군을 추가해 정확성과 코드 품질을 비교했다.",
       "slug": "muse-glimmer-1-5-30b-livecodebench-pilot",
       "publication": {
         "tags": [
@@ -32,7 +32,7 @@
       "locale": "en",
       "source": "en.md",
       "title": "Muse Glimmer 1.5 30B on an M1 Max: GGUF vs QAD Across 25 Selected LiveCodeBench Problems",
-      "excerpt": "Muse Glimmer 1.5 30B on a 64 GB M1 Max: GGUF 25/25 final answers (one ungraded, zero user-stopped), QAD 24/25 (one user-stopped); 23 vs 22 strict passes, latency and code quality in a selected AtCoder pilot.",
+      "excerpt": "On a 64 GB M1 Max, GGUF passed 23 and QAD 22 of 25 selected AtCoder tasks under strict scoring. A same-task control on the original ten compares Luna max and Terra medium, with code-quality observations.",
       "slug": "muse-glimmer-1-5-30b-livecodebench-pilot-en",
       "publication": {
         "tags": [
@@ -53,8 +53,8 @@
     "version": 1,
     "fingerprintVersion": 1,
     "accepted": {
-      "ko-KR": "sha256:1f08e9e11ffff24e504e7dd9ef8a795058481bf9f460875ab6de0625f971e59f",
-      "en": "sha256:ccfaf0f960788087739ac0f307d4a14ba63688ccb40d981181c767f6f1a271ad"
+      "ko-KR": "sha256:56d7290612ade2cf280e606d5d5bdfd9d7c131b2bf5b88ac10a6e0f9e59b8574",
+      "en": "sha256:244fea8413f7689db1f486eaece9a03b2e1b87c4f6cd9a6d98817ffc13a24f79"
     },
     "review": {
       "kind": "agent",
@@ -62,17 +62,17 @@
     }
   },
   "readiness": {
-    "epoch": 2,
+    "epoch": 3,
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:c89113edfb03333e7fb97cb201a5e7b801f6a9a0b6b6197dca1f559f32266e6d",
+      "sourceFingerprint": "sha256:51e4a84dd782233da562ad508c83b3f41cb6b51b47cc5c2e492a434b08e2b198",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:199c3a7d0cf1705e31c6277c6f01fe279727edd554303fc6f3e2c6f98a52d000",
-      "priorReviewedEpoch": 1,
-      "reviewedEpoch": 2,
+      "claimProofFingerprint": "sha256:2ae5e669fa62abb65ee2b9778767fe969b827d71b753e331cc4d4bc9030cc799",
+      "priorReviewedEpoch": 2,
+      "reviewedEpoch": 3,
       "resolvedInvalidationIds": [
-        "8b4e8464-3ef9-4a44-8b8a-d00dfdc3d1f3"
+        "efe63df8-c491-4177-a28d-d7b5dcc8d63a"
       ],
       "review": {
         "kind": "agent",

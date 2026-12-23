@@ -1,8 +1,10 @@
 # M1 Max에서 Muse Glimmer 1.5 30B 비교: GGUF와 QAD의 LiveCodeBench 선정 25문항 실험
 
-로컬 코딩 모델은 정답에 가까운 코드를 생성하는 것뿐 아니라, 검토 가능한 해답을 실용적인 시간 안에 내놓을 수 있어야 한다. 그래서 64GB M1 Max Mac 한 대에서 Muse Glimmer 1.5 30B의 두 서빙 구성을 LiveCodeBench(LCB) v6의 고정 AtCoder 25문항으로 비교했다.
+로컬 코딩 모델은 정확한 코드를 생성하는 것뿐 아니라, 검토 가능한 해답을 실용적인 시간 안에 내놓을 수 있어야 한다. 그래서 64GB M1 Max Mac 한 대에서 Muse Glimmer 1.5 30B의 두 서빙 구성을 LiveCodeBench(LCB) v6의 고정 AtCoder 25문항으로 비교했다.
 
 GGUF 구성은 25문항 모두 자연 종료해 최종 답변을 반환했다(사용자 중단 0건). **엄격 기준 23개**가 통과했다. QAD 구성은 최종 답변 24개와 사용자 요청으로 중단된 미완료 1개가 있었으며 **엄격 기준 22개**가 통과했다. GGUF는 `abc397_e`도 완료했으나 제한 평가기의 실행 정책 때문에 해당 답변을 실행하지 않았다. 이는 오답도, 사용자가 생성을 중단한 사례도 아니다.
+
+최초 10문항의 동일한 공개 문제 명세를 GPT-6 Luna max와 GPT-6.1 Terra medium에도 문항별 독립 세션으로 제공했다. 같은 제한 평가기에서 GGUF·QAD·Luna는 각각 엄격 기준 9/10문항, Terra는 8/10문항을 입증했다. 별도의 문제 허용 오차 진단에서는 각각 10/10, 10/10, 10/10, 9/10이다. 이 10문항 대조군을 로컬 25문항 전체로 확대 해석하거나 모델 능력의 동등성을 입증한 것으로 볼 수 없다.
 
 이번 실험은 실제 서빙 구성 전체에 대한 비교다. 양자화만 분리한 실험도, LCB 전체 점수도, 통계적 순위도 아니다. 더 흥미로운 점은 한 문항의 점수 차이보다는 두 구성이 추론 토큰을 사용하는 방식, 그리고 생성된 코드에 여전히 필요한 검증과 리뷰의 양이다.
 
@@ -130,17 +132,54 @@ QAD 미완료 시도에서는 기록된 시작부터 중단 확인까지 최대 
 
 **ABC397 E.** QAD의 72줄 잔여 길이 기반 트리 경로 풀이가 42/42개 테스트를 통과했다. GGUF는 지연 오프셋 및 small-to-large 병합을 사용하는 집합 기반 트리 DP 176줄을 작성했다. 후자는 최종 답변 생성 완료 후 기존 채점 환경의 실행 정책에 따라 평가 실행에서 제외했다. 테스트는 0건 실행됐다. 따라서 정확성이나 오답 여부를 판단할 수 없다. 정적 검토로 구현 복잡도 차이는 확인할 수 있지만, 점수를 얻기 위해 제한을 완화하지 않았다.
 
-### 매우 작은 프론티어 모델 대조군
+### 동일 문항 호스팅 대조군: 최초 10문항
 
-별도의 도구 없는 대조 실험에서는 GPT-6 Luna Max와 GPT-6 Terra Medium에 `abc390_b`, `abc389_d`, `abc390_f`의 축약된 문제 명세를 모델별 한 턴으로 제공했다. 각각 3/3문항(각 모델 129/129개 동일 테스트)을 통과했지만, 프롬프트, 문항 묶음, 생성 조건이 로컬 실험과 동일하지 않았다. 비교 가능한 시간이나 토큰 측정값도 없다.
+최초 10개 문제 ID 각각에 대해 이전 대화 내용이 없는 독립적인 네이티브 작업을 생성해 `gpt-6-luna` max와 `gpt-6.1-terra` medium으로 실행했다. 로컬 실험에 사용한 원래 시스템 메시지와 두 개의 줄바꿈, 원래 사용자 메시지를 연결해 공개 문제 텍스트를 동일하게 제공했다. 도구 사용은 관찰되지 않았고 비공개 테스트나 해답을 제공하지 않았으며, 채점 결과를 보고 제출 답안을 수정하지 않았다. 네이티브 작업 호스트의 래퍼와 역할 전달 방식, 샘플링, 토큰화는 로컬 API의 통제된 조건과 다르거나 확인할 수 없다. ABC389 G의 Luna 최초 호출에서 프롬프트 전달이 잘못돼 일부가 잘렸으며 답변 반환 전에 중단했다. 이를 실행 조정 오류로 제외하고 정확한 원문으로 새 작업을 제출했다. 따라서 모든 시도가 재시도 없는 순수한 pass@1 프로토콜은 아니다.
 
-| 문제 | GGUF 줄 수 | QAD 줄 수 | Luna Max 줄 수 | Terra Medium 줄 수 |
+GGUF와 QAD의 최초 10문항은 위에서 설명한 혼합된 시도 이력의 기존 기록을 재사용했다. 새 호스팅 모델 답변은 코드 원본을 별도로 안전성 검토한 후 변경하지 않은 제한 평가기와 최초 실험의 동일한 테스트로 채점했다.
+
+| 모델 / 추론 수준 | 엄격 통과 / 10 | 문제 허용 오차 반영 / 10 | Easy 엄격 / 3 | Medium 엄격 / 3 | Hard 엄격 / 4 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GGUF xhigh | 9/10 | 10/10 | 3/3 | 2/3 | 4/4 |
+| QAD xhigh | 9/10 | 10/10 | 3/3 | 2/3 | 4/4 |
+| GPT-6 Luna max | 9/10 | 10/10 | 3/3 | 2/3 | 4/4 |
+| GPT-6.1 Terra medium | 8/10 | 9/10 | 3/3 | 2/3 | 3/4 |
+
+| 문제 | 난이도 | GGUF | QAD | Luna max | Terra medium |
+| --- | --- | --- | --- | --- | --- |
+| abc390_b | Easy | 통과 | 통과 | 통과 | 통과 |
+| abc389_d | Medium | 통과 | 통과 | 통과 | 통과 |
+| abc390_f | Hard | 통과 | 통과 | 통과 | 통과 |
+| abc388_b | Easy | 통과 | 통과 | 통과 | 통과 |
+| abc392_d | Medium | 엄격 불통과¹ | 엄격 불통과¹ | 엄격 불통과¹ | 엄격 불통과¹ |
+| abc388_f | Hard | 통과 | 통과 | 통과 | 통과 |
+| abc387_b | Easy | 통과 | 통과 | 통과 | 통과 |
+| abc390_c | Medium | 통과 | 통과 | 통과 | 통과 |
+| abc391_e | Hard | 통과 | 통과 | 통과 | 통과 |
+| abc389_g | Hard | 통과 | 통과 | 통과 | 미해결² |
+
+¹ 변경하지 않은 별도 대회 허용 오차 평가기가 ABC392 D의 네 답안을 모두 42/42개 테스트에서 통과시켰다. 엄격 기준 불통과 기록은 그대로다. ² Terra는 적절한 Python 풀이를 찾지 못했다는 최종 답변을 반환했으며 코드 블록을 제출하지 않았다. 가능한 테스트 43개 중 실행은 0건이다. 10문항 분모에서 미해결로 기록하며, 실제로 관찰한 오답이나 시간 초과로 간주하지 않는다.
+
+병렬 호스팅 대조 실험은 요청 수신부터 결과 보고까지 약 **11분 25초**(684.8초)가 걸렸다. 보존된 프롬프트 매니페스트의 마지막 기록부터 최종 채점 기록까지 9분 33.785초, 첫 답변 보존 기록부터 마지막 답변 기록까지 8분 52.858초였다. 각각 실행 조정, 병렬 생성, 리뷰, 보존, 채점, 보고 등이 해당 구간에 포함된 관찰 기록이다. 모델별이나 문항별 시작부터 완료까지의 경과 시간을 측정한 것이 아니므로 로컬 순차 요청 경과 시간의 총합과 직접 비교할 수 없다.
+
+네이티브 모델의 완료/추론 토큰 수, 첫 토큰 지연 시간, 모델 추론 경과 시간, 디코딩 처리량 및 종료 이유 메타데이터는 제공되지 않았다. 따라서 호스팅 모델과 로컬 모델의 생성 속도를 비교하지 않는다. [별도 경과 시간 영수증](https://github.com/luceat-lux-vestra/ox0-blog/blob/f0a90b32c14ff0cb7c2c74eb4dd7d0487b5258ef/posts/muse-glimmer-1-5-30b-livecodebench-pilot/frontier-original10-turnaround-receipt.json)에 관찰된 구간 경계와 시간 정밀도의 한계를 보존했다. 재현성 영수증에 별도로 기록한 **평가기 실행 시간**은 제출된 코드를 평가한 시간이며 모델을 추론해 답변을 생성한 시간이 아니다.
+
+### 동일 문항 코드 품질 사례
+
+대회 허용 오차 기준으로 네 구성이 모두 통과한 공통 최초 9문항에서는 소스 규모에도 차이가 있었다. 빈 줄과 주석을 포함한 줄 수이며 더 짧은 코드가 반드시 더 좋은 코드는 아니다.
+
+| 소스 줄 수 (공통 9문항) | GGUF | QAD | Luna max | Terra medium |
 | --- | ---: | ---: | ---: | ---: |
-| abc390_b | 19 | 17 | 8 | 8 |
-| abc389_d | 48 | 56 | 14 | 15 |
-| abc390_f | 78 | 47 | 25 | 62 |
+| 총합 | 542 | 435 | 219 | 213 |
+| 중앙값 | 48 | 47 | 19 | 27 |
 
-`abc390_f`의 Luna는 더 단순한 상태 표현으로 답변을 검토하기 특히 쉬웠다. `abc389_d`는 간결한 정수 기하 풀이 방식으로 로컬 답변보다 짧은 코드를 작성했다. 세 문제에서는 네 구성 모두 통과했다. 대조군은 제한된 질적 참고점일 뿐, 직접 대결 벤치마크나 공개된 LCB pass@1 점수가 아니다. 다른 표본 범위와 생성 프로토콜의 공개 리더보드 수치를 두 로컬 구성의 순위에 사용하지 않는다.
+**ABC388 F — Dangerous Sugoroku.** Luna는 비트 상태 점화식과 순환 검출(52줄)을 사용했고, Terra는 전체 상태에 도달하면 생략하는 비트마스크 및 고정 길이 점프의 회전(49줄)을 사용했다. 로컬 답안은 선택적인 가속 및 폴백 경로를 포함해 각각 147줄, 110줄이었다. 네 답안 모두 같은 제한 평가기에서 43/43개 테스트를 통과했다. 이 경우 더 단순하게 검증된 소스는 검토하기 쉽지만 일반적인 유지보수성이나 검증하지 않은 가속 경로의 속도를 증명하지 않는다.
+
+**ABC390 F와 ABC391 E.** 전자에서 Luna는 이전·다음 차단 위치 배열을, Terra는 값별 위치 리스트 순회를 사용하는 서로 다른 선형 시간 계산 방식을 택했다. 후자에서는 둘 다 상향식 다수결과 최소 변경 비용을 구했으나 Luna는 바이트 배열 및 정수 배열, Terra는 바이트 배열 및 비용 리스트를 사용했다. 두 문항에 대한 두 호스팅 답안 모두 엄격 기준을 통과했다. 구현 방식은 유용한 리뷰 비교점이지 보편적인 품질 지표는 아니다.
+
+**ABC389 G — Odd Even Graph.** Luna는 최단 거리 계층별 다항식 DP를 `y = 1 + x` 기저에서 계산한 후 이항 변환을 수행하는 Python 답안 98줄을 생성해 43/43개 테스트를 통과했다. 로컬 GGUF와 QAD 답안(각각 175줄, 307줄)도 43/43개 테스트를 통과했다. Terra는 풀이를 제출하지 못했다. 어려운 대회 문제 하나에서 개별 제출 답안을 구분할 수는 있으나 10문항 표본으로 일반적인 지능 순위를 확립할 수 없다.
+
+앞선 별도 대조 실험에서는 축약한 세 문제 명세를 모델별 한 턴으로 제공했다(GPT-6 Luna max 및 GPT-6 Terra medium이며, 이번 대조군에서 확인된 GPT-6.1 모델 ID와 구분한다). 각각 3/3문항(모델별 129/129개 테스트)을 통과했다. 이 탐색적 비교를 새 10문항에 합산하지 않는다. 어느 결과도 공개 LCB 리더보드 점수가 아니다.
 
 ### 공개 참고 수치: 선택한 호스팅 모델 설정
 
@@ -155,7 +194,7 @@ QAD 미완료 시도에서는 기록된 시작부터 중단 확인까지 최대 
 | Claude Haiku 5.5 max | 34 | 33.3% | 34.9% |
 | Gemini Helium medium | 40 | 39.4% | 23.8% |
 
-평가 기관의 [Glimmer 결과](https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5), [Terra–Luna 비교](https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gpt-6-luna), [Terra–Haiku 비교](https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-claude-haiku-5-5), [Helium–Hydrogen 비교](https://artificialanalysis.ai/models/comparisons/gemini-helium-vs-gemini-4-hydrogen)에서 가져온 수치다. 이 지표들에서 Glimmer의 공개 에이전트형 성능은 선택한 호스팅 모델 설정들과 경쟁할 만하다. 예를 들어 FrontierCode-AA 2.0에서 Luna max에 가깝고 Terra medium과 Haiku max보다는 낮다. 이를 전반적인 엔지니어링 역량이 동급이라는 뜻으로 해석할 수는 없다. 종합 지수는 아홉 평가를 합성한다. AA의 [Terminal-Bench 4.1](https://artificialanalysis.ai/evaluations/terminalbench-4-1)은 66개 작업에 mini-swe-agent 하네스를 사용해 작업별 3회 시도의 평균 pass@1을 보고한다. [FrontierCode-AA 2.0](https://artificialanalysis.ai/evaluations/frontiercode-2-0)은 132개 작업, Stirrup 하네스, 작업별 3회 시도에 대한 평균 루브릭 점수를 사용하고 필수 기준 실패 시 0점을 부여한다. 두 벤치마크 모두 이번 로컬 AtCoder 실험과 다르다. AA의 모델 수준 Glimmer 결과는 이번 M1 Max에서 측정한 두 양자화 서빙 구성을 특정하지 않는다. 앞서 세 문항에서 대조한 Terra도 공개 GPT-6.1 Terra 점수와 동일시하지 않는다.
+평가 기관의 [Glimmer 결과](https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5), [Terra–Luna 비교](https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gpt-6-luna), [Terra–Haiku 비교](https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-claude-haiku-5-5), [Helium–Hydrogen 비교](https://artificialanalysis.ai/models/comparisons/gemini-helium-vs-gemini-4-hydrogen)에서 가져온 수치다. 이 지표들에서 Glimmer의 공개 에이전트형 성능은 선택한 호스팅 모델 설정들과 경쟁할 만하다. 예를 들어 FrontierCode-AA 2.0에서 Luna max에 가깝고 Terra medium과 Haiku max보다는 낮다. 이를 전반적인 엔지니어링 역량이 동급이라는 뜻으로 해석할 수는 없다. 종합 지수는 아홉 평가를 합성한다. AA의 [Terminal-Bench 4.1](https://artificialanalysis.ai/evaluations/terminalbench-4-1)은 66개 작업에 mini-swe-agent 하네스를 사용해 작업별 3회 시도의 평균 pass@1을 보고한다. [FrontierCode-AA 2.0](https://artificialanalysis.ai/evaluations/frontiercode-2-0)은 132개 작업, Stirrup 하네스, 작업별 3회 시도에 대한 평균 루브릭 점수를 사용하고 필수 기준 실패 시 0점을 부여한다. 두 벤치마크 모두 이번 로컬 AtCoder 실험과 다르다. AA의 모델 수준 Glimmer 결과는 이번 M1 Max에서 측정한 두 양자화 서빙 구성을 특정하지 않는다. 위의 10문항 실험은 우리의 표본에서 선택한 네이티브 Luna/Terra 설정을 측정한 것이며 AA 공개 수치는 별도 평가다. 앞서 세 문항에서 대조한 Terra도 공개 GPT-6.1 Terra 점수와 동일시하지 않는다.
 
 LCB 문제군 자체의 참고점으로는 Google DeepMind가 2026년 3월 공개한 [Gemini 3.1 Flash-Lite 모델 카드](https://deepmind.google/models/model-cards/gemini-3-1-flash-lite/)가 있다. 해당 표의 수치는 Google이 2025년 1월 1일~5월 1일 범위의 UI 문항 175개를 대상으로 자체 평가한 결과다. 그 표에 제시된 호스팅 모델 설정은 다음과 같다.
 
@@ -171,6 +210,8 @@ Google의 [평가 방법론](https://deepmind.google/models/evals-methodology/ge
 
 이번 소규모 공통 표본에서 GGUF/Splash/어시스턴트 구성은 비교 가능한 경우 대부분 더 빨랐으며, 확인된 알고리즘 오류도 하나 적었다. QAD 시도가 실용적인 중단 기준 내에 답변하지 못한 어려운 문제도 풀었다. 다만 그 결과를 얻는 데 거의 두 시간 동안 추론했으며, 평범해 보이는 답변 하나는 평가기로 실행할 수 없었다.
 
+10문항 비교는 더 좁은 참고점을 준다. 엄격 기준 9개를 통과한 세 구성은 특히 어려운 ABC389 G도 완료했으나 Terra medium은 풀이를 제출하지 못했다. 이 표본의 공통 9문항에서는 호스팅 모델의 소스가 상당히 짧았다. 이를 일반적인 지능으로 확대 해석하거나 로컬에서 실측한 처리량과 호스팅 추론 지연 시간을 동등한 지표로 볼 수 없다.
+
 이 장비와 두 서빙 구성에 한정하면 GGUF는 로컬 코딩 보조용으로 검토할 가치가 있는 선택지다. 이는 제한적인 엔지니어링 판단이지 체크포인트 자체의 우월성을 의미하지 않는다. 실제 작업에서는 적절한 추론 시간 예산, 테스트와 리뷰 절차, 어려운 사례를 다른 경로로 처리할 수 있는 방안이 필요하다고 본다. 더 강한 결론을 위해서는 사전 확정한 큰 표본과 반복 독립 생성, 동일한 평가 범위, 추측 디코딩을 끈 동일 조건의 대조군, 실제 저장소 수준의 작업이 필요하다.
 
 ## 출처 및 재현성
@@ -179,7 +220,8 @@ Google의 [평가 방법론](https://deepmind.google/models/evals-methodology/ge
 - LiveCodeBench 고정 [프롬프트](https://github.com/LiveCodeBench/LiveCodeBench/blob/28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24/lcb_runner/prompts/code_generation.py), [코드 추출](https://github.com/LiveCodeBench/LiveCodeBench/blob/28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24/lcb_runner/utils/extraction_utils.py), [비교](https://github.com/LiveCodeBench/LiveCodeBench/blob/28fef95ea8c9f7a547c8329f2cd3d32b92c1fa24/lcb_runner/evaluation/testing_util.py) 소스. 로컬 평가기는 비교 의미론을 제한적으로 구현했으며 공식 평가기 자체를 실행한 것이 아니다.
 - [Meta GGUF 체크포인트](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/tree/916bf4e6737f6e99751310a7d4c569f21da516aa), [공식 어시스턴트](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-assistant/tree/f8417c127ef82fd30337acd210ea2a89c9f9f65c), [QAD MLX 체크포인트](https://huggingface.co/seudonym/Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit/tree/d9104ae7bbff869ab182e12ae97e244d275c18b5). 리비전은 다운로드 메타데이터 기록이며 실제 적재 가중치의 신규 해시가 아니다.
 - [AtCoder ABC392 D — Doubles](https://atcoder.jp/contests/abc392/tasks/abc392_d?lang=en), [ABC389 E — Square Price](https://atcoder.jp/contests/abc389/tasks/abc389_e?lang=en), [ARC195 D — Swap and Erase](https://atcoder.jp/contests/arc195/tasks/arc195_d?lang=en).
+- AtCoder: [ABC388 F — Dangerous Sugoroku](https://atcoder.jp/contests/abc388/tasks/abc388_f?lang=en), [ABC390 F — Double Sum 3](https://atcoder.jp/contests/abc390/tasks/abc390_f?lang=en), [ABC391 E — Hierarchical Majority Vote](https://atcoder.jp/contests/abc391/tasks/abc391_e), [ABC389 G — Odd Even Graph](https://atcoder.jp/contests/abc389/tasks/abc389_g?lang=en).
 
 최초 보존 범위는 15,439,965바이트, SHA-256 `d2c80830cfc449381ea7ca1893203a779b388141abf91360df7da2faa4a51f85`이다. 최초 프롬프트 매니페스트 SHA-256은 `3597ba3f1c25f903ce87a9b358b71d1945baddc22bf51eb1c929c615b434863a`, 확장 매니페스트는 `fdb800c931d5c510548c02edf4ee05dd6d12f00c51866ad4cebc6b5661099718`이다. 확장은 난이도별 SHA-256 정렬과 시드 `ox0-glimmer-lcb-v6-expanded-20261223-v1`을 사용했으며, 선정됐지만 평가하지 않은 LeetCode ID는 3753, 3811, 3795, 3737, 3687이다.
 
-[고정된 재현성 영수증](https://github.com/luceat-lux-vestra/ox0-blog/blob/a0f620f200737dcf813a6226c0b51f2384b308c9/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json)에는 선정 문제 ID, 프롬프트 해시, 지표 정의, 결과, 체크포인트 메타데이터, 코드 크기와 해시 증거를 기록했다. 비공개 테스트, 모델 가중치, 생성 코드 전체, 비공개 추론 텍스트는 재배포하지 않는다. 이번 결과는 LCB 전체 릴리스 제출 결과도, 학습 데이터 오염이 통제된 점수도, 일반 코딩 에이전트 순위도, 다른 장비나 설정에 대한 증거도 아니다.
+[고정된 재현성 영수증](https://github.com/luceat-lux-vestra/ox0-blog/blob/a0f620f200737dcf813a6226c0b51f2384b308c9/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json)에는 선정 문제 ID, 프롬프트 해시, 지표 정의, 결과, 체크포인트 메타데이터, 코드 크기와 해시 증거를 기록했다. 별도의 [고정된 최초 10문항 비교 영수증](https://github.com/luceat-lux-vestra/ox0-blog/blob/2a2a2bb291d280037385cbcad3154bf365a6bb7d/posts/muse-glimmer-1-5-30b-livecodebench-pilot/frontier-original10-comparison-receipt.json)에는 최종 답변 40개의 결과 구분, 코드 39개의 크기 지표와 해시, 네이티브 프롬프트 해시, 엄격 및 허용 오차 채점, 비교 가능한 네이티브 추론 지표의 부재를 기록했다. SHA-256: `f9bcf27dd7b9fc77165343af1970f0dfdbfc461e052eaa30eaeee0b5d1d4bebd`. 비공개 테스트, 모델 가중치, 생성 코드 전체, 비공개 추론 텍스트는 재배포하지 않는다. 이번 결과는 LCB 전체 릴리스 제출 결과도, 학습 데이터 오염이 통제된 점수도, 일반 코딩 에이전트 순위도, 다른 장비나 설정에 대한 증거도 아니다.
