@@ -111,36 +111,6 @@ def outcome_matrix(n,out):
     assert y+27<725
     f.save(out,'original-ten-outcomes.svg')
 
-def relative_index(n,out):
-    rows,ids,_=fixed_data(n)
-    baseline=n['summary'][MODELS[2]]
-    assert baseline['strict_passed']==9 and baseline['spec_solved']==10
-    f=Figure(970,490,'Local measured relative index (sample estimate)',
-       'Same ten public AtCoder tasks. Index equals configuration solved rate divided by Luna solved rate times 100. Strict indices 100,100,100,88.9; separate contest-aware indices 100,100,100,90. Luna strict 9/10; Luna contest-aware 10/10. One task changes index by 11.1 or 10 points. Not a prediction of published scores.','LCB V6  /  SAME ORIGINAL 10  /  LUNA = 100')
-    f.text(28,116,'로컬 실측 기반 상대 지수(표본 추정)',21,P['muted'],weight=700)
-    f.text(28,142,'Relative to the exact same 10 selected tasks; not a projected external benchmark.',16,P['muted'])
-    panels=[('strict_passed',240,505,'Strict index','Luna = 9/10'),('spec_solved',610,875,'Contest-aware index','Luna = 10/10')]
-    for key,left,right,label,sub in panels:
-        f.text(left,171,label,20,weight=700);f.text(left,191,sub,15,P['muted'])
-        for tick in [0,25,50,75,100]:
-            x=left+(right-left)*tick/100
-            f.line(x,222,x,386,P['grid'],1.5,dash='4 4' if tick==100 else None)
-            f.text(x,215,tick,14,P['muted'],anchor='middle')
-    for i,m in enumerate(MODELS):
-        y=242+i*43;c=COLORS[m];sm=n['summary'][m]
-        f.rect(28,y-12,5,23,c,rx=2);f.text(42,y+5,LABELS[m],20,c,weight=700)
-        for key,left,right,_,_ in panels:
-            # Since n=10 for each, the solved-rate ratio equals pass-count ratio.
-            rate=sm[key]/sm['planned_tasks'];base=baseline[key]/baseline['planned_tasks']
-            value=100*rate/base;assert 0<=value<=100
-            w=(right-left)*value/100;f.rect(left,y-12,w,24,c,rx=4)
-            f.text(left+w+9,y+5,f'{value:.1f}'.rstrip('0').rstrip('.'),18,c,weight=700)
-    f.line(28,406,942,406,P['grid'])
-    f.text(28,431,'Index = 100 × configuration solved rate / Luna solved rate (same 10 tasks).',17,weight=700)
-    f.text(28,453,'One additional task changes the index by 11.1 strict or 10 contest-aware points.',16,P['muted'])
-    f.text(28,476,'Small-sample description only; not a prediction of AA scores, general intelligence or public ranking.',15,P['muted'])
-    f.save(out,'original-ten-relative-index.svg')
-
 def common_nine(n,out):
     rows,ids,_=fixed_data(n); common=[q for q in ids if all(rows[q,m]['spec_solved'] for m in MODELS)]
     assert len(common)==9 and 'abc389_g' not in common
@@ -232,6 +202,6 @@ def main():
     p.add_argument('--out',type=pathlib.Path,required=True)
     args=p.parse_args();args.out.mkdir(parents=True,exist_ok=True)
     n=read(args.receipts,'frontier-original10-comparison-receipt.json');r=read(args.receipts,'reproduction-receipt.json')
-    outcome_matrix(n,args.out);relative_index(n,args.out);common_nine(n,args.out);paired_cost(r,args.out);aa_context(r,args.out)
+    outcome_matrix(n,args.out);common_nine(n,args.out);paired_cost(r,args.out);aa_context(r,args.out)
 
 if __name__=='__main__':main()
