@@ -1,0 +1,405 @@
+{
+  "version": 1,
+  "coveredTranslationFingerprints": {
+    "ko-KR": "sha256:6004ec4dc691ee6374e8c672d97008db1a85e24b8586f810712244c1a7890410",
+    "en": "sha256:75f176292d1a3f5e1ec6531d2d64a865a5c6cdf0ae1b36dd5f6309807d5f45d7"
+  },
+  "claims": [
+    {
+      "id": "fixed-hard-sample",
+      "kind": "classification",
+      "statement": "Ten previously unused Hard-labelled AtCoder tasks, unique contest IDs and deterministic strata, selected before responses from 45 remaining after the original 25; not a complete release or official leaderboard.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L4-L14",
+          "relevance": "Pinned revision, source digest, preregistration digest, deterministic selection and separation from prior 25."
+        },
+        {
+          "role": "official_reference",
+          "url": "https://huggingface.co/datasets/livecodebench/code_generation_lite/tree/0fe84c3912ea0c4d4a78037083943e8f0c4dd505",
+          "relevance": "Identifies the official pinned data source, not an official score."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L74-L108",
+          "relevance": "Shared executable sensitivity subset and explicit paired review, not a population score."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Read-only receipt and fixed selected IDs; sample not a random representative population; strata are diversity proxy.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "serving-and-timing-protocol",
+      "kind": "fact",
+      "statement": "Local requested and returned model label Muse-Glimmer-1.5-30B-INT4-Q4_K on all ten final responses, requested xhigh, post-response backend label Splash on all ten, sequential oMLX on M1 Max 64 GB with existing native limits; fresh native Sol high workers overlap, parent observed timing includes orchestration and no confirmed internal token/TTFT data. Labels are not inference weight hashes.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L4-L14",
+          "relevance": "Exact method and existing native server limits, separate timing protocols."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L701-L708",
+          "relevance": "Actual UTC observed boundaries for both runs."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/5a20ffda13a8616441a3d0ccd1a6c69e202c3cf4/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/serving-identity-receipt.json",
+          "relevance": "Exact safe aggregation of ten requested/returned model labels and ten post-response Splash statuses; native selector label and effort, no weights identity assertion."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L8-L14",
+          "relevance": "Background workload and concurrent grading confound; manual transport divergence and disclosed native self-testing."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Checked exact terminal runner receipt and observed timing receipts with local raw usage, never infer per-token hosted latency or controlled speed.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "native-protocol-deviations",
+      "kind": "fact",
+      "statement": "Fresh native Sol workers used manual prompt transport; one malformed dispatch excluded before grading and corrected, one whitespace-only difference, one additional no-tool instruction and one disclosed self-tested ARC192 E; absence of tools not verified for all others.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L4-L14",
+          "relevance": "Discloses native prompt transport and tool-use caveats."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L524-L582",
+          "relevance": "ARC192 E tool-assisted flag and observed timing."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L74-L108",
+          "relevance": "Sensitivity excludes disclosed tool-assisted case; does not assert a controlled no-tool protocol."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Reconciled exact receipts and deviations; no outcome-based attempt selection; no capability equivalence claim.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "strict-outcomes",
+      "kind": "fact",
+      "statement": "Both returned ten code submissions. Strict checker GGUF 6 pass, 1 wrong answer, 3 runtime errors; Sol 7 pass, 1 wrong answer, 1 runtime error, 1 guard not executed.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L15-L73",
+          "relevance": "Strict counts for each model and separate diagnostic aggregates."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L109-L700",
+          "relevance": "All twenty per-task source-only/timing/grade receipts."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L4-L14",
+          "relevance": "Restricted evaluator and alternate-witness/out-of-spec limitations."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Read-only independent aggregate reconciliation verified all displayed counts; original strict result preserved even when a separate diagnostic differs.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "diagnostic-dispositions",
+      "kind": "classification",
+      "statement": "ARC191 C valid alternative witnesses 2/2 each; ABC392 F 40/40 in-spec cases each, two invalid fixtures not changed in strict result; ABC394 G both blocked by guard or mandatory dependency; ARC196 D Sol 42/42 and GGUF mandatory dependency unavailable. Separate diagnostic 8/8 GGUF and 9/9 Sol, including one Sol tool-assisted case.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L109-L287",
+          "relevance": "ARC191 C, ABC393 F and ABC392 F rows; constructive and valid fixture dispositions."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L347-L405",
+          "relevance": "ABC394 G guard/dependency dispositions."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L642-L700",
+          "relevance": "ARC196 D strict and dependency dispositions."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L15-L73",
+          "relevance": "Separate spec-valid counts, fixture denominators."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L4-L14",
+          "relevance": "Unchanged strict and separate spec checking policy, tool-assistance caveat."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Both comparators discussed, no ungraded task treated as incorrect or correct. Two invalid-input cases left unchanged in original strict scoring. No hidden fixture contents or raw solutions published.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "shared-executable-sensitivity",
+      "kind": "fact",
+      "statement": "On seven shared executable tasks excluding disclosed tool-assisted ARC192 E, both have 5/7 strict PASS and 7/7 spec diagnostic, not general coding intelligence parity.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L74-L108",
+          "relevance": "Exact shared subset counts and static dimension preferences."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L15-L73",
+          "relevance": "Full ten strict outcomes differ; executable coverage and tool-assisted qualification differ."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Recomputed common denominator by actual execution/disclosed tool assistance; cannot generalize to all tasks or claim controlled no-tool equivalence.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "observed-time-and-resources",
+      "kind": "fact",
+      "statement": "GGUF sequential API wall sum 9211.119s, median629.902, 270.079–2896.684; 292945 completion, 281768 reasoning, weighted 32.09 tok/s and median TTFT4.28s. Last case 83814 completion and81651 reasoning. Sol parent total wall645.814s, cumulative selected intervals801.290s, median73.496s; shorter corresponding observed intervals, but timing protocols differ.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L15-L73",
+          "relevance": "Exact aggregate wall and usage fields, independent from underlying hosted metrics."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L109-L700",
+          "relevance": "Per-task measured timings, token counts, generation and unavailable hosted API fields."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L701-L708",
+          "relevance": "Actual observed dispatch/end timestamps."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L4-L14",
+          "relevance": "Sequential local background changes and parallel native orchestration; no controlled inference speed ratio."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Recomputed sum, medians, min/max, token fraction and weighted generation from exact usage; absence of hosted token and inference metrics preserved. No apples-to-apples speed ratio.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "blind-static-code-quality",
+      "kind": "classification",
+      "statement": "Four separate 0–3 anonymous static dimensions, means GGUF 2.3/3/1.9/2.2 vs Sol 3/3/2.7/3 in complexity/boundary/clarity/portability. Code median 124.5 lines/3445.5 bytes vs 58.5/1621; pair wins as displayed. No composite or population inference.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L15-L108",
+          "relevance": "Four separate rubric means, code sizes and pair preferences."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/03a1e8cd205b50a6e37c30bd22ace5d6c7025dbc/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/code-review-observations.json#L1-L177",
+          "relevance": "Independent static review observations and task scores, no generated program bodies."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/03a1e8cd205b50a6e37c30bd22ace5d6c7025dbc/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/code-review-observations.json#L1-L6",
+          "relevance": "No execution or hidden-test claims; tool-assisted generation disclosure and static-only scope."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Separate independent anonymous source review of every pair, and exact source-size computation. Static boundary rating concerns in-spec input, not invalid fixture handling. No general quality/index or leaderboard normalization.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "specific-code-strategy-examples",
+      "kind": "example_interpretation",
+      "statement": "Differences in ABC393 F (tails vs Fenwick), ARC190 D (packed integer vs optional NumPy), ABC394 G (compact DSU vs binary lifting), ABC388 G (segment prefix vs sparse table), ARC196 D (sliding window vs CDQ/sparse table) characterize this sample. No blocked execution inferred as correctness.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/03a1e8cd205b50a6e37c30bd22ace5d6c7025dbc/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/code-review-observations.json#L24-L40",
+          "relevance": "Anonymous review strategy observations for ABC393 F."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/03a1e8cd205b50a6e37c30bd22ace5d6c7025dbc/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/code-review-observations.json#L58-L91",
+          "relevance": "ARC190 D and ABC394 G static explanations."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/03a1e8cd205b50a6e37c30bd22ace5d6c7025dbc/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/code-review-observations.json#L143-L177",
+          "relevance": "ABC388 G and ARC196 D reviewed complexity and portability."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L347-L405",
+          "relevance": "Both ABC394 G ungraded under guard/dependency diagnostic."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L642-L700",
+          "relevance": "ARC196 D execution outcomes and mandatory dependency caveat."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Compared review statements against exact static score mapping and strict grade, no generated code publicly revealed. Algorithmic descriptions are static reviewer observations; not dynamic proof for restricted code.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "practical-bounded-judgment",
+      "kind": "recommendation",
+      "statement": "Glimmer is a plausible local/offline patient analysis option on this hardware; prefer Sol for earlier responses and portable compact deliverables when short iteration time matters. This is an owner judgment bounded to the observed pilot, not a general model-intelligence ranking.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L15-L108",
+          "relevance": "Observed wall, executable strict/spec outcomes, rubric means and size differences."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/03a1e8cd205b50a6e37c30bd22ace5d6c7025dbc/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/code-review-observations.json#L1-L177",
+          "relevance": "Concrete independent code strategy and dependency observations."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L4-L14",
+          "relevance": "Different timing protocols, restricted evaluation, small convenience sample and disclosed tool assistance."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/68832b77df3e78f55011c6e83da3950d450c07bd/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json#L74-L108",
+          "relevance": "Shared executable sensitivity tie under both scoring protocols, no performance extrapolation."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Considered local privacy/offline utility, constrained execution, hosted turnaround and response quality. Equal shared-subset diagnostic is strong counterevidence against general ranking; no causal hardware or intelligence claim.",
+      "recommendationBasis": {
+        "kind": "bounded_judgment",
+        "conditions": [
+          "This ten-task hard-only pilot on the recorded local configuration",
+          "Local processing desirable and user can tolerate long waits; hosted worker access available for quick iteration",
+          "Portability and short reviewable implementation matter"
+        ],
+        "alternatives": [
+          "Use local model asynchronously with task-dependent scheduling",
+          "Use hosted model for interactive coding or independently validate local candidate",
+          "Run preregistered matched no-tool and broader repository tasks before generalizing"
+        ]
+      },
+      "verdict": "PASS"
+    }
+  ],
+  "claimCoverage": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "material_claims_extracted",
+        "result": "PASS"
+      },
+      {
+        "id": "recommendation_language_scanned",
+        "result": "PASS"
+      },
+      {
+        "id": "responsibility_classifications_scanned",
+        "result": "PASS"
+      },
+      {
+        "id": "examples_and_tutorials_scanned",
+        "result": "PASS"
+      }
+    ],
+    "summary": "Both localized article bodies, exact metadata, figure captions and immutable evidence examined. Material selection, serving implementation, protocol deviations, academic limits, strict and diagnostic outcomes, timing, static source observations, and bounded recommendation extracted. Public-only receipts contain aggregate and per-task observed metrics; no private raw answers, hidden fixtures, model reasoning or internal session IDs."
+  },
+  "crossClaimConsistency": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "examples_follow_rules",
+        "result": "PASS"
+      },
+      {
+        "id": "descriptive_normative_separation",
+        "result": "PASS"
+      },
+      {
+        "id": "responsibility_consistency",
+        "result": "PASS"
+      },
+      {
+        "id": "dedicated_abstraction_boundary",
+        "result": "PASS"
+      },
+      {
+        "id": "exceptions_not_defaults",
+        "result": "PASS"
+      }
+    ],
+    "summary": "Independent numerical reconciliation confirmed strict results separate from diagnostic; source-quality rubric is ordinal per dimension, timing protocols separate, and the shared seven-task sensitivity does not generalize. Both locales use consistent tables; stated optional and mandatory dependency effects are distinct; no model rank or composite."
+  },
+  "adversarialReview": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "strongest_claim_challenged",
+        "result": "PASS"
+      },
+      {
+        "id": "recommendation_source_role_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "source_overreach_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "alternatives_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "expert_challenge_checked",
+        "result": "PASS"
+      }
+    ],
+    "summary": "Independent read-only factual/visual review verified numeric evidence, localization, public safety, fixture denominator, contrasting Time protocols and tool-assisted caveats. Independent blind paired source reviews support qualitative observations; blocked execution remains ungraded. Strongest recommendation constrained by shared-subset tie, non-controlled timing, small sample, mandatory dependencies and unknown native tool use."
+  }
+}
