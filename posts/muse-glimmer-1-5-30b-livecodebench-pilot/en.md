@@ -1,8 +1,8 @@
-# Muse Glimmer 1.5 30B on an M1 Max: GGUF vs QAD Across 25 LiveCodeBench Problems
+# Muse Glimmer 1.5 30B on an M1 Max: GGUF vs QAD Across 25 Selected LiveCodeBench Problems
 
 A local coding model is useful only if it can produce correct, reviewable solutions within a practical time budget. I compared two Muse Glimmer 1.5 30B serving configurations on the same 64 GB M1 Max Mac, using a fixed 25-problem AtCoder sample from LiveCodeBench (LCB) v6.
 
-The GGUF configuration returned a final response for all 25 problems, with **23 strict passes**. The QAD configuration returned 24 final responses and one user-stopped incomplete attempt, with **22 strict passes**. One GGUF response was not evaluated because the restricted evaluator rejected a language construct; that is not a model wrong answer.
+The GGUF configuration returned a final response naturally for all 25 problems (zero user-stopped attempts), with **23 strict passes**. The QAD configuration returned 24 final responses and one user-stopped incomplete attempt, with **22 strict passes**. GGUF finished `abc397_e`, but the restricted evaluator did not execute its answer because of an execution-policy restriction; this is neither a wrong answer nor a user-stopped generation.
 
 This is an end-to-end serving experiment, not an isolated quantization comparison, full LCB score, or statistical ranking. The most revealing result is not the one-problem difference. It is how differently the two configurations spend reasoning tokens and how much testing and review their code still needs.
 
@@ -12,13 +12,13 @@ This is an end-to-end serving experiment, not an isolated quantization compariso
 | --- | --- | --- |
 | Serving ID | `Muse-Glimmer-1.5-30B-INT4-Q4_K` | `Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit` |
 | Backend | oMLX 0.8.8 + Splash 1.9.1-m1 | oMLX 0.8.8 native MLX |
-| Speculative decoding | Official `Muse-Glimmer-1.5-30B-assistant` enabled; DFlash2 configuration recorded in the initial pilot | No assistant |
+| Recorded speculative drafter | Splash selected official `Muse-Glimmer-1.5-30B-assistant` | Native MLX attached separate `Muse-Glimmer-1.5-30B-QAT-INT4-DFlash2-MLX-4bit` (DFlash2) |
 | Checkpoint metadata | Meta official GGUF, target file 15,686,273,440 bytes | `seudonym` QAD/MLX, four safetensor shards totaling 17,376,243,248 bytes |
 | Host | Apple M1 Max, 64 GB unified memory | Same host |
 
 Both configurations used the same fixed problem prompts, effective reasoning effort `xhigh` (GUI Max), thinking enabled, `preserve_thinking=false`, temperature 1.0, top-p 0.95 and top-k 64. No generation seed was requested. The natural-output requests omitted the per-request token cap. The server reported a configured output limit of 262,144 tokens and context limit of 1,048,576 tokens, not an independently validated model context capacity.
 
-The assistant is part of GGUF's measured configuration. This experiment has no matched no-assistant run and does not isolate weight format, checkpoint origin, backend, speculative decoding, or quantization effects. Runs were sequential on the same machine, not a fully controlled speed experiment.
+Successful recorded Splash startup events selected the official assistant; the QAD MLX startup logs show the separate DFlash2 drafter attached. An earlier alternative GGUF drafter load failed before retained results. Per-case records confirm the two backends, but do not independently measure per-request drafter identity or speculative-token acceptance. The presence of another draft file on disk does not establish its use. This experiment has no matched speculative-decoding-disabled run and does not isolate format, checkpoint origin, backend, drafter choice, or quantization effects. Runs were sequential on the same machine, not a fully controlled speed experiment.
 
 ## 2. A fixed sample, with an explicit evaluation boundary
 
@@ -26,7 +26,7 @@ The original ten problems were selected using seed 20261222 from 35 complete AtC
 
 Thus the executable plan was **25 problems per model** (3 Easy, 7 Medium, 15 Hard). No finished answer was regenerated to improve a score. The original ten retained responses have mixed attempt histories: one naturally finished 4,096-token diagnostic, two natural-output responses after capped diagnostics, and seven first completed natural responses. Connection-interrupted attempts without final answers were separately recorded; the unsolved cases were resumed. The expansion used natural-output requests. This is not a uniform first-attempt or formal pass@1 protocol.
 
-The local harness extracts the last fenced Python block, performs a separate static safety review, then runs it with restricted stdin/stdout and imports inside the existing isolation boundary. The comparison uses exact stripped lines or equal Decimal tokens, with a six-second per-test limit and first-failure stop. The official runner itself was not executed. Optional NumPy/Numba branches were not enabled in this evaluator; where a pure-Python fallback was present, that exact fallback was tested.
+The local harness extracts the last fenced Python block, performs a separate static safety review, then runs it with restricted stdin/stdout and imports inside the existing isolation boundary. The comparison uses exact stripped lines or equal Decimal tokens, with a six-second per-test limit and first-failure stop. The official runner itself was not executed. The archived evaluator deliberately made NumPy and Numba unavailable. For submitted code that handled their import failure, only its exact pure-Python fallback was exercised. Those results do not verify the accelerated implementation.
 
 ### Planned denominator and actual scoring
 
@@ -37,12 +37,12 @@ The local harness extracts the last fenced Python block, performs a separate sta
 | Strict passes | 23 | 22 |
 | Strict mismatch accepted by separate contest tolerance | 1 | 1 |
 | Other strict wrong answers | 0 | 1 |
-| Evaluator-blocked, not executed | 1 | 0 |
-| User-stopped incomplete, no final answer | 0 | 1 |
+| Evaluator policy: final answer, zero tests executed | 1 | 0 |
+| User-stopped generation, no final answer | 0 | 1 |
 | Proven strict passes / planned tasks | 23/25 (92%) | 22/25 (88%) |
 | Separate contest-aware passes / planned tasks | 24/25 (96%) | 23/25 (92%) |
 
-The fixed denominator preserves all planned tasks, including incomplete and ungraded dispositions. The evaluator-blocked output is not a wrong answer or a demonstrated pass. The user-stopped attempt is a practical nonpass within the plan, not an official WA or TLE. Each configuration had 24 actually evaluated answers, but these were not the same 24 tasks.
+The fixed denominator preserves all planned tasks, including incomplete and ungraded dispositions. The ungraded GGUF output was generated normally; zero of 42 available tests were executed. It is neither a wrong answer, a demonstrated pass, nor a user-stopped generation. The user-stopped attempt is a practical nonpass within the plan, not an official WA or TLE. Each configuration had 24 actually evaluated answers, but these were not the same 24 tasks.
 
 | Difficulty (LCB labels) | GGUF strict / planned | QAD strict / planned |
 | --- | ---: | ---: |
@@ -70,7 +70,7 @@ For the 23 common actually evaluated problems, the same problem IDs give the cle
 | Mean time to first token | 3.7422 s | 7.9843 s |
 | Median request elapsed time | 277.750 s | 347.423 s |
 
-The observed weighted decode ratio was approximately 1.60×, and GGUF's request elapsed time was lower in 20 of these 23 cases. Token-weighted throughput is total completion tokens divided by total generation duration; it is not the ratio of median times. The elapsed-time sums include cold starts and other completed-request overhead. This comparison does not control for different token counts, assistant use, or host load.
+The observed weighted decode ratio was approximately 1.60×, and GGUF's request elapsed time was lower in 20 of these 23 cases. Token-weighted throughput is total completion tokens divided by total generation duration; it is not the ratio of median times. The elapsed-time sums include cold starts and other completed-request overhead. This comparison does not control for different token counts, speculative-drafter configurations, or host load.
 
 The complete planned cohort gives a different view.
 
@@ -114,23 +114,23 @@ Elapsed seconds and completion-token counts are reported together. An absent fin
 | `arc194_d` | Hard | Pass | 521.9 / 14,511 | Pass | 923.9 / 16,357 |
 | `abc394_e` | Hard | Pass | 630.3 / 20,098 | Pass | 663.6 / 13,329 |
 | `abc390_e` | Hard | Pass | 192.6 / 6,103 | Pass | 341.1 / 6,970 |
-| `abc397_e` | Hard | Not evaluated² | 1,286.5 / 36,534 | Pass | 477.5 / 9,295 |
+| `abc397_e` | Hard | Ungraded² | 1,286.5 / 36,534 | Pass | 477.5 / 9,295 |
 | `abc388_e` | Hard | Pass | 558.4 / 17,478 | Pass | 1,101.0 / 20,686 |
 | `arc192_d` | Hard | Pass | 915.7 / 31,367 | Pass | 1,682.2 / 31,130 |
 
-¹ Separate problem tolerance accepts the same code; the strict outcome remains a failure. ² A final answer was returned, but the evaluator rejected an ordinary `__slots__` declaration; no tests were run. ³ User-stopped incomplete; the number is an upper bound on elapsed time to cancellation verification, not measured decoding duration.
+¹ Separate problem tolerance accepts the same code; the strict outcome remains a failure. ² Final answer generated; evaluator policy excluded execution. Zero of 42 available tests ran, so no correctness verdict was assigned. ³ User-stopped incomplete; the number is an upper bound on elapsed time to cancellation verification, not measured decoding duration.
 
 ## 4. Looking beyond correctness
 
 The actual answers reveal useful differences that a binary score hides. These are bounded static-review examples, not proof of general engineering quality. Recorded line counts include blanks and comments.
 
-**ABC389 E — Square Price.** Both answers search marginal-price thresholds. QAD's solution omitted the residual-budget purchase of a subset of next-priced tied items, and failed after 38 of 42 fixtures. For the independent example of two product types both priced at one yen and a one-yen budget, that omission yields zero instead of one. GGUF accounts for the tied marginal prices and residual budget and passed all 42 fixtures. Neither optional NumPy path was executed.
+**ABC389 E — Square Price.** Both answers search marginal-price thresholds. QAD's solution omitted the residual-budget purchase of a subset of next-priced tied items, and failed after 38 of 42 fixtures. For the independent example of two product types both priced at one yen and a one-yen budget, that omission yields zero instead of one by static deduction, not a new execution of the example. GGUF accounts for the tied marginal prices and residual budget and passed all 42 fixtures. Neither optional NumPy path was executed.
 
 **ABC391 F.** Both passed 43/43. The GGUF solution used 52 lines of pure Python heap traversal; QAD's 185 lines added a custom optional NumPy/Numba heap path that was not exercised. GGUF took 299.452 seconds and QAD 1,473.160 seconds. Here the simpler tested implementation is easier to review; the optional acceleration cannot be credited without verification.
 
-**ABC397 E.** QAD's 72-line residual tree-path solution passed 42/42. GGUF produced a 176-line set-valued tree DP with lazy offsets and small-to-large merging. The latter's ordinary class `__slots__` declaration was disallowed by our established execution guard. It was not executed; neither correctness nor failure is inferred. A static comparison can still identify greater complexity. The restriction was not relaxed just to obtain a score.
+**ABC397 E.** QAD's 72-line residual tree-path solution passed 42/42. GGUF produced a 176-line set-valued tree DP with lazy offsets and small-to-large merging. The latter was excluded by the evaluator's existing execution policy after generation completed. Zero tests ran; neither correctness nor failure is inferred. A static comparison can still identify greater complexity. The restriction was not relaxed just to obtain a score.
 
-### A very small frontier-model control
+### A small frontier-model control
 
 A separate no-tool control produced three answers each from GPT-6 Luna Max and GPT-6 Terra Medium, using condensed specifications for `abc390_b`, `abc389_d`, and `abc390_f` in a single turn per model. Each passed 3/3 (129/129 matched fixtures per model), but prompts, grouping and generation conditions were not identical to the local protocol. No comparable timing or token measurements were available.
 
@@ -140,13 +140,38 @@ A separate no-tool control produced three answers each from GPT-6 Luna Max and G
 | abc389_d | 48 | 56 | 14 | 15 |
 | abc390_f | 78 | 47 | 25 | 62 |
 
-On `abc390_f`, Luna's simpler state representation made the answer particularly easy to inspect. On `abc389_d`, the controls used concise integer-geometry approaches and yielded shorter code than the local answers. All four configurations passed these three problems. The controls are qualitative reference points only; they are neither a head-to-head benchmark nor published LCB pass@1 scores. Published leaderboard figures over other sampling windows and generation protocols are not used to rank these models.
+On `abc390_f`, Luna's simpler state representation made the answer particularly easy to inspect. On `abc389_d`, the controls used concise integer-geometry approaches and yielded shorter code than the local answers. All four configurations passed these three problems. The controls are qualitative reference points only; they are neither a head-to-head benchmark nor published LCB pass@1 scores. Published leaderboard figures over other sampling windows and generation protocols are not used to rank these local configurations.
+
+### Published context: selected hosted model settings
+
+For a reference point on more recent agentic benchmarks, Artificial Analysis (AA) reported the following model-level results (lookup: 2026-12-23). All rows use the same AA Intelligence Index v5.1, Terminal-Bench 4.1 and FrontierCode-AA 2.0 versions.
+
+| Published model and effort | Intelligence Index v5.1 | Terminal-Bench 4.1 | FrontierCode-AA 2.0 |
+| --- | ---: | ---: | ---: |
+| Muse Glimmer 1.5 xhigh | 31 | 34.8% | 26.2% |
+| GPT-6 Luna max | 24 | 12.6% | 25.2% |
+| GPT-6.1 Terra medium | 34 | 31.8% | 34.5% |
+| Claude Haiku 5.5 xhigh | 31 | 28.8% | 29.9% |
+| Claude Haiku 5.5 max | 34 | 33.3% | 34.9% |
+| Gemini Helium medium | 40 | 39.4% | 23.8% |
+
+The values are from the evaluator's [Glimmer report](https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5), [Terra–Luna comparison](https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gpt-6-luna) [Terra–Haiku comparison](https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-claude-haiku-5-5), and [Helium–Hydrogen comparison](https://artificialanalysis.ai/models/comparisons/gemini-helium-vs-gemini-4-hydrogen). Glimmer's public agentic results are competitive with selected hosted settings in these measures: for example, its FrontierCode-AA 2.0 score is near that of Luna max, while Terra medium and Haiku max are higher on that measure. This does not establish equivalent overall engineering proficiency. The index mixes nine evaluations. AA uses [Terminal-Bench 4.1](https://artificialanalysis.ai/evaluations/terminalbench-4-1) with 66 tasks and the mini-swe-agent harness, reporting mean pass@1 across three attempts per task; [FrontierCode-AA 2.0](https://artificialanalysis.ai/evaluations/frontiercode-2-0) uses 132 tasks, the Stirrup harness and mean rubric-based scores across three attempts, with a failed blocking criterion scoring zero. Neither benchmark is our local AtCoder study. The AA model-level Glimmer results do not identify the two quantized M1 Max serving configurations measured here. The earlier three-task Terra control also must not be identified as the published GPT-6.1 Terra score.
+
+For the LCB task family itself, Google DeepMind's March 2026 [Gemini 3.1 Flash-Lite model card](https://deepmind.google/models/model-cards/gemini-3-1-flash-lite/) reports its own evaluation of 175 UI tasks in the January 1–May 1, 2025 window. The selected hosted settings reported in that table were:
+
+| Published model and effort (Google evaluation) | LCB code generation, 175 UI tasks |
+| --- | ---: |
+| Gemini 3.1 Flash-Lite High | 72.0% |
+| GPT-5 mini High | 80.4% |
+| Claude 4.5 Haiku Extended Thinking | 53.2% |
+
+Google's [evaluation methodology](https://deepmind.google/models/evals-methodology/gemini-3-1-flash-lite) specifies self-computed LCB results for all models and a single-attempt Gemini protocol (unless noted) using the preview API with high thinking and default sampling. These are historical published results, not newer Luna/Terra or Haiku 5.5 LCB measurements. I did not identify exact published LCB scores for the current Luna/Terra settings. The 175-task evaluation and our selected 25 AtCoder problems differ in selection, protocol and harness; comparing percentages (for example, 92% here versus 72% there) as model ranks would be invalid.
 
 ## 5. What I would take away from this experiment
 
 The observed GGUF/Splash/assistant configuration was faster in most comparable cases and produced one fewer demonstrated algorithmic error in this small paired sample. It also completed a hard problem that the QAD attempt did not finish within the practical cutoff. But the cost of that result was almost two hours of reasoning, and one apparently ordinary answer could not be executed by our evaluator.
 
-For this particular Mac and these serving configurations, the measurements make GGUF an interesting candidate for local coding assistance. That is a bounded engineering judgment, not a claim of inherent checkpoint superiority. In practical work I would still want a suitable reasoning/time budget, a test-and-review workflow, and a way to escalate difficult cases rather than silently wait for unbounded reasoning. A larger preregistered sample, repeated independent generations, identical evaluation coverage, a no-assistant control, and repository-level tasks would be needed to make a stronger conclusion.
+For this particular Mac and these serving configurations, the measurements make GGUF an interesting candidate for local coding assistance. That is a bounded engineering judgment, not a claim of inherent checkpoint superiority. In practical work I would still want a suitable reasoning/time budget, a test-and-review workflow, and a way to escalate difficult cases rather than silently wait for unbounded reasoning. A larger preregistered sample, repeated independent generations, identical evaluation coverage, a matched speculative-decoding-disabled control, and repository-level tasks would be needed to make a stronger conclusion.
 
 ## Sources and reproducibility
 
@@ -157,4 +182,4 @@ For this particular Mac and these serving configurations, the measurements make 
 
 The original prefix was 15,439,965 bytes, SHA-256 `d2c80830cfc449381ea7ca1893203a779b388141abf91360df7da2faa4a51f85`. The original prompt manifest SHA-256 is `3597ba3f1c25f903ce87a9b358b71d1945baddc22bf51eb1c929c615b434863a`; the expansion manifest is `fdb800c931d5c510548c02edf4ee05dd6d12f00c51866ad4cebc6b5661099718`. The expansion selection used SHA-256 order within difficulty pools with seed `ox0-glimmer-lcb-v6-expanded-20261223-v1`; the five selected but not evaluated LeetCode IDs are 3753, 3811, 3795, 3737, and 3687.
 
-The repository reproduction receipt records selected task IDs, prompt hashes, metric definitions, outcomes, checkpoint metadata and code-size/hash evidence. Hidden fixtures, model weights, complete generated solutions and private reasoning traces are not redistributed. The result is not a full-release LCB submission, a contamination-controlled score, a general coding-agent ranking, or evidence for other hardware and settings.
+The [immutable reproduction receipt](https://github.com/luceat-lux-vestra/ox0-blog/blob/a0f620f200737dcf813a6226c0b51f2384b308c9/posts/muse-glimmer-1-5-30b-livecodebench-pilot/reproduction-receipt.json) records selected task IDs, prompt hashes, metric definitions, outcomes, checkpoint metadata and code-size/hash evidence. Hidden fixtures, model weights, complete generated solutions and private reasoning traces are not redistributed. The result is not a full-release LCB submission, a contamination-controlled score, a general coding-agent ranking, or evidence for other hardware and settings.

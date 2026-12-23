@@ -10,8 +10,8 @@
       "variantId": "muse-glimmer-1-5-30b-livecodebench-pilot-ko",
       "locale": "ko-KR",
       "source": "ko-KR.md",
-      "title": "M1 Max에서 Muse Glimmer 1.5 30B 비교: GGUF와 QAD의 LiveCodeBench 25문항 실험",
-      "excerpt": "64GB M1 Max에서 Muse Glimmer 1.5 30B GGUF와 QAD를 고정 AtCoder 25문항으로 비교했다. 엄격 통과 23개와 22개, 공통 채점 범위, 디코딩 속도, 추론 비용 및 코드 품질의 차이를 살펴봤다.",
+      "title": "M1 Max에서 Muse Glimmer 1.5 30B 비교: GGUF와 QAD의 LiveCodeBench 선정 25문항 실험",
+      "excerpt": "64GB M1 Max에서 선정 AtCoder 25문항을 비교했다. GGUF는 최종 답변 25개(미채점 1개, 사용자 중단 0개), QAD는 최종 답변 24개(사용자 중단 1개), 엄격 통과 23개와 22개였다. 지연 시간과 코드 품질도 살펴봤다.",
       "slug": "muse-glimmer-1-5-30b-livecodebench-pilot",
       "publication": {
         "tags": [
@@ -21,7 +21,7 @@
           "Engineering"
         ],
         "featureImage": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/cover.png",
-        "featureImageAlt": "25문항 중 GGUF 엄격 통과 23개, 별도 허용 오차에서만 통과 1개, 미채점 1개와 QAD 엄격 통과 22개, 별도 허용 오차에서만 통과 1개, 오답 1개, 중단 1개를 비교한 그래픽",
+        "featureImageAlt": "선정 25문항 중 GGUF 최종 답변 25개, 사용자 중단 0개, 엄격 통과 23개, 허용 오차에서만 통과 1개, 채점 환경 제한으로 테스트 실행 0건인 미채점 1개. QAD 최종 답변 24개, 엄격 통과 22개, 허용 오차에서만 통과 1개, 그 외 오답 1개, 최종 답변 없이 사용자 지시로 중단 1개. 공통 채점 문항 23개.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -31,8 +31,8 @@
       "variantId": "muse-glimmer-1-5-30b-livecodebench-pilot-en",
       "locale": "en",
       "source": "en.md",
-      "title": "Muse Glimmer 1.5 30B on an M1 Max: GGUF vs QAD Across 25 LiveCodeBench Problems",
-      "excerpt": "Two Muse Glimmer 1.5 30B serving configurations on a 64 GB M1 Max: 23 vs 22 strict passes across 25 planned AtCoder tasks, with matched-case decode speed, reasoning costs, and code-review observations.",
+      "title": "Muse Glimmer 1.5 30B on an M1 Max: GGUF vs QAD Across 25 Selected LiveCodeBench Problems",
+      "excerpt": "Muse Glimmer 1.5 30B on a 64 GB M1 Max: GGUF 25/25 final answers (one ungraded, zero user-stopped), QAD 24/25 (one user-stopped); 23 vs 22 strict passes, latency and code quality in a selected AtCoder pilot.",
       "slug": "muse-glimmer-1-5-30b-livecodebench-pilot-en",
       "publication": {
         "tags": [
@@ -42,7 +42,7 @@
           "Engineering"
         ],
         "featureImage": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/cover.png",
-        "featureImageAlt": "Twenty-five planned problems per model, showing GGUF 23 strict passes, one tolerance-only pass and one not evaluated; QAD 22 strict passes, one tolerance-only pass, one wrong answer and one stopped attempt.",
+        "featureImageAlt": "25 selected tasks per model: GGUF 25 final answers, zero user-stopped, 23 strict passes, one tolerance-only pass and one evaluator-ungraded answer with zero tests executed. QAD 24 final answers, 22 strict passes, one tolerance-only pass, one other wrong answer and one user-stopped generation with no final answer. 23 common evaluated tasks.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -53,8 +53,8 @@
     "version": 1,
     "fingerprintVersion": 1,
     "accepted": {
-      "ko-KR": "sha256:a01eaa8736b17de9a53e453284fe7e4e7158e57a9ba86fbb0c03207c5f76a8ae",
-      "en": "sha256:7196fef160345ac988c81f64bca321a020cd79f91d738132765b8f8d3a4fa171"
+      "ko-KR": "sha256:1f08e9e11ffff24e504e7dd9ef8a795058481bf9f460875ab6de0625f971e59f",
+      "en": "sha256:ccfaf0f960788087739ac0f307d4a14ba63688ccb40d981181c767f6f1a271ad"
     },
     "review": {
       "kind": "agent",
@@ -66,28 +66,19 @@
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:8e1a7966d6e09058e6e5301f47aeea4f1f8d068ea062c5aace7b427420b53c8a",
+      "sourceFingerprint": "sha256:c89113edfb03333e7fb97cb201a5e7b801f6a9a0b6b6197dca1f559f32266e6d",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:a5ffdb2ed690ee4a16ce93818be2975404c0b529cdee56163a073d26ecaecafc",
-      "priorReviewedEpoch": 0,
-      "reviewedEpoch": 1,
+      "claimProofFingerprint": "sha256:199c3a7d0cf1705e31c6277c6f01fe279727edd554303fc6f3e2c6f98a52d000",
+      "priorReviewedEpoch": 1,
+      "reviewedEpoch": 2,
       "resolvedInvalidationIds": [
-        "dd38a326-2b3e-4ffc-bfd1-f96374c5a76d"
+        "8b4e8464-3ef9-4a44-8b8a-d00dfdc3d1f3"
       ],
       "review": {
         "kind": "agent",
         "contractVersion": 1
       }
     },
-    "invalidations": [
-      {
-        "version": 1,
-        "id": "8b4e8464-3ef9-4a44-8b8a-d00dfdc3d1f3",
-        "epoch": 2,
-        "reason": "PROVENANCE_WEAKENED",
-        "origin": "external",
-        "reference": "https://github.com/luceat-lux-vestra/ox0-blog/pull/114#discussion_r5027769526"
-      }
-    ]
+    "invalidations": []
   }
 }
