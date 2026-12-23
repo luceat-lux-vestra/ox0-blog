@@ -192,6 +192,7 @@ QAD 미완료 시도에서는 기록된 시작부터 중단 확인까지 최대 
 *그림 3. 네 구성의 공통 9문항에 대해 빈 줄과 주석을 포함한 물리적 줄 수를 비교한다. Terra가 코드를 제출하지 않은 ABC389 G는 제외한다. 더 적은 줄 수가 더 좋은 코드를 의미하지 않는다.*
 
 공통 9문항에서 두 네이티브 대조군 모두 로컬 구성보다 소스 줄 수 중앙값이 상당히 작았다. 다른 구현 방식이 동일한 대회 기준 판정에 도달할 수 있음을 보여주며, 엔지니어링 정확성이나 유지보수성을 독립적으로 측정한 결과는 아니다.
+
 **ABC388 F — Dangerous Sugoroku.** Luna는 비트 상태 점화식과 순환 검출(52줄)을 사용했고, Terra는 전체 상태에 도달하면 생략하는 비트마스크 및 고정 길이 점프의 회전(49줄)을 사용했다. 로컬 답안은 선택적인 가속 및 폴백 경로를 포함해 각각 147줄, 110줄이었다. 네 답안 모두 같은 제한 평가기에서 43/43개 테스트를 통과했다. 이 경우 더 단순하게 검증된 소스는 검토하기 쉽지만 일반적인 유지보수성이나 검증하지 않은 가속 경로의 속도를 증명하지 않는다.
 
 **ABC390 F와 ABC391 E.** 전자에서 Luna는 이전·다음 차단 위치 배열을, Terra는 값별 위치 리스트 순회를 사용하는 서로 다른 선형 시간 계산 방식을 택했다. 후자에서는 둘 다 상향식 다수결과 최소 변경 비용을 구했으나 Luna는 바이트 배열 및 정수 배열, Terra는 바이트 배열 및 비용 리스트를 사용했다. 두 문항에 대한 두 호스팅 답안 모두 엄격 기준을 통과했다. 구현 방식은 유용한 리뷰 비교점이지 보편적인 품질 지표는 아니다.
@@ -216,6 +217,7 @@ QAD 미완료 시도에서는 기록된 시작부터 중단 확인까지 최대 
 *그림 4. 2026-12-23 조회한 AA 모델 수준 공개 결과. Terminal-Bench 4.1은 66개 작업과 평균 pass@1, FrontierCode-AA 2.0은 132개 작업과 루브릭 평균 백분율이다. 별도 평가 프로토콜과 작업 집합이며 이 로컬 AtCoder 표본 또는 양자화 구성을 뜻하지 않는다. 어느 지표로도 보편적인 순위를 추론하지 않는다.*
 
 두 패널의 차이는 결과를 하나의 순위로 축소하면 안 되는 이유를 보여준다. 이 선택된 설정들 중 Helium medium의 Terminal-Bench 수치가 가장 높지만 FrontierCode-AA는 Terra medium과 Haiku max가 Helium medium보다 높다. Terra medium은 두 공개 AA 지표에서 Luna max보다 높지만 이번 선정 10문항에서는 Luna보다 낮다. 이런 순서 역전은 두 참고점으로 서로 다른 문제 유형의 점수를 신뢰성 있게 환산할 수 없음을 보여준다. 로컬 Glimmer의 통과율로 공개 벤치마크 점수를 예측하지 않는다.
+
 평가 기관의 [Glimmer 결과](https://artificialanalysis.ai/articles/meta-muse-glimmer-1-5), [Terra–Luna 비교](https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-gpt-6-luna), [Terra–Haiku 비교](https://artificialanalysis.ai/models/comparisons/gpt-6-1-terra-vs-claude-haiku-5-5), [Helium–Hydrogen 비교](https://artificialanalysis.ai/models/comparisons/gemini-helium-vs-gemini-4-hydrogen)에서 가져온 수치다. 이 지표들에서 Glimmer의 공개 에이전트형 성능은 선택한 호스팅 모델 설정들과 경쟁할 만하다. 예를 들어 FrontierCode-AA 2.0에서 Luna max에 가깝고 Terra medium과 Haiku max보다는 낮다. 이를 전반적인 엔지니어링 역량이 동급이라는 뜻으로 해석할 수는 없다. 종합 지수는 아홉 평가를 합성한다. AA의 [Terminal-Bench 4.1](https://artificialanalysis.ai/evaluations/terminalbench-4-1)은 66개 작업에 mini-swe-agent 하네스를 사용해 작업별 3회 시도의 평균 pass@1을 보고한다. [FrontierCode-AA 2.0](https://artificialanalysis.ai/evaluations/frontiercode-2-0)은 132개 작업, Stirrup 하네스, 작업별 3회 시도에 대한 평균 루브릭 점수를 사용하고 필수 기준 실패 시 0점을 부여한다. 두 벤치마크 모두 이번 로컬 AtCoder 실험과 다르다. AA의 모델 수준 Glimmer 결과는 이번 M1 Max에서 측정한 두 양자화 서빙 구성을 특정하지 않는다. 위의 10문항 실험은 우리의 표본에서 선택한 네이티브 Luna/Terra 설정을 측정한 것이며 AA 공개 수치는 별도 평가다. 앞서 세 문항에서 대조한 Terra도 공개 GPT-6.1 Terra 점수와 동일시하지 않는다.
 
 LCB 문제군 자체의 참고점으로는 Google DeepMind가 2026년 3월 공개한 [Gemini 3.1 Flash-Lite 모델 카드](https://deepmind.google/models/model-cards/gemini-3-1-flash-lite/)가 있다. 해당 표의 수치는 Google이 2025년 1월 1일~5월 1일 범위의 UI 문항 175개를 대상으로 자체 평가한 결과다. 그 표에 제시된 호스팅 모델 설정은 다음과 같다.
