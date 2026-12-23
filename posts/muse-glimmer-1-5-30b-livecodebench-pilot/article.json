@@ -42,7 +42,7 @@
           "Engineering"
         ],
         "featureImage": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/cover.png",
-        "featureImageAlt": "25 selected tasks per model: GGUF 25 final answers, zero user-stopped, 23 strict passes, one tolerance-only pass and one evaluator-ungraded answer with zero tests executed. QAD 24 final answers, 22 strict passes, one tolerance-only pass, one other wrong answer and one user-stopped generation with no final answer. 23 common evaluated tasks.",
+        "featureImageAlt": "GGUF 25/25 final, 23 strict passes, 1 tolerance-only, 1 ungraded (0 tests); QAD 24/25 final, 22 strict passes, 1 tolerance-only, 1 wrong, 1 user-stopped (no final). 23 common evaluated.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -54,7 +54,7 @@
     "fingerprintVersion": 1,
     "accepted": {
       "ko-KR": "sha256:1aa253c41c2c18e86f06e073cbe849501a9407b929aacc26858f08248f171f38",
-      "en": "sha256:39b62bb0e4a72c6929814e542f9cd5885bae30c7a1c4e7c393bc548b14ce7c2f"
+      "en": "sha256:4f18dedfc1db122cee8a46b691a1fc105b952a1e1109b2df9c095cae15d1ee14"
     },
     "review": {
       "kind": "agent",
@@ -62,16 +62,18 @@
     }
   },
   "readiness": {
-    "epoch": 5,
+    "epoch": 6,
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:4deca3e4f64e66a82e22af2039b51375dcefeda04d22a2516a0b83768e54eafc",
+      "sourceFingerprint": "sha256:8f7d9f2f98f32fd2c50120987c7353112e804ff0d087a97e1bd57ae24ed79dbb",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:b80600a2807f55f145c4c0920a002f0854cb946b341e935d7e61d49c23ddd0a0",
+      "claimProofFingerprint": "sha256:ceaec6fd05c520f4495c2d8955549a9ac8a7414c6b051b707e5a696129cb0525",
       "priorReviewedEpoch": 5,
-      "reviewedEpoch": 5,
-      "resolvedInvalidationIds": [],
+      "reviewedEpoch": 6,
+      "resolvedInvalidationIds": [
+        "b2804c8a-7ce0-4712-a2b4-e7846d4ec231"
+      ],
       "review": {
         "kind": "agent",
         "contractVersion": 1
