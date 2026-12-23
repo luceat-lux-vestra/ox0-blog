@@ -42,7 +42,7 @@
           "Engineering"
         ],
         "featureImage": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/cover.png",
-        "featureImageAlt": "GGUF 25/25 final, 23 strict passes, 1 tolerance-only, 1 ungraded (0 tests run); QAD 24/25 final, 22 strict passes, 1 tolerance-only, 1 wrong, 1 user-stopped (no final). 23 common evaluated.",
+        "featureImageAlt": "25 selected tasks/model. GGUF 25/25 final: 23 strict, 1 tolerance-only, 1 ungraded (0 tests run). QAD 24/25 final: 22 strict, 1 tolerance-only, 1 wrong, 1 user-stopped. 23 common evaluated.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -54,7 +54,7 @@
     "fingerprintVersion": 1,
     "accepted": {
       "ko-KR": "sha256:1aa253c41c2c18e86f06e073cbe849501a9407b929aacc26858f08248f171f38",
-      "en": "sha256:42f0724e765b0e5c6cb392cff0078870d8a7797338ffc3fda468913f2963e480"
+      "en": "sha256:3cf346e2c548a99fbdfcedf160f2aa1844623fe200f156a63027af85017adde2"
     },
     "review": {
       "kind": "agent",
@@ -66,9 +66,9 @@
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:f0502247710c30c70dd596e70c0ef24fc3e7192de6936349e37e4b94015ebd2c",
+      "sourceFingerprint": "sha256:d171857a106cecd6e71845fa5223d4af75ee1149b20c0c3db9a16b8087873a8f",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:9098dce70a2ed96ac35556c1e35a0b4b0f8ab4ba6758c088d0fa969bd132c1b7",
+      "claimProofFingerprint": "sha256:84df9c7cef69adbf2453fbb4a1542de6f9afaf32460709a131cb8a5d0a5f79fb",
       "priorReviewedEpoch": 6,
       "reviewedEpoch": 6,
       "resolvedInvalidationIds": [],
