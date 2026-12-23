@@ -4,7 +4,7 @@
 
 The original 25-problem comparison was not enough to tell whether a local 30B model and a hosted coding model differed in the way they solved hard problems. For this separate run, I selected ten previously unused hard-labelled problems and examined the submitted programs, not just the final answers.
 
-The result is more interesting than a single win/loss score. Both models solved all seven shared executable tasks after excluding the disclosed tool-assisted case, under a problem-spec diagnostic. Sol nevertheless produced more compact and portable implementations, and its responses arrived far earlier. Two Glimmer submissions depended on NumPy, which the restricted evaluator deliberately does not permit.
+The result is more interesting than a single win/loss score. Both models solved all seven shared executable tasks after excluding the disclosed tool-assisted case, under a problem-spec diagnostic. Sol nevertheless produced more compact and portable implementations. Its parent-observed response intervals were shorter than the local API observations, but these differ in timing protocol and are not a controlled inference-speed comparison. Two Glimmer submissions depended on NumPy, which the restricted evaluator deliberately does not permit.
 
 ## Experimental design
 
@@ -97,7 +97,7 @@ Median submitted source size was 124.5 lines and 3,445.5 bytes for Glimmer, vers
 
 Glimmer's hard-task solving ability surprised me. Its executable programs passed every in-spec fixture I could verify in this pilot, and both models tied on the shared executable diagnostic subset. That is meaningful evidence that a local 30B quantized model can derive difficult algorithms.
 
-However, this is not parity with Sol as a coding agent. Sol's shorter, more portable programs, better independent static complexity and clarity assessments, and earlier observed responses matter in practice. The local model's lengthy reasoning and required dependencies also make it less attractive for short interactive feedback loops. I would use Glimmer for private, patient offline analysis or experimentation, and prefer the faster hosted model when iteration time and portable deliverables matter.
+However, this is not parity with Sol as a coding agent. Sol's shorter, more portable programs and better independent static complexity and clarity assessments matter in practice. Its shorter parent-observed workflow intervals in this experiment also inform iteration planning, without establishing isolated inference speed. The local model's lengthy reasoning and required dependencies also make it less attractive for short interactive feedback loops. I would use Glimmer for private, patient offline analysis or experimentation, and prefer the hosted workflow in this tested setup when iteration time and portable deliverables matter.
 
 This is a ten-task hard-only pilot, not a normalized frontier score, and not a population estimate. The original 25-problem experiment remains separate; the two experiments are not merged or extrapolated. The pinned dataset revision, selection manifest hashes, strict and diagnostic aggregates, timing observations, and anonymized rubric results are preserved. Raw candidate source and hidden fixtures are not published.
 

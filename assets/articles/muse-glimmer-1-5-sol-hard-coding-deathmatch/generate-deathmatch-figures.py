@@ -1,6 +1,15 @@
 import json,math,html,pathlib
 p=pathlib.Path(__file__).resolve().parent
 d=json.loads((p.parents[2]/'posts'/'muse-glimmer-1-5-sol-hard-coding-deathmatch'/'deathmatch-summary.json').read_text()); rows=d['tasks']; agg=d['aggregate']
+# This receipt's wall-time figure uses a fixed logarithmic domain. Reject
+# nonfinite, nonpositive or out-of-domain inputs before writing any figure.
+TIME_MIN, TIME_MAX = 30.0, 3200.0
+for row in rows:
+ for model,field in [('gguf','api_observed_wall_s'),('sol','parent_observed_wall_s')]:
+  t = row[model][field]
+  if isinstance(t,bool) or not isinstance(t,(int,float)) or not math.isfinite(t) or not TIME_MIN <= t <= TIME_MAX:
+   raise ValueError(f"wall time outside finite log domain [{TIME_MIN},{TIME_MAX}]: {row['task']} {model}")
+
 fg='#17243a'; muted='#526279'; grid='#e5eaf1'; blue='#176da3'; orange='#b65012'; green='#157749'; red='#bd3d3a'; amber='#9a6607'; gray='#64748b'
 def esc(v):return html.escape(str(v))
 def text(x,y,s,size=15,color=fg,weight=400,anchor='start'):
@@ -33,7 +42,7 @@ svg('deathmatch-outcomes.svg',w,h,'Original strict outcomes and separated diagno
 # 2: point chart, log time axis and exact values; different protocol labels.
 w,h=1040,600;b=[text(36,38,'Observed response wall time by problem',25,fg,700),text(36,64,'Logarithmic seconds axis; local sequential HTTP vs native parent orchestration wall.',15,muted)]
 x0,x1=235,730
-def x(t):return x0+(math.log10(t)-math.log10(30))/(math.log10(3200)-math.log10(30))*(x1-x0)
+def x(t):return x0+(math.log10(t)-math.log10(TIME_MIN))/(math.log10(TIME_MAX)-math.log10(TIME_MIN))*(x1-x0)
 for t in [30,60,120,300,600,1200,3000]:
  xx=x(t);b.append(line(xx,119,xx,521));b.append(text(xx,543,str(t),13,muted,400,'middle'))
 b.append(text(36,104,'Task',14,muted,600))

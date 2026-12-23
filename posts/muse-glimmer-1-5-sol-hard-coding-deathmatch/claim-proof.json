@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:6004ec4dc691ee6374e8c672d97008db1a85e24b8586f810712244c1a7890410",
-    "en": "sha256:75f176292d1a3f5e1ec6531d2d64a865a5c6cdf0ae1b36dd5f6309807d5f45d7"
+    "ko-KR": "sha256:75398ddaab6f9471f0db807bda13f47e170276c2ce34a2ce06db74bc38a4acee",
+    "en": "sha256:8903723672223f9ceee2f5aa602d071db53bd51cf6dd7891375a6d8f7b8c3905"
   },
   "claims": [
     {
@@ -285,7 +285,7 @@
     {
       "id": "practical-bounded-judgment",
       "kind": "recommendation",
-      "statement": "Glimmer is a plausible local/offline patient analysis option on this hardware; prefer Sol for earlier responses and portable compact deliverables when short iteration time matters. This is an owner judgment bounded to the observed pilot, not a general model-intelligence ranking.",
+      "statement": "Glimmer is a plausible local/offline patient analysis option on this hardware; prefer the hosted workflow in this tested setup when iteration planning and portable compact deliverables matter, because measured parent-observed workflow intervals were shorter under different protocols. This is bounded to the observed pilot, not an isolated inference-speed comparison or general model-intelligence ranking.",
       "evidence": [
         {
           "role": "experiment",
@@ -311,7 +311,7 @@
         }
       ],
       "counterEvidenceStatus": "PRESENT",
-      "counterEvidenceReview": "Considered local privacy/offline utility, constrained execution, hosted turnaround and response quality. Equal shared-subset diagnostic is strong counterevidence against general ranking; no causal hardware or intelligence claim.",
+      "counterEvidenceReview": "Considered local privacy/offline utility, constrained execution, hosted parent-observed workflow intervals and response quality. Equal shared-subset diagnostic is strong counterevidence against general ranking; timing protocols differ, so no causal hardware, isolated inference speed, or intelligence claim.",
       "recommendationBasis": {
         "kind": "bounded_judgment",
         "conditions": [
@@ -400,6 +400,6 @@
         "result": "PASS"
       }
     ],
-    "summary": "Independent read-only factual/visual review verified numeric evidence, localization, public safety, fixture denominator, contrasting Time protocols and tool-assisted caveats. Independent blind paired source reviews support qualitative observations; blocked execution remains ungraded. Strongest recommendation constrained by shared-subset tie, non-controlled timing, small sample, mandatory dependencies and unknown native tool use."
+    "summary": "Independent read-only factual/visual review verified numeric evidence, localization, public safety, fixture denominator, contrasting Time protocols and tool-assisted caveats. Independent blind paired source reviews support qualitative observations; blocked execution remains ungraded. Strongest recommendation constrained by shared-subset tie, non-controlled timing, small sample, mandatory dependencies and unknown native tool use. Follow-up review corrected the headline and conclusion timing framing in both locales: shorter parent-observed workflow intervals under different protocols, never controlled inference speed. Exact figures and empirical receipts unchanged; independent targeted source/proof review is required before persisting refreshed checkpoint."
   }
 }
