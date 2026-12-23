@@ -8,9 +8,9 @@ import math
 import pathlib
 import statistics
 
-P = {'bg':'#10242d','fg':'#e4f3f4','muted':'#a8c4cb','grid':'#375763',
-     'teal':'#57d1be','blue':'#8db7ef','violet':'#c4a8f3','amber':'#ffc365',
-     'passbg':'#174a4b','tolbg':'#59451f','nocodebg':'#37424d'}
+P = {'bg':'#ffffff','fg':'#18313b','muted':'#4d6670','grid':'#cedade',
+     'teal':'#006b61','blue':'#315c99','violet':'#6b4592','amber':'#8a4b08',
+     'passbg':'#e7f6f2','tolbg':'#fff1cf','nocodebg':'#edf1f3'}
 MODELS = ['Muse-Glimmer-1.5-30B-INT4-Q4_K','Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit','gpt-6-luna','gpt-6.1-terra']
 LABELS = dict(zip(MODELS,['GGUF xhigh','QAD xhigh','Luna max','Terra medium']))
 COLORS = dict(zip(MODELS,[P['teal'],P['blue'],P['violet'],P['amber']]))
@@ -35,7 +35,7 @@ class Figure:
         self.buf=[f'<svg xmlns="http://www.w3.org/2000/svg" {attrs(width=w,height=h,viewBox=f"0 0 {w} {h}",role="img",aria_labelledby="figure-title figure-description")}>',
                   f'<title id="figure-title">{esc(title)}</title>',
                   f'<desc id="figure-description">{esc(description)}</desc>']
-        self.rect(0,0,w,h,P['bg'],rx=16)
+        self.rect(1,1,w-2,h-2,P['bg'],stroke=P['grid'],rx=12)
         self.text(28,30,tag,16,P['muted'],weight=600)
         self.text(28,70,title,28,P['fg'],weight=700)
         self.line(28,86,w-28,86,P['grid'])
@@ -75,8 +75,8 @@ def outcome(r):
 
 def outcome_matrix(n,out):
     rows,ids,ordered=fixed_data(n)
-    f=Figure(900,725,'Same ten problems, four configurations',
-       'Rows show all ten selected AtCoder problems, grouped by difficulty; cells use PASS, tolerance-only, or no code. Strict scores 9, 9, 9, 8 out of ten; separate contest-aware scores 10, 10, 10, 9 out of ten.','LCB V6  /  ORIGINAL 10  /  EXACT STORED RESULTS')
+    f=Figure(900,800,'Same ten problems, four configurations',
+       'Rows show all ten selected AtCoder problems, grouped by difficulty; cells use PASS, tolerance-only, or no code. Strict scores 9, 9, 9, 8 out of ten; separate contest-aware scores 10, 10, 10, 9 out of ten. Relative indices normalized against Luna within these ten: strict 100, 100, 100, 88.9; contest-aware 100, 100, 100, 90. Not projected leaderboard scores.','LCB V6  /  ORIGINAL 10  /  EXACT STORED RESULTS')
     f.text(30,117,'Identical public problem text; native task transport differs.',17,P['muted'])
     xs=[340,486,632,778]
     for x,m in zip(xs,MODELS):
@@ -103,11 +103,21 @@ def outcome_matrix(n,out):
     y+=31;f.text(32,y,'Contest-aware / 10',17,P['muted'])
     for x,m in zip(xs,MODELS):
         s=n['summary'][m];assert s['spec_solved']==sum(rows[q,m]['spec_solved'] for q in ids);f.text(x,y,f"{s['spec_solved']}/10",19,P['muted'],anchor='middle',weight=700)
-    y+=38
+    y+=30
+    baseline=n['summary'][MODELS[2]]
+    assert baseline['strict_passed']==9 and baseline['spec_solved']==10
+    for label,key in [('Strict index (Luna=100)','strict_passed'),('Contest index (Luna=100)','spec_solved')]:
+        f.text(32,y,label,16,P['muted'],weight=600)
+        for x,m in zip(xs,MODELS):
+            value=100*n['summary'][m][key]/baseline[key]
+            f.text(x,y,f'{value:.1f}'.rstrip('0').rstrip('.'),18,COLORS[m],anchor='middle',weight=700)
+        y+=28
+    f.text(32,y,'Relative to this 10-item sample only; one pass changes index by 11.1 (strict) or 10 (contest).',14,P['muted'])
+    y+=35
     for x,label,c in [(32,'PASS: strict pass',P['teal']),(279,'TOL: separate tolerance pass',P['amber']),(640,'NO CODE: unsolved',P['muted'])]:
         f.dot(x+5,y-5,c,5);f.text(x+17,y,label,15,c)
     f.text(32,y+27,'TOL retains strict failure. NO CODE: 0 tests executed. Not public leaderboard pass@1.',15,P['muted'])
-    assert y+27<725
+    assert y+27<800
     f.save(out,'original-ten-outcomes.svg')
 
 def common_nine(n,out):
@@ -134,7 +144,7 @@ def common_nine(n,out):
         f.text(xp(med),y+29,f"median {med}",14,P['fg'],anchor='middle')
         f.text(820,y+6,total,22,c,anchor='middle',weight=700)
     f.line(28,399,872,399,P['grid'])
-    f.text(28,423,'Each dot = one task; white marker = median. All four groups contain nine submissions.',15,P['muted'])
+    f.text(28,423,'Each dot = one task; dark marker = median. All four groups contain nine submissions.',15,P['muted'])
     f.text(28,444,'ABC389 G excluded from this size comparison: Terra returned no code.',15,P['muted'])
     f.save(out,'common-nine-source-lines.svg')
 
@@ -159,7 +169,7 @@ def paired_cost(r,out):
     for idx,q in enumerate(ids):
         yy=y+idx*33;d=rows[q,MODELS[0]]['difficulty'][0].upper()
         f.text(28,yy+5,q,17,mono=True);f.text(164,yy+5,d,14,P['muted'],weight=700)
-        if idx%2==0:f.line(28,yy+13,1022,yy+13,'#263f49')
+        if idx%2==0:f.line(28,yy+13,1022,yy+13,'#ebf0f2')
         for key,lo,hi,left,right,_ in panels:
             a,b=[rows[q,m]['metrics'][key] for m in MODELS[:2]];assert lo<=a<=hi and lo<=b<=hi
             xa,xb=pos(a,lo,hi,left,right),pos(b,lo,hi,left,right)
