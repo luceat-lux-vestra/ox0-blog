@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="970" height="490" viewBox="0 0 970 490" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">Local measured relative index (sample estimate)</title>
+<desc id="figure-description">Same ten public AtCoder tasks. Index equals configuration solved rate divided by Luna solved rate times 100. Strict indices 100,100,100,88.9; separate contest-aware indices 100,100,100,90. Luna strict 9/10; Luna contest-aware 10/10. One task changes index by 11.1 or 10 points. Not a prediction of published scores.</desc>
+<rect x="1" y="1" width="968" height="488" fill="#ffffff" rx="12" stroke="#cedade" stroke-width="1.5"/>
+<text x="28" y="30" fill="#4d6670" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="600">LCB V6  /  SAME ORIGINAL 10  /  LUNA = 100</text>
+<text x="28" y="70" fill="#18313b" font-size="28" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Local measured relative index (sample estimate)</text>
+<line x1="28" y1="86" x2="942" y2="86" stroke="#cedade" stroke-width="1"/>
+<text x="28" y="116" fill="#4d6670" font-size="21" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">로컬 실측 기반 상대 지수(표본 추정)</text>
+<text x="28" y="142" fill="#4d6670" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">Relative to the exact same 10 selected tasks; not a projected external benchmark.</text>
+<text x="240" y="171" fill="#18313b" font-size="20" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Strict index</text>
+<text x="240" y="191" fill="#4d6670" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">Luna = 9/10</text>
+<line x1="240.0" y1="222" x2="240.0" y2="386" stroke="#cedade" stroke-width="1.5"/>
+<text x="240.0" y="215" fill="#4d6670" font-size="14" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">0</text>
+<line x1="306.25" y1="222" x2="306.25" y2="386" stroke="#cedade" stroke-width="1.5"/>
+<text x="306.25" y="215" fill="#4d6670" font-size="14" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">25</text>
+<line x1="372.5" y1="222" x2="372.5" y2="386" stroke="#cedade" stroke-width="1.5"/>
+<text x="372.5" y="215" fill="#4d6670" font-size="14" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">50</text>
+<line x1="438.75" y1="222" x2="438.75" y2="386" stroke="#cedade" stroke-width="1.5"/>
+<text x="438.75" y="215" fill="#4d6670" font-size="14" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">75</text>
+<line x1="505.0" y1="222" x2="505.0" y2="386" stroke="#cedade" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="505.0" y="215" fill="#4d6670" font-size="14" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">100</text>
+<text x="610" y="171" fill="#18313b" font-size="20" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Contest-aware index</text>
+<text x="610" y="191" fill="#4d6670" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">Luna = 10/10</text>
+<line x1="610.0" y1="222" x2="610.0" y2="386" stroke="#cedade" stroke-width="1.5"/>
+<text x="610.0" y="215" fill="#4d6670" font-size="14" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">0</text>
+<line x1="676.25" y1="222" x2="676.25" y2="386" stroke="#cedade" stroke-width="1.5"/>
+<text x="676.25" y="215" fill="#4d6670" font-size="14" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">25</text>
+<line x1="742.5" y1="222" x2="742.5" y2="386" stroke="#cedade" stroke-width="1.5"/>
+<text x="742.5" y="215" fill="#4d6670" font-size="14" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">50</text>
+<line x1="808.75" y1="222" x2="808.75" y2="386" stroke="#cedade" stroke-width="1.5"/>
+<text x="808.75" y="215" fill="#4d6670" font-size="14" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">75</text>
+<line x1="875.0" y1="222" x2="875.0" y2="386" stroke="#cedade" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="875.0" y="215" fill="#4d6670" font-size="14" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">100</text>
+<rect x="28" y="230" width="5" height="23" fill="#006b61" rx="2"/>
+<text x="42" y="247" fill="#006b61" font-size="20" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">GGUF xhigh</text>
+<rect x="240" y="230" width="265.0" height="24" fill="#006b61" rx="4"/>
+<text x="514.0" y="247" fill="#006b61" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">100</text>
+<rect x="610" y="230" width="265.0" height="24" fill="#006b61" rx="4"/>
+<text x="884.0" y="247" fill="#006b61" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">100</text>
+<rect x="28" y="273" width="5" height="23" fill="#a3430b" rx="2"/>
+<text x="42" y="290" fill="#a3430b" font-size="20" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">QAD xhigh</text>
+<rect x="240" y="273" width="265.0" height="24" fill="#a3430b" rx="4"/>
+<text x="514.0" y="290" fill="#a3430b" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">100</text>
+<rect x="610" y="273" width="265.0" height="24" fill="#a3430b" rx="4"/>
+<text x="884.0" y="290" fill="#a3430b" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">100</text>
+<rect x="28" y="316" width="5" height="23" fill="#6b4592" rx="2"/>
+<text x="42" y="333" fill="#6b4592" font-size="20" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Luna max</text>
+<rect x="240" y="316" width="265.0" height="24" fill="#6b4592" rx="4"/>
+<text x="514.0" y="333" fill="#6b4592" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">100</text>
+<rect x="610" y="316" width="265.0" height="24" fill="#6b4592" rx="4"/>
+<text x="884.0" y="333" fill="#6b4592" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">100</text>
+<rect x="28" y="359" width="5" height="23" fill="#285ea8" rx="2"/>
+<text x="42" y="376" fill="#285ea8" font-size="20" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Terra medium</text>
+<rect x="240" y="359" width="235.55555555555554" height="24" fill="#285ea8" rx="4"/>
+<text x="484.55555555555554" y="376" fill="#285ea8" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">88.9</text>
+<rect x="610" y="359" width="238.5" height="24" fill="#285ea8" rx="4"/>
+<text x="857.5" y="376" fill="#285ea8" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">90</text>
+<line x1="28" y1="406" x2="942" y2="406" stroke="#cedade" stroke-width="1"/>
+<text x="28" y="431" fill="#18313b" font-size="17" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Index = 100 × configuration solved rate / Luna solved rate (same 10 tasks).</text>
+<text x="28" y="453" fill="#4d6670" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">One additional task changes the index by 11.1 strict or 10 contest-aware points.</text>
+<text x="28" y="476" fill="#4d6670" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">Small-sample description only; not a prediction of AA scores, general intelligence or public ranking.</text>
+</svg>

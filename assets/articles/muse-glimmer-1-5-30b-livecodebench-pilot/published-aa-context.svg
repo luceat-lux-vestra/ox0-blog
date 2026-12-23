@@ -30,43 +30,43 @@
 <text x="912.5" y="197" fill="#4d6670" font-size="14" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">75%</text>
 <line x1="990.0" y1="204" x2="990.0" y2="454" stroke="#cedade" stroke-width="1"/>
 <text x="990.0" y="197" fill="#4d6670" font-size="14" font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="400">100%</text>
-<text x="28" y="228" fill="#18313b" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Muse Glimmer 1.5</text>
-<text x="233" y="228" fill="#4d6670" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">xhigh</text>
+<text x="28" y="228" fill="#006b61" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Muse Glimmer 1.5</text>
+<text x="233" y="228" fill="#006b61" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">xhigh</text>
 <rect x="315" y="213" width="107.88" height="22" fill="#006b61" rx="4"/>
 <text x="431.88" y="229" fill="#006b61" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">34.8%</text>
-<rect x="680" y="213" width="81.22" height="22" fill="#6b4592" rx="4"/>
-<text x="770.22" y="229" fill="#6b4592" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">26.2%</text>
-<text x="28" y="269" fill="#18313b" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">GPT-6 Luna</text>
-<text x="233" y="269" fill="#4d6670" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">max</text>
-<rect x="315" y="254" width="39.06" height="22" fill="#006b61" rx="4"/>
-<text x="363.06" y="270" fill="#006b61" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">12.6%</text>
+<rect x="680" y="213" width="81.22" height="22" fill="#006b61" rx="4"/>
+<text x="770.22" y="229" fill="#006b61" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">26.2%</text>
+<text x="28" y="269" fill="#6b4592" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">GPT-6 Luna</text>
+<text x="233" y="269" fill="#6b4592" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">max</text>
+<rect x="315" y="254" width="39.06" height="22" fill="#6b4592" rx="4"/>
+<text x="363.06" y="270" fill="#6b4592" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">12.6%</text>
 <rect x="680" y="254" width="78.12" height="22" fill="#6b4592" rx="4"/>
 <text x="767.12" y="270" fill="#6b4592" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">25.2%</text>
-<text x="28" y="310" fill="#18313b" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">GPT-6.1 Terra</text>
-<text x="233" y="310" fill="#4d6670" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">medium</text>
-<rect x="315" y="295" width="98.58" height="22" fill="#006b61" rx="4"/>
-<text x="422.58" y="311" fill="#006b61" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">31.8%</text>
-<rect x="680" y="295" width="106.95" height="22" fill="#6b4592" rx="4"/>
-<text x="795.95" y="311" fill="#6b4592" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">34.5%</text>
-<text x="28" y="351" fill="#18313b" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Claude Haiku 5.5</text>
-<text x="233" y="351" fill="#4d6670" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">xhigh</text>
-<rect x="315" y="336" width="89.28" height="22" fill="#006b61" rx="4"/>
-<text x="413.28" y="352" fill="#006b61" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">28.8%</text>
-<rect x="680" y="336" width="92.69" height="22" fill="#6b4592" rx="4"/>
-<text x="781.69" y="352" fill="#6b4592" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">29.9%</text>
-<text x="28" y="392" fill="#18313b" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Claude Haiku 5.5</text>
-<text x="233" y="392" fill="#4d6670" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">max</text>
-<rect x="315" y="377" width="103.23" height="22" fill="#006b61" rx="4"/>
-<text x="427.23" y="393" fill="#006b61" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">33.3%</text>
-<rect x="680" y="377" width="108.19" height="22" fill="#6b4592" rx="4"/>
-<text x="797.19" y="393" fill="#6b4592" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">34.9%</text>
-<text x="28" y="433" fill="#18313b" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Gemini Helium</text>
-<text x="233" y="433" fill="#4d6670" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">medium</text>
-<rect x="315" y="418" width="122.14" height="22" fill="#006b61" rx="4"/>
-<text x="446.14" y="434" fill="#006b61" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">39.4%</text>
-<rect x="680" y="418" width="73.78" height="22" fill="#6b4592" rx="4"/>
-<text x="762.78" y="434" fill="#6b4592" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">23.8%</text>
+<text x="28" y="310" fill="#285ea8" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">GPT-6.1 Terra</text>
+<text x="233" y="310" fill="#285ea8" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">medium</text>
+<rect x="315" y="295" width="98.58" height="22" fill="#285ea8" rx="4"/>
+<text x="422.58" y="311" fill="#285ea8" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">31.8%</text>
+<rect x="680" y="295" width="106.95" height="22" fill="#285ea8" rx="4"/>
+<text x="795.95" y="311" fill="#285ea8" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">34.5%</text>
+<text x="28" y="351" fill="#963b4d" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Claude Haiku 5.5</text>
+<text x="233" y="351" fill="#963b4d" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">xhigh</text>
+<rect x="315" y="336" width="89.28" height="22" fill="#963b4d" rx="4"/>
+<text x="413.28" y="352" fill="#963b4d" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">28.8%</text>
+<rect x="680" y="336" width="92.69" height="22" fill="#963b4d" rx="4"/>
+<text x="781.69" y="352" fill="#963b4d" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">29.9%</text>
+<text x="28" y="392" fill="#963b4d" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Claude Haiku 5.5</text>
+<text x="233" y="392" fill="#963b4d" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">max</text>
+<rect x="315" y="377" width="103.23" height="22" fill="#ffffff" rx="4" stroke="#963b4d" stroke-width="1.5"/>
+<text x="427.23" y="393" fill="#963b4d" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">33.3%</text>
+<rect x="680" y="377" width="108.19" height="22" fill="#ffffff" rx="4" stroke="#963b4d" stroke-width="1.5"/>
+<text x="797.19" y="393" fill="#963b4d" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">34.9%</text>
+<text x="28" y="433" fill="#536272" font-size="18" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">Gemini Helium</text>
+<text x="233" y="433" fill="#536272" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">medium</text>
+<rect x="315" y="418" width="122.14" height="22" fill="#536272" rx="4"/>
+<text x="446.14" y="434" fill="#536272" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">39.4%</text>
+<rect x="680" y="418" width="73.78" height="22" fill="#536272" rx="4"/>
+<text x="762.78" y="434" fill="#536272" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="700">23.8%</text>
 <line x1="28" y1="475" x2="992" y2="475" stroke="#cedade" stroke-width="1"/>
-<text x="28" y="501" fill="#4d6670" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">Model-level published results only. Glimmer row does not identify the local checkpoints.</text>
+<text x="28" y="501" fill="#4d6670" font-size="16" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">Model-level published results; Glimmer is not a local checkpoint. Haiku max outlined.</text>
 <text x="28" y="524" fill="#4d6670" font-size="15" font-family="Arial, Helvetica, sans-serif" text-anchor="start" font-weight="400">Separate metrics; no overall coding-intelligence rank. See article table and primary evaluator sources.</text>
 </svg>

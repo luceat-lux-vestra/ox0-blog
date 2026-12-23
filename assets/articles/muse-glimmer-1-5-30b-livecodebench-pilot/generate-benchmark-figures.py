@@ -9,11 +9,11 @@ import pathlib
 import statistics
 
 P = {'bg':'#ffffff','fg':'#18313b','muted':'#4d6670','grid':'#cedade',
-     'teal':'#006b61','blue':'#315c99','violet':'#6b4592','amber':'#8a4b08',
+     'teal':'#006b61','blue':'#285ea8','violet':'#6b4592','amber':'#8a4b08','orange':'#a3430b','haiku':'#963b4d','slate':'#536272',
      'passbg':'#e7f6f2','tolbg':'#fff1cf','nocodebg':'#edf1f3'}
 MODELS = ['Muse-Glimmer-1.5-30B-INT4-Q4_K','Muse-Glimmer-1.5-30B-QAD-INT4-MLX-4bit','gpt-6-luna','gpt-6.1-terra']
 LABELS = dict(zip(MODELS,['GGUF xhigh','QAD xhigh','Luna max','Terra medium']))
-COLORS = dict(zip(MODELS,[P['teal'],P['blue'],P['violet'],P['amber']]))
+COLORS = dict(zip(MODELS,[P['teal'],P['orange'],P['violet'],P['blue']]))
 EXPECTED = {'reproduction-receipt.json':'65f5ff1cb368e9f961fba3e236e07af263edf5c705fa2a4376771746842f0447',
             'frontier-original10-comparison-receipt.json':'2fc9740ad035f5ce318d8597f928aa5fe2e01ce514f03689d633bcd645727d92'}
 
@@ -75,12 +75,13 @@ def outcome(r):
 
 def outcome_matrix(n,out):
     rows,ids,ordered=fixed_data(n)
-    f=Figure(900,800,'Same ten problems, four configurations',
-       'Rows show all ten selected AtCoder problems, grouped by difficulty; cells use PASS, tolerance-only, or no code. Strict scores 9, 9, 9, 8 out of ten; separate contest-aware scores 10, 10, 10, 9 out of ten. Relative indices normalized against Luna within these ten: strict 100, 100, 100, 88.9; contest-aware 100, 100, 100, 90. Not projected leaderboard scores.','LCB V6  /  ORIGINAL 10  /  EXACT STORED RESULTS')
+    f=Figure(900,725,'Same ten problems, four configurations',
+       'Rows show all ten selected AtCoder problems, grouped by difficulty; cells use PASS, tolerance-only, or no code. Strict scores 9, 9, 9, 8 out of ten; separate contest-aware scores 10, 10, 10, 9 out of ten.','LCB V6  /  ORIGINAL 10  /  EXACT STORED RESULTS')
     f.text(30,117,'Identical public problem text; native task transport differs.',17,P['muted'])
     xs=[340,486,632,778]
     for x,m in zip(xs,MODELS):
         f.text(x,152,LABELS[m],17,COLORS[m],anchor='middle',weight=700)
+        f.rect(x-62,157,124,3,COLORS[m],rx=1)
     f.text(32,151,'DIFFICULTY',14,P['muted'],weight=700)
     f.text(135,151,'PROBLEM',14,P['muted'],weight=700)
     y=185;prev=None
@@ -103,22 +104,42 @@ def outcome_matrix(n,out):
     y+=31;f.text(32,y,'Contest-aware / 10',17,P['muted'])
     for x,m in zip(xs,MODELS):
         s=n['summary'][m];assert s['spec_solved']==sum(rows[q,m]['spec_solved'] for q in ids);f.text(x,y,f"{s['spec_solved']}/10",19,P['muted'],anchor='middle',weight=700)
-    y+=30
-    baseline=n['summary'][MODELS[2]]
-    assert baseline['strict_passed']==9 and baseline['spec_solved']==10
-    for label,key in [('Strict index (Luna=100)','strict_passed'),('Contest index (Luna=100)','spec_solved')]:
-        f.text(32,y,label,16,P['muted'],weight=600)
-        for x,m in zip(xs,MODELS):
-            value=100*n['summary'][m][key]/baseline[key]
-            f.text(x,y,f'{value:.1f}'.rstrip('0').rstrip('.'),18,COLORS[m],anchor='middle',weight=700)
-        y+=28
-    f.text(32,y,'Relative to this 10-item sample only; one pass changes index by 11.1 (strict) or 10 (contest).',14,P['muted'])
-    y+=35
+    y+=38
     for x,label,c in [(32,'PASS: strict pass',P['teal']),(279,'TOL: separate tolerance pass',P['amber']),(640,'NO CODE: unsolved',P['muted'])]:
         f.dot(x+5,y-5,c,5);f.text(x+17,y,label,15,c)
     f.text(32,y+27,'TOL retains strict failure. NO CODE: 0 tests executed. Not public leaderboard pass@1.',15,P['muted'])
-    assert y+27<800
+    assert y+27<725
     f.save(out,'original-ten-outcomes.svg')
+
+def relative_index(n,out):
+    rows,ids,_=fixed_data(n)
+    baseline=n['summary'][MODELS[2]]
+    assert baseline['strict_passed']==9 and baseline['spec_solved']==10
+    f=Figure(970,490,'Local measured relative index (sample estimate)',
+       'Same ten public AtCoder tasks. Index equals configuration solved rate divided by Luna solved rate times 100. Strict indices 100,100,100,88.9; separate contest-aware indices 100,100,100,90. Luna strict 9/10; Luna contest-aware 10/10. One task changes index by 11.1 or 10 points. Not a prediction of published scores.','LCB V6  /  SAME ORIGINAL 10  /  LUNA = 100')
+    f.text(28,116,'로컬 실측 기반 상대 지수(표본 추정)',21,P['muted'],weight=700)
+    f.text(28,142,'Relative to the exact same 10 selected tasks; not a projected external benchmark.',16,P['muted'])
+    panels=[('strict_passed',240,505,'Strict index','Luna = 9/10'),('spec_solved',610,875,'Contest-aware index','Luna = 10/10')]
+    for key,left,right,label,sub in panels:
+        f.text(left,171,label,20,weight=700);f.text(left,191,sub,15,P['muted'])
+        for tick in [0,25,50,75,100]:
+            x=left+(right-left)*tick/100
+            f.line(x,222,x,386,P['grid'],1.5,dash='4 4' if tick==100 else None)
+            f.text(x,215,tick,14,P['muted'],anchor='middle')
+    for i,m in enumerate(MODELS):
+        y=242+i*43;c=COLORS[m];sm=n['summary'][m]
+        f.rect(28,y-12,5,23,c,rx=2);f.text(42,y+5,LABELS[m],20,c,weight=700)
+        for key,left,right,_,_ in panels:
+            # Since n=10 for each, the solved-rate ratio equals pass-count ratio.
+            rate=sm[key]/sm['planned_tasks'];base=baseline[key]/baseline['planned_tasks']
+            value=100*rate/base;assert 0<=value<=100
+            w=(right-left)*value/100;f.rect(left,y-12,w,24,c,rx=4)
+            f.text(left+w+9,y+5,f'{value:.1f}'.rstrip('0').rstrip('.'),18,c,weight=700)
+    f.line(28,406,942,406,P['grid'])
+    f.text(28,431,'Index = 100 × configuration solved rate / Luna solved rate (same 10 tasks).',17,weight=700)
+    f.text(28,453,'One additional task changes the index by 11.1 strict or 10 contest-aware points.',16,P['muted'])
+    f.text(28,476,'Small-sample description only; not a prediction of AA scores, general intelligence or public ranking.',15,P['muted'])
+    f.save(out,'original-ten-relative-index.svg')
 
 def common_nine(n,out):
     rows,ids,_=fixed_data(n); common=[q for q in ids if all(rows[q,m]['spec_solved'] for m in MODELS)]
@@ -188,18 +209,20 @@ def aa_context(r,out):
     f.text(28,115,'Different task families and scoring; not the selected AtCoder pilot.',17,P['muted'])
     f.text(315,151,'Terminal-Bench 4.1',20,weight=700);f.text(315,173,'mean pass@1 · 66 tasks',15,P['muted'])
     f.text(680,151,'FrontierCode-AA 2.0',20,weight=700);f.text(680,173,'mean rubric score · 132 tasks',15,P['muted'])
-    panels=[('terminal_bench_percent',315,625,P['teal']),('frontiercode_aa_percent',680,990,P['violet'])]
-    for _,left,right,_ in panels:
+    panels=[('terminal_bench_percent',315,625),('frontiercode_aa_percent',680,990)]
+    model_colors={'Muse Glimmer 1.5':P['teal'],'GPT-6 Luna':P['violet'],'GPT-6.1 Terra':P['blue'],'Claude Haiku 5.5':P['haiku'],'Gemini Helium':P['slate']}
+    for _,left,right in panels:
         for tick in [0,25,50,75,100]:
             x=left+(right-left)*tick/100
             f.line(x,204,x,454,P['grid']);f.text(x,197,f'{tick}%',14,P['muted'],anchor='middle')
     for i,r0 in enumerate(rows):
-        y=224+i*41;f.text(28,y+4,r0['model'],18,weight=700);f.text(233,y+4,r0['effort'],16,P['muted'])
-        for key,left,right,c in panels:
+        y=224+i*41;c=model_colors[r0['model']];outline=r0['model']=='Claude Haiku 5.5' and r0['effort']=='max'
+        f.text(28,y+4,r0['model'],18,c,weight=700);f.text(233,y+4,r0['effort'],16,c)
+        for key,left,right in panels:
             v=r0[key];assert 0<=v<=100;w=(right-left)*v/100
-            f.rect(left,y-11,w,22,c,rx=4);f.text(left+w+9,y+5,f'{v:.1f}%',16,c,weight=700)
+            f.rect(left,y-11,w,22,P['bg'] if outline else c,stroke=c if outline else None,rx=4);f.text(left+w+9,y+5,f'{v:.1f}%',16,c,weight=700)
     f.line(28,475,992,475,P['grid'])
-    f.text(28,501,'Model-level published results only. Glimmer row does not identify the local checkpoints.',16,P['muted'])
+    f.text(28,501,'Model-level published results; Glimmer is not a local checkpoint. Haiku max outlined.',16,P['muted'])
     f.text(28,524,'Separate metrics; no overall coding-intelligence rank. See article table and primary evaluator sources.',15,P['muted'])
     f.save(out,'published-aa-context.svg')
 
@@ -209,6 +232,6 @@ def main():
     p.add_argument('--out',type=pathlib.Path,required=True)
     args=p.parse_args();args.out.mkdir(parents=True,exist_ok=True)
     n=read(args.receipts,'frontier-original10-comparison-receipt.json');r=read(args.receipts,'reproduction-receipt.json')
-    outcome_matrix(n,args.out);common_nine(n,args.out);paired_cost(r,args.out);aa_context(r,args.out)
+    outcome_matrix(n,args.out);relative_index(n,args.out);common_nine(n,args.out);paired_cost(r,args.out);aa_context(r,args.out)
 
 if __name__=='__main__':main()
