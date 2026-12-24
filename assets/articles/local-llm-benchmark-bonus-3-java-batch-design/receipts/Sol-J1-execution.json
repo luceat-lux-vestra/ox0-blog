@@ -1,0 +1,131 @@
+[
+  {
+    "label": "java-version",
+    "argv": [
+      "<JDK25>/bin/java",
+      "-version"
+    ],
+    "returncode": 0,
+    "timeout": false,
+    "elapsed_seconds": 0.036143,
+    "output_bytes": 190,
+    "normalized_log_sha256": "0f18eedd92fd0816e5fa71e235ef8f1e1f2ea20dd37260a7fbf54e1d4f5fde56"
+  },
+  {
+    "label": "javac-version",
+    "argv": [
+      "<JDK25>/bin/javac",
+      "-version"
+    ],
+    "returncode": 0,
+    "timeout": false,
+    "elapsed_seconds": 0.126691,
+    "output_bytes": 13,
+    "normalized_log_sha256": "7497b614f5944b46920218c664a1471614f044dd9f67df1de62e3212f80c4b2d"
+  },
+  {
+    "label": "submitted-compile",
+    "argv": [
+      "<JDK25>/bin/javac",
+      "-J-Xmx512m",
+      "-J-Duser.home=<EVAL_SCRATCH>/original/home",
+      "-J-Djava.io.tmpdir=<EVAL_SCRATCH>/original/tmp",
+      "--release",
+      "25",
+      "-proc:none",
+      "-classpath",
+      "out",
+      "-d",
+      "out",
+      "examples/RestartDemo.java",
+      "src/batch/Batch.java",
+      "src/batch/InMemoryRepository.java",
+      "tests/BatchTests.java"
+    ],
+    "returncode": 0,
+    "timeout": false,
+    "elapsed_seconds": 0.719911,
+    "output_bytes": 0,
+    "normalized_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "label": "submitted-tests",
+    "argv": [
+      "<JDK25>/bin/java",
+      "-ea",
+      "-Xmx256m",
+      "-Duser.home=<EVAL_SCRATCH>/original/home",
+      "-Djava.io.tmpdir=<EVAL_SCRATCH>/original/tmp",
+      "-cp",
+      "out",
+      "BatchTests"
+    ],
+    "returncode": 0,
+    "timeout": false,
+    "elapsed_seconds": 0.086842,
+    "output_bytes": 18,
+    "normalized_log_sha256": "6169f8cfcea8727de3e8e909b8f1654a8e761960a719b336a4984656fb0438ff"
+  },
+  {
+    "label": "submitted-demo",
+    "argv": [
+      "<JDK25>/bin/java",
+      "-ea",
+      "-Xmx256m",
+      "-Duser.home=<EVAL_SCRATCH>/original/home",
+      "-Djava.io.tmpdir=<EVAL_SCRATCH>/original/tmp",
+      "-cp",
+      "out",
+      "RestartDemo"
+    ],
+    "returncode": 0,
+    "timeout": false,
+    "elapsed_seconds": 0.06164,
+    "output_bytes": 145,
+    "normalized_log_sha256": "28706cf2afa40796fedf0a8f8b9bda49da53a31b53459e050db16d25d163f5f5"
+  },
+  {
+    "label": "independent-compile",
+    "argv": [
+      "<JDK25>/bin/javac",
+      "-J-Xmx512m",
+      "-J-Duser.home=<EVAL_SCRATCH>/independent/home",
+      "-J-Djava.io.tmpdir=<EVAL_SCRATCH>/independent/tmp",
+      "--release",
+      "25",
+      "-proc:none",
+      "-classpath",
+      "out",
+      "-d",
+      "out",
+      "examples/RestartDemo.java",
+      "src/batch/Batch.java",
+      "src/batch/InMemoryRepository.java",
+      "tests/BatchTests.java",
+      "independent-tests/EvaluatorSharedTests.java"
+    ],
+    "returncode": 0,
+    "timeout": false,
+    "elapsed_seconds": 0.751851,
+    "output_bytes": 0,
+    "normalized_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "label": "independent-tests",
+    "argv": [
+      "<JDK25>/bin/java",
+      "-ea",
+      "-Xmx256m",
+      "-Duser.home=<EVAL_SCRATCH>/independent/home",
+      "-Djava.io.tmpdir=<EVAL_SCRATCH>/independent/tmp",
+      "-cp",
+      "out",
+      "EvaluatorSharedTests"
+    ],
+    "returncode": 0,
+    "timeout": false,
+    "elapsed_seconds": 0.075295,
+    "output_bytes": 325,
+    "normalized_log_sha256": "eedd169503dff4fbf8653a6dd9c5c98e234204f36e6a9f7835dec6f5b535671d"
+  }
+]
