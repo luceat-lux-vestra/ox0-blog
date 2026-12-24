@@ -23,7 +23,7 @@
           "Rust"
         ],
         "featureImage": "assets/articles/local-llm-benchmark-bonus-3-java-batch-design/cover.png",
-        "featureImageAlt": "로컬 LLM 번외편 3: Java 25 배치 프레임워크 설계 및 첫 마일스톤(M1) 구현 과제.",
+        "featureImageAlt": "흰 배경에 남색 제목, 파란색 JAVA 25 표기, 배치 프레임워크 설계 및 M1 구현 문구와 JOB → STEP → CHUNK 흐름도가 있는 번외편 3 표지.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -46,7 +46,7 @@
           "Rust"
         ],
         "featureImage": "assets/articles/local-llm-benchmark-bonus-3-java-batch-design/cover.png",
-        "featureImageAlt": "Local LLM benchmark bonus 3: Java 25 batch framework design and milestone-one (M1) implementation task.",
+        "featureImageAlt": "Bonus 03 white cover with a navy title, blue JAVA 25 label, batch framework design and M1 implementation text, and a JOB → STEP → CHUNK diagram.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -57,8 +57,8 @@
     "version": 1,
     "fingerprintVersion": 1,
     "accepted": {
-      "ko-KR": "sha256:da93543a9a4560b5642535b7e5135be6a41021be3f22e4b51f6e55c1c48f7bf5",
-      "en": "sha256:e0789f121e5fb77b58b90a895e5598bf732094a014400de40d9a93fcf0b236f1"
+      "ko-KR": "sha256:5a2f3c00a550536a13c33098aab141c8ed684a09697aefba5b53e78b3d726f12",
+      "en": "sha256:eddd9b88a8b14e9b3e386619d4e00b4553f4012330ec992a9acd59db19baa0c4"
     },
     "review": {
       "kind": "agent",
@@ -70,9 +70,9 @@
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:fd820365c5fed0e1fa458292fb72895ee969fa7e10d1cc4e06bdc549854dfc55",
+      "sourceFingerprint": "sha256:219b14fc9a186a5a19f4ee91973d22171b41f0dea049b81ffdb26452ba06e027",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:ae7b00c0b72162da784380398fd7f6bd3fbbfab1437569019f6e38796d373048",
+      "claimProofFingerprint": "sha256:b956eb5969719fee178cfbe8dd4bc2d519d815603f0481c32f9c5089b8fdf5c7",
       "priorReviewedEpoch": 1,
       "reviewedEpoch": 1,
       "resolvedInvalidationIds": [],
