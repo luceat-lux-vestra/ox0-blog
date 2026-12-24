@@ -1,5 +1,12 @@
 # Local LLM benchmark bonus 3: does changing Rust to Java change batch framework design and implementation?
 
+**Related benchmarks**
+
+- [Hard10 deathmatch: ten hard coding tasks](/muse-glimmer-1-5-sol-hard-coding-deathmatch-en/): On the original strict checker, Glimmer GGUF passed 6/10 tasks and Sol passed 7/10.
+- [Bonus 2: Rust batch framework design and M1 implementation](/local-llm-benchmark-bonus-2-rust-batch-design-en/): All three completed Glimmer GGUF submissions failed compilation; Sol passed M1 on its first submission.
+
+These experiments do not share identical tasks and evaluation conditions, so they are not combined into an overall model ranking.
+
 The previous bonus asked two models to design a Rust alternative to Spring Batch and implement the first milestone (M1). All three completed Rust answers from Muse Glimmer GGUF failed compilation; Sol's first answer passed M1. This follow-up retained the functional scope and judging criteria but changed the implementation language to Java 25. I wanted to see whether the local model's design capability and language-specific implementation accuracy moved together.
 
 The result is interesting. **Muse Glimmer moved from 60 to 85 points; Sol moved from 97 to 98. Both Java submissions compiled, ran the restart demonstration, and passed all nine independent shared cases. Yet one of Glimmer's own tests failed, so its exact M1 verdict remains FAIL.** These are concrete submissions in one task family, not a general intelligence ranking.

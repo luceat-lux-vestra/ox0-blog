@@ -1,5 +1,12 @@
 # Local LLM Coding Benchmark, Bonus 2: Designing and Implementing a Rust Batch Framework
 
+**Related benchmarks**
+
+- [Hard10 deathmatch: ten hard coding tasks](/muse-glimmer-1-5-sol-hard-coding-deathmatch-en/): On the original strict checker, Glimmer GGUF passed 6/10 tasks and Sol passed 7/10.
+- [Bonus 3: Java 25 batch framework design and M1 implementation](/local-llm-benchmark-bonus-3-java-batch-design-en/): Both Java submissions compiled and passed all nine independent shared cases; Glimmer GGUF failed one of its own tests, so its M1 verdict remained FAIL.
+
+These experiments do not share identical tasks and evaluation conditions, so they are not combined into an overall model ranking.
+
 Algorithmic coding problems measure something important, but designing a reusable framework is a different task. How well can a model turn an architectural idea into working software when it cannot consult an existing implementation or receive compiler feedback?
 
 For this experiment, I asked Muse Glimmer 1.5 30B GGUF and GPT-6.2 Sol to design a Rust alternative to Spring Batch, then implement only the first milestone of their own roadmap. I also collected two additional complete Glimmer responses to the same unchanged prompt. This makes it possible to examine not just the first result, but variation between independently generated solutions.
