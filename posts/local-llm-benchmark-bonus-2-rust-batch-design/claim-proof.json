@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:07b3b3b697cbcfe6bbac48fb15de804c8704452f80edf1d8983cc75d9395ae72",
-    "en": "sha256:0805d56654962ad800ee177af6ed64119f50e4d3670b4e8f66fcd349b3dc68ce"
+    "ko-KR": "sha256:bb61436ab0fd251d24035258acab59685f0772883121f0c7bf14409bbb6cf39f",
+    "en": "sha256:0e892ada135211677a37d32ca6d825ad040cefc5534eb92989d9278b8d5262cb"
   },
   "claims": [
     {
@@ -458,6 +458,39 @@
       "counterEvidenceReview": "Strongest conclusion explicitly scoped to the submitted source and actual validation; positive GGUF design features, Sol tradeoffs and missing Sol timing retained; no generalization to all model tasks.",
       "recommendationBasis": null,
       "verdict": "PASS"
+    },
+    {
+      "id": "related-benchmark-series-navigation",
+      "kind": "fact",
+      "statement": "The separate ten-hard-problem experiment has original strict PASS counts of Glimmer GGUF 6/10 and Sol 7/10. Both Java submissions compiled and passed 9/9 independent shared cases; Glimmer GGUF failed one of its own tests, so its M1 verdict remained FAIL. These are distinct task- and protocol-specific observations and are not aggregated into an overall model ranking.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json",
+          "relevance": "Exact original strict PASS counts, separately recorded diagnostic and restricted-evaluator outcomes."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/aggregate-metrics.json",
+          "relevance": "Exact Java compile, independently executed 9/9, GGUF own 13/14 and M1 FAIL; Sol M1 PASS."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/en.md",
+          "relevance": "Experimental-design and strict/diagnostic distinctions, manually transcribed prompt and disclosed tool-assisted case."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/posts/local-llm-benchmark-bonus-3-java-batch-design/en.md",
+          "relevance": "One complete Java submission per model, API-specific adaptation and distinct execution gates; no causal inference about programming-language competence."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Checked the dated navigation against exact immutable metric files and original article execution/protocol limitations. Related links are same-locale, public as of 2026-12-25, and point to the other two experiments only. No new experiment, normalization, causal language effect or general ranking is inferred.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
     }
   ],
   "claimCoverage": {
@@ -480,7 +513,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Both localized bodies, publication metadata, all three charts and exact public artifact receipt scanned. Claims extract fixed protocol, selection/nonrepair, score statistics, actual compiler/test results, static architecture comparisons, Sol evidence, artifact sizes, usage/timing caveats, preservation, privacy/licensing, reproduction conditions and bounded conclusion. No generic benchmark score or broad release claim."
+    "summary": "Both localized bodies, publication metadata, all three charts and exact public artifact receipt scanned. Claims extract fixed protocol, selection/nonrepair, score statistics, actual compiler/test results, static architecture comparisons, Sol evidence, artifact sizes, usage/timing caveats, preservation, privacy/licensing, reproduction conditions and bounded conclusion. No generic benchmark score or broad release claim. The dated series navigation adds only the two linked experiment outcome summaries, checked against their exact immutable metrics."
   },
   "crossClaimConsistency": {
     "verdict": "PASS",
@@ -506,7 +539,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "All four trial rows and 8 aggregate metric distributions reconciled with original receipts. Compiler blocks and unexecuted cases never become runtime test failures. Static code observations remain distinct from actual Sol M1 semantics. Adapter staging not conflated with engine-owned commit; future design not implementation. Sol one sample and no native speed metrics; load/cache context caveat. Archive and exact source hashes verified independently."
+    "summary": "All four trial rows and 8 aggregate metric distributions reconciled with original receipts. Compiler blocks and unexecuted cases never become runtime test failures. Static code observations remain distinct from actual Sol M1 semantics. Adapter staging not conflated with engine-owned commit; future design not implementation. Sol one sample and no native speed metrics; load/cache context caveat. Archive and exact source hashes verified independently. The series links retain the distinction between strict task outcomes, compilation blocks, independently executed behavior and M1; they do not combine these different experiments into a ranking."
   },
   "adversarialReview": {
     "verdict": "PASS",
@@ -532,6 +565,6 @@
         "result": "PASS"
       }
     ],
-    "summary": "Separate static design review and actual execution evidence agreed on each score. Independent bilingual/metric review recomputed scores, source sizes, all recorded tests and aggregate distributions, examined three chart renders, verified 45 exact source/fixture hashes and archive privacy. Strongest compile/M1 claim narrowed to actual library failures and one observed Sol pass, with G3 latent failures static only; recommendation scope limits reproduction to exact reviewed artifact and isolated environment. Public archive excerpts only non-benchmark hold sentence; original metrics/code unchanged, no additional license granted."
+    "summary": "Separate static design review and actual execution evidence agreed on each score. Independent bilingual/metric review recomputed scores, source sizes, all recorded tests and aggregate distributions, examined three chart renders, verified 45 exact source/fixture hashes and archive privacy. Strongest compile/M1 claim narrowed to actual library failures and one observed Sol pass, with G3 latent failures static only; recommendation scope limits reproduction to exact reviewed artifact and isolated environment. Public archive excerpts only non-benchmark hold sentence; original metrics/code unchanged, no additional license granted. The navigation summaries are bounded to the linked studies, their original observed gate results and the stated non-comparability of task and evaluation conditions."
   }
 }

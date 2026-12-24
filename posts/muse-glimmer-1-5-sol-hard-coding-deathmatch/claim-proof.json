@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:75398ddaab6f9471f0db807bda13f47e170276c2ce34a2ce06db74bc38a4acee",
-    "en": "sha256:8903723672223f9ceee2f5aa602d071db53bd51cf6dd7891375a6d8f7b8c3905"
+    "ko-KR": "sha256:dd6a547275cefdb3f1d766c97c4828df903b55376403b4039a151d49c9bf2740",
+    "en": "sha256:c047552bb3d03d80462ef612ead39ab8b23278dec4a4bdc79b2b7e5dfaea292c"
   },
   "claims": [
     {
@@ -326,6 +326,39 @@
         ]
       },
       "verdict": "PASS"
+    },
+    {
+      "id": "related-benchmark-series-navigation",
+      "kind": "fact",
+      "statement": "All three completed Glimmer GGUF Rust submissions failed compilation; the first Sol submission passed M1. Both Java submissions compiled and passed 9/9 independent shared cases; Glimmer GGUF failed one of its own tests, so its M1 verdict remained FAIL. These are distinct task- and protocol-specific observations and are not aggregated into an overall model ranking.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/aggregate-metrics.json",
+          "relevance": "Exact three GGUF compile FAIL/M1 FAIL rows and observed Sol S1 PASS."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/aggregate-metrics.json",
+          "relevance": "Exact Java compile, independently executed 9/9, GGUF own 13/14 and M1 FAIL; Sol M1 PASS."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/posts/local-llm-benchmark-bonus-2-rust-batch-design/en.md",
+          "relevance": "Different sample sizes and compile-blocked tests; no general success probability or model ranking."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/posts/local-llm-benchmark-bonus-3-java-batch-design/en.md",
+          "relevance": "One complete Java submission per model, API-specific adaptation and distinct execution gates; no causal inference about programming-language competence."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Checked the dated navigation against exact immutable metric files and original article execution/protocol limitations. Related links are same-locale, public as of 2026-12-25, and point to the other two experiments only. No new experiment, normalization, causal language effect or general ranking is inferred.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
     }
   ],
   "claimCoverage": {
@@ -348,7 +381,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Both localized article bodies, exact metadata, figure captions and immutable evidence examined. Material selection, serving implementation, protocol deviations, academic limits, strict and diagnostic outcomes, timing, static source observations, and bounded recommendation extracted. Public-only receipts contain aggregate and per-task observed metrics; no private raw answers, hidden fixtures, model reasoning or internal session IDs."
+    "summary": "Both localized article bodies, exact metadata, figure captions and immutable evidence examined. Material selection, serving implementation, protocol deviations, academic limits, strict and diagnostic outcomes, timing, static source observations, and bounded recommendation extracted. Public-only receipts contain aggregate and per-task observed metrics; no private raw answers, hidden fixtures, model reasoning or internal session IDs. The dated series navigation adds only the two linked experiment outcome summaries, checked against their exact immutable metrics."
   },
   "crossClaimConsistency": {
     "verdict": "PASS",
@@ -374,7 +407,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Independent numerical reconciliation confirmed strict results separate from diagnostic; source-quality rubric is ordinal per dimension, timing protocols separate, and the shared seven-task sensitivity does not generalize. Both locales use consistent tables; stated optional and mandatory dependency effects are distinct; no model rank or composite."
+    "summary": "Independent numerical reconciliation confirmed strict results separate from diagnostic; source-quality rubric is ordinal per dimension, timing protocols separate, and the shared seven-task sensitivity does not generalize. Both locales use consistent tables; stated optional and mandatory dependency effects are distinct; no model rank or composite. The series links retain the distinction between strict task outcomes, compilation blocks, independently executed behavior and M1; they do not combine these different experiments into a ranking."
   },
   "adversarialReview": {
     "verdict": "PASS",
@@ -400,6 +433,6 @@
         "result": "PASS"
       }
     ],
-    "summary": "Independent read-only factual/visual review verified numeric evidence, localization, public safety, fixture denominator, contrasting Time protocols and tool-assisted caveats. Independent blind paired source reviews support qualitative observations; blocked execution remains ungraded. Strongest recommendation constrained by shared-subset tie, non-controlled timing, small sample, mandatory dependencies and unknown native tool use. Follow-up review corrected the headline and conclusion timing framing in both locales: shorter parent-observed workflow intervals under different protocols, never controlled inference speed. Exact figures and empirical receipts are unchanged. The independent targeted read-only review of the corrected locales, material claims/counterevidence, bounded recommendation and chart guard accepted translation, semantic/adversarial review and all 20 plotted log coordinates before the repository review operations persisted refreshed fingerprints. No new inference, candidate-code execution, metric changes or newly active readiness invalidation was introduced."
+    "summary": "Independent read-only factual/visual review verified numeric evidence, localization, public safety, fixture denominator, contrasting Time protocols and tool-assisted caveats. Independent blind paired source reviews support qualitative observations; blocked execution remains ungraded. Strongest recommendation constrained by shared-subset tie, non-controlled timing, small sample, mandatory dependencies and unknown native tool use. Follow-up review corrected the headline and conclusion timing framing in both locales: shorter parent-observed workflow intervals under different protocols, never controlled inference speed. Exact figures and empirical receipts are unchanged. The independent targeted read-only review of the corrected locales, material claims/counterevidence, bounded recommendation and chart guard accepted translation, semantic/adversarial review and all 20 plotted log coordinates before the repository review operations persisted refreshed fingerprints. No new inference, candidate-code execution, metric changes or newly active readiness invalidation was introduced. The navigation summaries are bounded to the linked studies, their original observed gate results and the stated non-comparability of task and evaluation conditions."
   }
 }

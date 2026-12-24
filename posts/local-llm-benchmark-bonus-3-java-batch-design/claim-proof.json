@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:9bde3544141ad7731f9c94b68f05d57ea9c93674c479dd45887a3ad0a5fb8ace",
-    "en": "sha256:8174c56e3f92b9e945468d99fbd9114c2435cc928f44d27c7a0319ea7efedb2e"
+    "ko-KR": "sha256:cfe9bb2977909bc0541f9cd85a4b4ed5117a71c8fa2acf2e7b0973b63e912ea1",
+    "en": "sha256:cdbc48560d8fa368b68ca19d4f6192cdf14a6113babdf41de11e3d8481411f0d"
   },
   "claims": [
     {
@@ -399,6 +399,39 @@
       "counterEvidenceReview": "Independent verification of 25 submitted source files, two fixtures, normalized receipts and archive privacy; all measured values unchanged. Public provenance and reports omit full response transcripts and operational records; user-authorized source display for benchmark assessment is not a new license or reuse grant. The two compile-context annotations are editorial procedure facts, not measured directory listings. All original normalized receipt data, log hashes and numeric metrics preserved.",
       "recommendationBasis": null,
       "verdict": "PASS"
+    },
+    {
+      "id": "related-benchmark-series-navigation",
+      "kind": "fact",
+      "statement": "The separate ten-hard-problem experiment has original strict PASS counts of Glimmer GGUF 6/10 and Sol 7/10. All three completed Glimmer GGUF Rust submissions failed compilation; the first Sol submission passed M1. These are distinct task- and protocol-specific observations and are not aggregated into an overall model ranking.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json",
+          "relevance": "Exact original strict PASS counts, separately recorded diagnostic and restricted-evaluator outcomes."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/aggregate-metrics.json",
+          "relevance": "Exact three GGUF compile FAIL/M1 FAIL rows and observed Sol S1 PASS."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/en.md",
+          "relevance": "Experimental-design and strict/diagnostic distinctions, manually transcribed prompt and disclosed tool-assisted case."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/posts/local-llm-benchmark-bonus-2-rust-batch-design/en.md",
+          "relevance": "Different sample sizes and compile-blocked tests; no general success probability or model ranking."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Checked the dated navigation against exact immutable metric files and original article execution/protocol limitations. Related links are same-locale, public as of 2026-12-25, and point to the other two experiments only. No new experiment, normalization, causal language effect or general ranking is inferred.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
     }
   ],
   "claimCoverage": {
@@ -421,7 +454,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Both locale bodies, three charts, source/metric counts, actual compiler/test/demo outcomes, design and static scope, prior Rust repeat sample, telemetry and display-only rights caveat included. Public evidence derivative retains exact submitted artifacts and reviewed fixtures."
+    "summary": "Both locale bodies, three charts, source/metric counts, actual compiler/test/demo outcomes, design and static scope, prior Rust repeat sample, telemetry and display-only rights caveat included. Public evidence derivative retains exact submitted artifacts and reviewed fixtures. The dated series navigation adds only the two linked experiment outcome summaries, checked against their exact immutable metrics."
   },
   "crossClaimConsistency": {
     "verdict": "PASS",
@@ -447,7 +480,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "All six trial scores reconciled; M1 and partial score separate; blocked tests not executed failures; group counts not compared to independent case counts; stage/commit and future durability separate; no general language or timing inference. Public reports and aggregate telemetry preserve actual measurements. The all-or-nothing writer obligation is distinguished from engine-guaranteed publication. Sol context annotations preserve original receipt values and explicitly avoid inferred directory listings."
+    "summary": "All six trial scores reconciled; M1 and partial score separate; blocked tests not executed failures; group counts not compared to independent case counts; stage/commit and future durability separate; no general language or timing inference. Public reports and aggregate telemetry preserve actual measurements. The all-or-nothing writer obligation is distinguished from engine-guaranteed publication. Sol context annotations preserve original receipt values and explicitly avoid inferred directory listings. The series links retain the distinction between strict task outcomes, compilation blocks, independently executed behavior and M1; they do not combine these different experiments into a ranking."
   },
   "adversarialReview": {
     "verdict": "PASS",
@@ -473,6 +506,6 @@
         "result": "PASS"
       }
     ],
-    "summary": "Independent safety and rubric review confirmed exact source hashes, actual receipts, nine behavioral scenario contracts with documented API-specific adapter differences and per-subcriterion scores. Independent public evidence review verified 61 archive entries and 60 payload hashes, unchanged 25 submission artifacts, unchanged two fixtures, original measured receipts and charts, and the separate Sol logical compile-context annotation; public summaries contain no identifying user data or private operational records. Publication of submitted source for reader assessment does not create a reuse license."
+    "summary": "Independent safety and rubric review confirmed exact source hashes, actual receipts, nine behavioral scenario contracts with documented API-specific adapter differences and per-subcriterion scores. Independent public evidence review verified 61 archive entries and 60 payload hashes, unchanged 25 submission artifacts, unchanged two fixtures, original measured receipts and charts, and the separate Sol logical compile-context annotation; public summaries contain no identifying user data or private operational records. Publication of submitted source for reader assessment does not create a reuse license. The navigation summaries are bounded to the linked studies, their original observed gate results and the stated non-comparability of task and evaluation conditions."
   }
 }
