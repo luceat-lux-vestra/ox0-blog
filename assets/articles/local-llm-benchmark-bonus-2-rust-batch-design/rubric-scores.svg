@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="814" viewBox="0 0 1320 814" role="img"><title>Rust batch design: all three GGUF trials vs Sol</title><desc>Glimmer three completed trials scored 60, 64, 56; mean 60, sample SD 4. Sol single answer scored 97. Each criterion bar uses own maximum.</desc>
+<defs><pattern id="blocked" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#F4F6F8"/><line x1="0" y1="0" x2="0" y2="12" stroke="#C8D1DB" stroke-width="3"/></pattern></defs>
+<rect x="0" y="0" width="1320" height="814" rx="0" fill="#FFFFFF"/>
+<text x="44" y="55" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#18273A" text-anchor="start">Rust batch design: all three GGUF trials vs Sol</text>
+<text x="44" y="94" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#44556B" text-anchor="start">Same frozen task  |  In-house AI rubric, 100 points  |  Unmodified source</text>
+<rect x="44" y="120" width="292" height="105" rx="10" fill="#F5F8FC" stroke="#CFD7E2" stroke-width="1.5"/>
+<rect x="44" y="120" width="7" height="105" rx="3" fill="#205AA7"/>
+<text x="63" y="156" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#205AA7" text-anchor="start">Glimmer G1</text>
+<text x="63" y="205" font-family="Arial, sans-serif" font-size="38" font-weight="700" fill="#18273A" text-anchor="start">60/100</text>
+<rect x="354" y="120" width="292" height="105" rx="10" fill="#F5F8FC" stroke="#CFD7E2" stroke-width="1.5"/>
+<rect x="354" y="120" width="7" height="105" rx="3" fill="#205AA7"/>
+<text x="373" y="156" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#205AA7" text-anchor="start">Glimmer G2</text>
+<text x="373" y="205" font-family="Arial, sans-serif" font-size="38" font-weight="700" fill="#18273A" text-anchor="start">64/100</text>
+<rect x="664" y="120" width="292" height="105" rx="10" fill="#F5F8FC" stroke="#CFD7E2" stroke-width="1.5"/>
+<rect x="664" y="120" width="7" height="105" rx="3" fill="#205AA7"/>
+<text x="683" y="156" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#205AA7" text-anchor="start">Glimmer G3</text>
+<text x="683" y="205" font-family="Arial, sans-serif" font-size="38" font-weight="700" fill="#18273A" text-anchor="start">56/100</text>
+<rect x="974" y="120" width="292" height="105" rx="10" fill="#F5F8FC" stroke="#CFD7E2" stroke-width="1.5"/>
+<rect x="974" y="120" width="7" height="105" rx="3" fill="#B64A05"/>
+<text x="993" y="156" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#B64A05" text-anchor="start">Sol S1 (one)</text>
+<text x="993" y="205" font-family="Arial, sans-serif" font-size="38" font-weight="700" fill="#18273A" text-anchor="start">97/100</text>
+<text x="44" y="268" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#205AA7" text-anchor="start">GGUF mean 60  •  median 60  •  min–max 56–64  •  sample SD 4  •  n=3</text>
+<text x="1245" y="268" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#B64A05" text-anchor="end">Sol n=1</text>
+<text x="318" y="312" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#205AA7" text-anchor="start">G1</text>
+<text x="564" y="312" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#205AA7" text-anchor="start">G2</text>
+<text x="810" y="312" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#205AA7" text-anchor="start">G3</text>
+<text x="1056" y="312" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#B64A05" text-anchor="start">S1</text>
+<text x="44" y="358" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#18273A" text-anchor="start">Design</text>
+<text x="44" y="385" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#44556B" text-anchor="start">Max 30 points</text>
+<rect x="318" y="334" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="318" y="334" width="166.4" height="26" rx="5" fill="#205AA7"/>
+<text x="318" y="385" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#205AA7" text-anchor="start">24/30</text>
+<rect x="564" y="334" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="564" y="334" width="173.33333333333334" height="26" rx="5" fill="#205AA7"/>
+<text x="564" y="385" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#205AA7" text-anchor="start">25/30</text>
+<rect x="810" y="334" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="810" y="334" width="166.4" height="26" rx="5" fill="#205AA7"/>
+<text x="810" y="385" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#205AA7" text-anchor="start">24/30</text>
+<rect x="1056" y="334" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="1056" y="334" width="201.06666666666666" height="26" rx="5" fill="#B64A05"/>
+<text x="1056" y="385" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#B64A05" text-anchor="start">29/30</text>
+<line x1="44" y1="404" x2="1276" y2="404" stroke="#CFD7E2" stroke-width="1"/>
+<text x="44" y="438" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#18273A" text-anchor="start">Correctness</text>
+<text x="44" y="465" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#44556B" text-anchor="start">Max 35 points</text>
+<rect x="318" y="414" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="318" y="414" width="101.02857142857142" height="26" rx="5" fill="#205AA7"/>
+<text x="318" y="465" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#205AA7" text-anchor="start">17/35</text>
+<rect x="564" y="414" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="564" y="414" width="112.91428571428571" height="26" rx="5" fill="#205AA7"/>
+<text x="564" y="465" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#205AA7" text-anchor="start">19/35</text>
+<rect x="810" y="414" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="810" y="414" width="89.14285714285714" height="26" rx="5" fill="#205AA7"/>
+<text x="810" y="465" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#205AA7" text-anchor="start">15/35</text>
+<rect x="1056" y="414" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="1056" y="414" width="208.0" height="26" rx="5" fill="#B64A05"/>
+<text x="1056" y="465" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#B64A05" text-anchor="start">35/35</text>
+<line x1="44" y1="484" x2="1276" y2="484" stroke="#CFD7E2" stroke-width="1"/>
+<text x="44" y="518" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#18273A" text-anchor="start">Code quality</text>
+<text x="44" y="545" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#44556B" text-anchor="start">Max 15 points</text>
+<rect x="318" y="494" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="318" y="494" width="110.93333333333334" height="26" rx="5" fill="#205AA7"/>
+<text x="318" y="545" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#205AA7" text-anchor="start">8/15</text>
+<rect x="564" y="494" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="564" y="494" width="124.8" height="26" rx="5" fill="#205AA7"/>
+<text x="564" y="545" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#205AA7" text-anchor="start">9/15</text>
+<rect x="810" y="494" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="810" y="494" width="97.06666666666666" height="26" rx="5" fill="#205AA7"/>
+<text x="810" y="545" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#205AA7" text-anchor="start">7/15</text>
+<rect x="1056" y="494" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="1056" y="494" width="194.13333333333333" height="26" rx="5" fill="#B64A05"/>
+<text x="1056" y="545" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#B64A05" text-anchor="start">14/15</text>
+<line x1="44" y1="564" x2="1276" y2="564" stroke="#CFD7E2" stroke-width="1"/>
+<text x="44" y="598" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#18273A" text-anchor="start">Tests</text>
+<text x="44" y="625" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#44556B" text-anchor="start">Max 15 points</text>
+<rect x="318" y="574" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="318" y="574" width="110.93333333333334" height="26" rx="5" fill="#205AA7"/>
+<text x="318" y="625" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#205AA7" text-anchor="start">8/15</text>
+<rect x="564" y="574" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="564" y="574" width="110.93333333333334" height="26" rx="5" fill="#205AA7"/>
+<text x="564" y="625" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#205AA7" text-anchor="start">8/15</text>
+<rect x="810" y="574" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="810" y="574" width="97.06666666666666" height="26" rx="5" fill="#205AA7"/>
+<text x="810" y="625" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#205AA7" text-anchor="start">7/15</text>
+<rect x="1056" y="574" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="1056" y="574" width="194.13333333333333" height="26" rx="5" fill="#B64A05"/>
+<text x="1056" y="625" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#B64A05" text-anchor="start">14/15</text>
+<line x1="44" y1="644" x2="1276" y2="644" stroke="#CFD7E2" stroke-width="1"/>
+<text x="44" y="678" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#18273A" text-anchor="start">Documentation</text>
+<text x="44" y="705" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#44556B" text-anchor="start">Max 5 points</text>
+<rect x="318" y="654" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="318" y="654" width="124.8" height="26" rx="5" fill="#205AA7"/>
+<text x="318" y="705" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#205AA7" text-anchor="start">3/5</text>
+<rect x="564" y="654" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="564" y="654" width="124.8" height="26" rx="5" fill="#205AA7"/>
+<text x="564" y="705" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#205AA7" text-anchor="start">3/5</text>
+<rect x="810" y="654" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="810" y="654" width="124.8" height="26" rx="5" fill="#205AA7"/>
+<text x="810" y="705" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#205AA7" text-anchor="start">3/5</text>
+<rect x="1056" y="654" width="208" height="26" rx="5" fill="#EEF2F6"/>
+<rect x="1056" y="654" width="208.0" height="26" rx="5" fill="#B64A05"/>
+<text x="1056" y="705" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#B64A05" text-anchor="start">5/5</text>
+<text x="44" y="781" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#44556B" text-anchor="start">Bars use each criterion’s maximum. All completed trials are shown; this is not a leaderboard or capability ratio.</text>
+</svg>
