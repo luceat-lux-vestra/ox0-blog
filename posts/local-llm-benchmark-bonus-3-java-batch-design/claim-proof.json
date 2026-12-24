@@ -44,7 +44,7 @@
         }
       ],
       "counterEvidenceStatus": "PRESENT",
-      "counterEvidenceReview": "Verified exact source hashes, source order, prompt, rubric and the nine behavioral contracts against the four Rust adapters and both Java EvaluatorSharedTests.java files. Rust/Java prompts differ; Java was chosen after Rust. Sol provider-native timing and usage unavailable. The Java scenario excerpt omits only historical provenance. G1–G3 use separate snapshot and key parameters for punctuation identity, S1 uses one identity string, and both Java adapters use the S1 string pair in their parameter APIs. These are identity-separation contract adaptations, not identical encodings, APIs, or assertions.",
+      "counterEvidenceReview": "Verified exact source hashes, source order, prompt, rubric and the nine behavioral contracts against the four Rust adapters and both Java EvaluatorSharedTests.java files. Rust/Java prompts differ; Java was chosen after Rust. Sol provider-native timing and usage unavailable. The pinned public Java scenario excerpt omits the final historical provenance paragraph; the standalone display heading and introductory scope wording clarify the already-disclosed case 9 adaptation without changing the nine case definitions or frozen ZIP. G1–G3 use separate snapshot and key parameters for punctuation identity, S1 uses one identity string, and both Java adapters use the S1 string pair in their parameter APIs. These are identity-separation contract adaptations, not identical encodings, APIs, or assertions.",
       "recommendationBasis": null,
       "verdict": "PASS"
     },
