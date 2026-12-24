@@ -1,0 +1,66 @@
+[
+  {
+    "label": "rustc-version",
+    "argv": [
+      "rustc",
+      "--version",
+      "--verbose"
+    ],
+    "returncode": 0,
+    "elapsed_seconds": 0.030567,
+    "bytes": 194,
+    "raw_sha256": "560a443562bbd60f8588d0bb45d84b3285d5220af16662132598475837c88c1d"
+  },
+  {
+    "label": "cargo-version",
+    "argv": [
+      "cargo",
+      "--version",
+      "--verbose"
+    ],
+    "returncode": 0,
+    "elapsed_seconds": 0.014759,
+    "bytes": 337,
+    "raw_sha256": "aaccccc7d4ad88d3152b4c4f65b11db0ede2608676e140fff7c36ffc30d4c0b8"
+  },
+  {
+    "label": "gguf-submitted-test",
+    "argv": [
+      "cargo",
+      "test",
+      "--offline"
+    ],
+    "returncode": 101,
+    "elapsed_seconds": 0.232899,
+    "bytes": 2223,
+    "raw_sha256": "2e1dcf3577c37e03c59b9c77ab309e00256a7e0f4441eabef0017a7fba728b6f"
+  },
+  {
+    "label": "gguf-submitted-demo",
+    "argv": [
+      "cargo",
+      "run",
+      "--offline",
+      "--example",
+      "restart_demo"
+    ],
+    "returncode": 101,
+    "elapsed_seconds": 0.239431,
+    "bytes": 2004,
+    "raw_sha256": "fb2856001c2ebdf138d0b754f780c689cc8526f881f0ebb97b07b0925e3f6eae"
+  },
+  {
+    "label": "gguf-independent-test",
+    "argv": [
+      "cargo",
+      "test",
+      "--offline",
+      "--test",
+      "evaluator_shared"
+    ],
+    "returncode": 101,
+    "elapsed_seconds": 0.217746,
+    "bytes": 2006,
+    "raw_sha256": "f25185ba9124f74d9719ff08c09548c6580c25320b52c9181b19cd747918d2da"
+  }
+]
