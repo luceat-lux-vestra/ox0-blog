@@ -16,7 +16,7 @@
 
 - 모델: Muse-Glimmer-1.5-30B-INT4-Q4_K GGUF xhigh, GPT-6.2 Sol high (모델 ID `gpt-6.2-sol`).
 - Java 공통 문제 2,902바이트, SHA256 `d806299ec58b28b2796a930667a1441212584a0d9354ac820cc4e4770d69774e`. 사전 고정한 100점 평가 기준과 9개 공통 시나리오의 의미는 Rust 실험과 같다.
-- Java 각 모델은 완결된 응답 한 번만 채점했다. 컴파일 오류나 테스트 실패를 모델에 알려 재제출시키거나, 평가자가 원본을 수정하지 않았다. Sol의 두 진행 메시지는 외부 정보나 검증 결과를 제공하지 않았으며 평가에는 최종 가시 응답의 파일만 사용했다.
+- Java 각 모델은 완결된 응답 한 번만 채점했다. 컴파일 오류나 테스트 실패를 모델에 알려 재제출시키거나, 평가자가 원본을 수정하지 않았다. 두 모델 모두 외부 정보나 검증 결과 없이 생성한 최종 가시 응답의 파일만 평가했다.
 - 로컬 API 원본 응답과 Sol의 가시 텍스트 전사는 출처가 다르다. Sol의 제공사 원시 응답/토큰/추론 시간은 확보하지 않았다. 검증 전 원본 SHA256을 고정하고 독립적으로 실행 안전성과 API별 평가 어댑터의 시나리오 일치 여부를 검토했다.
 - Temurin JDK 25.0.4+7, `javac --release 25 -proc:none`, `java -ea`로 원본과 별도 공통 fixture를 검증했다. 평가용 격리 임시 디렉터리, 메모리 상한 및 명령당 120초 제한을 사용했다. 이는 모델 생성 시간 제한이나 OS 수준 네트워크 샌드박스라는 의미가 아니다.
 
@@ -94,7 +94,7 @@ Java에서 Glimmer의 정확성 점수가 17→32로 높아진 까닭은 실제 
 
 Java GGUF 2026-12-24 20:23:16.008~20:46:05.702 KST(22분 49.687초), response headers 31.739초, 첫 관측 stream 35.463초, 모델 로드 31.73초, 프롬프트 평가 3.72초, 생성 1,334.18초, prompt 190.93 tok/s, completion stop/완결 SSE/파싱 오류 0. 제공사 TTFT/first-visible 라벨은 3.72초로, 클라이언트가 실제 가시 답안을 처음 관측한 862.689초와 정의가 다르다. Rust G2는 로드 31.53초, G3는 570개 중 544개 prompt token 캐시로 조건이 다르다. 로컬 장비의 다른 프로세스, 메모리·캐시·로딩 상황도 경과 시간에 노이즈를 줄 수 있다. reasoning 수는 completion의 부분집합이지 추가 토큰이 아니다. 숨겨진 추론 내용은 증거 자료나 공개 글에 포함하지 않는다.
 
-Sol의 원시 provider telemetry와 정확한 시작/종료시각이 없으므로 NA다. 모델 요청 직후와 응답 후 각각 확인한 시계는 정확한 시작/종료 시각이 아니어서 차이를 추론 시간으로 환산하지 않는다. Sol의 실행 확인 시간은 아래와 같이 별도이며, 모델 생성 속도와 무관하다.
+Sol의 원시 provider telemetry와 정확한 추론 시작/종료시각이 없으므로 NA다. 추론 시간이나 속도 비율을 추정하지 않는다. Sol의 실행 확인 시간은 아래와 같이 별도이며, 모델 생성 속도와 무관하다.
 
 | Java 검증 명령(초) | GGUF | Sol |
 |---|---:|---:|
@@ -110,4 +110,6 @@ Sol의 원시 provider telemetry와 정확한 시작/종료시각이 없으므�
 
 이 실험에서 Java를 사용했을 때 Glimmer가 유효한 배치 엔진까지 도달했다는 사실은 의미가 있다. 그러나 실제로 원본 테스트를 통과하는 제출물과 경쟁하려면 자체 작성 테스트까지 검증하고, 실패 시 출력과 체크포인트의 트랜잭션 경계를 더 단단히 설계해야 한다. Sol의 작고 명확한 준비/커밋 경계가 더 강한 증거를 제공한다. 정답 여부만으로 구별하기 어려울 때 이런 소프트웨어 설계·실행 검증이 유용한 이유다.
 
-[원본 설계와 소스, 독립 평가 fixture, 실행 로그, rubric, 수치 증거 아카이브](https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/bedd720c275895c49acfd952280c72e85d9dbf65/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/batch-bench-bonus3-java-evidence.zip)와 [세부 메트릭 JSON](https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/bedd720c275895c49acfd952280c72e85d9dbf65/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/aggregate-metrics.json)을 함께 확인할 수 있다. 두 Java 제출물 모두 LICENSE 파일이나 명시적인 소스 라이선스 지정이 없다. 원본을 보존하고 독자의 검토를 돕기 위한 자료이며 새로운 오픈소스 라이선스를 부여하는 것이 아니다. 다른 환경에서 실행하기 전에는 코드의 안전성과 재사용 권리를 직접 검토해야 한다.
+[원본 설계와 소스, 독립 평가 fixture, 실행 로그, rubric, 수치 증거 아카이브](https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/ad9e4c9d6bd33d88b2d7efa7040aaf8ff069e171/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/batch-bench-bonus3-java-evidence.zip)와 [세부 메트릭 JSON](https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/ad9e4c9d6bd33d88b2d7efa7040aaf8ff069e171/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/aggregate-metrics.json)을 함께 확인할 수 있다. 공개용 증거 자료에는 원본 제출 파일 25개와 독립 fixture 2개를 바이트 단위로 그대로 담았다. 평가 보고서와 출처 정보는 공개용 요약이며 전체 원시 응답이나 운영 기록은 포함하지 않는다. 증거 ZIP의 SHA256은 `045ab24ee46cd460d2d4cee650c6fd871f8ed0dba365f2cd9ce3446ee7fa1e39`이다. 두 Java 제출물 모두 LICENSE 파일이나 명시적인 소스 라이선스 지정이 없다. 이 자료는 독자의 벤치마크 평가를 위한 공개이며, 새로운 라이선스나 재배포·재사용 권리를 부여하지 않는다. 다른 환경에서 실행하거나 재사용하기 전에는 코드의 안전성과 관련 권리를 직접 확인해야 한다.
+
+Rust 비교의 근거는 중복 수록하지 않은 기존 [G1/S1 보고서](https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G1-and-S1.md), [G2 보고서](https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G2.md), [G3 보고서](https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G3.md), [Rust 수치 데이터](https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/aggregate-metrics.json)와 [Rust 검증 자료](https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/batch-bench-bonus2-repeated-trials-evidence.zip)에서 확인할 수 있다. 마지막 자료의 `independent-tests/SCENARIOS.md` SHA256은 `d997244453e621e7cdbefca1643985fa2afb31120516b0570609017ccc6ce115`이며, Java 자료의 9개 시나리오 의미와 비교할 수 있다. Java ZIP에는 Rust 실행 영수증과 집계 결과를 유지하되 기존 Rust 보고서·자료 전체와 중복되는 운영 기록은 재수록하지 않았다.
