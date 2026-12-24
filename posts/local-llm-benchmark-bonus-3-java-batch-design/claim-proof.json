@@ -365,7 +365,7 @@
     {
       "id": "evidence-preservation-and-rights",
       "kind": "fact",
-      "statement": "Public evidence derivative includes exact 25 Java submitted artifacts, separate reviewed fixtures, unchanged prompt and rubric, public excerpt of nine scenario semantics, normalized receipts, editorial evaluation reports, prior Rust receipts and aggregates; 61 entries, 60 manifest payloads, SHA7ea7eacb095a30642e7c841158f2c654ca67a698708d0269eacbac168f7900eb; original normalized Sol receipt unchanged and annotated copy adds only documented logical compile context. Neither Java submission includes a LICENSE file or explicit source license; display as benchmark evidence grants no new license or reuse/redistribution rights. No hidden reasoning included.",
+      "statement": "Public evidence derivative includes exact 25 Java submitted artifacts, separate reviewed fixtures, unchanged prompt and rubric, public excerpt of nine scenario semantics, normalized receipts, editorial evaluation reports, prior Rust receipts and aggregates; 61 entries, 60 manifest payloads, ZIP SHA256 7ea7eacb095a30642e7c841158f2c654ca67a698708d0269eacbac168f7900eb; original normalized Sol receipt unchanged and annotated copy adds only documented logical compile context. Neither Java submission includes a LICENSE file or explicit source license; display as benchmark evidence grants no new license or reuse/redistribution rights. No hidden reasoning included.",
       "evidence": [
         {
           "role": "experiment",
