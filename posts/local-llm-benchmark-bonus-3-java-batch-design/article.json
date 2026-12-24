@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "articleId": "local-llm-benchmark-bonus-3-java-batch-design",
+  "requiredLocales": [
+    "ko-KR",
+    "en"
+  ],
+  "variants": [
+    {
+      "variantId": "local-llm-benchmark-bonus-3-java-batch-design-ko",
+      "locale": "ko-KR",
+      "source": "ko-KR.md",
+      "title": "로컬 LLM 벤치마크 번외편 3: Rust에서 Java로 바꾸면 배치 프레임워크 설계·구현 결과가 달라질까?",
+      "excerpt": "동일한 배치 설계·구현 과제를 Java로 바꿔 Glimmer GGUF와 Sol을 한 번씩 평가했다. 원본 테스트, 9개 독립 사례, 설계 품질과 Rust 반복 결과를 비교한다.",
+      "slug": "local-llm-benchmark-bonus-3-java-batch-design",
+      "publication": {
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Benchmark",
+          "Engineering",
+          "Java",
+          "Rust"
+        ],
+        "featureImage": null,
+        "featureImageAlt": null,
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    },
+    {
+      "variantId": "local-llm-benchmark-bonus-3-java-batch-design-en",
+      "locale": "en",
+      "source": "en.md",
+      "title": "Local LLM benchmark bonus 3: does changing Rust to Java change batch framework design and implementation?",
+      "excerpt": "One Java batch design-and-implementation response per model; compare unmodified builds, tests, transaction boundaries, and previous Rust observations.",
+      "slug": "local-llm-benchmark-bonus-3-java-batch-design-en",
+      "publication": {
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Benchmark",
+          "Engineering",
+          "Java",
+          "Rust"
+        ],
+        "featureImage": null,
+        "featureImageAlt": null,
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    }
+  ],
+  "translationCheckpoint": {
+    "version": 1,
+    "fingerprintVersion": 1,
+    "accepted": {
+      "ko-KR": "sha256:e32a073dd3c9605b52b4a23f920da8f585b50a7e4c3c54a86ac096172d35781d",
+      "en": "sha256:54f703dc95d0dce1e6c65f1bb86eeeef0794961982a8ba51cb3603d091dd1dc6"
+    },
+    "review": {
+      "kind": "agent",
+      "contractVersion": 1
+    }
+  },
+  "readiness": {
+    "epoch": 1,
+    "checkpoint": {
+      "version": 2,
+      "sourceFingerprintVersion": 1,
+      "sourceFingerprint": "sha256:95464e6ec22816288a65be89539a9227b2d851df0edfc258079a1ca31ebbd6d3",
+      "claimProofFingerprintVersion": 1,
+      "claimProofFingerprint": "sha256:d3ae89b774b7a28367e682ca4a1938e29bfbfa015017c8a518c8d140b0a19073",
+      "priorReviewedEpoch": 0,
+      "reviewedEpoch": 1,
+      "resolvedInvalidationIds": [
+        "d8b2b293-00eb-469f-84b9-3ce9904f946f"
+      ],
+      "review": {
+        "kind": "agent",
+        "contractVersion": 1
+      }
+    },
+    "invalidations": []
+  }
+}
