@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "articleId": "local-llm-benchmark-bonus-2-rust-batch-design",
+  "requiredLocales": [
+    "ko-KR",
+    "en"
+  ],
+  "variants": [
+    {
+      "variantId": "local-llm-benchmark-bonus-2-rust-batch-design-ko",
+      "locale": "ko-KR",
+      "source": "ko-KR.md",
+      "title": "로컬 LLM 코딩 벤치마크 번외편 2: Rust 배치 프레임워크 설계와 구현",
+      "excerpt": "Glimmer GGUF 3회와 Sol high 1회에 동일한 Rust 배치 설계·구현 과제를 부여했다. 원본 컴파일, 독립 복구 테스트, 설계, 반복 실험 메트릭을 분리 비교한다.",
+      "slug": "local-llm-benchmark-bonus-2-rust-batch-design",
+      "publication": {
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Benchmark",
+          "Engineering",
+          "Rust"
+        ],
+        "featureImage": null,
+        "featureImageAlt": null,
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    },
+    {
+      "variantId": "local-llm-benchmark-bonus-2-rust-batch-design-en",
+      "locale": "en",
+      "source": "en.md",
+      "title": "Local LLM Coding Benchmark, Bonus 2: Designing and Implementing a Rust Batch Framework",
+      "excerpt": "Three Glimmer GGUF answers and one Sol high answer address the same Rust batch design-and-implementation task; compare unmodified compilation, architecture, failure recovery and generation metrics.",
+      "slug": "local-llm-benchmark-bonus-2-rust-batch-design-en",
+      "publication": {
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Benchmark",
+          "Engineering",
+          "Rust"
+        ],
+        "featureImage": null,
+        "featureImageAlt": null,
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    }
+  ],
+  "translationCheckpoint": {
+    "version": 1,
+    "fingerprintVersion": 1,
+    "accepted": {
+      "ko-KR": "sha256:07b3b3b697cbcfe6bbac48fb15de804c8704452f80edf1d8983cc75d9395ae72",
+      "en": "sha256:0805d56654962ad800ee177af6ed64119f50e4d3670b4e8f66fcd349b3dc68ce"
+    },
+    "review": {
+      "kind": "agent",
+      "contractVersion": 1
+    }
+  },
+  "readiness": {
+    "epoch": 1,
+    "checkpoint": {
+      "version": 2,
+      "sourceFingerprintVersion": 1,
+      "sourceFingerprint": "sha256:98c5ff02f4f19c9a0b7b950cb55399554041c2853dc0bfd104b162f9ef29566e",
+      "claimProofFingerprintVersion": 1,
+      "claimProofFingerprint": "sha256:67f099c70d69c429789749346a78f1d5e41c4726fb5c18846a3b28fb5bd528a5",
+      "priorReviewedEpoch": 0,
+      "reviewedEpoch": 1,
+      "resolvedInvalidationIds": [
+        "003664f1-3d7b-4139-88f4-3b663e936479"
+      ],
+      "review": {
+        "kind": "agent",
+        "contractVersion": 1
+      }
+    },
+    "invalidations": []
+  }
+}
