@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:1311be92c5f83cf7f9a06e21674367753b25122249b26830cff24274a3ffab78",
-    "en": "sha256:23de66d0a646ab57a40e820f2cda2222534b8e9a299176fbf40c90ee70c1796f"
+    "ko-KR": "sha256:9bde3544141ad7731f9c94b68f05d57ea9c93674c479dd45887a3ad0a5fb8ace",
+    "en": "sha256:8174c56e3f92b9e945468d99fbd9114c2435cc928f44d27c7a0319ea7efedb2e"
   },
   "claims": [
     {
@@ -40,11 +40,11 @@
         {
           "role": "experiment",
           "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/batch-bench-bonus2-repeated-trials-evidence.zip",
-          "relevance": "Previous public Rust evidence contains the original nine-case contract independent-tests/SCENARIOS.md; SHA256 d997244453e621e7cdbefca1643985fa2afb31120516b0570609017ccc6ce115."
+          "relevance": "Previous pinned Rust ZIP contains the 828-byte methodology note independent-tests/SCENARIOS.md (SHA256 d997244453e621e7cdbefca1643985fa2afb31120516b0570609017ccc6ce115). The actual nine named case definitions, inputs and assertions are in independent-tests/G1.rs, independent-tests/G2.rs, independent-tests/G3.rs and independent-tests/S1.rs."
         }
       ],
       "counterEvidenceStatus": "PRESENT",
-      "counterEvidenceReview": "Verified exact source hashes, source order, prompt, rubric and shared scenario semantics. Rust/Java prompts differ; Java was chosen after Rust. Sol provider-native timing and usage unavailable. The public Java scenario excerpt omits only historical provenance; earlier pinned Rust archive contains the original semantic contract for comparison.",
+      "counterEvidenceReview": "Verified exact source hashes, source order, prompt, rubric and the nine behavioral contracts against the four Rust adapters and both Java EvaluatorSharedTests.java files. Rust/Java prompts differ; Java was chosen after Rust. Sol provider-native timing and usage unavailable. The Java scenario excerpt omits only historical provenance. G1–G3 use separate snapshot and key parameters for punctuation identity, S1 uses one identity string, and both Java adapters use the S1 string pair in their parameter APIs. These are identity-separation contract adaptations, not identical encodings, APIs, or assertions.",
       "recommendationBasis": null,
       "verdict": "PASS"
     },
@@ -473,6 +473,6 @@
         "result": "PASS"
       }
     ],
-    "summary": "Independent safety and rubric review confirmed exact source hashes, actual receipts, nine fixture parity and per-subcriterion scores. Independent public evidence review verified 61 archive entries and 60 payload hashes, unchanged 25 submission artifacts, unchanged two fixtures, original measured receipts and charts, and the separate Sol logical compile-context annotation; public summaries contain no identifying user data or private operational records. Publication of submitted source for reader assessment does not create a reuse license."
+    "summary": "Independent safety and rubric review confirmed exact source hashes, actual receipts, nine behavioral scenario contracts with documented API-specific adapter differences and per-subcriterion scores. Independent public evidence review verified 61 archive entries and 60 payload hashes, unchanged 25 submission artifacts, unchanged two fixtures, original measured receipts and charts, and the separate Sol logical compile-context annotation; public summaries contain no identifying user data or private operational records. Publication of submitted source for reader assessment does not create a reuse license."
   }
 }
