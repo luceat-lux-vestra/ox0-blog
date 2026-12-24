@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="770" viewBox="0 0 1320 770" role="img"><title>Glimmer: three observed request timelines</title><desc>G1 1049.397s, first visible 698.191s, G2 1511.244s, first visible 1004.079s, model load 31.53s; G3 1231.532s first visible 813.007s with 544 cached prompt tokens. First streaming delta observed 3.365,34.782,0.458 respectively.</desc>
+<defs><pattern id="blocked" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#F4F6F8"/><line x1="0" y1="0" x2="0" y2="12" stroke="#C8D1DB" stroke-width="3"/></pattern></defs>
+<rect x="0" y="0" width="1320" height="770" rx="0" fill="#FFFFFF"/>
+<text x="44" y="55" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#18273A" text-anchor="start">Glimmer: three observed request timelines</text>
+<text x="44" y="94" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#44556B" text-anchor="start">Client monotonic time in seconds  |  Blue = after first visible answer  |  No Sol telemetry</text>
+<line x1="198.0" y1="145" x2="198.0" y2="565" stroke="#DCE2E9" stroke-width="1"/>
+<text x="198.0" y="136" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="middle">0</text>
+<line x1="459.25" y1="145" x2="459.25" y2="565" stroke="#DCE2E9" stroke-width="1"/>
+<text x="459.25" y="136" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="middle">400</text>
+<line x1="720.5" y1="145" x2="720.5" y2="565" stroke="#DCE2E9" stroke-width="1"/>
+<text x="720.5" y="136" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="middle">800</text>
+<line x1="981.75" y1="145" x2="981.75" y2="565" stroke="#DCE2E9" stroke-width="1"/>
+<text x="981.75" y="136" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="middle">1200</text>
+<line x1="1243.0" y1="145" x2="1243.0" y2="565" stroke="#DCE2E9" stroke-width="1"/>
+<text x="1243.0" y="136" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="middle">1600</text>
+<text x="44" y="205" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#205AA7" text-anchor="start">G1</text>
+<text x="44" y="235" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#44556B" text-anchor="start">37.98 tok/s</text>
+<rect x="198" y="188" width="456.0057675464814" height="43" rx="3" fill="#DCE7F6"/>
+<rect x="654.0057675464814" y="188" width="229.3813411371965" height="43" rx="3" fill="#205AA7"/>
+<line x1="654.0057675464814" y1="177" x2="654.0057675464814" y2="239" stroke="#18273A" stroke-width="2"/>
+<circle cx="654.0057675464814" cy="188" r="4" fill="#18273A"/>
+<line x1="883.387108683678" y1="182" x2="883.387108683678" y2="237" stroke="#18273A" stroke-width="2"/>
+<text x="654.0057675464814" y="173" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#205AA7" text-anchor="middle">First visible 698.2s</text>
+<text x="883.387108683678" y="262" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#18273A" text-anchor="end">1049.4s total</text>
+<line x1="200.19761137842835" y1="186" x2="200.19761137842835" y2="235" stroke="#18273A" stroke-width="2"/>
+<text x="198" y="295" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="start">First stream 3.365s  •  cached prompt 0/570</text>
+<text x="44" y="351" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#205AA7" text-anchor="start">G2</text>
+<text x="44" y="381" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#44556B" text-anchor="start">38.18 tok/s</text>
+<rect x="198" y="334" width="655.7890306644417" height="43" rx="3" fill="#DCE7F6"/>
+<rect x="853.7890306644417" y="334" width="331.2419825961785" height="43" rx="3" fill="#205AA7"/>
+<line x1="853.7890306644417" y1="323" x2="853.7890306644417" y2="385" stroke="#18273A" stroke-width="2"/>
+<circle cx="853.7890306644417" cy="334" r="4" fill="#18273A"/>
+<line x1="1185.0310132606203" y1="328" x2="1185.0310132606203" y2="383" stroke="#18273A" stroke-width="2"/>
+<text x="853.7890306644417" y="319" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#205AA7" text-anchor="middle">First visible 1004.1s</text>
+<text x="1185.0310132606203" y="408" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#18273A" text-anchor="end">1511.2s total</text>
+<line x1="220.71710538016222" y1="332" x2="220.71710538016222" y2="381" stroke="#18273A" stroke-width="2"/>
+<text x="198" y="441" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="start">First stream 34.782s  •  cached prompt 0/570  •  reported load 31.53s</text>
+<text x="44" y="497" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#205AA7" text-anchor="start">G3</text>
+<text x="44" y="527" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#44556B" text-anchor="start">37.87 tok/s</text>
+<rect x="198" y="480" width="530.994937040326" height="43" rx="3" fill="#DCE7F6"/>
+<rect x="728.994937040326" y="480" width="273.3494674866285" height="43" rx="3" fill="#205AA7"/>
+<line x1="728.994937040326" y1="469" x2="728.994937040326" y2="531" stroke="#18273A" stroke-width="2"/>
+<circle cx="728.994937040326" cy="480" r="4" fill="#18273A"/>
+<line x1="1002.3444045269545" y1="474" x2="1002.3444045269545" y2="529" stroke="#18273A" stroke-width="2"/>
+<text x="728.994937040326" y="465" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#205AA7" text-anchor="middle">First visible 813.0s</text>
+<text x="1002.3444045269545" y="554" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#18273A" text-anchor="end">1231.5s total</text>
+<line x1="198.29926840625757" y1="478" x2="198.29926840625757" y2="527" stroke="#18273A" stroke-width="2"/>
+<text x="198" y="587" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="start">First stream 0.458s  •  cached prompt 544/570</text>
+<rect x="44" y="625" width="1232" height="100" rx="10" fill="#F5F8FC" stroke="#CFD7E2" stroke-width="1.5"/>
+<text x="61" y="664" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#18273A" text-anchor="start">Mean elapsed 1,264.1s; range 1,049.4–1,511.2s. Generation speed 37.87–38.18 tok/s.</text>
+<text x="61" y="699" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#44556B" text-anchor="start">Load/cache differ; descriptive observations only. Pre-visible time is not isolated reasoning time.</text>
+</svg>
