@@ -1,35 +1,13 @@
 {
-  "schema": "batch-bench-java-sol-provenance-v1",
-  "submission": "java-sol-attempt-1",
+  "submission": "Java Sol J1",
   "model": "gpt-6.2-sol",
   "reasoning_effort": "high",
-  "frozen_prompt_sha256": "d806299ec58b28b2796a930667a1441212584a0d9354ac820cc4e4770d69774e",
-  "frozen_prompt_bytes": 2902,
-  "artifact_source": "visible final-answer transcript delivered from the isolated Sol task to the coordinating task",
-  "capture_method": "Five path-labeled fenced blocks were transcribed verbatim, excluding surrounding prose and fence delimiters; LF terminating each source file preserved as represented by the fence. Source content is transcript-derived, not a provider raw API response or machine-verified original raw stream. No code changes, repairs, compilation, or execution were performed during capture.",
-  "capture_observed_at_utc": "2026-12-24T11:57:19Z",
-  "provider_raw_response_available": false,
-  "provider_usage": {
-    "prompt_tokens": null,
-    "completion_tokens": null,
-    "total_tokens": null,
-    "reasoning_tokens": null
-  },
-  "provider_latency": {
-    "inference_wall_time_s": null,
-    "ttft_s": null,
-    "generation_tps": null
-  },
-  "observed_timing": {
-    "dispatch_time_utc": null,
-    "final_receipt_time_utc": null,
-    "post_dispatch_clock_observed_utc": "2026-12-24T11:52:27Z",
-    "pre_capture_clock_observed_utc": "2026-12-24T11:55:15Z",
-    "note": "The coordinating task clock was observed shortly after dispatch, and the capture task clock was observed after final receipt. These are separate observation points; do not interpret their difference as inference duration. Exact dispatch and receipt timestamps are unverified."
-  },
-  "submission_self_report": "I did not run the compiler or tests. The submission and exact run commands follow.",
-  "progress_messages_excluded": true,
+  "common_prompt_sha256": "d806299ec58b28b2796a930667a1441212584a0d9354ac820cc4e4770d69774e",
+  "source_manifest_sha256": "76ad641e6f60d4b83a84362952242711a861601a9d62b5cb2cc2577ba0fe9405",
   "source_file_count": 5,
-  "source_manifest": "source-manifest.json",
-  "status": "captured-awaiting-independent-safety-and-evaluation"
+  "source_provenance": "Five complete path-labeled file contents extracted from the final visible response, without reconstructing or editing source. This is transcript-derived source, not a provider-native raw API response.",
+  "provider_raw_response_available": false,
+  "provider_usage": null,
+  "provider_inference_duration_seconds": null,
+  "benchmark_feedback": "No model feedback, external tool use, prior submissions or compiler/test execution during generation. Independent verification occurred afterwards."
 }

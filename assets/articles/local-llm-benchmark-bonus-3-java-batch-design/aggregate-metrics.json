@@ -409,7 +409,7 @@
       "source_manifest_sha256": "76ad641e6f60d4b83a84362952242711a861601a9d62b5cb2cc2577ba0fe9405",
       "visible_answer_sha256": null,
       "generation": null,
-      "provenance": "Visible transcript-derived source files, raw usage/timing unavailable; post-dispatch clock 11:52:27 UTC, later after-receipt clock 11:55:15 UTC are observations, not verified latency endpoints."
+      "provenance": "Visible transcript-derived source files; provider-native raw usage and inference timing unavailable. No inferred latency."
     }
   },
   "comparison_limit": "Language-specific prompts, n=1 per Java model, Rust n=3/1; after-Rust selection, descriptive noncausal, no direct speed comparison. No model-source repairs. Counts of authored tests and authored groups not directly comparable."

@@ -1,4 +1,4 @@
-# Java batch M1 follow-up — exact GGUF evaluation (private, 2026-12-24 KST)
+# Java batch M1 follow-up — GGUF evaluation evidence (2026-12-24 KST)
 
 ## Result
 
@@ -14,8 +14,8 @@ Exact project builds on Temurin Java 25.0.4+7; original submitted tests actually
 | Original restart demonstration | PASS, exit 0 |
 | Independent common nine | PASS, exit 0; 9/9 |
 | Exact M1 gate | FAIL (submitted suite nonzero) |
-| Source safety | Independent ACCEPT for authorized bounded offline in-memory evaluation only; independent fixture separately ACCEPT |
-| Sol Java | Not evaluated; no score or native telemetry inferred |
+| Source safety | Independent review of the bounded offline in-memory evaluation and fixture |
+| Sol Java | Assessed separately; see Sol-J1 public evaluation report |
 
 This was one completed response, not best-of-N. Java uses the adapted frozen Java prompt, not the byte-identical Rust prompt. A separate Java evaluation was requested after the Rust results; the design intentionally preserves functional requirements/scoring/scenario semantics while adapting language/compiler and test entry points. There is no controlled cross-language causal inference or model-wide win-rate claim.
 
@@ -26,7 +26,7 @@ This was one completed response, not best-of-N. Java uses the adapted frozen Jav
 - Source-manifest SHA256 `b88c740826392aca13a687faaf1d620f89b86572bcc1ae30d927c85f675692b1`: independently verified each of 20 file hashes, lengths and content lines against original visible fenced blocks. Rechecked exact files after the validation commands.
 - API-adapted evaluator `independent-tests/EvaluatorSharedTests.java` SHA256 `1bc55863f61903710280b867d628edbf2b54ee034dbb7d96b29066163c0f1ed0`, separately reviewed against frozen nine cases and for execution safety before execution. Attached only to separate scratch copy.
 - Independent reviewer read every Java file and design, accepted solely benign deterministic finite in-memory test/demo runs (stdlib, no external dependencies or generated code, network, subprocess, arbitrary FS, reflection invocation/dynamic loading, native/unsafe actions, uncontrolled threads or real-system effects). Ordinary Java exception type checks and error-only System.exit(1) are part of test harness, not process launching.
-- Actual commands were authorized bounded validation in isolated disposable copies with fresh HOME/user.home, fresh temp/workdir, empty classpath except local out, sanitized environment, no external dependency resolution, javac annotation processing disabled, 512 MiB compiler / 256 MiB test/demo heap, 120 seconds per command. Offline evaluation is not an OS network sandbox; no model-authored code was run beyond the reviewed exact test/demo programs and reviewed evaluator. Exact original files unchanged. Receipts contain normalized temporary/JDK paths and actual tool versions, exit codes, elapsed times and logs.
+- Actual commands used bounded verification in isolated disposable copies with fresh HOME/user.home, fresh temp/workdir, empty classpath except local out, sanitized environment, no external dependency resolution, javac annotation processing disabled, 512 MiB compiler / 256 MiB test/demo heap, 120 seconds per command. Offline evaluation is not an OS network sandbox; no model-authored code was run beyond the reviewed exact test/demo programs and reviewed evaluator. Exact original files unchanged. Receipts contain normalized temporary/JDK paths and actual tool versions, exit codes, elapsed times and logs.
 
 | Actual command | Exit | Measured elapsed (s) |
 |---|---:|---:|
@@ -135,8 +135,8 @@ Provider first-token labels and actual client-visible-answer delta have differin
 | Tests | 1 | 38,860 | 754 |
 | Example | 1 | 4,724 | 89 |
 
-Prior Rust GGUF three completed trials scored 60,64,56 (mean 60, each compile-blocked, M1 0/3). Here Java 85, compile pass, original 13/14 submitted tests, independent 9/9, demo pass, exact M1 failure. This is substantially stronger **observable evidence** for the Java submission, not proof that the model generally understands Java better or has a higher Java success probability. Prior Rust Sol S1=97, M1 PASS, 8/8 own +9/9 independent demo; Java Sol is not available for comparison. Do not infer Java Sol outcome, speed, or cost from Rust. Retain the raw comparative language labels and asymmetric sample sizes.
+Prior Rust GGUF three completed trials scored 60,64,56 (mean 60, each compile-blocked, M1 0/3). Here Java 85, compile pass, original 13/14 submitted tests, independent 9/9, demo pass, exact M1 failure. This is substantially stronger **observable evidence** for the Java submission, not proof that the model generally understands Java better or has a higher Java success probability. Prior Rust Sol S1=97, M1 PASS, 8/8 own +9/9 independent demo; Java Sol is assessed separately in the companion public report. Do not infer Java Sol generation speed or cost from Rust. Retain the raw comparative language labels and asymmetric sample sizes.
 
 ## Evidence status
 
-Private artifact only: exact visible answer, source and source-manifest, frozen protocol/rubric/scenarios, independently reviewed fixture, normalized actual logs and aggregate generation receipt are retained. No publication or deployment occurred. No additional license grant is made.
+This public evaluation report is an editorial derivative; scores, sample scope, technical observations, and measured receipts are unchanged. Submitted source files and independent fixtures are preserved byte-for-byte. The evidence package includes the task prompt, rubric and public scenario contract, not the original transport record or operational protocol. The model-submitted Java source contains no explicit source license designation; publication as evaluation evidence does not grant a new license or permission for reuse.
