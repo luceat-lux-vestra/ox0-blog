@@ -21,8 +21,8 @@
           "Engineering",
           "Rust"
         ],
-        "featureImage": null,
-        "featureImageAlt": null,
+        "featureImage": "assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/cover.png",
+        "featureImageAlt": "로컬 LLM 번외편 2: Rust 배치 프레임워크 설계 및 첫 마일스톤(M1) 구현 과제.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -43,8 +43,8 @@
           "Engineering",
           "Rust"
         ],
-        "featureImage": null,
-        "featureImageAlt": null,
+        "featureImage": "assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/cover.png",
+        "featureImageAlt": "Local LLM benchmark bonus 2: Rust batch framework design and milestone-one (M1) implementation task.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -55,8 +55,8 @@
     "version": 1,
     "fingerprintVersion": 1,
     "accepted": {
-      "ko-KR": "sha256:07b3b3b697cbcfe6bbac48fb15de804c8704452f80edf1d8983cc75d9395ae72",
-      "en": "sha256:0805d56654962ad800ee177af6ed64119f50e4d3670b4e8f66fcd349b3dc68ce"
+      "ko-KR": "sha256:70c9a152bbf2d0f03fb24dc742d19b6c74fd798c70727d24b1a2ca4a5f6dbd9a",
+      "en": "sha256:840b3225309aad2121dc8e2354819ecfc1149317e0457a932622d045ab35f94c"
     },
     "review": {
       "kind": "agent",
@@ -68,14 +68,12 @@
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:98c5ff02f4f19c9a0b7b950cb55399554041c2853dc0bfd104b162f9ef29566e",
+      "sourceFingerprint": "sha256:8219fe03130bec794534dd64bec6c5bbd295df4c969c5796743502fe3459500b",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:67f099c70d69c429789749346a78f1d5e41c4726fb5c18846a3b28fb5bd528a5",
-      "priorReviewedEpoch": 0,
+      "claimProofFingerprint": "sha256:44780d9d02d79e0e654071d323657568eadfc3e4546341268d41e2aeccf4112b",
+      "priorReviewedEpoch": 1,
       "reviewedEpoch": 1,
-      "resolvedInvalidationIds": [
-        "003664f1-3d7b-4139-88f4-3b663e936479"
-      ],
+      "resolvedInvalidationIds": [],
       "review": {
         "kind": "agent",
         "contractVersion": 1

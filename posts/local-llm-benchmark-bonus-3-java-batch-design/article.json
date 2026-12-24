@@ -22,8 +22,8 @@
           "Java",
           "Rust"
         ],
-        "featureImage": null,
-        "featureImageAlt": null,
+        "featureImage": "assets/articles/local-llm-benchmark-bonus-3-java-batch-design/cover.png",
+        "featureImageAlt": "로컬 LLM 번외편 3: Java 25 배치 프레임워크 설계 및 첫 마일스톤(M1) 구현 과제.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -45,8 +45,8 @@
           "Java",
           "Rust"
         ],
-        "featureImage": null,
-        "featureImageAlt": null,
+        "featureImage": "assets/articles/local-llm-benchmark-bonus-3-java-batch-design/cover.png",
+        "featureImageAlt": "Local LLM benchmark bonus 3: Java 25 batch framework design and milestone-one (M1) implementation task.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -57,8 +57,8 @@
     "version": 1,
     "fingerprintVersion": 1,
     "accepted": {
-      "ko-KR": "sha256:9bde3544141ad7731f9c94b68f05d57ea9c93674c479dd45887a3ad0a5fb8ace",
-      "en": "sha256:8174c56e3f92b9e945468d99fbd9114c2435cc928f44d27c7a0319ea7efedb2e"
+      "ko-KR": "sha256:da93543a9a4560b5642535b7e5135be6a41021be3f22e4b51f6e55c1c48f7bf5",
+      "en": "sha256:e0789f121e5fb77b58b90a895e5598bf732094a014400de40d9a93fcf0b236f1"
     },
     "review": {
       "kind": "agent",
@@ -70,9 +70,9 @@
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:186a24f8c57f8fd56f1fec1c2051b37b43b2a8e36eb5a57c14445984fbbeedc4",
+      "sourceFingerprint": "sha256:fd820365c5fed0e1fa458292fb72895ee969fa7e10d1cc4e06bdc549854dfc55",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:9697ee5c77910f02d9c66892c1348a9547325406d14340b7183538be63d76078",
+      "claimProofFingerprint": "sha256:ae7b00c0b72162da784380398fd7f6bd3fbbfab1437569019f6e38796d373048",
       "priorReviewedEpoch": 1,
       "reviewedEpoch": 1,
       "resolvedInvalidationIds": [],
