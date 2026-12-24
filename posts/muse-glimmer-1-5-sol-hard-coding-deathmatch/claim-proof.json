@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:dd6a547275cefdb3f1d766c97c4828df903b55376403b4039a151d49c9bf2740",
-    "en": "sha256:c047552bb3d03d80462ef612ead39ab8b23278dec4a4bdc79b2b7e5dfaea292c"
+    "ko-KR": "sha256:364aa879741e8137f9e58b026cc64da63916f5638ab681505e9b8275d46fee06",
+    "en": "sha256:17647c916943b7f1b60e504a3518947570080ff33ae7661b36db1b73fd2b8460"
   },
   "claims": [
     {
@@ -356,7 +356,7 @@
         }
       ],
       "counterEvidenceStatus": "PRESENT",
-      "counterEvidenceReview": "Checked the dated navigation against exact immutable metric files and original article execution/protocol limitations. Related links are same-locale, public as of 2026-12-25, and point to the other two experiments only. No new experiment, normalization, causal language effect or general ranking is inferred.",
+      "counterEvidenceReview": "Checked the navigation against exact immutable metric files and original article execution/protocol limitations. Related links point only to the other two same-locale experiments. All six published target URLs returned HTTP 200 with matching titles and canonical URLs at 2026-12-24 19:15 UTC (2026-12-25 04:15 KST). No new experiment, normalization, causal language effect or general ranking is inferred.",
       "recommendationBasis": null,
       "verdict": "PASS"
     }
@@ -381,7 +381,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Both localized article bodies, exact metadata, figure captions and immutable evidence examined. Material selection, serving implementation, protocol deviations, academic limits, strict and diagnostic outcomes, timing, static source observations, and bounded recommendation extracted. Public-only receipts contain aggregate and per-task observed metrics; no private raw answers, hidden fixtures, model reasoning or internal session IDs. The dated series navigation adds only the two linked experiment outcome summaries, checked against their exact immutable metrics."
+    "summary": "Both localized article bodies, exact metadata, figure captions and immutable evidence examined. Material selection, serving implementation, protocol deviations, academic limits, strict and diagnostic outcomes, timing, static source observations, and bounded recommendation extracted. Public-only receipts contain aggregate and per-task observed metrics; no private raw answers, hidden fixtures, model reasoning or internal session IDs. The series navigation adds only the two linked experiment outcome summaries, checked against their exact immutable metrics."
   },
   "crossClaimConsistency": {
     "verdict": "PASS",

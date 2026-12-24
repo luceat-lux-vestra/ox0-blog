@@ -1,6 +1,6 @@
 # 로컬 LLM 코딩 벤치마크 번외편 2: Rust 배치 프레임워크 설계와 구현
 
-**관련 벤치마크 (2026-12-25 기준)**
+**관련 벤치마크**
 
 - [Hard10 데스매치: 어려운 코딩 문제 10개](/muse-glimmer-1-5-sol-hard-coding-deathmatch/): 이 실험의 원본 엄격 채점에서 Glimmer GGUF는 6/10, Sol은 7/10을 기록했다.
 - [번외편 3: Java 25 배치 프레임워크 설계·M1 구현](/local-llm-benchmark-bonus-3-java-batch-design/): 두 모델의 Java 제출물은 모두 컴파일과 독립 공통 검증 9/9를 통과했다. 단, Glimmer GGUF는 자체 테스트 하나가 실패해 M1을 통과하지 못했다.

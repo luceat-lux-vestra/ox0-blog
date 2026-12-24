@@ -1,6 +1,6 @@
 # Local LLM Coding Benchmark, Bonus 2: Designing and Implementing a Rust Batch Framework
 
-**Related benchmarks (as of 2026-12-25)**
+**Related benchmarks**
 
 - [Hard10 deathmatch: ten hard coding tasks](/muse-glimmer-1-5-sol-hard-coding-deathmatch-en/): On the original strict checker, Glimmer GGUF passed 6/10 tasks and Sol passed 7/10.
 - [Bonus 3: Java 25 batch framework design and M1 implementation](/local-llm-benchmark-bonus-3-java-batch-design-en/): Both Java submissions compiled and passed all nine independent shared cases; Glimmer GGUF failed one of its own tests, so its M1 verdict remained FAIL.

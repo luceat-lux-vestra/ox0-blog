@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:bb61436ab0fd251d24035258acab59685f0772883121f0c7bf14409bbb6cf39f",
-    "en": "sha256:0e892ada135211677a37d32ca6d825ad040cefc5534eb92989d9278b8d5262cb"
+    "ko-KR": "sha256:d3b4d67b976261eb1c418644e5f51015caafc4046c391437c0213fb1ccb5a6e6",
+    "en": "sha256:edb31a2518acee484eaee603c25ba30687671bcffadcf4255860dc8affaef120"
   },
   "claims": [
     {
@@ -488,7 +488,7 @@
         }
       ],
       "counterEvidenceStatus": "PRESENT",
-      "counterEvidenceReview": "Checked the dated navigation against exact immutable metric files and original article execution/protocol limitations. Related links are same-locale, public as of 2026-12-25, and point to the other two experiments only. No new experiment, normalization, causal language effect or general ranking is inferred.",
+      "counterEvidenceReview": "Checked the navigation against exact immutable metric files and original article execution/protocol limitations. Related links point only to the other two same-locale experiments. All six published target URLs returned HTTP 200 with matching titles and canonical URLs at 2026-12-24 19:15 UTC (2026-12-25 04:15 KST). No new experiment, normalization, causal language effect or general ranking is inferred.",
       "recommendationBasis": null,
       "verdict": "PASS"
     }
@@ -513,7 +513,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Both localized bodies, publication metadata, all three charts and exact public artifact receipt scanned. Claims extract fixed protocol, selection/nonrepair, score statistics, actual compiler/test results, static architecture comparisons, Sol evidence, artifact sizes, usage/timing caveats, preservation, privacy/licensing, reproduction conditions and bounded conclusion. No generic benchmark score or broad release claim. The dated series navigation adds only the two linked experiment outcome summaries, checked against their exact immutable metrics."
+    "summary": "Both localized bodies, publication metadata, all three charts and exact public artifact receipt scanned. Claims extract fixed protocol, selection/nonrepair, score statistics, actual compiler/test results, static architecture comparisons, Sol evidence, artifact sizes, usage/timing caveats, preservation, privacy/licensing, reproduction conditions and bounded conclusion. No generic benchmark score or broad release claim. The series navigation adds only the two linked experiment outcome summaries, checked against their exact immutable metrics."
   },
   "crossClaimConsistency": {
     "verdict": "PASS",

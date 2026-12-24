@@ -2,7 +2,7 @@
 
 **Muse Glimmer 1.5 30B GGUF (xhigh) vs. GPT-6.2 Sol (high) | LiveCodeBench v6 Hard 번외 실험**
 
-**관련 벤치마크 (2026-12-25 기준)**
+**관련 벤치마크**
 
 - [번외편 2: Rust 배치 프레임워크 설계·M1 구현](/local-llm-benchmark-bonus-2-rust-batch-design/): Glimmer GGUF의 완결 답안 3개 모두 컴파일에 실패했고, Sol의 첫 답안은 M1을 통과했다.
 - [번외편 3: Java 25 배치 프레임워크 설계·M1 구현](/local-llm-benchmark-bonus-3-java-batch-design/): 두 모델의 Java 제출물은 모두 컴파일과 독립 공통 검증 9/9를 통과했다. 단, Glimmer GGUF는 자체 테스트 하나가 실패해 M1을 통과하지 못했다.

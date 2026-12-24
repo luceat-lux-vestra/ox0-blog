@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:cfe9bb2977909bc0541f9cd85a4b4ed5117a71c8fa2acf2e7b0973b63e912ea1",
-    "en": "sha256:cdbc48560d8fa368b68ca19d4f6192cdf14a6113babdf41de11e3d8481411f0d"
+    "ko-KR": "sha256:67796d57fd19b86f1afebf6b482548fc06d135b4141122415e5780281dd78652",
+    "en": "sha256:aa654cb71a63485223788c2a610a6bd6508a9cce46243d694ec3edb05a1fe470"
   },
   "claims": [
     {
@@ -429,7 +429,7 @@
         }
       ],
       "counterEvidenceStatus": "PRESENT",
-      "counterEvidenceReview": "Checked the dated navigation against exact immutable metric files and original article execution/protocol limitations. Related links are same-locale, public as of 2026-12-25, and point to the other two experiments only. No new experiment, normalization, causal language effect or general ranking is inferred.",
+      "counterEvidenceReview": "Checked the navigation against exact immutable metric files and original article execution/protocol limitations. Related links point only to the other two same-locale experiments. All six published target URLs returned HTTP 200 with matching titles and canonical URLs at 2026-12-24 19:15 UTC (2026-12-25 04:15 KST). No new experiment, normalization, causal language effect or general ranking is inferred.",
       "recommendationBasis": null,
       "verdict": "PASS"
     }
@@ -454,7 +454,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Both locale bodies, three charts, source/metric counts, actual compiler/test/demo outcomes, design and static scope, prior Rust repeat sample, telemetry and display-only rights caveat included. Public evidence derivative retains exact submitted artifacts and reviewed fixtures. The dated series navigation adds only the two linked experiment outcome summaries, checked against their exact immutable metrics."
+    "summary": "Both locale bodies, three charts, source/metric counts, actual compiler/test/demo outcomes, design and static scope, prior Rust repeat sample, telemetry and display-only rights caveat included. Public evidence derivative retains exact submitted artifacts and reviewed fixtures. The series navigation adds only the two linked experiment outcome summaries, checked against their exact immutable metrics."
   },
   "crossClaimConsistency": {
     "verdict": "PASS",

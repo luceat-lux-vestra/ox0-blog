@@ -1,6 +1,6 @@
 # 로컬 LLM 벤치마크 번외편 3: Rust에서 Java로 바꾸면 배치 프레임워크 설계·구현 결과가 달라질까?
 
-**관련 벤치마크 (2026-12-25 기준)**
+**관련 벤치마크**
 
 - [Hard10 데스매치: 어려운 코딩 문제 10개](/muse-glimmer-1-5-sol-hard-coding-deathmatch/): 이 실험의 원본 엄격 채점에서 Glimmer GGUF는 6/10, Sol은 7/10을 기록했다.
 - [번외편 2: Rust 배치 프레임워크 설계·M1 구현](/local-llm-benchmark-bonus-2-rust-batch-design/): Glimmer GGUF의 완결 답안 3개 모두 컴파일에 실패했고, Sol의 첫 답안은 M1을 통과했다.

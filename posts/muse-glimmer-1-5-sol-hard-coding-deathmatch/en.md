@@ -2,7 +2,7 @@
 
 **Muse Glimmer 1.5 30B GGUF (xhigh) vs. GPT-6.2 Sol (high) | A separate LiveCodeBench v6 hard-only pilot**
 
-**Related benchmarks (as of 2026-12-25)**
+**Related benchmarks**
 
 - [Bonus 2: Rust batch framework design and M1 implementation](/local-llm-benchmark-bonus-2-rust-batch-design-en/): All three completed Glimmer GGUF submissions failed compilation; Sol passed M1 on its first submission.
 - [Bonus 3: Java 25 batch framework design and M1 implementation](/local-llm-benchmark-bonus-3-java-batch-design-en/): Both Java submissions compiled and passed all nine independent shared cases; Glimmer GGUF failed one of its own tests, so its M1 verdict remained FAIL.
