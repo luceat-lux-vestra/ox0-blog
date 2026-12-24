@@ -46,7 +46,17 @@
     "timeout": false,
     "elapsed_seconds": 0.719911,
     "output_bytes": 0,
-    "normalized_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    "normalized_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compile_context": {
+      "basis": "Documented evaluator setup; editorial annotation added after execution, not a separate recorded filesystem observation.",
+      "logical_working_directory": "<EVAL_SCRATCH>/original",
+      "working_directory_relationship": "Separate disposable copy of exact submitted source; independent stage also contains the reviewed evaluator fixture.",
+      "output_directory": "out",
+      "documented_output_setup": "Evaluator created a new out directory in this stage before compiling; the two stages did not share an output directory.",
+      "pre_compile_directory_listing_recorded": false,
+      "pre_compile_file_count_observed": null,
+      "output_state_note": "Directory creation is established by the evaluator setup; no separate listing or file count was recorded immediately before javac."
+    }
   },
   {
     "label": "submitted-tests",
@@ -108,7 +118,17 @@
     "timeout": false,
     "elapsed_seconds": 0.751851,
     "output_bytes": 0,
-    "normalized_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    "normalized_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "compile_context": {
+      "basis": "Documented evaluator setup; editorial annotation added after execution, not a separate recorded filesystem observation.",
+      "logical_working_directory": "<EVAL_SCRATCH>/independent",
+      "working_directory_relationship": "Separate disposable copy of exact submitted source; independent stage also contains the reviewed evaluator fixture.",
+      "output_directory": "out",
+      "documented_output_setup": "Evaluator created a new out directory in this stage before compiling; the two stages did not share an output directory.",
+      "pre_compile_directory_listing_recorded": false,
+      "pre_compile_file_count_observed": null,
+      "output_state_note": "Directory creation is established by the evaluator setup; no separate listing or file count was recorded immediately before javac."
+    }
   },
   {
     "label": "independent-tests",

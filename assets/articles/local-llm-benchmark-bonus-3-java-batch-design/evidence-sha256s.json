@@ -1,6 +1,6 @@
 {
-  "archive_sha256": "045ab24ee46cd460d2d4cee650c6fd871f8ed0dba365f2cd9ce3446ee7fa1e39",
-  "entries": 60,
+  "archive_sha256": "7ea7eacb095a30642e7c841158f2c654ca67a698708d0269eacbac168f7900eb",
+  "entries": 61,
   "files": {
     "GGUF-J1/REPORT.md": "69d510901ea5ab8787acd6d4316ad772c44406b1dc197028a296e60b4ff18049",
     "GGUF-J1/generation-metrics.json": "dc8a81478469f3939d05556a1a407ab1f5c9fe854369ad53cefede7f21b7c77f",
@@ -34,10 +34,11 @@
     "GGUF-J1/submission/src/batch/Step.java": "5d19d99d927f3e2bdfd7df15deef4797ef0ee42afc3bdeabd5b4aafc4bbf7b51",
     "GGUF-J1/submission/src/batch/StepExecution.java": "ed655b24c72e3f1f1c4cf2f23e280197630dcca567117ba66a7c659c3d05ea9d",
     "GGUF-J1/submission/tests/BatchTests.java": "fd20e5e56fd98d1d3f91465b32b9ddf9b945e94fd5ba87ca5028eb062337ff9e",
-    "README.md": "9b9bbf66c0afde5b5505d80f1633e4c6b2ff86003f1e6492c266e9dc194c081f",
-    "Sol-J1/REPORT.md": "372d43cf65dfbd2053402997a7901904353d64aff28135e29aadc4b5e84f408e",
+    "README.md": "c9e47a3480542cbe6aaf55ba2fafb1a5ee32523de7b5374ac3959aa439983861",
+    "Sol-J1/REPORT.md": "520cf2e70d62e52f5c5b2d1d5cb5d78ba666fbd449e1f8632b4f35329c41e924",
     "Sol-J1/independent-tests/EvaluatorSharedTests.java": "818ba228dc89093143dba0f1920e1f9036a4ee378ebf9cb265184643ab917d4c",
     "Sol-J1/provenance.json": "d704f00fa0b4a68d856dac228a7cb72cc4a2fc3b2db058bd988b7f06b8b3e292",
+    "Sol-J1/receipts/execution-receipt-annotated.json": "2efe73c09578f043e21e1c0fdc43433203f70beafe160096e285d45484042542",
     "Sol-J1/receipts/execution-receipt.json": "b451fdcb5d3f24a138ed95ca51dd88dc59c2661656b6d094493d1bcd0bf0a7bb",
     "Sol-J1/receipts/independent-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "Sol-J1/receipts/independent-tests.log": "eedd169503dff4fbf8653a6dd9c5c98e234204f36e6a9f7835dec6f5b535671d",
