@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:4637d7621ae85d12c81885a999cfc58347ebb705c1778d6d3a743233100fec42",
-    "en": "sha256:6d3dce64fc737a6db63826301902a423e1ac75e9679afaa3d31f0eab24e9d495"
+    "ko-KR": "sha256:e154392eb831cc7f7e1fb630c95ab48d9f134cbe841d7554bdef1df74b9fee01",
+    "en": "sha256:73cd485379009ff56566e0142912396fbc7271ecf5a2714452ce003ba39bae70"
   },
   "claims": [
     {
@@ -58,7 +58,7 @@
     {
       "id": "same-task-loop-protocol",
       "kind": "classification",
-      "statement": "One independently fresh session per arm with identical frozen M1 task and rubric, same GGUF/Splash/official-assistant xhigh model and Mac stable Rust/Cargo 1.100.1: A code/compiler/test feedback only, B adds actual Context7. No manual code edits or held-out feedback.",
+      "statement": "One independently fresh session per arm with identical frozen M1 task and rubric, same GGUF/Splash/official-assistant xhigh model and Mac stable Rust/Cargo 1.100.1: A code/compiler/test feedback only, B adds actual Context7. No manual code edits or held-out feedback. The separately recorded narrow treatment replaced the one-shot constraint for both and allowed B only the two read-only Context7 tools, with required relevant query after a real error when available, at most 12 tool attempts and 32,768 delivered UTF-8 bytes; artifact restrictions remain unchanged.",
       "evidence": [
         {
           "role": "experiment",
@@ -89,7 +89,7 @@
         }
       ],
       "counterEvidenceStatus": "PRESENT",
-      "counterEvidenceReview": "Compared frozen prompt and original research report with public allowlist. Audited exact source; offline commands do not establish OS-level network isolation.",
+      "counterEvidenceReview": "Reviewed the original prompt/rubric exactly as frozen and the separately recorded treatment before inference. Both arms explicitly receive repeated actual correction feedback; B alone is granted narrow read-only public-documentation permission and must use a relevant query after actual failure when available. No model shell or network-capable submitted code, no claim of OS-level sandbox.",
       "recommendationBasis": null,
       "verdict": "PASS"
     },
@@ -266,7 +266,7 @@
     {
       "id": "evidence-rights-and-boundary",
       "kind": "classification",
-      "statement": "Public evidence derivative includes 23 final submitted files, two independent fixtures, normalized actual logs and metrics; excludes raw conversation, retrieved docs, identifiers and reasoning content. Cargo manifest license declarations retained without separate license grant.",
+      "statement": "Public evidence derivative includes 23 final submitted files, two independent fixtures, normalized actual logs and metrics; excludes raw conversation, retrieved docs, identifiers and reasoning content. Cargo manifest license declarations retained without separate license grant. The separate evidence-sha256s.json and SHA256SUMS enumerate all 47 archive-relative payload paths, not standalone repository files; README.md is inside the archive.",
       "evidence": [
         {
           "role": "experiment",
@@ -286,7 +286,7 @@
       ],
       "counterEvidence": [],
       "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
-      "counterEvidenceReview": "Independent review of all 48 ZIP entries and digest 7970ce881f46a6d2568265a2594b5767aaa8e8886419ef81a3315fcf99f95dda found no private paths or credentials; original declarations not augmented.",
+      "counterEvidenceReview": "Independent review of all 48 ZIP entries and digest 7970ce881f46a6d2568265a2594b5767aaa8e8886419ef81a3315fcf99f95dda found no private paths or credentials; original declarations not augmented. Cross-checked the external hash map against all 47 actual ZIP payloads, including internal README.md; SHA256SUMS is the 48th entry.",
       "recommendationBasis": null,
       "verdict": "PASS"
     },
