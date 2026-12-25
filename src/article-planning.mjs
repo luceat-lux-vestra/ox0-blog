@@ -223,7 +223,7 @@ function assertFinalResourceInventory({ prepared, evaluation, action, repoRoot }
     const source = resolveMaterialImageReference({ variant, href: resource.href, repoRoot });
     if (source.kind === 'local') local.add(source.ref);
     else remote.add(source.href);
-    resources.push({ source, effectiveHref: resource.resolvedHref ?? resource.href });
+    resources.push({ source, resource });
   }
   const sameInventory = (actual, expected) => actual.size === expected.length && expected.every((value) => actual.has(value));
   if (!sameInventory(local, evidence.materialAssets.map((asset) => asset.ref))
@@ -233,9 +233,12 @@ function assertFinalResourceInventory({ prepared, evaluation, action, repoRoot }
 
   const planned = new Map(assetPlans.map((plan) => [plan.ref, plan.url]));
   const approved = new Set(remoteResourceApprovals.filter((approval) => approval.kind === 'body-image').map((approval) => approval.href));
-  for (const { source, effectiveHref } of resources) {
+  for (const { source, resource } of resources) {
     if (source.kind === 'remote' && action !== 'publish') continue;
-    const effective = resolveMaterialImageReference({ variant, href: effectiveHref, repoRoot });
+    if (source.kind === 'local' && resource.resolvedHref == null) {
+      throw new Error(`final local image requires an explicit resolvedHref observation for publication delivery: ${variant.locale}`);
+    }
+    const effective = resolveMaterialImageReference({ variant, href: resource.resolvedHref ?? resource.href, repoRoot });
     if (source.kind === 'local') {
       if (effective.kind !== 'remote' || effective.href !== planned.get(source.ref)) {
         throw new Error(`final local image does not match planned asset delivery: ${variant.locale}`);

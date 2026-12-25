@@ -1049,3 +1049,55 @@ test('final local image effective target must match its planned immutable delive
   );
   assert.equal(client.posts.size, 0);
 });
+
+test('local source-only observations remain valid for evaluation but cannot prove final publication delivery', async () => {
+  const value = await directTargetFixture();
+  const marked = new MarkedCompiler();
+  const compiler = { async compile(variant, context) {
+    const compiled = await marked.compile(variant, context);
+    for (const resource of compiled.referencedAssets) delete resource.resolvedHref;
+    return compiled;
+  } };
+  const loaded = await loadArticleManifest(value);
+  const evaluation = await evaluateArticleBundle({
+    bundle: loaded.bundle, compiler, repoRoot: value.repoRoot,
+    publicationByLocale: loaded.publicationByLocale, claimProof: loaded.claimProof
+  });
+  assert.ok(evaluation.variantEvidence.get('en').materialAssets.length > 0);
+  const client = new RootRelativeGhostClient();
+  const assetPublisher = new FakeAssetPublisher();
+  const args = { ...value, action: 'draft', client, assetPublisher };
+  const positive = await prepareArticlePublicationOperation(args);
+  const english = positive.prepared[1];
+  assert.equal(english.compiledDocument.referencedAssets[0].resolvedHref, english.assetPlans[0].url);
+  assert.ok(english.compiledDocument.htmlFragment.includes(english.assetPlans[0].url));
+  const expected = /final local image requires an explicit resolvedHref observation for publication delivery/;
+  await assert.rejects(prepareArticlePublicationOperation({ ...args, compiler }), expected);
+  await assert.rejects(planArticleProjection({ ...args, compiler, locale: 'en' }), expected);
+  await assert.rejects(synchronizeArticlePublication({ ...args, compiler }),
+    (error) => error.stage === 'PREFLIGHT' && expected.test(error.cause.message));
+  assert.equal(client.posts.size, 0);
+  assert.ok(!client.log.some(([kind]) => ['ghost-create', 'ghost-stamp', 'ghost-update'].includes(kind)));
+});
+
+test('unchanged approved remote resource can retain a source-only observation', async () => {
+  const value = await directTargetFixture();
+  await writeFile(value.koPath, '# 본문\n\n[이전](/target-ko/)\n![Remote](https://example.invalid/approved.png)\n');
+  await makeReady(value);
+  const marked = new MarkedCompiler();
+  const compiler = { async compile(variant, context) {
+    const compiled = await marked.compile(variant, context);
+    if (variant.locale === 'ko-KR') {
+      for (const resource of compiled.referencedAssets) delete resource.resolvedHref;
+    }
+    return compiled;
+  } };
+  const client = new RootRelativeGhostClient();
+  const result = await prepareArticlePublicationOperation({
+    ...value, action: 'publish', client, compiler, assetPublisher: new FakeAssetPublisher(),
+    remoteResourcePolicy: () => ({ decision: 'ALLOW', evidence: 'fixture' })
+  });
+  assert.equal(result.prepared[0].compiledDocument.referencedAssets[0].resolvedHref, undefined);
+  assert.ok(result.prepared[0].compiledDocument.htmlFragment.includes('https://example.invalid/approved.png'));
+  assert.equal(client.posts.size, 0);
+});
