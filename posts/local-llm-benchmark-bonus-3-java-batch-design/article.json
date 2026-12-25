@@ -22,8 +22,8 @@
           "Java",
           "Rust"
         ],
-        "featureImage": null,
-        "featureImageAlt": null,
+        "featureImage": "assets/articles/local-llm-benchmark-bonus-3-java-batch-design/cover.png",
+        "featureImageAlt": "흰 배경에 남색 제목, 파란색 JAVA 25 표기, 배치 프레임워크 설계 및 M1 구현 문구와 JOB → STEP → CHUNK 흐름도가 있는 번외편 3 표지.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -45,8 +45,8 @@
           "Java",
           "Rust"
         ],
-        "featureImage": null,
-        "featureImageAlt": null,
+        "featureImage": "assets/articles/local-llm-benchmark-bonus-3-java-batch-design/cover.png",
+        "featureImageAlt": "Bonus 03 white cover with a navy title, blue JAVA 25 label, batch framework design and M1 implementation text, and a JOB → STEP → CHUNK diagram.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -57,8 +57,8 @@
     "version": 1,
     "fingerprintVersion": 1,
     "accepted": {
-      "ko-KR": "sha256:9bde3544141ad7731f9c94b68f05d57ea9c93674c479dd45887a3ad0a5fb8ace",
-      "en": "sha256:8174c56e3f92b9e945468d99fbd9114c2435cc928f44d27c7a0319ea7efedb2e"
+      "ko-KR": "sha256:5a2f3c00a550536a13c33098aab141c8ed684a09697aefba5b53e78b3d726f12",
+      "en": "sha256:eddd9b88a8b14e9b3e386619d4e00b4553f4012330ec992a9acd59db19baa0c4"
     },
     "review": {
       "kind": "agent",
@@ -70,9 +70,9 @@
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:186a24f8c57f8fd56f1fec1c2051b37b43b2a8e36eb5a57c14445984fbbeedc4",
+      "sourceFingerprint": "sha256:219b14fc9a186a5a19f4ee91973d22171b41f0dea049b81ffdb26452ba06e027",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:9697ee5c77910f02d9c66892c1348a9547325406d14340b7183538be63d76078",
+      "claimProofFingerprint": "sha256:b956eb5969719fee178cfbe8dd4bc2d519d815603f0481c32f9c5089b8fdf5c7",
       "priorReviewedEpoch": 1,
       "reviewedEpoch": 1,
       "resolvedInvalidationIds": [],
