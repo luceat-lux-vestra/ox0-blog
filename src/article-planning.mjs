@@ -1,3 +1,4 @@
+import { requireAssetDeliveryUrl } from './asset-publisher.mjs';
 import { collectMarkdownLinks, managedArticleRoute, requireRootPublicationSiteOrigin } from './article-links.mjs';
 import { validateTargetedArticleLinks } from './article-validation.mjs';
 import { evaluateArticleBundle } from './article-evaluation.mjs';
@@ -239,13 +240,16 @@ function assertFinalResourceInventory({ prepared, evaluation, action, repoRoot }
     if (source.kind === 'local' && resource.resolvedHref == null) {
       throw new Error(`final local image requires an explicit resolvedHref observation for publication delivery: ${variant.locale}`);
     }
-    const effective = resolveMaterialImageReference({ variant, href: resource.resolvedHref ?? resource.href, repoRoot });
     if (source.kind === 'local') {
-      if (effective.kind !== 'remote' || effective.href !== planned.get(source.ref)) {
+      const effective = requireAssetDeliveryUrl(resource.resolvedHref, 'final local image delivery URL');
+      if (effective !== planned.get(source.ref)) {
         throw new Error(`final local image does not match planned asset delivery: ${variant.locale}`);
       }
-    } else if (effective.kind !== 'remote' || effective.href !== source.href || !approved.has(effective.href)) {
-      throw new Error(`final remote body image does not match approved source resource: ${variant.locale}`);
+    } else {
+      const effective = resolveMaterialImageReference({ variant, href: resource.resolvedHref ?? resource.href, repoRoot });
+      if (effective.kind !== 'remote' || effective.href !== source.href || !approved.has(effective.href)) {
+        throw new Error(`final remote body image does not match approved source resource: ${variant.locale}`);
+      }
     }
   }
 }

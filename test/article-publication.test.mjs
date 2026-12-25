@@ -1153,3 +1153,38 @@ test('class overlay inherited Object.prototype methods inspect and define overla
   assert.equal(Object.hasOwn(resource, 'compilerLocal'), false);
   assert.equal(Object.hasOwn(host, 'publicationSiteOrigin'), false);
 });
+
+test('final local delivery URL uses the AssetPublisher HTTPS contract without the authored image limit', async () => {
+  const value = await directTargetFixture();
+  const publisher = new FakeAssetPublisher();
+  const original = publisher.planAsset.bind(publisher);
+  const delivered = 'https://assets.example/' + 'x'.repeat(2000) + '/diagram.png';
+  publisher.planAsset = async (asset) => ({ ...await original(asset), url: delivered });
+  const client = new RootRelativeGhostClient();
+  const args = { ...value, action: 'draft', client, assetPublisher: publisher };
+  const prepared = await prepareArticlePublicationOperation(args);
+  assert.equal(prepared.prepared[1].assetPlans[0].url, delivered);
+  assert.equal(prepared.prepared[1].compiledDocument.referencedAssets[0].resolvedHref, delivered);
+  assert.ok(prepared.prepared[1].compiledDocument.htmlFragment.includes(delivered));
+  assert.equal((await planArticleProjection({ ...args, locale: 'en' })).sourceFingerprint, prepared.plan.variants[1].sourceFingerprint);
+  assert.equal((await synchronizeArticlePublication(args)).status, 'SUCCESS');
+
+  const marked = new MarkedCompiler();
+  const wrongClient = new RootRelativeGhostClient();
+  for (const invalid of [delivered + '?different=1', 'http://assets.example/diagram.png',
+    'https://test-user@assets.example/diagram.png']) {
+    const compiler = { async compile(variant, context) {
+      const document = await marked.compile(variant, context);
+      if (context.publicationSiteOrigin && variant.locale === 'en') {
+        document.referencedAssets[0].resolvedHref = invalid;
+      }
+      return document;
+    } };
+    await assert.rejects(prepareArticlePublicationOperation({ ...args, client: wrongClient, compiler }),
+      /final local image does not match planned asset delivery|final local image delivery URL must use https|final local image delivery URL must not contain URL credentials/);
+  }
+  assert.equal(wrongClient.posts.size, 0);
+  await writeFile(value.enPath, `# Body\n\n[Prior](/target-en/)\n![Remote](${delivered})\n`);
+  await assert.rejects(prepareArticlePublicationOperation({ ...args, client: wrongClient }),
+    /remote Markdown image URL must be at most 2000/);
+});
