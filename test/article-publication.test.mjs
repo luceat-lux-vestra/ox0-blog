@@ -691,3 +691,62 @@ test('derived publication contexts preserve own descriptors, inherited access an
   const single = await planArticleProjection({ ...args, locale: 'ko-KR' });
   assert.equal(single.sourceFingerprint, result.plan.variants[0].sourceFingerprint);
 });
+
+test('actual draft synchronization preserves class-backed context accessor receivers and explicit overrides', async () => {
+  const value = await directTargetFixture();
+  const marked = new MarkedCompiler();
+  const instances = [];
+  const observed = [];
+  class HostContext {
+    #locale;
+    #resolver;
+    constructor(locale) {
+      this.#locale = locale;
+      this.#resolver = undefined;
+      Object.defineProperty(this, 'ownMarker', {
+        get() { return this.#locale; }, enumerable: false, configurable: false
+      });
+    }
+    get marker() { return this.#locale; }
+    get resolveResource() { return this.#resolver; }
+  }
+  const projectContext = (variant) => {
+    const instance = new HostContext(variant.locale);
+    instances.push(instance);
+    return instance;
+  };
+  const compiler = {
+    async compile(variant, context) {
+      assert.ok(context instanceof HostContext);
+      assert.equal(context.marker, variant.locale);
+      assert.equal(context.ownMarker, variant.locale);
+      const origin = context.publicationSiteOrigin ?? null;
+      const resolver = context.resolveResource;
+      observed.push([variant.locale, origin, typeof resolver]);
+      return marked.compile(variant, context);
+    }
+  };
+  const client = new RootRelativeGhostClient();
+  const assetPublisher = new FakeAssetPublisher();
+  const args = { ...value, action: 'draft', client, compiler, projectContext, assetPublisher };
+  const planned = await prepareArticlePublicationOperation(args);
+  assert.ok(planned.prepared[0].compiledDocument.htmlFragment.includes('href="https://public.example/target-ko/"'));
+  const english = planned.prepared[1];
+  assert.equal(english.assetPlans.length, 1);
+  assert.ok(english.compiledDocument.htmlFragment.includes(`src="${english.assetPlans[0].url}"`));
+  assert.ok(observed.some(([locale, origin, resolver]) => locale === 'ko-KR' && origin === 'https://public.example' && resolver === 'undefined'));
+  assert.ok(observed.some(([locale, origin, resolver]) => locale === 'en' && origin === 'https://public.example' && resolver === 'function'));
+  const single = await planArticleProjection({ ...args, locale: 'ko-KR' });
+  assert.equal(single.sourceFingerprint, planned.plan.variants[0].sourceFingerprint);
+  const draft = await synchronizeArticlePublication(args);
+  assert.equal(draft.status, 'SUCCESS');
+  for (const entry of planned.prepared) {
+    const post = await client.getPostBySlug(entry.variant.slug);
+    assert.equal(post.lexical, createHtmlCardLexical(entry.compiledDocument.htmlFragment));
+  }
+  for (const instance of instances) {
+    assert.equal(instance.resolveResource, undefined);
+    assert.equal(Object.hasOwn(instance, 'resolveResource'), false);
+    assert.equal(Object.hasOwn(instance, 'publicationSiteOrigin'), false);
+  }
+});

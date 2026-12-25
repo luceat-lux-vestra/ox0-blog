@@ -18,9 +18,23 @@ export function resolveProjectContext(projectContext, variant) {
 // publication context; a spread drops nonenumerable and prototype members.
 function withProjectContextValue(resolvedProjectContext, name, value) {
   const base = requireContextObject(resolvedProjectContext, 'resolved ProjectContext');
-  return Object.create(Object.getPrototypeOf(base), {
+  const derived = Object.create(Object.getPrototypeOf(base), {
     ...Object.getOwnPropertyDescriptors(base),
     [name]: { value, writable: true, enumerable: true, configurable: true }
+  });
+  return new Proxy(derived, {
+    get(target, property, receiver) {
+      // A copied object has no class-private brand. Existing accessors must
+      // run with their original receiver, including inherited/private-backed
+      // getters, while explicitly overlaid data properties remain local.
+      for (let owner = target; owner != null; owner = Object.getPrototypeOf(owner)) {
+        const descriptor = Object.getOwnPropertyDescriptor(owner, property);
+        if (!descriptor) continue;
+        if (Object.hasOwn(descriptor, 'get')) return Reflect.get(base, property, base);
+        break;
+      }
+      return Reflect.get(target, property, receiver);
+    }
   });
 }
 
