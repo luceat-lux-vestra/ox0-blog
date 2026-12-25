@@ -130,11 +130,16 @@ export function normalizePageManifest(raw) {
     variantIds.add(variant.variantId);
     slugs.add(variant.slug);
   }
-  const translationCheckpoint = value.translationCheckpoint === null
-    ? null
-    : validateTranslationCheckpoint(value.translationCheckpoint, {
-        requiredLocales: PAGE_REQUIRED_LOCALES
-      });
+  let translationCheckpoint = null;
+  if (value.translationCheckpoint !== null) {
+    const raw = requireExactKeys(value.translationCheckpoint, 'Page manifest translationCheckpoint', [
+      'version', 'fingerprintVersion', 'accepted', 'review'
+    ]);
+    requireExactKeys(raw.review, 'Page manifest translationCheckpoint.review', ['kind', 'contractVersion']);
+    translationCheckpoint = validateTranslationCheckpoint(raw, {
+      requiredLocales: PAGE_REQUIRED_LOCALES
+    });
+  }
   const readiness = requireExactKeys(value.readiness, 'Page manifest readiness', [
     'epoch',
     'checkpoint',
@@ -145,7 +150,12 @@ export function normalizePageManifest(raw) {
   }
   let checkpoint = null;
   if (readiness.checkpoint !== null) {
-    checkpoint = validateArticleReadinessCheckpoint(readiness.checkpoint);
+    const rawCheckpoint = requireExactKeys(readiness.checkpoint, 'Page manifest readiness.checkpoint', [
+      'version', 'sourceFingerprintVersion', 'sourceFingerprint',
+      'priorReviewedEpoch', 'reviewedEpoch', 'resolvedInvalidationIds', 'review'
+    ]);
+    requireExactKeys(rawCheckpoint.review, 'Page manifest readiness.checkpoint.review', ['kind', 'contractVersion']);
+    checkpoint = validateArticleReadinessCheckpoint(rawCheckpoint);
     if (checkpoint.version !== 1) {
       throw new Error('Page manifest readiness.checkpoint must be version 1; Pages have no claim proof');
     }
@@ -156,7 +166,12 @@ export function normalizePageManifest(raw) {
   if (!Array.isArray(readiness.invalidations)) {
     throw new Error('Page manifest readiness.invalidations must be an array');
   }
-  const invalidations = readiness.invalidations.map(validateArticleReadinessInvalidation);
+  const invalidations = readiness.invalidations.map((invalidation, index) => {
+    const raw = requireExactKeys(invalidation, `Page manifest readiness.invalidations[${index}]`, [
+      'version', 'id', 'epoch', 'reason', 'origin', 'reference'
+    ]);
+    return validateArticleReadinessInvalidation(raw);
+  });
   const invalidationIds = new Set();
   let priorEpoch = 0;
   for (const invalidation of invalidations) {
@@ -192,7 +207,7 @@ export function validatePageLinks(body, owner = 'Page') {
   for (const link of collectMarkdownLinks(body)) {
     if (link.text.trim() === '') throw new Error(`${owner}: link text must be non-empty`);
     if (!/^https:\/\//i.test(link.href)) {
-      throw new Error(`${owner}: Page links must be absolute HTTPS URLs with explicit authority: ${link.href}`);
+      throw new Error(`${owner}: Page links must be absolute HTTPS URLs with explicit authority and use credential-free HTTPS: ${link.href}`);
     }
     let url;
     try {
