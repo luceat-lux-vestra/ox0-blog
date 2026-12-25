@@ -65,14 +65,28 @@ In these two sessions, B used 546.398 seconds (26.85%) less wall time to goal an
 
 ## 4. Passing automated tests does not replace design assessment
 
-| Rubric category | Maximum | A | B |
+The earlier [Bonus 2 Sol High result](/local-llm-benchmark-bonus-2-rust-batch-design-en/) provides a useful historical reference on the same task and rubric: one one-shot submission, without the correction loop or Context7. I include it alongside A and B for final-artifact comparison, not as a third arm of this experiment.
+
+| Rubric category | Maximum | A | B | Sol High (earlier S1) |
+|---|---:|---:|---:|---:|
+| Design | 30 | 25 | 26 | 29 |
+| Correctness | 35 | 31 | 33 | 35 |
+| Code quality | 15 | 10 | 11 | 14 |
+| Tests | 15 | 14 | 15 | 14 |
+| Documentation | 5 | 4 | 4 | 5 |
+| Total | 100 | 84 | 89 | 97 |
+
+| Final artifact measure | A — feedback | B — feedback + Context7 | Sol High — earlier one-shot |
 |---|---:|---:|---:|
-| Design | 30 | 25 | 26 |
-| Correctness | 35 | 31 | 33 |
-| Code quality | 15 | 10 | 11 |
-| Tests | 15 | 14 | 15 |
-| Documentation | 5 | 4 | 4 |
-| Total | 100 | 84 | 89 |
+| Complete submissions / corrections | 4 / 3 | 2 / 1 | 1 / 0 |
+| Authored tests | 12/12 | 14/14 | 8/8 |
+| Restart demonstration | Pass | Pass | Pass |
+| Common independent cases | 9/9 | 9/9 | 9/9 |
+| Final M1 | Pass | Pass | Pass |
+| Rust lines | 1,650 | 2,034 | 829 |
+| Total project bytes | 68,950 | 84,933 | 36,956 |
+
+Sol achieved the highest observed rubric score and passed M1 with a smaller submitted project, despite needing no correction round. A and B matched the observed nine-case independent execution result after feedback, but their higher authored-test counts do not establish superior test coverage. The scores, execution receipts and source sizes are available in the [published Bonus 2 measurement data](https://github.com/luceat-lux-vestra/ox0-blog/blob/f9fc310447b0c040edcfb63ddfb1b0bb3e22e4c3/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/aggregate-metrics.json). This is one historical Sol observation, under a different treatment and without comparable native generation telemetry: no cross-model time, token or speed ratio is inferred.
 
 Both passed the independent suite, but their designs were not identical. A uses checkpoint-based reader reset and sorted parameter representation. A reader with the default no-op reset may fail its restart contract, and the concatenated job-name/parameter representation has a static delimiter-collision risk outside the fixed tests. B creates fresh reader/processor/writer instances per attempt, length-prefixes the job name, and skips inputs to the recorded checkpoint. This is a clearer restart foundation, but adds read cost and leaves metadata growth.
 

@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:e154392eb831cc7f7e1fb630c95ab48d9f134cbe841d7554bdef1df74b9fee01",
-    "en": "sha256:73cd485379009ff56566e0142912396fbc7271ecf5a2714452ce003ba39bae70"
+    "ko-KR": "sha256:ba614a103f5faee5614f82dcd3a16bc679256c3924dfd85c22c2b723708c34f5",
+    "en": "sha256:496d754fe4c2949feb2b0d3ea656681a82203df34f45918e996562ba239b2634"
   },
   "claims": [
     {
@@ -236,6 +236,34 @@
       "verdict": "PASS"
     },
     {
+      "id": "historical-sol-final-artifact-reference",
+      "kind": "fact",
+      "statement": "Earlier same-task one-shot Sol High S1, with no correction loop or Context7: rubric 29+35+14+14+5=97, compile and M1 PASS, authored 8/8, restart demo PASS, common independent 9/9, 829 Rust lines and 36,956 total project bytes. A/B final artifact comparison is descriptive; authored counts are not comparable coverage and Sol native generation telemetry is unavailable.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/f9fc310447b0c040edcfb63ddfb1b0bb3e22e4c3/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/aggregate-metrics.json",
+          "relevance": "Merged Bonus 2 S1 artifact rubric, actual execution, declared native telemetry unavailable and measured source size"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/aggregate-metrics.json",
+          "relevance": "Exact A/B final submissions, rubric and execution counts"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/REPORT.md",
+          "relevance": "Differing methods, non-equivalent initial architectures and observational limitations"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Historical Sol one-shot and A/B feedback sessions are different treatments, not a randomized third arm. Three equal held-out outcomes do not establish general equivalence; test counts and source size are not quality measures. No time/token ratio or causal claim.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
       "id": "bounded-design-findings",
       "kind": "example_interpretation",
       "statement": "A checkpoint reader reset/settings with possible no-op reader and delimiter-collision risk; B fresh adapter factories, length-prefix job name, deterministic input discard, metadata growth. Both cooperative writer all-or-nothing and separate checkpoint update; production durability and arbitrary external transaction absent.",
@@ -338,7 +366,7 @@
   ],
   "claimCoverage": {
     "verdict": "PASS",
-    "summary": "Extracted all major historical trials, actual treatment/progression, retrieval receipt, M1 tests, scores, timing/token observations, scoped design limits, privacy and rights, and conditional workflow recommendation from both locale sources.",
+    "summary": "Extracted all major historical trials, actual treatment/progression, retrieval receipt, M1 tests, scores, timing/token observations, scoped design limits, privacy and rights, and conditional workflow recommendation from both locale sources. Historical Sol S1 final-artifact comparison now includes every rubric category, authored and shared execution counts, and measured size; native generation telemetry is explicitly unavailable.",
     "checks": [
       {
         "id": "material_claims_extracted",
@@ -360,7 +388,7 @@
   },
   "crossClaimConsistency": {
     "verdict": "PASS",
-    "summary": "Both new sessions and historical one-shot samples stay separate; actual tool calls rather than permission, own tests versus independent cases, runtime boundaries and evidence rights kept explicit.",
+    "summary": "Both new sessions and historical one-shot samples stay separate; actual tool calls rather than permission, own tests versus independent cases, runtime boundaries and evidence rights kept explicit. The historical S1 reference remains distinct from A and B; same common cases and different own suites are not equivalent coverage.",
     "checks": [
       {
         "id": "examples_follow_rules",
