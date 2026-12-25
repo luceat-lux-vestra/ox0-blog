@@ -181,8 +181,14 @@ async function bindPublicationSiteLinks({ prepared, loaded, compiler, client, re
   // read, without requiring unrelated articles to load and compile.
   await validateTargetedArticleLinks({ repoRoot, loaded, locales: prepared.map((entry) => entry.variant.locale) });
   const publicationSiteOrigin = requireRootPublicationSiteOrigin(await client.getPublicationSiteOrigin());
-  return Promise.all(prepared.map(async (entry) => {
-    if (!hasManagedLinks(entry)) return entry;
+  // Like source evaluation and asset preparation, never overlap compilation
+  // calls on an injected stateful compiler; the contract permits sequential use.
+  const bound = [];
+  for (const entry of prepared) {
+    if (!hasManagedLinks(entry)) {
+      bound.push(entry);
+      continue;
+    }
     const compiledDocument = requireCompiledDocument(await compiler.compile(
       entry.variant,
       withProjectPublicationSiteOrigin(entry.renderContext, publicationSiteOrigin)
@@ -194,8 +200,9 @@ async function bindPublicationSiteLinks({ prepared, loaded, compiler, client, re
       compiledDocument,
       fingerprintEvidence: entry.fingerprintEvidence
     });
-    return { ...entry, ...normalized };
-  }));
+    bound.push({ ...entry, ...normalized });
+  }
+  return bound;
 }
 
 function tagNames(tags) {

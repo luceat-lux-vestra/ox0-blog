@@ -84,6 +84,8 @@ The workflow resolves ProjectContext once per LocaleVariant evaluation snapshot 
 
 When a local body asset requires recompilation with an AssetPublisher delivery URL, the workflow reuses the exact resolved ProjectContext and overrides only `resolveResource`.
 
+For managed Article links, publication rendering also overlays the validated Ghost public-site origin as `publicationSiteOrigin`. Explicit overlay values are available as direct properties, without modifying the supplied host context. Ordinary record getters and methods execute on the derived context, allowing them to read the overlay values. For class-backed hosts with receiver-sensitive private fields or internal slots, existing accessors and method calls retain their original receiver; those host computations observe their original instance state, not injected properties. A compiler should read the explicit overlay properties directly when combining these with class-backed host services. Compilation remains sequential across locale variants; concurrent compiler use is not required.
+
 This is important for future compiler backends such as Arkst/VirtualProject: resource delivery must not silently discard unrelated compiler/project context merely because Marked currently does not use it.
 
 The same ProjectContext is threaded through the post-asset source revalidation pass. A backend/context change that affects the compiled projection therefore changes the projection source fingerprint and fails the stability check rather than being ignored.

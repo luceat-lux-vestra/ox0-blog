@@ -706,9 +706,14 @@ test('actual draft synchronization preserves class-backed context accessor recei
       Object.defineProperty(this, 'ownMarker', {
         get() { return this.#locale; }, enumerable: false, configurable: false
       });
+      Object.defineProperty(this, 'ownMethod', {
+        value: function() { return this.#locale; }, writable: false, configurable: false
+      });
     }
     get marker() { return this.#locale; }
     get resolveResource() { return this.#resolver; }
+    methodMarker() { return this.#locale; }
+    get hostState() { return [this.#locale, this.publicationSiteOrigin, this.resolveResource]; }
   }
   const projectContext = (variant) => {
     const instance = new HostContext(variant.locale);
@@ -720,6 +725,11 @@ test('actual draft synchronization preserves class-backed context accessor recei
       assert.ok(context instanceof HostContext);
       assert.equal(context.marker, variant.locale);
       assert.equal(context.ownMarker, variant.locale);
+      assert.equal(context.methodMarker(), variant.locale);
+      assert.equal(context.ownMethod(), variant.locale);
+      assert.deepEqual(context.hostState, [variant.locale, undefined, undefined]);
+      assert.equal(context.methodMarker, context.methodMarker);
+      assert.equal(Object.getOwnPropertyDescriptor(context, 'ownMethod').writable, false);
       const origin = context.publicationSiteOrigin ?? null;
       const resolver = context.resolveResource;
       observed.push([variant.locale, origin, typeof resolver]);
@@ -749,4 +759,63 @@ test('actual draft synchronization preserves class-backed context accessor recei
     assert.equal(Object.hasOwn(instance, 'resolveResource'), false);
     assert.equal(Object.hasOwn(instance, 'publicationSiteOrigin'), false);
   }
+});
+
+test('ordinary computed context properties observe explicit publication and resource overrides without mutating base', async () => {
+  const value = await directTargetFixture();
+  const marked = new MarkedCompiler();
+  const originalContexts = [];
+  const seen = [];
+  const projectContext = () => {
+    const context = Object.create({
+      get computedResolver() { return this.resolveResource; },
+      get computedOrigin() { return this.publicationSiteOrigin; },
+      computedMethod() { return [this.resolveResource, this.publicationSiteOrigin]; }
+    });
+    originalContexts.push(context);
+    return context;
+  };
+  const compiler = {
+    async compile(variant, context) {
+      assert.equal(context.computedResolver, context.resolveResource);
+      assert.equal(context.computedOrigin, context.publicationSiteOrigin);
+      assert.deepEqual(context.computedMethod(), [context.resolveResource, context.publicationSiteOrigin]);
+      seen.push([variant.locale, context.computedOrigin, typeof context.computedResolver]);
+      return marked.compile(variant, context);
+    }
+  };
+  const client = new RootRelativeGhostClient();
+  const result = await synchronizeArticlePublication({
+    ...value, action: 'draft', client, compiler, projectContext, assetPublisher: new FakeAssetPublisher()
+  });
+  assert.equal(result.status, 'SUCCESS');
+  assert.ok(seen.some(([locale, origin, resolver]) => locale === 'ko-KR' && origin === 'https://public.example' && resolver === 'undefined'));
+  assert.ok(seen.some(([locale, origin, resolver]) => locale === 'en' && origin === 'https://public.example' && resolver === 'function'));
+  assert.ok(originalContexts.every((context) => context.computedOrigin === undefined && context.computedResolver === undefined));
+});
+
+test('publication link binding never recompiles multiple locales concurrently', async () => {
+  const value = await directTargetFixture();
+  const marked = new MarkedCompiler();
+  let active = false;
+  const observed = [];
+  const compiler = {
+    async compile(variant, context) {
+      assert.equal(active, false, 'overlapping compile calls on the stateful backend');
+      active = true;
+      try {
+        await new Promise((resolve) => setImmediate(resolve));
+        if (context.publicationSiteOrigin) observed.push(variant.locale);
+        return await marked.compile(variant, context);
+      } finally {
+        active = false;
+      }
+    }
+  };
+  const client = new RootRelativeGhostClient();
+  const draft = await synchronizeArticlePublication({
+    ...value, action: 'draft', client, compiler, assetPublisher: new FakeAssetPublisher()
+  });
+  assert.equal(draft.status, 'SUCCESS');
+  assert.deepEqual(observed, ['ko-KR', 'en', 'ko-KR', 'en']);
 });
