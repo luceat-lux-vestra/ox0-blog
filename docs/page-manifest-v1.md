@@ -32,8 +32,9 @@ pages/<page>/
 
 ## Link rules
 
-Every Markdown link in a Page variant must have non-empty text and an
-absolute, credential-free HTTPS URL on an allowlisted host:
+Raw HTML is not allowed in Page bodies. Every Markdown link in a Page
+variant must have non-empty text and an absolute, credential-free HTTPS
+URL on an allowlisted host:
 
 - `github.com/luceat-lux-vestra` or one repository under it, excluding the
   private `engineering-governance` and `research-to-action` repositories

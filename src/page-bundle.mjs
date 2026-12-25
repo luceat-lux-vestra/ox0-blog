@@ -1,4 +1,4 @@
-import { collectMarkdownLinks } from './article-links.mjs';
+import { collectMarkdownLinks, containsRawHtml } from './article-links.mjs';
 import { validateArticleReadinessCheckpoint } from './article-readiness.mjs';
 import { validateArticleReadinessInvalidation } from './article-readiness-invalidation.mjs';
 import { validateTranslationCheckpoint } from './translation-checkpoint.mjs';
@@ -223,6 +223,9 @@ export function validatePageLinks(body, owner = 'Page') {
   if (typeof body !== 'string' || body.trim() === '') {
     throw new Error(`${owner} body must be non-empty Markdown source`);
   }
+  if (containsRawHtml(body)) {
+    throw new Error(`${owner}: raw HTML is not allowed in Page bodies`);
+  }
   for (const link of collectMarkdownLinks(body)) {
     if (decodeCharacterReferences(link.text).trim() === '') {
       throw new Error(`${owner}: link text must be non-empty`);
@@ -250,7 +253,8 @@ export function validatePageLinks(body, owner = 'Page') {
       if (parts[0] !== 'luceat-lux-vestra' || parts.length > 2) {
         throw new Error(`${owner}: GitHub Page links must target luceat-lux-vestra or one of its repositories: ${link.href}`);
       }
-      if (parts[1] && PRIVATE_REPOSITORIES.has(parts[1])) {
+      const repository = parts[1]?.replace(/\.git$/, '');
+      if (repository && PRIVATE_REPOSITORIES.has(repository)) {
         throw new Error(`${owner}: Page links must not target private repository ${parts[1]}`);
       }
       continue;

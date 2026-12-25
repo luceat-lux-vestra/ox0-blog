@@ -12,6 +12,16 @@ function articleVariants(articles) {
   );
 }
 
+export function containsRawHtml(source) {
+  const marked = new Marked({ gfm: true, breaks: false });
+  const tokens = marked.lexer(String(source));
+  let found = false;
+  marked.walkTokens(tokens, (token) => {
+    if (token.type === 'html') found = true;
+  });
+  return found;
+}
+
 export function collectMarkdownLinks(source) {
   const marked = new Marked({ gfm: true, breaks: false });
   const tokens = marked.lexer(String(source));
