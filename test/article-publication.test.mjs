@@ -8,6 +8,7 @@ import {
   ArticlePublicationError,
   synchronizeArticlePublication
 } from '../src/article-publication.mjs';
+import { htmlFromSingleCardLexical, createHtmlCardLexical } from '../src/lexical.mjs';
 import { prepareArticlePublicationOperation } from '../src/article-planning.mjs';
 import {
   acceptArticleSemanticReview,
@@ -396,4 +397,92 @@ test('post created before second-locale sync-stamp failure is recovered as recon
     }
   );
   assert.equal([...client.posts.values()].some((post) => post.slug === 'article-en'), true);
+});
+
+class RootRelativeGhostClient extends FakeGhostClient {
+  constructor({ alter = false, changeOrigin = false } = {}) {
+    super();
+    this.siteReads = 0;
+    this.alter = alter;
+    this.changeOrigin = changeOrigin;
+  }
+  async getPublicationSiteOrigin() {
+    this.siteReads++;
+    return this.changeOrigin && this.siteReads > 1 ? 'https://changed.example' : 'https://public.example';
+  }
+  async createPost(payload) {
+    // Model the observed Ghost 6.45 root-relative href rewrite. If the
+    // submitted document is already absolute, the rewrite is a no-op.
+    const incoming = htmlFromSingleCardLexical(payload.lexical);
+    const html = incoming.replace(/href="\/(article-(?:ko|en)\/[^"]*)"/g, 'href="https://public.example/$1"');
+    const lexical = html === incoming && !this.alter
+      ? payload.lexical
+      : createHtmlCardLexical(this.alter ? html.replace('external.example', 'changed.example') : html);
+    return super.createPost({ ...payload, lexical });
+  }
+}
+
+async function managedLinksFixture() {
+  const value = await fixture({ englishLocalAsset: true });
+  await writeFile(value.koPath, '# 본문\n\n[이전](/article-ko/?a=1&b=2#anchor)\n');
+  await writeFile(value.enPath, '# Body\n\n[Prior](/article-en/) [External](https://external.example/) [Anchor](#anchor) [Absolute](https://public.example/other/) [Nested](/tag/topic/)\n\n![diagram](../../assets/article/diagram.png)\n');
+  return value;
+}
+
+test('managed link normalization binds the exact publication fingerprint and survives observed Ghost rewrite without weakening equality', async () => {
+  const value = await managedLinksFixture();
+  await makeReady(value);
+  const client = new RootRelativeGhostClient();
+  const assetPublisher = new FakeAssetPublisher();
+  const args = { ...value, action: 'draft', client, assetPublisher };
+  const before = await evaluation(value);
+  const prepared = await prepareArticlePublicationOperation(args);
+  assert.equal(prepared.plan.readiness.state, 'READY');
+  assert.equal(prepared.plan.translation.state, 'SYNCED');
+  assert.match(before.variantEvidence.get('ko-KR').compiledDocument.htmlFragment, /href="\/article-ko\//);
+  assert.match(prepared.prepared[0].compiledDocument.htmlFragment, /href="https:\/\/public.example\/article-ko\/\?a=1&amp;b=2#anchor"/);
+  const en = prepared.prepared[1].compiledDocument.htmlFragment;
+  for (const href of ['https://public.example/article-en/', 'https://external.example/', '#anchor', 'https://public.example/other/', '/tag/topic/']) {
+    assert.ok(en.includes(`href="${href}"`), href);
+  }
+  assert.match(en, /src="https:\/\/assets.example\//);
+  const draft = await synchronizeArticlePublication(args);
+  assert.equal(draft.status, 'SUCCESS');
+  assert.equal(client.posts.size, 2);
+  assert.equal(client.siteReads, 3); // one for each whole bilingual preparation
+  for (const entry of prepared.prepared) {
+    const post = await client.getPostBySlug(entry.variant.slug);
+    assert.equal(post.lexical, createHtmlCardLexical(entry.compiledDocument.htmlFragment));
+  }
+  assert.deepEqual((await evaluation(value)).currentTranslationFingerprints, before.currentTranslationFingerprints);
+});
+
+test('different saved external href still fails strict Lexical equality; no sync stamp for altered locale', async () => {
+  const value = await managedLinksFixture();
+  const client = new RootRelativeGhostClient({ alter: true });
+  await assert.rejects(synchronizeArticlePublication({ ...value, action: 'draft', client, assetPublisher: new FakeAssetPublisher() }),
+    (error) => error.stage === 'GHOST_MUTATION' && /Lexical document differs/.test(error.cause.message));
+  const english = await client.getPostBySlug('article-en');
+  assert.ok(english);
+  assert.ok(!client.log.some(([kind, id]) => kind === 'ghost-stamp' && id === english.id));
+});
+
+test('managed link corpus errors fail before Ghost access, including invalid locale or missing targets', async () => {
+  for (const href of ['/article-en/', '/missing/', '/article-ko']) {
+    const value = await managedLinksFixture();
+    await writeFile(value.koPath, `# 본문\n\n[Invalid](${href})\n`);
+    const client = new RootRelativeGhostClient();
+    await assert.rejects(prepareArticlePublicationOperation({ ...value, action: 'draft', client, assetPublisher: new FakeAssetPublisher() }), /managed Article link/);
+    assert.equal(client.siteReads, 0);
+    assert.deepEqual(client.log, []);
+  }
+});
+
+test('changed public origin after preflight invalidates exact source before any Ghost write', async () => {
+  const value = await managedLinksFixture();
+  const client = new RootRelativeGhostClient({ changeOrigin: true });
+  await assert.rejects(synchronizeArticlePublication({ ...value, action: 'draft', client, assetPublisher: new FakeAssetPublisher() }),
+    (error) => error.stage === 'SOURCE_REVALIDATION');
+  assert.equal(client.posts.size, 0);
+  assert.ok(!client.log.some(([kind]) => ['ghost-create', 'ghost-stamp', 'ghost-update'].includes(kind)));
 });

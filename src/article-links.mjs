@@ -160,3 +160,29 @@ export function validateArticleLinks(articles) {
 
   return articles;
 }
+
+// Ghost stores root-relative managed article links as absolute public-site URLs.
+// Use the configured public site, never the (potentially different) admin host.
+export function requireRootPublicationSiteOrigin(siteUrl) {
+  if (typeof siteUrl !== 'string' || siteUrl.trim() !== siteUrl || !/^https:\/\//i.test(siteUrl)) {
+    throw new Error('Ghost public site URL must be a credential-free HTTPS root URL');
+  }
+  let parsed;
+  try { parsed = new URL(siteUrl); } catch {
+    throw new Error('Ghost public site URL must be a credential-free HTTPS root URL');
+  }
+  if (parsed.protocol !== 'https:' || parsed.username || parsed.password
+    || parsed.pathname !== '/' || parsed.search || parsed.hash
+    || !/^https:\/\/[^/?#\\@\s]+\/?$/i.test(siteUrl)) {
+    throw new Error('Ghost public site URL must be a credential-free HTTPS root URL');
+  }
+  return parsed.origin;
+}
+
+export function resolveManagedArticlePublicationLink(href, publicSiteOrigin) {
+  const route = managedArticleRoute(href);
+  if (!route?.canonical) return href;
+  // Preserve the authored query and fragment exactly; the validated route starts
+  // with one slash and an ASCII slug. Do not reinterpret external or relative links.
+  return requireRootPublicationSiteOrigin(publicSiteOrigin) + route.href;
+}

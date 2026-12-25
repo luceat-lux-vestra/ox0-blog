@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { requireRootPublicationSiteOrigin } from './article-links.mjs';
 
 const API_VERSION = 'v6.0';
 const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
@@ -161,6 +162,11 @@ export class GhostAdminClient {
       throw error;
     }
     return payload;
+  }
+
+  async getPublicationSiteOrigin() {
+    const payload = await this.request('site/');
+    return requireRootPublicationSiteOrigin(payload?.site?.url);
   }
 
   async getPostsByTagSlug(tagSlug) {

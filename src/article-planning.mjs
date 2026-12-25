@@ -1,3 +1,5 @@
+import { collectMarkdownLinks, managedArticleRoute, requireRootPublicationSiteOrigin } from './article-links.mjs';
+import { validateArticleRepository } from './article-validation.mjs';
 import { evaluateArticleBundle } from './article-evaluation.mjs';
 import { loadArticleManifest } from './article-manifest.mjs';
 import { MarkedCompiler } from './compiler/marked-compiler.mjs';
@@ -126,6 +128,7 @@ async function prepareLocaleProjection({
   if (!variant) throw new Error(`required LocaleVariant is missing: ${locale}`);
 
   let compiledDocument = variantEvidence.compiledDocument;
+  let renderContext = variantEvidence.resolvedProjectContext;
   let assetPlans = [];
   if (variantEvidence.materialAssets.length > 0) {
     if (!assetPublisher) {
@@ -140,10 +143,8 @@ async function prepareLocaleProjection({
       repoRoot,
       assetPublisher
     });
-    compiledDocument = requireCompiledDocument(await compiler.compile(
-      variant,
-      withProjectResourceResolver(variantEvidence.resolvedProjectContext, delivery.resolveResource)
-    ));
+    renderContext = withProjectResourceResolver(renderContext, delivery.resolveResource);
+    compiledDocument = requireCompiledDocument(await compiler.compile(variant, renderContext));
     if (compiledDocument.locale !== variant.locale) {
       throw new Error(`compiler returned locale=${compiledDocument.locale} for LocaleVariant.locale=${variant.locale}`);
     }
@@ -165,9 +166,36 @@ async function prepareLocaleProjection({
   });
   return {
     ...prepared,
+    renderContext,
     assetPlans,
     remoteResourceApprovals: remoteResourceApprovals.map((approval) => ({ ...approval }))
   };
+}
+
+async function bindPublicationSiteLinks({ prepared, loaded, compiler, client, repoRoot }) {
+  const hasManagedLinks = (entry) => collectMarkdownLinks(entry.variant.body)
+    .some((link) => managedArticleRoute(link.href));
+  if (!prepared.some(hasManagedLinks)) return prepared;
+
+  // All locale/asset preflights have completed. Validate the canonical corpus
+  // before any Ghost read, including target existence, slash and locale.
+  await validateArticleRepository(repoRoot);
+  const publicationSiteOrigin = requireRootPublicationSiteOrigin(await client.getPublicationSiteOrigin());
+  return Promise.all(prepared.map(async (entry) => {
+    if (!hasManagedLinks(entry)) return entry;
+    const compiledDocument = requireCompiledDocument(await compiler.compile(entry.variant, {
+      ...entry.renderContext,
+      publicationSiteOrigin
+    }));
+    const normalized = createLocaleProjectionFromCompiledDocument({
+      article: loaded.bundle.article,
+      locale: entry.variant.locale,
+      publication: loaded.publicationByLocale.get(entry.variant.locale),
+      compiledDocument,
+      fingerprintEvidence: entry.fingerprintEvidence
+    });
+    return { ...entry, ...normalized };
+  }));
 }
 
 function tagNames(tags) {
@@ -261,8 +289,9 @@ export async function planArticleProjection({
     assetPublisher,
     remoteResourceApprovals: context.remoteApprovalsByLocale.get(locale) ?? []
   });
+  const [bound] = await bindPublicationSiteLinks({ prepared: [prepared], loaded: context.loaded, compiler, client, repoRoot });
   const planned = await planPreparedProjection({
-    prepared,
+    prepared: bound,
     action: context.desiredAction,
     client,
     repoRoot
@@ -304,7 +333,7 @@ export async function prepareArticlePublicationOperation({
   // Preflight every required locale before the first Ghost read. PREPARE_PUBLISH
   // must not produce a partial plan merely because one sibling projection cannot
   // be represented by the current host policy.
-  const prepared = [];
+  let prepared = [];
   for (const locale of context.loaded.bundle.article.requiredLocales) {
     prepared.push(await prepareLocaleProjection({
       loaded: context.loaded,
@@ -317,6 +346,7 @@ export async function prepareArticlePublicationOperation({
     }));
   }
 
+  prepared = await bindPublicationSiteLinks({ prepared, loaded: context.loaded, compiler, client, repoRoot });
   const variants = [];
   for (const projection of prepared) {
     variants.push(await planPreparedProjection({

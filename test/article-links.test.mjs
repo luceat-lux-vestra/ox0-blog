@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   collectMarkdownLinks,
   managedArticleRoute,
+  requireRootPublicationSiteOrigin,
+  resolveManagedArticlePublicationLink,
   relatedArticlesSection,
   validateArticleLinks
 } from '../src/article-links.mjs';
@@ -217,4 +219,20 @@ test('non-Article routes and external links remain outside the managed Article n
     })
   ];
   assert.equal(validateArticleLinks(articles), articles);
+});
+
+test('managed publication links use the trusted site origin only for canonical managed routes', () => {
+  const origin = requireRootPublicationSiteOrigin('https://public.example:8443/');
+  assert.equal(origin, 'https://public.example:8443');
+  assert.equal(resolveManagedArticlePublicationLink('/target/?a=1&b=2#anchor', origin),
+    'https://public.example:8443/target/?a=1&b=2#anchor');
+  for (const href of ['#section', 'https://external.example/target/', 'https://public.example:8443/target/',
+    '/tag/topic/', '/', 'relative/path', '/target', 'mailto:team@example.com']) {
+    assert.equal(resolveManagedArticlePublicationLink(href, origin), href);
+  }
+  for (const url of [null, 'public.example', 'http://public.example/', 'https://user@public.example/',
+    'https://@public.example/', 'https://public.example/subdir/', 'https://public.example/?q=1',
+    'https://public.example/#', 'https://public.example/../', 'https://public.example/\\', 'https://public.example/?']) {
+    assert.throws(() => requireRootPublicationSiteOrigin(url), /credential-free HTTPS root URL/);
+  }
 });
