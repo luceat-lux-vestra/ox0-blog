@@ -29,21 +29,25 @@ export function collectMarkdownLinks(source) {
 
 // Marked preserves semicolon-terminated character references in href
 // attributes. Match the browser-visible ASCII managed route, not its source
-// spelling. Numeric references and the three named delimiters are sufficient
-// for the narrow route grammar (lowercase ASCII slug, slash, query/fragment).
+// spelling. Decode numeric references, the three named delimiters and the
+// named ASCII whitespace the URL parser ignores. Other named references
+// cannot produce characters in this lowercase ASCII route grammar.
 // Preserve the raw suffix otherwise: reinterpreting its entities a second time
 // would change the query/fragment data when Marked renders the projection.
 function managedRoutePathAndSuffix(value) {
   let routePath = '';
   let suffix = '';
-  const units = /&#([0-9]{1,7});|&#[xX]([0-9a-fA-F]{1,6});|&(sol|num|quest);|./gs;
+  const units = /&#([0-9]{1,7});|&#[xX]([0-9a-fA-F]{1,6});|&(sol|num|quest|Tab|NewLine);|./gs;
   for (const unit of value.matchAll(units)) {
     let decoded = unit[0];
     if (unit[1] || unit[2]) {
       const code = Number.parseInt(unit[1] ?? unit[2], unit[1] ? 10 : 16);
-      decoded = code <= 0x10ffff ? String.fromCodePoint(code) : '\uFFFD';
+      // HTML numeric references to NUL or invalid Unicode scalars become
+      // replacement characters rather than browser-trimmable controls.
+      decoded = code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)
+        ? String.fromCodePoint(code) : '\uFFFD';
     } else if (unit[3]) {
-      decoded = { sol: '/', num: '#', quest: '?' }[unit[3]];
+      decoded = { sol: '/', num: '#', quest: '?', Tab: '\t', NewLine: '\n' }[unit[3]];
     }
     if (decoded === '?' || decoded === '#') {
       suffix = decoded + value.slice(unit.index + unit[0].length);
@@ -51,10 +55,11 @@ function managedRoutePathAndSuffix(value) {
     }
     routePath += decoded;
   }
-  // Leading/trailing ASCII spaces in a URL attribute are insignificant to the
-  // browser. Before a query or fragment, however, a space belongs to the path.
-  routePath = routePath.replace(/^ +/, '');
-  if (!suffix) routePath = routePath.replace(/ +$/, '');
+  // URL parsing ignores ASCII tabs/newlines and trims boundary C0 controls/spaces.
+  // Before a query or fragment, however, a space belongs to the path. The
+  // compiler still enforces its existing control-character restrictions.
+  routePath = routePath.replace(/[\t\n\r]/g, '').replace(/^[\u0000-\u0020]+/, '');
+  if (!suffix) routePath = routePath.replace(/[\u0000-\u0020]+$/, '');
   return { routePath, suffix };
 }
 

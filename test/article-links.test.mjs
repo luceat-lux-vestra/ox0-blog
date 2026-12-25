@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { Marked } from 'marked';
 import assert from 'node:assert/strict';
 import {
   collectMarkdownLinks,
@@ -266,5 +267,28 @@ test('entity-spelled root-relative managed routes cannot bypass target or locale
       repositoryPath: 'posts/a/article.json', articleId: 'a', variantId: 'a', slug: 'alpha', locale, body: `# A\n\n[Link](${href})\n`
     });
     assert.throws(() => validateArticleLinks([source, target]), error, href);
+  }
+});
+
+test('managed route classification matches browser-ignored encoded ASCII whitespace without dropping meaningful path spaces', () => {
+  for (const href of ['&#9;/alpha/', '&#10;/alpha/', '&#11;/alpha/', '&#12;/alpha/', '&#13;/alpha/', '&Tab;/alpha/', '&NewLine;/alpha/',
+    '/alpha/&#9;', '/alpha/&#10;', '/alpha/&#11;', '/alpha/&#12;', '/alpha/&#13;', '/alpha/&Tab;', '/alpha/&NewLine;']) {
+    assert.deepEqual(managedArticleRoute(href), { slug: 'alpha', canonical: true, href: '/alpha/' }, href);
+  }
+  assert.equal(new URL('\t/alpha/\r\n', 'https://public.example/').href, 'https://public.example/alpha/');
+  assert.equal(new URL('\v\f/alpha/\v\f', 'https://public.example/').href, 'https://public.example/alpha/');
+  assert.equal(managedArticleRoute('&#0;/alpha/'), null);
+  assert.equal(managedArticleRoute('&#xD800;/alpha/'), null);
+  assert.equal(resolveManagedArticlePublicationLink('&Tab;/alpha/&quest;q=one%20two&amp;x=3', 'https://public.example/'),
+    'https://public.example/alpha/?q=one%20two&amp;x=3');
+  assert.equal(managedArticleRoute('/alpha/&#32;&quest;q=1'), null);
+  assert.equal(managedArticleRoute('&Tab;//other.example/'), null);
+});
+
+test('pinned Marked escapes overlong references rather than rendering a browser-visible slash', () => {
+  const marked = new Marked({ gfm: true, breaks: false });
+  for (const href of ['&#00000047;missing/', '&#x000002f;missing/', '&#47missing/']) {
+    assert.ok(marked.parse(`[Link](${href})`).includes(`href="&amp;${href.slice(1)}"`), href);
+    assert.equal(managedArticleRoute(href), null);
   }
 });

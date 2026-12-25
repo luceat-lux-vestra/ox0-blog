@@ -619,3 +619,18 @@ test('entity-spelled target href normalizes before the exact publication project
   await assert.rejects(prepareArticlePublicationOperation(args), /broken managed Article link/);
   assert.equal(client.siteReads, 1);
 });
+
+test('encoded boundary whitespace cannot escape targeted route validation', async () => {
+  const value = await directTargetFixture();
+  const client = new RootRelativeGhostClient();
+  const args = { ...value, action: 'draft', client, assetPublisher: new FakeAssetPublisher() };
+  for (const href of ['&#9;/missing/', '&Tab;/missing/', '&#11;/missing/', '&#12;/missing/', '/missing/&#10;', '/missing/&#11;', '/missing/&#12;', '/missing/&NewLine;']) {
+    await writeFile(value.koPath, `# 본문\n\n[Invalid](${href})\n`);
+    await assert.rejects(prepareArticlePublicationOperation(args), /broken managed Article link/);
+    assert.equal(client.siteReads, 0);
+  }
+  await writeFile(value.koPath, '# 본문\n\n[Prior](&NewLine;/target-ko/&Tab;)\n');
+  const result = await prepareArticlePublicationOperation(args);
+  assert.ok(result.prepared[0].compiledDocument.htmlFragment.includes('href="https://public.example/target-ko/"'));
+  assert.equal(client.siteReads, 1);
+});
