@@ -86,6 +86,11 @@ test('page links reject private repositories, relative links, and other hosts', 
     /private repository/
   );
   assert.throws(() => validatePageLinks('[Relative](https:ox0.uk/projects)'), /explicit authority/);
+  assert.throws(() => validatePageLinks('[&#32;](https://ox0.uk/)'), /link text must be non-empty/);
+  assert.throws(
+    () => validatePageLinks('[EG](https://github.com/luceat-lux-vestra/engineering&#45;governance)'),
+    /private repository/
+  );
 });
 
 test('page manifest rejects malformed checkpoint evidence', () => {

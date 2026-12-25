@@ -200,18 +200,40 @@ export function normalizePageManifest(raw) {
   };
 }
 
+const NAMED_CHARACTER_REFERENCES = {
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", sol: '/', num: '#',
+  quest: '?', hyphen: '-', Tab: '\t', NewLine: '\n'
+};
+
+function decodeCharacterReferences(value) {
+  return String(value).replace(
+    /&#([0-9]{1,7});|&#[xX]([0-9a-fA-F]{1,6});|&([A-Za-z][A-Za-z0-9]+);/g,
+    (match, decimal, hex, name) => {
+      if (decimal || hex) {
+        const code = Number.parseInt(decimal ?? hex, decimal ? 10 : 16);
+        return code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)
+          ? String.fromCodePoint(code) : '\uFFFD';
+      }
+      return NAMED_CHARACTER_REFERENCES[name] ?? match;
+    }
+  );
+}
+
 export function validatePageLinks(body, owner = 'Page') {
   if (typeof body !== 'string' || body.trim() === '') {
     throw new Error(`${owner} body must be non-empty Markdown source`);
   }
   for (const link of collectMarkdownLinks(body)) {
-    if (link.text.trim() === '') throw new Error(`${owner}: link text must be non-empty`);
-    if (!/^https:\/\//i.test(link.href)) {
+    if (decodeCharacterReferences(link.text).trim() === '') {
+      throw new Error(`${owner}: link text must be non-empty`);
+    }
+    const href = decodeCharacterReferences(link.href);
+    if (!/^https:\/\//i.test(href)) {
       throw new Error(`${owner}: Page links must be absolute HTTPS URLs with explicit authority and use credential-free HTTPS: ${link.href}`);
     }
     let url;
     try {
-      url = new URL(link.href);
+      url = new URL(href);
     } catch {
       throw new Error(`${owner}: Page links must be absolute HTTPS URLs: ${link.href}`);
     }
