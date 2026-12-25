@@ -81,4 +81,18 @@ test('page links reject private repositories, relative links, and other hosts', 
   assert.throws(() => validatePageLinks('[Local](/projects/)'), /absolute HTTPS/);
   assert.throws(() => validatePageLinks('[Other](https://example.com/)'), /not allowlisted/);
   assert.throws(() => validatePageLinks('[HTTP](http://ox0.uk/)'), /credential-free HTTPS/);
+  assert.throws(
+    () => validatePageLinks('[R2A](https://github.com/luceat-lux-vestra/Research-To-Action)'),
+    /private repository/
+  );
+  assert.throws(() => validatePageLinks('[Relative](https:ox0.uk/projects)'), /explicit authority/);
+});
+
+test('page manifest rejects malformed checkpoint evidence', () => {
+  const translation = manifest();
+  translation.translationCheckpoint = { status: 'SYNCED' };
+  assert.throws(() => normalizePageManifest(translation));
+  const readiness = manifest();
+  readiness.readiness = { epoch: 0, checkpoint: { reviewedEpoch: 5 }, invalidations: [null] };
+  assert.throws(() => normalizePageManifest(readiness));
 });

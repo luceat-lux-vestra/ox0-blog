@@ -1,4 +1,7 @@
 import { collectMarkdownLinks } from './article-links.mjs';
+import { validateArticleReadinessCheckpoint } from './article-readiness.mjs';
+import { validateArticleReadinessInvalidation } from './article-readiness-invalidation.mjs';
+import { validateTranslationCheckpoint } from './translation-checkpoint.mjs';
 
 export const PAGE_MANIFEST_VERSION = 1;
 export const PAGE_REQUIRED_LOCALES = ['ko-KR', 'en'];
@@ -127,9 +130,11 @@ export function normalizePageManifest(raw) {
     variantIds.add(variant.variantId);
     slugs.add(variant.slug);
   }
-  if (value.translationCheckpoint !== null) {
-    requireObject(value.translationCheckpoint, 'Page manifest translationCheckpoint');
-  }
+  const translationCheckpoint = value.translationCheckpoint === null
+    ? null
+    : validateTranslationCheckpoint(value.translationCheckpoint, {
+        requiredLocales: PAGE_REQUIRED_LOCALES
+      });
   const readiness = requireExactKeys(value.readiness, 'Page manifest readiness', [
     'epoch',
     'checkpoint',
@@ -138,19 +143,45 @@ export function normalizePageManifest(raw) {
   if (!Number.isSafeInteger(readiness.epoch) || readiness.epoch < 0) {
     throw new Error('Page manifest readiness.epoch must be a non-negative safe integer');
   }
+  let checkpoint = null;
   if (readiness.checkpoint !== null) {
-    requireObject(readiness.checkpoint, 'Page manifest readiness.checkpoint');
+    checkpoint = validateArticleReadinessCheckpoint(readiness.checkpoint);
+    if (checkpoint.version !== 1) {
+      throw new Error('Page manifest readiness.checkpoint must be version 1; Pages have no claim proof');
+    }
+    if (checkpoint.reviewedEpoch > readiness.epoch) {
+      throw new Error('Page readiness checkpoint reviewedEpoch cannot exceed readiness.epoch');
+    }
   }
   if (!Array.isArray(readiness.invalidations)) {
     throw new Error('Page manifest readiness.invalidations must be an array');
+  }
+  const invalidations = readiness.invalidations.map(validateArticleReadinessInvalidation);
+  const invalidationIds = new Set();
+  let priorEpoch = 0;
+  for (const invalidation of invalidations) {
+    if (invalidationIds.has(invalidation.id)) {
+      throw new Error('Page manifest readiness.invalidations contain duplicate ids');
+    }
+    if (invalidation.epoch <= priorEpoch) {
+      throw new Error('Page manifest readiness.invalidations must be ordered by increasing epoch');
+    }
+    if (invalidation.epoch > readiness.epoch) {
+      throw new Error('Page readiness invalidation epoch cannot exceed readiness.epoch');
+    }
+    if (checkpoint && invalidation.epoch <= checkpoint.reviewedEpoch) {
+      throw new Error('Page manifest cannot keep an invalidation active at or below the checkpoint reviewedEpoch');
+    }
+    invalidationIds.add(invalidation.id);
+    priorEpoch = invalidation.epoch;
   }
   return {
     version: PAGE_MANIFEST_VERSION,
     pageId,
     requiredLocales: [...PAGE_REQUIRED_LOCALES],
     variants,
-    translationCheckpoint: value.translationCheckpoint,
-    readiness
+    translationCheckpoint,
+    readiness: { epoch: readiness.epoch, checkpoint, invalidations }
   };
 }
 
@@ -160,6 +191,9 @@ export function validatePageLinks(body, owner = 'Page') {
   }
   for (const link of collectMarkdownLinks(body)) {
     if (link.text.trim() === '') throw new Error(`${owner}: link text must be non-empty`);
+    if (!/^https:\/\//i.test(link.href)) {
+      throw new Error(`${owner}: Page links must be absolute HTTPS URLs with explicit authority: ${link.href}`);
+    }
     let url;
     try {
       url = new URL(link.href);
@@ -170,7 +204,12 @@ export function validatePageLinks(body, owner = 'Page') {
       throw new Error(`${owner}: Page links must be credential-free HTTPS URLs: ${link.href}`);
     }
     if (url.hostname === 'github.com') {
-      const parts = url.pathname.split('/').filter(Boolean);
+      let parts;
+      try {
+        parts = url.pathname.split('/').filter(Boolean).map((part) => decodeURIComponent(part).toLowerCase());
+      } catch {
+        throw new Error(`${owner}: GitHub Page link path must be valid percent-encoding: ${link.href}`);
+      }
       if (parts[0] !== 'luceat-lux-vestra' || parts.length > 2) {
         throw new Error(`${owner}: GitHub Page links must target luceat-lux-vestra or one of its repositories: ${link.href}`);
       }
