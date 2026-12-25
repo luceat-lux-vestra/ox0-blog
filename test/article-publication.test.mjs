@@ -506,6 +506,12 @@ test('managed link corpus compilation respects supplied compiler and per-variant
   assert.equal(planned.plan.variants.length, 2);
   assert.match(planned.prepared[0].compiledDocument.htmlFragment, /Custom content/);
   assert.match(planned.prepared[0].compiledDocument.htmlFragment, /href="https:\/\/public.example\/article-ko\/"/);
+  const english = planned.prepared[1];
+  assert.equal(english.variant.locale, 'en');
+  assert.equal(english.assetPlans.length, 1);
+  assert.match(english.compiledDocument.htmlFragment, /href="https:\/\/public.example\/article-en\/"/);
+  assert.ok(english.compiledDocument.htmlFragment.includes('href="/tag/topic/"'));
+  assert.ok(english.compiledDocument.htmlFragment.includes(`src="${english.assetPlans[0].url}"`));
   const single = await planArticleProjection({ ...args, locale: 'ko-KR' });
   assert.equal(single.sourceFingerprint, planned.plan.variants[0].sourceFingerprint);
   assert.equal(client.siteReads, 2);
