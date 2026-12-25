@@ -29,6 +29,15 @@ function hasReceiverSensitivePrototype(base) {
   return false;
 }
 
+// Preserve ordinary top-level record state for later publication recompilation.
+// Host instances with receiver-sensitive prototypes cannot be cloned faithfully:
+// their factory must provide stable locale-specific state for each evaluation.
+export function capturePublicationProjectContext(resolvedProjectContext) {
+  const base = requireContextObject(resolvedProjectContext, 'resolved ProjectContext');
+  if (brandedOverlays.has(base) || hasReceiverSensitivePrototype(base)) return base;
+  return Object.create(Object.getPrototypeOf(base), Object.getOwnPropertyDescriptors(base));
+}
+
 function overrideDescriptor(value) {
   return { value, writable: true, enumerable: true, configurable: true };
 }
@@ -88,7 +97,7 @@ function withProjectContextValue(resolvedProjectContext, name, value) {
   const inheritedDescriptor = (property) => {
     for (let owner = prototype; owner != null; owner = Object.getPrototypeOf(owner)) {
       const descriptor = Object.getOwnPropertyDescriptor(owner, property);
-      if (descriptor) return descriptor;
+      if (descriptor) return { owner, descriptor };
     }
     return undefined;
   };
@@ -104,15 +113,17 @@ function withProjectContextValue(resolvedProjectContext, name, value) {
       }
       // A deleted own property must not be resurrected from the original.
       // Inherited class getters/methods still use the original receiver.
-      const inherited = prototype == null ? undefined : Reflect.get(prototype, property, original);
-      return typeof inherited === 'function' ? preserveMethodReceiver(inherited) : inherited;
+      const inherited = inheritedDescriptor(property);
+      if (inherited?.owner === Object.prototype) return Reflect.get(local, property, receiver);
+      const inheritedValue = prototype == null ? undefined : Reflect.get(prototype, property, original);
+      return typeof inheritedValue === 'function' ? preserveMethodReceiver(inheritedValue) : inheritedValue;
     },
     set(local, property, replacement, receiver) {
       if (hasLocalOverride(local, property)) return Reflect.set(local, property, replacement, receiver);
       const own = Object.getOwnPropertyDescriptor(local, property);
       const hostAccessor = own
         ? (isOriginalOwnAccessor(property, own) ? own : null)
-        : inheritedDescriptor(property);
+        : inheritedDescriptor(property)?.descriptor;
       if (hostAccessor && typeof hostAccessor.set === 'function') {
         // A host setter must not receive an unbranded proxy or mutate the
         // original instance. Shadow it with a compiler-local data property,

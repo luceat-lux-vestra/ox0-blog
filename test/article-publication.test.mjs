@@ -1101,3 +1101,55 @@ test('unchanged approved remote resource can retain a source-only observation', 
   assert.ok(result.prepared[0].compiledDocument.htmlFragment.includes('https://example.invalid/approved.png'));
   assert.equal(client.posts.size, 0);
 });
+
+test('publication recompilation preserves each locale ordinary factory record before the next locale changes it', async () => {
+  const value = await directTargetFixture();
+  await writeFile(value.enPath, '# Body\n\n[Prior](/target-en/)\n');
+  const shared = Object.create({ get marker() { return this.hidden; } });
+  const marked = new MarkedCompiler();
+  const calls = [];
+  const compiler = { async compile(variant, context) {
+    assert.equal(context.marker, variant.locale);
+    assert.equal(Object.getOwnPropertyDescriptor(context, 'hidden').enumerable, false);
+    if (!context.publicationSiteOrigin) context.evaluationLocal = variant.locale;
+    else assert.equal(context.evaluationLocal, variant.locale);
+    return marked.compile(variant, context);
+  } };
+  const projectContext = (variant) => {
+    calls.push(variant.locale);
+    Object.defineProperty(shared, 'hidden', {
+      value: variant.locale, writable: true, configurable: true, enumerable: false
+    });
+    return shared;
+  };
+  const client = new RootRelativeGhostClient();
+  const args = { ...value, action: 'draft', client, compiler, projectContext };
+  const planned = await prepareArticlePublicationOperation(args);
+  assert.deepEqual(calls, ['ko-KR', 'en']);
+  assert.ok(planned.prepared[0].compiledDocument.htmlFragment.includes('https://public.example/target-ko/'));
+  assert.ok(planned.prepared[1].compiledDocument.htmlFragment.includes('https://public.example/target-en/'));
+  const single = await planArticleProjection({ ...args, locale: 'ko-KR' });
+  assert.equal(single.sourceFingerprint, planned.plan.variants[0].sourceFingerprint);
+  const draft = await synchronizeArticlePublication(args);
+  assert.equal(draft.status, 'SUCCESS');
+  assert.equal(shared.hidden, 'en');
+});
+
+test('class overlay inherited Object.prototype methods inspect and define overlay properties', () => {
+  class Host {
+    #marker = 'private';
+    marker() { return this.#marker; }
+  }
+  const host = new Host();
+  const resource = withProjectResourceResolver(host, () => null);
+  const derived = withProjectPublicationSiteOrigin(resource, 'https://public.example');
+  assert.equal(derived.marker(), 'private');
+  assert.equal(derived.hasOwnProperty('publicationSiteOrigin'), true);
+  assert.equal(derived.propertyIsEnumerable('resolveResource'), true);
+  derived.__defineGetter__('compilerLocal', () => 'overlay');
+  assert.equal(derived.hasOwnProperty('compilerLocal'), true);
+  assert.equal(derived.compilerLocal, 'overlay');
+  assert.equal(Object.hasOwn(host, 'compilerLocal'), false);
+  assert.equal(Object.hasOwn(resource, 'compilerLocal'), false);
+  assert.equal(Object.hasOwn(host, 'publicationSiteOrigin'), false);
+});

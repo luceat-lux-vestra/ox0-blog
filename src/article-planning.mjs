@@ -93,7 +93,8 @@ async function loadPlanningContext({
     repoRoot,
     projectContext,
     publicationByLocale: loaded.publicationByLocale,
-    claimProof: loaded.claimProof
+    claimProof: loaded.claimProof,
+    capturePublicationContext: true
   });
   let remoteApprovalsByLocale = new Map(
     loaded.bundle.article.requiredLocales.map((locale) => [locale, []])

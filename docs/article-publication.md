@@ -122,6 +122,8 @@ The complete preparation pass is repeated before Ghost mutation. URL/kind/policy
 
 Draft planning/mutation may retain remote HTTPS image dependencies without production trust approval because it is not a public publication authorization boundary.
 
+A custom publication context factory may reuse an ordinary record: evaluation retains its per-locale top-level property descriptors and prototype after compilation. This is a shallow capture, not a clone of nested objects, external getter state, or class/private fields. Receiver-sensitive host instances remain original receivers and must keep locale-specific state stable throughout evaluation and publication recompilation. Inherited standard `Object.prototype` operations act on the derived overlay; host-specific methods retain their original receiver.
+
 Publication recompilation must preserve the evaluated source resource inventory reported by the compiler. Before any Ghost mutation, the final compiler-reported local image targets must match their planned delivery URLs, and production remote body image targets must match the previously approved normalized source URLs. This publication-specific proof requires an explicit final `resolvedHref` for each local image rewritten to its planned delivery URL. The shipped Marked compiler already reports this field. An ordinary source-only compiler observation is still accepted for source evaluation and previews, and an unchanged remote image may omit it. Missing local delivery proof fails before Ghost mutation, even if a custom compiler claims to have rendered the URL. The compiler contract requires faithful resource observations; this check does not parse arbitrary custom compiler HTML or grant new remote approvals.
 
 See `docs/remote-resource-policy.md`.
