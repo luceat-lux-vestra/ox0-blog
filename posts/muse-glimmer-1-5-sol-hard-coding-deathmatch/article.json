@@ -21,7 +21,7 @@
           "Engineering"
         ],
         "featureImage": "assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/cover.png",
-        "featureImageAlt": "선정 10문제 엄격 통과 GGUF 6, Sol 7. 별도 명세 진단 GGUF 8/8, Sol 9/9, 미채점 2와 1. Sol ARC192 E는 자체 테스트 수행 공개.",
+        "featureImageAlt": "흰 배경의 HARD 10 표지. 어려운 코딩 문제 10개 중 엄격 통과 GGUF 6/10, Sol 7/10을 나란히 표시했다.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -42,7 +42,7 @@
           "Engineering"
         ],
         "featureImage": "assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/cover.png",
-        "featureImageAlt": "Ten selected tasks: strict GGUF 6, Sol 7. Separate spec diagnostic GGUF 8/8, Sol 9/9; 2 and 1 ungraded. Sol ARC192 E self-tested.",
+        "featureImageAlt": "Light HARD 10 cover showing strict passes in ten selected hard coding problems: GGUF 6/10 and Sol 7/10.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -53,8 +53,8 @@
     "version": 1,
     "fingerprintVersion": 1,
     "accepted": {
-      "ko-KR": "sha256:75398ddaab6f9471f0db807bda13f47e170276c2ce34a2ce06db74bc38a4acee",
-      "en": "sha256:8903723672223f9ceee2f5aa602d071db53bd51cf6dd7891375a6d8f7b8c3905"
+      "ko-KR": "sha256:01110fe87ea73da1fb49ca44cac2a49a45b9552e5c0ba5e821479c8eabad6387",
+      "en": "sha256:05e8b8c68e31d998dd4d038c945baf55bb52b5ae3779d6f85c920156b0f26ec7"
     },
     "review": {
       "kind": "agent",
@@ -62,15 +62,15 @@
     }
   },
   "readiness": {
-    "epoch": 1,
+    "epoch": 2,
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:909299d8ecb02e88e4d267a0564378c87e9cdbaebaac4e30dd77ed727e3e5065",
+      "sourceFingerprint": "sha256:cb9b8d19aa02d1ec93d56456e5d77882525105b01464f04df804a0b07c203bef",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:7e4c9f03a59c458d002b27757d15a81c6a314ccf84ef3169ad1ba3774d2a374c",
-      "priorReviewedEpoch": 1,
-      "reviewedEpoch": 1,
+      "claimProofFingerprint": "sha256:9f0cf8d7e29ad62703c81bf04acfe203b857d9bec2b8db57474b0442093941b9",
+      "priorReviewedEpoch": 2,
+      "reviewedEpoch": 2,
       "resolvedInvalidationIds": [],
       "review": {
         "kind": "agent",
