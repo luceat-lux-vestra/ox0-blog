@@ -14,13 +14,23 @@ export function resolveProjectContext(projectContext, variant) {
   return requireContextObject(projectContext, 'projectContext');
 }
 
-export function withProjectResourceResolver(resolvedProjectContext, resolveResource) {
+// Keep both own descriptors and inherited property access when deriving a
+// publication context; a spread drops nonenumerable and prototype members.
+function withProjectContextValue(resolvedProjectContext, name, value) {
   const base = requireContextObject(resolvedProjectContext, 'resolved ProjectContext');
+  return Object.create(Object.getPrototypeOf(base), {
+    ...Object.getOwnPropertyDescriptors(base),
+    [name]: { value, writable: true, enumerable: true, configurable: true }
+  });
+}
+
+export function withProjectPublicationSiteOrigin(resolvedProjectContext, publicationSiteOrigin) {
+  return withProjectContextValue(resolvedProjectContext, 'publicationSiteOrigin', publicationSiteOrigin);
+}
+
+export function withProjectResourceResolver(resolvedProjectContext, resolveResource) {
   if (typeof resolveResource !== 'function') {
     throw new Error('resolveResource must be a function');
   }
-  return {
-    ...base,
-    resolveResource
-  };
+  return withProjectContextValue(resolvedProjectContext, 'resolveResource', resolveResource);
 }

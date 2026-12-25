@@ -634,3 +634,60 @@ test('encoded boundary whitespace cannot escape targeted route validation', asyn
   assert.ok(result.prepared[0].compiledDocument.htmlFragment.includes('href="https://public.example/target-ko/"'));
   assert.equal(client.siteReads, 1);
 });
+
+test('publication preserves encoded ligature target and whitespace suffix while rejecting nonexistent named-reference targets', async () => {
+  const value = await directTargetFixture();
+  await addTargetArticle(value, 'fjalpha');
+  await writeFile(value.koPath, '# 본문\n\n[Prior](/&fjlig;alpha-ko/) [Query](</target-ko/?q=value >) [Path](</target-ko/\u00a0>)\n');
+  await writeFile(value.enPath, '# Body\n\n[Fragment](</target-en/#part >)\n![diagram](../../assets/article/diagram.png)\n');
+  const client = new RootRelativeGhostClient();
+  const args = { ...value, action: 'draft', client, assetPublisher: new FakeAssetPublisher() };
+  const result = await prepareArticlePublicationOperation(args);
+  const ko = result.prepared[0].compiledDocument.htmlFragment;
+  assert.ok(ko.includes('href="https://public.example/fjalpha-ko/"'));
+  assert.ok(ko.includes('href="https://public.example/target-ko/?q=value%20"'));
+  assert.ok(ko.includes('href="/target-ko/%C2%A0"'));
+  assert.ok(result.prepared[1].compiledDocument.htmlFragment.includes('href="https://public.example/target-en/#part%20"'));
+  await writeFile(value.koPath, '# 본문\n\n[Invalid](/&fjlig;missing/)\n');
+  await assert.rejects(prepareArticlePublicationOperation(args), /broken managed Article link/);
+  assert.equal(client.siteReads, 1);
+});
+
+test('derived publication contexts preserve own descriptors, inherited access and existing asset resolver', async () => {
+  const value = await directTargetFixture();
+  const marked = new MarkedCompiler();
+  const symbol = Symbol('context indicator');
+  const bases = new Map();
+  const compiler = {
+    async compile(variant, context) {
+      assert.equal(context.marker, variant.locale);
+      assert.equal(context.hidden, variant.locale);
+      assert.equal(context[symbol], variant.locale);
+      assert.equal(Object.getOwnPropertyDescriptor(context, 'hidden').enumerable, false);
+      assert.equal(Object.getPrototypeOf(context), Object.getPrototypeOf(bases.get(variant.locale)));
+      return marked.compile(variant, context);
+    }
+  };
+  const projectContext = (variant) => {
+    const base = Object.create({ get marker() { return this.hidden; } }, {
+      hidden: { value: variant.locale, enumerable: false },
+      [symbol]: { value: variant.locale, enumerable: false }
+    });
+    bases.set(variant.locale, base);
+    return base;
+  };
+  const client = new RootRelativeGhostClient();
+  const args = { ...value, action: 'draft', client, compiler, projectContext, assetPublisher: new FakeAssetPublisher() };
+  const result = await prepareArticlePublicationOperation(args);
+  for (const entry of result.prepared) {
+    const base = bases.get(entry.variant.locale);
+    assert.equal(Object.hasOwn(base, 'publicationSiteOrigin'), false);
+    assert.equal(Object.hasOwn(base, 'resolveResource'), false);
+    assert.ok(entry.compiledDocument.htmlFragment.includes(`href="https://public.example/${entry.variant.locale === 'en' ? 'target-en' : 'target-ko'}/"`));
+  }
+  const english = result.prepared[1];
+  assert.equal(english.assetPlans.length, 1);
+  assert.ok(english.compiledDocument.htmlFragment.includes(`src="${english.assetPlans[0].url}"`));
+  const single = await planArticleProjection({ ...args, locale: 'ko-KR' });
+  assert.equal(single.sourceFingerprint, result.plan.variants[0].sourceFingerprint);
+});

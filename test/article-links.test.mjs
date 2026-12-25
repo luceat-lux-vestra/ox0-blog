@@ -292,3 +292,33 @@ test('pinned Marked escapes overlong references rather than rendering a browser-
     assert.equal(managedArticleRoute(href), null);
   }
 });
+
+test('all HTML named references yielding managed ASCII path characters are supported', () => {
+  assert.deepEqual(managedArticleRoute('/&fjlig;alpha/'), { slug: 'fjalpha', canonical: true, href: '/fjalpha/' });
+  assert.equal(resolveManagedArticlePublicationLink('/&fjlig;alpha/?q=x ', 'https://public.example/'),
+    'https://public.example/fjalpha/?q=x ');
+  assert.equal(resolveManagedArticlePublicationLink('/&amp;fjlig;alpha/', 'https://public.example/'), '/&amp;fjlig;alpha/');
+});
+
+test('literal path and suffix whitespace retain actual Marked-rendered URL data', () => {
+  const marked = new Marked({ gfm: true, breaks: false });
+  const origin = 'https://public.example';
+  for (const [href, expected] of [
+    ['/alpha/?q=value ', '/alpha/?q=value%20'],
+    ['/alpha/#part ', '/alpha/#part%20'],
+    ['/alpha/?q=value\u00a0', '/alpha/?q=value%C2%A0']
+  ]) {
+    assert.ok(marked.parse(`[Link](<${href}>)`).includes(`href="${expected}"`), href);
+    const resolved = resolveManagedArticlePublicationLink(href, origin);
+    assert.equal(resolved, origin + href);
+    assert.ok(marked.parse(`[Link](<${resolved}>)`).includes(`href="${origin + expected}"`));
+  }
+  for (const [href, expected] of [
+    [' /alpha/', '%20/alpha/'], ['/alpha/ ', '/alpha/%20'],
+    ['/alpha/\u00a0', '/alpha/%C2%A0'], ['/alpha/\t', '/alpha/%09']
+  ]) {
+    assert.ok(marked.parse(`[Link](<${href}>)`).includes(`href="${expected}"`), href);
+    assert.equal(managedArticleRoute(href), null, href);
+    assert.equal(resolveManagedArticlePublicationLink(href, origin), href);
+  }
+});

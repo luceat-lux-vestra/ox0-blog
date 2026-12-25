@@ -29,15 +29,15 @@ export function collectMarkdownLinks(source) {
 
 // Marked preserves semicolon-terminated character references in href
 // attributes. Match the browser-visible ASCII managed route, not its source
-// spelling. Decode numeric references, the three named delimiters and the
-// named ASCII whitespace the URL parser ignores. Other named references
-// cannot produce characters in this lowercase ASCII route grammar.
+// spelling. The HTML named-character-reference table has six semicolon
+// names whose values consist solely of managed-route ASCII characters or
+// ignored C0 whitespace: sol, num, quest, fjlig, Tab, NewLine.
 // Preserve the raw suffix otherwise: reinterpreting its entities a second time
 // would change the query/fragment data when Marked renders the projection.
 function managedRoutePathAndSuffix(value) {
   let routePath = '';
   let suffix = '';
-  const units = /&#([0-9]{1,7});|&#[xX]([0-9a-fA-F]{1,6});|&(sol|num|quest|Tab|NewLine);|./gs;
+  const units = /&#([0-9]{1,7});|&#[xX]([0-9a-fA-F]{1,6});|&(sol|num|quest|fjlig|Tab|NewLine);|./gs;
   for (const unit of value.matchAll(units)) {
     let decoded = unit[0];
     if (unit[1] || unit[2]) {
@@ -47,7 +47,11 @@ function managedRoutePathAndSuffix(value) {
       decoded = code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)
         ? String.fromCodePoint(code) : '\uFFFD';
     } else if (unit[3]) {
-      decoded = { sol: '/', num: '#', quest: '?', Tab: '\t', NewLine: '\n' }[unit[3]];
+      decoded = { sol: '/', num: '#', quest: '?', fjlig: 'fj', Tab: '\t', NewLine: '\n' }[unit[3]];
+    } else if (/^[\u0000-\u0020]$/.test(decoded)) {
+      // Marked percent-encodes literal spaces/controls before rendering href.
+      // Unlike character references, these are meaningful URL path bytes.
+      decoded = encodeURIComponent(decoded);
     }
     if (decoded === '?' || decoded === '#') {
       suffix = decoded + value.slice(unit.index + unit[0].length);
@@ -65,8 +69,7 @@ function managedRoutePathAndSuffix(value) {
 
 export function managedArticleRoute(href) {
   if (typeof href !== 'string') return null;
-  const value = href.trim();
-  const { routePath, suffix } = managedRoutePathAndSuffix(value);
+  const { routePath, suffix } = managedRoutePathAndSuffix(href);
   if (!routePath.startsWith('/') || routePath.startsWith('//') || routePath === '/') return null;
 
   const match = routePath.match(/^\/([a-z0-9]+(?:-[a-z0-9]+)*)(\/?)$/);

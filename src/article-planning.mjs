@@ -11,7 +11,7 @@ import {
   getProjectionSourceFingerprint,
   getProjectionSyncHash
 } from './projection-managed-state.mjs';
-import { withProjectResourceResolver } from './project-context.mjs';
+import { withProjectPublicationSiteOrigin, withProjectResourceResolver } from './project-context.mjs';
 import { planProjectionSynchronization } from './publisher.mjs';
 import { approveRemoteResources } from './remote-resource-policy.mjs';
 
@@ -183,10 +183,10 @@ async function bindPublicationSiteLinks({ prepared, loaded, compiler, client, re
   const publicationSiteOrigin = requireRootPublicationSiteOrigin(await client.getPublicationSiteOrigin());
   return Promise.all(prepared.map(async (entry) => {
     if (!hasManagedLinks(entry)) return entry;
-    const compiledDocument = requireCompiledDocument(await compiler.compile(entry.variant, {
-      ...entry.renderContext,
-      publicationSiteOrigin
-    }));
+    const compiledDocument = requireCompiledDocument(await compiler.compile(
+      entry.variant,
+      withProjectPublicationSiteOrigin(entry.renderContext, publicationSiteOrigin)
+    ));
     const normalized = createLocaleProjectionFromCompiledDocument({
       article: loaded.bundle.article,
       locale: entry.variant.locale,
