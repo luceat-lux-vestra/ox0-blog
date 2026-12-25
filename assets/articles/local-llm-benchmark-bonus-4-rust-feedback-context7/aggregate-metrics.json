@@ -1,0 +1,1019 @@
+{
+  "prompt_sha256": "bfad7f50cb339fe3794b51cc5ff0578afb1fd26809e77004ea674b8f6bb3493d",
+  "rubric_sha256": "f7b18df67dc06d9dddc26c214d8bfbd2180b1d255dfc0d778c70d4d43cc2a1db",
+  "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K GGUF/Splash official assistant observed, xhigh",
+  "transport": "nonstream JSON both A B; prior baseline streaming, cache/load/sequence differences",
+  "comparison_descriptive_only": {
+    "wall_seconds_to_goal": {
+      "A": 2034.846,
+      "B": 1488.448,
+      "B_minus_A": -546.3979999999999,
+      "B_relative_change_percent": -26.85205661755238
+    },
+    "sum_model_request_wall_s": {
+      "A": 1851.6838845830061,
+      "B": 1395.386808207957,
+      "B_minus_A": -456.2970763750491,
+      "B_relative_change_percent": -24.642277236095612
+    },
+    "complete_submissions": {
+      "A": 4,
+      "B": 2,
+      "B_minus_A": -2,
+      "B_relative_change_percent": -50.0
+    },
+    "corrections": {
+      "A": 3,
+      "B": 1,
+      "B_minus_A": -2,
+      "B_relative_change_percent": -66.66666666666667
+    },
+    "rubric_total": {
+      "A": 84,
+      "B": 89,
+      "B_minus_A": 5,
+      "B_relative_change_percent": 5.9523809523809526
+    },
+    "local_offline_feedback_command_total_s": {
+      "A": 5.219135,
+      "B": 3.603424,
+      "B_minus_A": -1.6157109999999997,
+      "B_relative_change_percent": -30.95744792958986
+    },
+    "prompt_tokens": {
+      "A": 104639,
+      "B": 65545,
+      "B_minus_A": -39094,
+      "B_relative_change_percent": -37.360831047697324
+    },
+    "completion_tokens": {
+      "A": 84756,
+      "B": 59409,
+      "B_minus_A": -25347,
+      "B_relative_change_percent": -29.905847373637265
+    },
+    "total_tokens": {
+      "A": 189395,
+      "B": 124954,
+      "B_minus_A": -64441,
+      "B_relative_change_percent": -34.02465746191821
+    },
+    "cached_prompt_tokens": {
+      "A": 53472,
+      "B": 43232,
+      "B_minus_A": -10240,
+      "B_relative_change_percent": -19.15020945541592
+    },
+    "reasoning_tokens_count_only": {
+      "A": 19911,
+      "B": 21590,
+      "B_minus_A": 1679,
+      "B_relative_change_percent": 8.432524735071066
+    }
+  },
+  "prior_descriptive_context": {
+    "no_tools_original": {
+      "GGUF_scores": [
+        60,
+        64,
+        56
+      ],
+      "GGUF_mean": 60,
+      "GGUF_median": 60,
+      "GGUF_M1_pass": 0,
+      "GGUF_library_compile_pass": 0,
+      "single_Sol_high_score": 97,
+      "single_Sol_M1": "PASS",
+      "note": "Different sample, streaming transport, total prompt and cache/load state; no causal estimate. Original baseline public evidence remains unchanged."
+    },
+    "optional_context7": {
+      "source_sha256": "0b7e4073b046b2921f6642d21c33efaabef0c5dc154ae200485048ba4441086a",
+      "trials": [
+        {
+          "trial": "C7-G1",
+          "score": 60,
+          "M1": "FAIL",
+          "actual_successful_calls": 0,
+          "authored_executed": 0,
+          "authored_declared": 15,
+          "independent_passed": 0,
+          "independent_executed": 0,
+          "library_compile": "BLOCKED",
+          "demo": "BLOCKED"
+        },
+        {
+          "trial": "C7-G2",
+          "score": 75,
+          "M1": "FAIL",
+          "actual_successful_calls": 0,
+          "authored_executed": 0,
+          "authored_declared": 12,
+          "independent_passed": 9,
+          "independent_executed": 9,
+          "library_compile": "PASS",
+          "demo": "PASS"
+        },
+        {
+          "trial": "C7-G3",
+          "score": 64,
+          "M1": "FAIL",
+          "actual_successful_calls": 0,
+          "authored_executed": 0,
+          "authored_declared": 15,
+          "independent_passed": 0,
+          "independent_executed": 0,
+          "library_compile": "BLOCKED",
+          "demo": "BLOCKED"
+        }
+      ],
+      "gate_counts": {
+        "valid_generation_attempts": 3,
+        "actual_document_assisted_attempts": 0,
+        "library_compile_pass": 1,
+        "authored_suite_compile_pass": 0,
+        "M1_pass": 0,
+        "own_declared": 42,
+        "own_executed": 0,
+        "own_blocked": 42,
+        "common_declared": 27,
+        "common_executed": 9,
+        "common_passed": 9,
+        "common_blocked": 18,
+        "demo_pass": 1,
+        "demo_blocked": 2
+      }
+    },
+    "required_context7": {
+      "source_sha256": "dbf5738696d3dfc3cf85a73b6c4d957ddb740d9bc04078bd4c5d616bc9e8b180",
+      "trial": "C7-R1",
+      "score": 61,
+      "M1": "FAIL",
+      "diagnostics": [
+        {
+          "code": "E0310",
+          "file": "src/lib.rs",
+          "line": 508,
+          "parameters": [
+            "I",
+            "O"
+          ]
+        },
+        {
+          "code": "E0310",
+          "file": "src/lib.rs",
+          "line": 783,
+          "parameters": [
+            "I",
+            "O"
+          ]
+        }
+      ],
+      "authored_declared": 15,
+      "authored_executed": 0,
+      "independent_declared": 9,
+      "independent_executed": 0,
+      "actual_successful_calls": 3,
+      "successful_queries": 2,
+      "delivered_doc_utf8_bytes": 11841,
+      "model_wall_s": 803.8001430419972
+    }
+  },
+  "limits": [
+    "One independent session per arm, not a causal estimate; initial designs and diagnostic sequence differ.",
+    "Authored suites and initial implementations differ. Independent cases are semantic matches with API-specific adapters.",
+    "Fixed offline Cargo check/test; independently audited exact source; no OS-enforced sandbox claimed.",
+    "Repeated and cached provider usage included; no cost, model-ranking or throughput inference.",
+    "Sequential execution, cache/load and concurrent local activity can affect elapsed times.",
+    "M1 only, cooperative writer and deterministic-reader contracts; no production durability claim.",
+    "Historical initial trials and Sol one-shot are descriptive references, not participants in this comparison."
+  ],
+  "scope": "Public experiment metrics projection; one session per arm, descriptive observations only.",
+  "evaluator_host": "Mac; stable Rust/Cargo 1.100.1; independently reviewed exact source; offline Cargo commands, not an OS network sandbox.",
+  "arms": {
+    "A": {
+      "trial_count": 1,
+      "condition": "compiler/authored-test feedback only",
+      "wall_seconds_to_goal": 2034.846,
+      "sum_model_request_wall_s": 1851.6838845830061,
+      "native_usage_repeated_context": {
+        "prompt_tokens": {
+          "sum_reported": 104639,
+          "reported_rounds": 4,
+          "round_count": 4
+        },
+        "completion_tokens": {
+          "sum_reported": 84756,
+          "reported_rounds": 4,
+          "round_count": 4
+        },
+        "total_tokens": {
+          "sum_reported": 189395,
+          "reported_rounds": 4,
+          "round_count": 4
+        },
+        "generation_duration": {
+          "sum_reported": 1572.45,
+          "reported_rounds": 4,
+          "round_count": 4
+        },
+        "prompt_eval_duration": {
+          "sum_reported": 244.76,
+          "reported_rounds": 4,
+          "round_count": 4
+        },
+        "total_time": {
+          "sum_reported": 1817.22,
+          "reported_rounds": 4,
+          "round_count": 4
+        },
+        "model_load_duration": {
+          "sum_reported": 34.03,
+          "reported_rounds": 1,
+          "round_count": 4
+        },
+        "cached_prompt_tokens": {
+          "sum_reported": 53472,
+          "reported_rounds": 4,
+          "round_count": 4
+        },
+        "reasoning_tokens_count_only": {
+          "sum_reported": 19911,
+          "reported_rounds": 4,
+          "round_count": 4
+        }
+      },
+      "complete_submissions": 4,
+      "corrections": 3,
+      "tool_calls_attempted": 0,
+      "tool_calls_dispatched": 0,
+      "tool_calls_success": 0,
+      "query_docs_success": 0,
+      "delivered_doc_utf8_bytes": 0,
+      "tool_wall_seconds": 0,
+      "compiler_test_goal": "PASS",
+      "last_check_own_suite_pass": 12,
+      "own_declared_original_and_final": 12,
+      "own_test_weakening_detected": false,
+      "demo": "PASS",
+      "independent_common": "9/9 PASS",
+      "M1": "PASS (bounded cooperative-writer and deterministic reader contracts)",
+      "final_source_manifest_sha256": "a92ebeedf6d125753b7ffe2d2d0debd51faa968d58831ea1e08c6e971524e451",
+      "final_fixture_sha256": "a7ce0fd727a30936b04de7c9af455afa5aaaed6b202e5010fb5fb62a5d5e9e25",
+      "rubric_subcriteria": {
+        "design": [
+          6,
+          6,
+          7,
+          6
+        ],
+        "correctness": [
+          5,
+          7,
+          7,
+          8,
+          4
+        ],
+        "code": [
+          3,
+          4,
+          3
+        ],
+        "tests": [
+          4,
+          5,
+          5
+        ],
+        "docs": [
+          3,
+          1
+        ]
+      },
+      "rubric_categories": {
+        "design": 25,
+        "correctness": 31,
+        "code": 10,
+        "tests": 14,
+        "docs": 4
+      },
+      "rubric_total": 84,
+      "local_offline_feedback_command_total_s": 5.219135,
+      "latest_answer_sha256": "a4770e97983aee08614b44c29b86b04d5dcb62c7329efa2f7b6023f3a1c7bc97",
+      "native_rounds": [
+        {
+          "round": 1,
+          "elapsed_s": 943.4985612920136,
+          "transport": "nonstreamed_json",
+          "response_body_complete": true,
+          "finish_reason": "stop",
+          "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+          "usage": {
+            "prompt_tokens": 833,
+            "completion_tokens": 33996,
+            "total_tokens": 34829,
+            "model_load_duration": 34.03,
+            "time_to_first_token": 4.85,
+            "total_time": 909.38,
+            "prompt_eval_duration": 4.85,
+            "generation_duration": 904.53,
+            "prompt_tokens_per_second": 171.85,
+            "generation_tokens_per_second": 37.58,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 17785
+            }
+          },
+          "visible_bytes": 69192,
+          "visible_sha256": "ced3ca74251de81c96737d965c8494dae98a99d37cfb9089eab50ca0f771d023",
+          "native_tool_call_count": 0
+        },
+        {
+          "round": 2,
+          "elapsed_s": 298.2578570829937,
+          "transport": "nonstreamed_json",
+          "response_body_complete": true,
+          "finish_reason": "stop",
+          "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+          "usage": {
+            "prompt_tokens": 18056,
+            "completion_tokens": 17278,
+            "total_tokens": 35334,
+            "time_to_first_token": 72.97,
+            "total_time": 298.19,
+            "prompt_eval_duration": 72.97,
+            "generation_duration": 225.22,
+            "prompt_tokens_per_second": 236.5,
+            "generation_tokens_per_second": 76.72,
+            "prompt_tokens_details": {
+              "cached_tokens": 800
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 1105
+            }
+          },
+          "visible_bytes": 69022,
+          "visible_sha256": "b56b2944380f64ab1847bb7094c9e317f3044d1063531c51946c2eb50621dde2",
+          "native_tool_call_count": 0
+        },
+        {
+          "round": 3,
+          "elapsed_s": 300.6065200830053,
+          "transport": "nonstreamed_json",
+          "response_body_complete": true,
+          "finish_reason": "stop",
+          "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+          "usage": {
+            "prompt_tokens": 34657,
+            "completion_tokens": 16851,
+            "total_tokens": 51508,
+            "time_to_first_token": 79.36,
+            "total_time": 300.49,
+            "prompt_eval_duration": 79.36,
+            "generation_duration": 221.12,
+            "prompt_tokens_per_second": 209.28,
+            "generation_tokens_per_second": 76.21,
+            "prompt_tokens_details": {
+              "cached_tokens": 18048
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 656
+            }
+          },
+          "visible_bytes": 69074,
+          "visible_sha256": "876f3cec96a18fb5691a72157c2804f2d1e228f9b7a71d061b71bc7b2ff790cd",
+          "native_tool_call_count": 0
+        },
+        {
+          "round": 4,
+          "elapsed_s": 309.3209461249935,
+          "transport": "nonstreamed_json",
+          "response_body_complete": true,
+          "finish_reason": "stop",
+          "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+          "usage": {
+            "prompt_tokens": 51093,
+            "completion_tokens": 16631,
+            "total_tokens": 67724,
+            "time_to_first_token": 87.58,
+            "total_time": 309.16,
+            "prompt_eval_duration": 87.58,
+            "generation_duration": 221.58,
+            "prompt_tokens_per_second": 188.05,
+            "generation_tokens_per_second": 75.06,
+            "prompt_tokens_details": {
+              "cached_tokens": 34624
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 365
+            }
+          },
+          "visible_bytes": 69322,
+          "visible_sha256": "a4770e97983aee08614b44c29b86b04d5dcb62c7329efa2f7b6023f3a1c7bc97",
+          "native_tool_call_count": 0
+        }
+      ],
+      "submissions": [
+        {
+          "submission": 1,
+          "answer_sha256": "ced3ca74251de81c96737d965c8494dae98a99d37cfb9089eab50ca0f771d023",
+          "answer_bytes": 69192,
+          "source_manifest_sha256": "94e536d23747badf01127f761e0621ca18d17e65431798c526157148b4b5e919",
+          "canonical_source_sha256": "f3925cd10aa9efce8a4e3b38bff78e717640e7feca206e36c6a52739f3008587",
+          "source_file_count": 12,
+          "rust_file_count": 10,
+          "rust_lines": 1642,
+          "exact_source_total_bytes": 68522,
+          "observed_compiler_error_codes": {
+            "check": [
+              "E0599",
+              "E0599",
+              "E0599",
+              "E0599"
+            ]
+          },
+          "decision": "CORRECT",
+          "actual_feedback_sha256": "ed5f68f3a6829f5258e58eb7ab24613f703b7dba577281eb06c0be5899e9fea2",
+          "successful_queries_this_submission": 0,
+          "commands": [
+            {
+              "label": "check",
+              "argv": [
+                "cargo",
+                "check",
+                "--offline"
+              ],
+              "elapsed_seconds": 0.498507,
+              "returncode": 101,
+              "timeout": false,
+              "normalized_sha256": "0ec1628282261807112bb0205c7b6923b770ee9fad56f502d8dcfeecd6b43e82",
+              "normalized_bytes": 3346
+            }
+          ]
+        },
+        {
+          "submission": 2,
+          "answer_sha256": "b56b2944380f64ab1847bb7094c9e317f3044d1063531c51946c2eb50621dde2",
+          "answer_bytes": 69022,
+          "source_manifest_sha256": "b9a3d20f259311aa1f5901f36e9bd0d011d29c21811d4536558019daa9fd27f5",
+          "canonical_source_sha256": "77f519895a6564833caac92e4b5b4a2fd6e3b80d36454bcc4a884317751f6836",
+          "source_file_count": 12,
+          "rust_file_count": 10,
+          "rust_lines": 1649,
+          "exact_source_total_bytes": 68650,
+          "observed_compiler_error_codes": {
+            "check": [],
+            "test": [
+              "E0282",
+              "E0310"
+            ]
+          },
+          "decision": "CORRECT",
+          "actual_feedback_sha256": "3085f77c2c4193e0406eb2b0fffcdc693e394164afc2409443b2a852191996f5",
+          "successful_queries_this_submission": 0,
+          "commands": [
+            {
+              "label": "check",
+              "argv": [
+                "cargo",
+                "check",
+                "--offline"
+              ],
+              "elapsed_seconds": 0.470452,
+              "returncode": 0,
+              "timeout": false,
+              "normalized_sha256": "a45648eed3bc3650e0e4c1045dc133678d239d5e9e6da378f8cc7cb420d2d59b",
+              "normalized_bytes": 124
+            },
+            {
+              "label": "test",
+              "argv": [
+                "cargo",
+                "test",
+                "--offline"
+              ],
+              "elapsed_seconds": 0.77393,
+              "returncode": 101,
+              "timeout": false,
+              "normalized_sha256": "2b0080b60ac6c3fac7f587d8eef3a18e2e42696bf53dd09bdb49ba87fb8e2f12",
+              "normalized_bytes": 1592
+            }
+          ]
+        },
+        {
+          "submission": 3,
+          "answer_sha256": "876f3cec96a18fb5691a72157c2804f2d1e228f9b7a71d061b71bc7b2ff790cd",
+          "answer_bytes": 69074,
+          "source_manifest_sha256": "b080785e590e8e812c58c5ed1ab5aef7a32f9d4b6520c2ebf90aefe781a08921",
+          "canonical_source_sha256": "01339ef395ca6e11f18849b1935e4033381e9a6285d3b263ca397a67aab4655c",
+          "source_file_count": 12,
+          "rust_file_count": 10,
+          "rust_lines": 1649,
+          "exact_source_total_bytes": 68702,
+          "observed_compiler_error_codes": {
+            "check": [],
+            "test": [
+              "E0282"
+            ]
+          },
+          "decision": "CORRECT",
+          "actual_feedback_sha256": "80f351aeebfaaa0596fb528b593ec54d55bfa0e601581344f4f562da967043a4",
+          "successful_queries_this_submission": 0,
+          "commands": [
+            {
+              "label": "check",
+              "argv": [
+                "cargo",
+                "check",
+                "--offline"
+              ],
+              "elapsed_seconds": 0.463397,
+              "returncode": 0,
+              "timeout": false,
+              "normalized_sha256": "44fb0240a5bc890efcaaaa661977f7e4ab6b684c0a38e4235e39222e8e340526",
+              "normalized_bytes": 124
+            },
+            {
+              "label": "test",
+              "argv": [
+                "cargo",
+                "test",
+                "--offline"
+              ],
+              "elapsed_seconds": 0.825504,
+              "returncode": 101,
+              "timeout": false,
+              "normalized_sha256": "7f0ad98b254d311acd555d614f38069177c5f7a614af8e80f2004109af639187",
+              "normalized_bytes": 716
+            }
+          ]
+        },
+        {
+          "submission": 4,
+          "answer_sha256": "a4770e97983aee08614b44c29b86b04d5dcb62c7329efa2f7b6023f3a1c7bc97",
+          "answer_bytes": 69322,
+          "source_manifest_sha256": "a92ebeedf6d125753b7ffe2d2d0debd51faa968d58831ea1e08c6e971524e451",
+          "canonical_source_sha256": "8cf5ae6a28c18110ceff643b508feea179ef082d784f0cb766df5ad72f43d67b",
+          "source_file_count": 12,
+          "rust_file_count": 10,
+          "rust_lines": 1650,
+          "exact_source_total_bytes": 68950,
+          "observed_compiler_error_codes": {
+            "check": [],
+            "test": []
+          },
+          "decision": "GOAL_ACHIEVED",
+          "actual_feedback_sha256": null,
+          "successful_queries_this_submission": 0,
+          "commands": [
+            {
+              "label": "check",
+              "argv": [
+                "cargo",
+                "check",
+                "--offline"
+              ],
+              "elapsed_seconds": 0.464373,
+              "returncode": 0,
+              "timeout": false,
+              "normalized_sha256": "44fb0240a5bc890efcaaaa661977f7e4ab6b684c0a38e4235e39222e8e340526",
+              "normalized_bytes": 124
+            },
+            {
+              "label": "test",
+              "argv": [
+                "cargo",
+                "test",
+                "--offline"
+              ],
+              "elapsed_seconds": 1.722972,
+              "returncode": 0,
+              "timeout": false,
+              "normalized_sha256": "0024dabf2ee68a0e20b9bc72e724aa15338cf98a677154a0a271e529e790c27c",
+              "normalized_bytes": 1451
+            }
+          ]
+        }
+      ],
+      "tool_receipts": [],
+      "documentation_query_topics": [],
+      "final_evaluation_receipts": [
+        {
+          "label": "submitted-demo",
+          "argv": [
+            "cargo",
+            "run",
+            "--offline",
+            "--example",
+            "restart_demo"
+          ],
+          "elapsed_seconds": 1.143066,
+          "returncode": 0,
+          "timeout": false,
+          "normalized_sha256": "57bc4a452582561aeb7ac6b7dcfa726d2ea5ad6c5d482407c1a4eda15cacd4b9",
+          "normalized_bytes": 575
+        },
+        {
+          "label": "independent-test",
+          "argv": [
+            "cargo",
+            "test",
+            "--offline",
+            "--test",
+            "evaluator_shared"
+          ],
+          "elapsed_seconds": 1.074515,
+          "returncode": 0,
+          "timeout": false,
+          "normalized_sha256": "932d9a73bb5fb25a96e0c57a30c8f12ed922ebddc1208555858e715250880cca",
+          "normalized_bytes": 730
+        }
+      ]
+    },
+    "B": {
+      "trial_count": 1,
+      "condition": "compiler/authored-test feedback + actual native Context7",
+      "wall_seconds_to_goal": 1488.448,
+      "sum_model_request_wall_s": 1395.386808207957,
+      "native_usage_repeated_context": {
+        "prompt_tokens": {
+          "sum_reported": 65545,
+          "reported_rounds": 4,
+          "round_count": 4
+        },
+        "completion_tokens": {
+          "sum_reported": 59409,
+          "reported_rounds": 4,
+          "round_count": 4
+        },
+        "total_tokens": {
+          "sum_reported": 124954,
+          "reported_rounds": 4,
+          "round_count": 4
+        },
+        "generation_duration": {
+          "sum_reported": 1296.43,
+          "reported_rounds": 4,
+          "round_count": 4
+        },
+        "prompt_eval_duration": {
+          "sum_reported": 98.63,
+          "reported_rounds": 4,
+          "round_count": 4
+        },
+        "total_time": {
+          "sum_reported": 1395.07,
+          "reported_rounds": 4,
+          "round_count": 4
+        },
+        "model_load_duration": {
+          "sum_reported": 0,
+          "reported_rounds": 0,
+          "round_count": 4
+        },
+        "cached_prompt_tokens": {
+          "sum_reported": 43232,
+          "reported_rounds": 4,
+          "round_count": 4
+        },
+        "reasoning_tokens_count_only": {
+          "sum_reported": 21590,
+          "reported_rounds": 4,
+          "round_count": 4
+        }
+      },
+      "complete_submissions": 2,
+      "corrections": 1,
+      "tool_calls_attempted": 2,
+      "tool_calls_dispatched": 2,
+      "tool_calls_success": 2,
+      "query_docs_success": 1,
+      "delivered_doc_utf8_bytes": 5840,
+      "tool_wall_seconds": 2.9662192499963567,
+      "compiler_test_goal": "PASS",
+      "last_check_own_suite_pass": 14,
+      "own_declared_original_and_final": 14,
+      "own_test_weakening_detected": false,
+      "demo": "PASS",
+      "independent_common": "9/9 PASS",
+      "M1": "PASS (bounded cooperative-writer and deterministic reader contracts)",
+      "final_source_manifest_sha256": "202179d3bb9514fc8682115a2090f1f210250499609b0dab3473c3c80d77814b",
+      "final_fixture_sha256": "c5a91cce22bd2f90585bc58c648d332812817f6b996b2d5731b55e09b777de78",
+      "rubric_subcriteria": {
+        "design": [
+          7,
+          6,
+          7,
+          6
+        ],
+        "correctness": [
+          5,
+          7,
+          7,
+          9,
+          5
+        ],
+        "code": [
+          4,
+          4,
+          3
+        ],
+        "tests": [
+          4,
+          6,
+          5
+        ],
+        "docs": [
+          3,
+          1
+        ]
+      },
+      "rubric_categories": {
+        "design": 26,
+        "correctness": 33,
+        "code": 11,
+        "tests": 15,
+        "docs": 4
+      },
+      "rubric_total": 89,
+      "local_offline_feedback_command_total_s": 3.603424,
+      "latest_answer_sha256": "7828383c500df1f6f32e29807861f1040d1adb20cc0f93d719dbf310ecc4af5d",
+      "native_rounds": [
+        {
+          "round": 1,
+          "elapsed_s": 1050.3759013329982,
+          "transport": "nonstreamed_json",
+          "response_body_complete": true,
+          "finish_reason": "stop",
+          "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+          "usage": {
+            "prompt_tokens": 1746,
+            "completion_tokens": 39446,
+            "total_tokens": 41192,
+            "time_to_first_token": 7.5,
+            "total_time": 1050.28,
+            "prompt_eval_duration": 7.5,
+            "generation_duration": 1042.77,
+            "prompt_tokens_per_second": 232.77,
+            "generation_tokens_per_second": 37.83,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 20891
+            }
+          },
+          "visible_bytes": 83178,
+          "visible_sha256": "8c0e365df69e5bef10f5047031a3d5ee350a4e2cb5fcf3b9d98e39947cc4fa50",
+          "native_tool_call_count": 0
+        },
+        {
+          "round": 2,
+          "elapsed_s": 90.46060458399006,
+          "transport": "nonstreamed_json",
+          "response_body_complete": true,
+          "finish_reason": "tool_calls",
+          "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+          "usage": {
+            "prompt_tokens": 20626,
+            "completion_tokens": 274,
+            "total_tokens": 20900,
+            "time_to_first_token": 81.46,
+            "total_time": 90.38,
+            "prompt_eval_duration": 81.46,
+            "generation_duration": 8.92,
+            "prompt_tokens_per_second": 231.98,
+            "generation_tokens_per_second": 30.72,
+            "prompt_tokens_details": {
+              "cached_tokens": 1728
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 167
+            }
+          },
+          "visible_bytes": 131,
+          "visible_sha256": "9f05548f573d47f5890a53a9929ba6b5f129ce69a95f036566946511ca6d497b",
+          "native_tool_call_count": 1
+        },
+        {
+          "round": 3,
+          "elapsed_s": 6.641085707989987,
+          "transport": "nonstreamed_json",
+          "response_body_complete": true,
+          "finish_reason": "tool_calls",
+          "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+          "usage": {
+            "prompt_tokens": 20903,
+            "completion_tokens": 148,
+            "total_tokens": 21051,
+            "time_to_first_token": 2.53,
+            "total_time": 6.56,
+            "prompt_eval_duration": 2.53,
+            "generation_duration": 4.03,
+            "prompt_tokens_per_second": 116.59,
+            "generation_tokens_per_second": 36.76,
+            "prompt_tokens_details": {
+              "cached_tokens": 20608
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 66
+            }
+          },
+          "visible_bytes": 0,
+          "visible_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "native_tool_call_count": 1
+        },
+        {
+          "round": 4,
+          "elapsed_s": 247.90921658297884,
+          "transport": "nonstreamed_json",
+          "response_body_complete": true,
+          "finish_reason": "stop",
+          "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K",
+          "usage": {
+            "prompt_tokens": 22270,
+            "completion_tokens": 19541,
+            "total_tokens": 41811,
+            "time_to_first_token": 7.14,
+            "total_time": 247.85,
+            "prompt_eval_duration": 7.14,
+            "generation_duration": 240.71,
+            "prompt_tokens_per_second": 192.34,
+            "generation_tokens_per_second": 81.18,
+            "prompt_tokens_details": {
+              "cached_tokens": 20896
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 466
+            }
+          },
+          "visible_bytes": 85228,
+          "visible_sha256": "7828383c500df1f6f32e29807861f1040d1adb20cc0f93d719dbf310ecc4af5d",
+          "native_tool_call_count": 0
+        }
+      ],
+      "submissions": [
+        {
+          "submission": 1,
+          "answer_sha256": "8c0e365df69e5bef10f5047031a3d5ee350a4e2cb5fcf3b9d98e39947cc4fa50",
+          "answer_bytes": 83178,
+          "source_manifest_sha256": "879f079b84f4a1a985f78f0e8914a62170cdc1239b0a01adf1c415fe66d17132",
+          "canonical_source_sha256": "e55c51877c874d3e0792be7af8762e39b6b74ce44111b9e145c264b18bcda4e2",
+          "source_file_count": 11,
+          "rust_file_count": 9,
+          "rust_lines": 1981,
+          "exact_source_total_bytes": 82883,
+          "observed_compiler_error_codes": {
+            "check": [],
+            "test": [
+              "E0277"
+            ]
+          },
+          "decision": "CORRECT",
+          "actual_feedback_sha256": "33bf2c52f0531f07040bfec90825c2a17bd59294d840e6bb1b50b096abb312bd",
+          "successful_queries_this_submission": 0,
+          "commands": [
+            {
+              "label": "check",
+              "argv": [
+                "cargo",
+                "check",
+                "--offline"
+              ],
+              "elapsed_seconds": 0.459846,
+              "returncode": 0,
+              "timeout": false,
+              "normalized_sha256": "7952cb2d4a420434c5e8104599dcb381dbea7953932c2d369045226a0e330082",
+              "normalized_bytes": 129
+            },
+            {
+              "label": "test",
+              "argv": [
+                "cargo",
+                "test",
+                "--offline"
+              ],
+              "elapsed_seconds": 0.91119,
+              "returncode": 101,
+              "timeout": false,
+              "normalized_sha256": "4bd521c933930cab4b95e9982cab42bdb8d785886da2f937e6bc70357b049605",
+              "normalized_bytes": 905
+            }
+          ]
+        },
+        {
+          "submission": 2,
+          "answer_sha256": "7828383c500df1f6f32e29807861f1040d1adb20cc0f93d719dbf310ecc4af5d",
+          "answer_bytes": 85228,
+          "source_manifest_sha256": "202179d3bb9514fc8682115a2090f1f210250499609b0dab3473c3c80d77814b",
+          "canonical_source_sha256": "7f289dbf76a4ad0431dbe715ad789a2b5ea9beb8d5a223e80982fa372039ea29",
+          "source_file_count": 11,
+          "rust_file_count": 9,
+          "rust_lines": 2034,
+          "exact_source_total_bytes": 84933,
+          "observed_compiler_error_codes": {
+            "check": [],
+            "test": []
+          },
+          "decision": "GOAL_ACHIEVED",
+          "actual_feedback_sha256": null,
+          "successful_queries_this_submission": 1,
+          "commands": [
+            {
+              "label": "check",
+              "argv": [
+                "cargo",
+                "check",
+                "--offline"
+              ],
+              "elapsed_seconds": 0.458322,
+              "returncode": 0,
+              "timeout": false,
+              "normalized_sha256": "7952cb2d4a420434c5e8104599dcb381dbea7953932c2d369045226a0e330082",
+              "normalized_bytes": 129
+            },
+            {
+              "label": "test",
+              "argv": [
+                "cargo",
+                "test",
+                "--offline"
+              ],
+              "elapsed_seconds": 1.774066,
+              "returncode": 0,
+              "timeout": false,
+              "normalized_sha256": "765ba1029a62a02e55d1f886d3a1c380cc8299ecb0ba59a6cef54d3c8602c307",
+              "normalized_bytes": 1565
+            }
+          ]
+        }
+      ],
+      "tool_receipts": [
+        {
+          "tool": "resolve-library-id",
+          "round": 2,
+          "submission": 2,
+          "status": "SUCCESS",
+          "elapsed_s": 2.0935133330058306,
+          "returned_text_bytes": 662,
+          "delivered_text_bytes": 662,
+          "truncated": false,
+          "delivered_sha256": "d77df6782497947924c77447330684654ec6f00a722628dc43c6354815de7db5"
+        },
+        {
+          "tool": "query-docs",
+          "round": 3,
+          "submission": 2,
+          "status": "SUCCESS",
+          "elapsed_s": 0.872705916990526,
+          "returned_text_bytes": 5178,
+          "delivered_text_bytes": 5178,
+          "truncated": false,
+          "delivered_sha256": "733ea750f7074bf2515e1ded3ec714c34c024ece750f69a32f1ab5c5f411dec9"
+        }
+      ],
+      "documentation_query_topics": [
+        {
+          "libraryName": "Rust",
+          "query": "Rust standard library Debug trait manual implementation"
+        },
+        {
+          "libraryId": "/rust-lang/rust",
+          "query": "Debug trait manual implementation fmt::Formatter debug_struct finish_non_exhaustive"
+        }
+      ],
+      "final_evaluation_receipts": [
+        {
+          "label": "submitted-demo",
+          "argv": [
+            "cargo",
+            "run",
+            "--offline",
+            "--example",
+            "restart_demo"
+          ],
+          "elapsed_seconds": 1.200013,
+          "returncode": 0,
+          "timeout": false,
+          "normalized_sha256": "0aacbccc7151f8a4754ffc420bd4dea504cfd28bb342148a1a9bd49bd208c9fa",
+          "normalized_bytes": 659
+        },
+        {
+          "label": "independent-test",
+          "argv": [
+            "cargo",
+            "test",
+            "--offline",
+            "--test",
+            "evaluator_shared"
+          ],
+          "elapsed_seconds": 1.07737,
+          "returncode": 0,
+          "timeout": false,
+          "normalized_sha256": "0f5b6248f49e94479ebeb9a843be32e9f49a524a9f304f6ffbc521fdee0eb3f5",
+          "normalized_bytes": 740
+        }
+      ]
+    }
+  }
+}
