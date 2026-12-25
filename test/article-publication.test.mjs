@@ -18,6 +18,7 @@ import {
 import { evaluateArticleBundle } from '../src/article-evaluation.mjs';
 import { loadArticleManifest } from '../src/article-manifest.mjs';
 import { MarkedCompiler } from '../src/compiler/marked-compiler.mjs';
+import { withProjectPublicationSiteOrigin, withProjectResourceResolver } from '../src/project-context.mjs';
 import { writePassingClaimProof } from './helpers/claim-proof-fixture.mjs';
 import { ARTICLE_READINESS_REVIEW_CONTRACT_VERSION } from '../src/article-readiness.mjs';
 import { TRANSLATION_REVIEW_CONTRACT_VERSION } from '../src/translation-checkpoint.mjs';
@@ -887,5 +888,102 @@ test('successive class overlays preserve live intermediate descriptors through a
     assert.equal(host.fallback, 'original-own');
     assert.equal(Object.hasOwn(host, 'added'), false);
     assert.equal(Object.hasOwn(host, 'resolveResource'), false);
+  }
+});
+
+test('deleted explicit class overlay fields immediately fall back to original private-backed getters', () => {
+  class Host {
+    #resolver = 'host-resolver';
+    #origin = 'host-origin';
+    get resolveResource() { return this.#resolver; }
+    get publicationSiteOrigin() { return this.#origin; }
+  }
+  const host = new Host();
+  const delivery = withProjectResourceResolver(host, () => 'delivery');
+  const site = withProjectPublicationSiteOrigin(delivery, 'https://public.example');
+  assert.equal(site.publicationSiteOrigin, 'https://public.example');
+  assert.equal(site.resolveResource(), 'delivery');
+  delete site.resolveResource;
+  assert.equal(site.resolveResource, 'host-resolver');
+  delete site.publicationSiteOrigin;
+  assert.equal(site.publicationSiteOrigin, 'host-origin');
+  const next = withProjectPublicationSiteOrigin(site, 'https://other.example');
+  assert.equal(next.resolveResource, 'host-resolver');
+  assert.equal(next.publicationSiteOrigin, 'https://other.example');
+  assert.equal(host.resolveResource, 'host-resolver');
+  assert.equal(host.publicationSiteOrigin, 'host-origin');
+});
+
+test('class-backed host setter writes are local shadows in real draft synchronization', async () => {
+  const value = await directTargetFixture();
+  const marked = new MarkedCompiler();
+  const hosts = [];
+  class Host {
+    #preference = 'original';
+    #ownPreference = 'own-original';
+    constructor() {
+      Object.defineProperty(this, 'ownPreference', {
+        get() { return this.#ownPreference; },
+        set(value) { this.#ownPreference = value; },
+        configurable: true, enumerable: false
+      });
+      Object.defineProperty(this, 'fixedPreference', {
+        get() { return this.#ownPreference; },
+        set(value) { this.#ownPreference = value; },
+        configurable: false
+      });
+    }
+    get preference() { return this.#preference; }
+    set preference(value) { this.#preference = value; }
+    get readOnly() { return this.#preference; }
+  }
+  let deliveryCompiles = 0;
+  let finalCompiles = 0;
+  const compiler = {
+    async compile(variant, context) {
+      if (variant.locale === 'en' && typeof context.resolveResource === 'function') {
+        if (!context.publicationSiteOrigin) {
+          deliveryCompiles++;
+          context.preference = 'local';
+          context.ownPreference = 'own-local';
+          assert.equal(context.preference, 'local');
+          assert.equal(context.ownPreference, 'own-local');
+          assert.equal(Object.getOwnPropertyDescriptor(context, 'ownPreference').enumerable, false);
+          assert.equal(Reflect.set(context, 'fixedPreference', 'must-not-mutate'), false);
+          assert.equal(Reflect.set(context, 'readOnly', 'must-not-mutate'), false);
+          Object.defineProperty(context, 'localAccessor', {
+            get() { return this.localReadback; },
+            set(value) { this.localReadback = value; }, configurable: true
+          });
+          context.localAccessor = 'local-accessor';
+          assert.equal(context.localAccessor, 'local-accessor');
+        } else {
+          finalCompiles++;
+          assert.equal(context.preference, 'local');
+          assert.equal(context.ownPreference, 'own-local');
+          assert.equal(context.localAccessor, 'local-accessor');
+          assert.equal(context.fixedPreference, 'own-original');
+          assert.equal(context.readOnly, 'original');
+        }
+      }
+      return marked.compile(variant, context);
+    }
+  };
+  const projectContext = () => {
+    const host = new Host();
+    hosts.push(host);
+    return host;
+  };
+  const client = new RootRelativeGhostClient();
+  const draft = await synchronizeArticlePublication({
+    ...value, action: 'draft', client, compiler, projectContext, assetPublisher: new FakeAssetPublisher()
+  });
+  assert.equal(draft.status, 'SUCCESS');
+  assert.equal(deliveryCompiles, 2);
+  assert.equal(finalCompiles, 2);
+  for (const host of hosts) {
+    assert.equal(host.preference, 'original');
+    assert.equal(host.ownPreference, 'own-original');
+    assert.equal(Object.hasOwn(host, 'localReadback'), false);
   }
 });

@@ -80,15 +80,25 @@ function withProjectContextValue(resolvedProjectContext, name, value) {
   }
   descriptors[name] = overrideDescriptor(value);
   const target = Object.create(prototype, descriptors);
+  const isOriginalOwnAccessor = (property, descriptor) => {
+    const originalDescriptor = Object.hasOwn(originalDescriptors, property) ? originalDescriptors[property] : null;
+    return !Object.hasOwn(descriptor, 'value') && originalDescriptor
+      && descriptor.get === originalDescriptor.get && descriptor.set === originalDescriptor.set;
+  };
+  const inheritedDescriptor = (property) => {
+    for (let owner = prototype; owner != null; owner = Object.getPrototypeOf(owner)) {
+      const descriptor = Object.getOwnPropertyDescriptor(owner, property);
+      if (descriptor) return descriptor;
+    }
+    return undefined;
+  };
+  const hasLocalOverride = (local, property) => overrides.has(property) && Object.hasOwn(local, property);
   derived = new Proxy(target, {
     get(local, property, receiver) {
-      if (overrides.has(property) || property === 'constructor') return Reflect.get(local, property, receiver);
+      if (hasLocalOverride(local, property) || property === 'constructor') return Reflect.get(local, property, receiver);
       const descriptor = Object.getOwnPropertyDescriptor(local, property);
       if (descriptor) {
-        const originalDescriptor = Object.hasOwn(originalDescriptors, property) ? originalDescriptors[property] : null;
-        const originalAccessor = !Object.hasOwn(descriptor, 'value') && originalDescriptor
-          && descriptor.get === originalDescriptor.get && descriptor.set === originalDescriptor.set;
-        if (!originalAccessor) return Reflect.get(local, property, receiver);
+        if (!isOriginalOwnAccessor(property, descriptor)) return Reflect.get(local, property, receiver);
         const computed = descriptor.get ? Reflect.apply(descriptor.get, original, []) : undefined;
         return typeof computed === 'function' ? preserveMethodReceiver(computed) : computed;
       }
@@ -96,6 +106,25 @@ function withProjectContextValue(resolvedProjectContext, name, value) {
       // Inherited class getters/methods still use the original receiver.
       const inherited = prototype == null ? undefined : Reflect.get(prototype, property, original);
       return typeof inherited === 'function' ? preserveMethodReceiver(inherited) : inherited;
+    },
+    set(local, property, replacement, receiver) {
+      if (hasLocalOverride(local, property)) return Reflect.set(local, property, replacement, receiver);
+      const own = Object.getOwnPropertyDescriptor(local, property);
+      const hostAccessor = own
+        ? (isOriginalOwnAccessor(property, own) ? own : null)
+        : inheritedDescriptor(property);
+      if (hostAccessor && typeof hostAccessor.set === 'function') {
+        // A host setter must not receive an unbranded proxy or mutate the
+        // original instance. Shadow it with a compiler-local data property,
+        // as a copied context would; retain nonconfigurable own invariants.
+        if ((own && !own.configurable) || receiver == null
+          || (typeof receiver !== 'object' && typeof receiver !== 'function')) return false;
+        return Reflect.defineProperty(receiver, property, {
+          ...overrideDescriptor(replacement),
+          enumerable: own?.enumerable ?? true
+        });
+      }
+      return Reflect.set(local, property, replacement, receiver);
     }
   });
   brandedOverlays.set(derived, { original, overrides, methodSources });
