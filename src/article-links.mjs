@@ -111,7 +111,7 @@ function validateManagedRoute({ route, sourceArticle, sourceVariant, bySlug, rel
   }
 }
 
-export function validateArticleLinks(articles) {
+export function validateArticleLinks(articles, { sources = articles } = {}) {
   if (!Array.isArray(articles)) throw new Error('articles must be an array');
 
   const bySlug = new Map();
@@ -122,7 +122,7 @@ export function validateArticleLinks(articles) {
     bySlug.set(variant.slug, { article, variant });
   }
 
-  for (const { article, variant } of articleVariants(articles)) {
+  for (const { article, variant } of articleVariants(sources)) {
     for (const link of collectMarkdownLinks(variant.body)) {
       const route = managedArticleRoute(link.href);
       if (!route) continue;

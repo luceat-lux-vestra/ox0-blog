@@ -487,7 +487,7 @@ test('changed public origin after preflight invalidates exact source before any 
   assert.ok(!client.log.some(([kind]) => ['ghost-create', 'ghost-stamp', 'ghost-update'].includes(kind)));
 });
 
-test('managed link corpus compilation respects supplied compiler and per-variant project context in both planning paths', async () => {
+test('targeted managed link planning respects supplied compiler and per-variant project context in both planning paths', async () => {
   const value = await managedLinksFixture();
   await writeFile(value.koPath, '# 본문\n\n<custom>\n\n[이전](/article-ko/)\n');
   const marked = new MarkedCompiler();
@@ -516,4 +516,88 @@ test('managed link corpus compilation respects supplied compiler and per-variant
   assert.equal(single.sourceFingerprint, planned.plan.variants[0].sourceFingerprint);
   assert.equal(client.siteReads, 2);
   assert.ok(seen.some(([locale, origin]) => locale === 'en' && origin === 'https://public.example'));
+});
+
+async function addTargetArticle(value, name, overrides = {}) {
+  const dir = path.join(value.repoRoot, 'posts', name);
+  await mkdir(dir, { recursive: true });
+  const manifest = {
+    version: 1, articleId: `article-${name}`, requiredLocales: ['ko-KR', 'en'],
+    variants: [
+      { variantId: `${name}-ko-variant`, locale: 'ko-KR', source: 'ko-KR.md', title: name, excerpt: null, slug: `${name}-ko`, publication: publication() },
+      { variantId: `${name}-en-variant`, locale: 'en', source: 'en.md', title: name, excerpt: null, slug: `${name}-en`, publication: publication() }
+    ],
+    translationCheckpoint: null, readiness: { epoch: 0, checkpoint: null, invalidations: [] }
+  };
+  if (overrides.modify) overrides.modify(manifest);
+  await writeFile(path.join(dir, 'article.json'), overrides.malformed ? '{broken' : JSON.stringify(manifest));
+  if (!overrides.missingBody) await writeFile(path.join(dir, 'ko-KR.md'), overrides.koBody ?? '# 링크 대상\n');
+  await writeFile(path.join(dir, 'en.md'), overrides.enBody ?? '# Link target\n');
+  return dir;
+}
+
+async function directTargetFixture() {
+  const value = await managedLinksFixture();
+  await writeFile(value.koPath, '# 본문\n\n[이전](/target-ko/)\n');
+  await writeFile(value.enPath, '# Body\n\n[Prior](/target-en/)\n![diagram](../../assets/article/diagram.png)\n');
+  await addTargetArticle(value, 'target');
+  return value;
+}
+
+test('targeted publication validates real direct links without loading or compiling unrelated bundles', async () => {
+  const value = await directTargetFixture();
+  await addTargetArticle(value, 'malformed', { malformed: true });
+  await addTargetArticle(value, 'missing', { missingBody: true });
+  await addTargetArticle(value, 'invalid', { koBody: '<raw-html>' });
+  const unclaimed = await addTargetArticle(value, 'unclaimed');
+  await writeFile(path.join(unclaimed, 'extra.md'), 'not owned');
+  const client = new RootRelativeGhostClient();
+  const assetPublisher = new FakeAssetPublisher();
+  const args = { ...value, action: 'draft', client, assetPublisher };
+  const result = await prepareArticlePublicationOperation(args);
+  assert.match(result.prepared[0].compiledDocument.htmlFragment, /href="https:\/\/public.example\/target-ko\/"/);
+  assert.match(result.prepared[1].compiledDocument.htmlFragment, /href="https:\/\/public.example\/target-en\/"/);
+  const one = await planArticleProjection({ ...args, locale: 'ko-KR' });
+  assert.equal(one.sourceFingerprint, result.plan.variants[0].sourceFingerprint);
+  assert.equal(client.siteReads, 2);
+});
+
+test('targeted publication rejects relevant duplicate identity claims even when that claimant body is missing', async () => {
+  for (const modify of [
+    (m) => { m.articleId = 'article-1'; },
+    (m) => { m.variants[0].variantId = 'target-ko-variant'; },
+    (m) => { m.variants[0].slug = 'target-ko'; }
+  ]) {
+    const value = await directTargetFixture();
+    await addTargetArticle(value, 'duplicate', { missingBody: true, modify });
+    const client = new RootRelativeGhostClient();
+    await assert.rejects(prepareArticlePublicationOperation({ ...value, action: 'draft', client, assetPublisher: new FakeAssetPublisher() }), /duplicate (articleId|variantId|slug)/);
+    assert.equal(client.siteReads, 0);
+  }
+});
+
+test('targeted publication fails closed on malformed or missing actual linked target', async () => {
+  for (const invalid of ['malformed', 'missingBody', 'wrongLocale', 'unclaimed']) {
+    const value = await directTargetFixture();
+    const target = path.join(value.repoRoot, 'posts', 'target');
+    if (invalid === 'malformed') await writeFile(path.join(target, 'article.json'), '{broken');
+    else if (invalid === 'missingBody') {
+      const { unlink } = await import('node:fs/promises');
+      await unlink(path.join(target, 'ko-KR.md'));
+    } else if (invalid === 'wrongLocale') {
+      await writeFile(value.koPath, '# 본문\n\n[Invalid](/target-en/)\n');
+    } else await writeFile(path.join(target, 'unclaimed.md'), 'not owned');
+    const client = new RootRelativeGhostClient();
+    await assert.rejects(prepareArticlePublicationOperation({ ...value, action: 'draft', client, assetPublisher: new FakeAssetPublisher() }));
+    assert.equal(client.siteReads, 0, invalid);
+    assert.deepEqual(client.log, [], invalid);
+  }
+});
+
+test('direct target validation does not recursively validate that target’s unrelated outgoing links', async () => {
+  const value = await directTargetFixture();
+  await writeFile(path.join(value.repoRoot, 'posts', 'target', 'ko-KR.md'), '# Target\n\n[Pending](/unrelated-missing/)\n');
+  const client = new RootRelativeGhostClient();
+  await prepareArticlePublicationOperation({ ...value, action: 'draft', client, assetPublisher: new FakeAssetPublisher() });
+  assert.equal(client.siteReads, 1);
 });

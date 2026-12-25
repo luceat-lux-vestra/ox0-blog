@@ -225,6 +225,26 @@ async function publicationForManifest(raw, variant, repoRoot, locale) {
   };
 }
 
+// Metadata discovery for targeted link validation. Confine and read the manifest
+// itself, but do not load body, publication assets, claim proof or checkpoints.
+// A syntactically malformed document cannot supply a valid Article identity;
+// its complete validation remains the responsibility of repository-wide CI.
+export async function readArticleManifestIdentityDocument({ manifestPath, repoRoot }) {
+  const root = path.resolve(requireString(repoRoot, 'repoRoot'));
+  const postsRoot = path.resolve(root, 'posts');
+  const manifest = await requireConfinedRegularFile(manifestPath, postsRoot, 'Article manifest');
+  if (path.basename(manifest.absolutePath) !== 'article.json') {
+    throw new Error('Article manifest filename must be article.json');
+  }
+  const bytes = await readFile(manifest.realPath);
+  if (bytes.length !== manifest.size) throw new Error(`Article manifest changed while reading: ${manifest.absolutePath}`);
+  try {
+    return parseStrictJson(UTF8_DECODER.decode(bytes));
+  } catch {
+    return null;
+  }
+}
+
 export async function loadArticleManifest({ manifestPath, repoRoot }) {
   const root = path.resolve(requireString(repoRoot, 'repoRoot'));
   const postsRoot = path.resolve(root, 'posts');

@@ -1,5 +1,5 @@
 import { collectMarkdownLinks, managedArticleRoute, requireRootPublicationSiteOrigin } from './article-links.mjs';
-import { validateArticleRepository } from './article-validation.mjs';
+import { validateTargetedArticleLinks } from './article-validation.mjs';
 import { evaluateArticleBundle } from './article-evaluation.mjs';
 import { loadArticleManifest } from './article-manifest.mjs';
 import { MarkedCompiler } from './compiler/marked-compiler.mjs';
@@ -172,14 +172,14 @@ async function prepareLocaleProjection({
   };
 }
 
-async function bindPublicationSiteLinks({ prepared, loaded, compiler, projectContext, client, repoRoot }) {
+async function bindPublicationSiteLinks({ prepared, loaded, compiler, client, repoRoot }) {
   const hasManagedLinks = (entry) => collectMarkdownLinks(entry.variant.body)
     .some((link) => managedArticleRoute(link.href));
   if (!prepared.some(hasManagedLinks)) return prepared;
 
-  // All locale/asset preflights have completed. Validate the canonical corpus
-  // before any Ghost read, including target existence, slash and locale.
-  await validateArticleRepository(repoRoot, { compiler, projectContext });
+  // Validate requested source links and their direct targets before any Ghost
+  // read, without requiring unrelated articles to load and compile.
+  await validateTargetedArticleLinks({ repoRoot, loaded, locales: prepared.map((entry) => entry.variant.locale) });
   const publicationSiteOrigin = requireRootPublicationSiteOrigin(await client.getPublicationSiteOrigin());
   return Promise.all(prepared.map(async (entry) => {
     if (!hasManagedLinks(entry)) return entry;
@@ -289,7 +289,7 @@ export async function planArticleProjection({
     assetPublisher,
     remoteResourceApprovals: context.remoteApprovalsByLocale.get(locale) ?? []
   });
-  const [bound] = await bindPublicationSiteLinks({ prepared: [prepared], loaded: context.loaded, compiler, projectContext, client, repoRoot });
+  const [bound] = await bindPublicationSiteLinks({ prepared: [prepared], loaded: context.loaded, compiler, client, repoRoot });
   const planned = await planPreparedProjection({
     prepared: bound,
     action: context.desiredAction,
@@ -346,7 +346,7 @@ export async function prepareArticlePublicationOperation({
     }));
   }
 
-  prepared = await bindPublicationSiteLinks({ prepared, loaded: context.loaded, compiler, projectContext, client, repoRoot });
+  prepared = await bindPublicationSiteLinks({ prepared, loaded: context.loaded, compiler, client, repoRoot });
   const variants = [];
   for (const projection of prepared) {
     variants.push(await planPreparedProjection({
