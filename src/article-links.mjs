@@ -22,6 +22,13 @@ export function containsRawHtml(source) {
   return found;
 }
 
+function inlineText(token) {
+  if (Array.isArray(token.tokens) && token.tokens.length > 0) {
+    return token.tokens.map(inlineText).join('');
+  }
+  return String(token.text ?? '');
+}
+
 export function collectMarkdownLinks(source) {
   const marked = new Marked({ gfm: true, breaks: false });
   const tokens = marked.lexer(String(source));
@@ -30,7 +37,7 @@ export function collectMarkdownLinks(source) {
     if (token.type === 'link') {
       links.push({
         href: String(token.href),
-        text: String(token.text ?? '')
+        text: inlineText(token)
       });
     }
   });

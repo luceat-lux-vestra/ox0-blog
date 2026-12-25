@@ -218,7 +218,7 @@ function decodeCharacterReferences(value, { preserveUnknownNamedReferences = fal
         return code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)
           ? String.fromCodePoint(code) : '\uFFFD';
       }
-      if (!(name in NAMED_CHARACTER_REFERENCES)) {
+      if (!Object.hasOwn(NAMED_CHARACTER_REFERENCES, name)) {
         if (preserveUnknownNamedReferences) return match;
         throw new Error(`unsupported named character reference in Page link: &${name};`);
       }
