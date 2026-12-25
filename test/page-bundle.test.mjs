@@ -104,6 +104,15 @@ test('page links reject private repositories, relative links, and other hosts', 
     /raw HTML is not allowed/
   );
   validatePageLinks('[Source](https://github.com/luceat-lux-vestra/ox0-blog.git)');
+  assert.throws(() => validatePageLinks('[&nbsp;](https://ox0.uk/)'), /link text must be non-empty/);
+  assert.throws(
+    () => validatePageLinks('[EG](https://github.com/luceat-lux-vestra/engineering-governance&period;git)'),
+    /private repository/
+  );
+  assert.throws(
+    () => validatePageLinks('[EG](https://github.com/luceat-lux-vestra/engineering&unknownentity;governance)'),
+    /unsupported named character reference/
+  );
 });
 
 test('page manifest rejects malformed checkpoint evidence', () => {

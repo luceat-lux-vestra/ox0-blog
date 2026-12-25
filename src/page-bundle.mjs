@@ -202,7 +202,11 @@ export function normalizePageManifest(raw) {
 
 const NAMED_CHARACTER_REFERENCES = {
   amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", sol: '/', num: '#',
-  quest: '?', hyphen: '-', Tab: '\t', NewLine: '\n'
+  quest: '?', hyphen: '-', Tab: '\t', NewLine: '\n', nbsp: '\u00a0',
+  period: '.', comma: ',', colon: ':', semi: ';', excl: '!', lowbar: '_',
+  bsol: '\\', lpar: '(', rpar: ')', lsqb: '[', rsqb: ']', lcub: '{',
+  rcub: '}', verbar: '|', commat: '@', dollar: '$', percnt: '%', plus: '+',
+  equals: '=', ast: '*', grave: '`', hat: '^', tilde: '~'
 };
 
 function decodeCharacterReferences(value) {
@@ -214,7 +218,10 @@ function decodeCharacterReferences(value) {
         return code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)
           ? String.fromCodePoint(code) : '\uFFFD';
       }
-      return NAMED_CHARACTER_REFERENCES[name] ?? match;
+      if (!(name in NAMED_CHARACTER_REFERENCES)) {
+        throw new Error(`unsupported named character reference in Page link: &${name};`);
+      }
+      return NAMED_CHARACTER_REFERENCES[name];
     }
   );
 }
