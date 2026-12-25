@@ -235,7 +235,12 @@ export function validatePageLinks(body, owner = 'Page') {
     throw new Error(`${owner}: raw HTML is not allowed in Page bodies`);
   }
   for (const link of collectMarkdownLinks(body)) {
-    if (decodeCharacterReferences(link.text, { preserveUnknownNamedReferences: true }).trim() === '') {
+    const label = link.textSegments
+      .map((segment) => segment.literal
+        ? segment.text
+        : decodeCharacterReferences(segment.text, { preserveUnknownNamedReferences: true }))
+      .join('');
+    if (label.trim() === '') {
       throw new Error(`${owner}: link text must be non-empty`);
     }
     const href = decodeCharacterReferences(link.href);

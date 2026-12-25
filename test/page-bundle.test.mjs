@@ -112,6 +112,9 @@ test('page links reject private repositories, relative links, and other hosts', 
   assert.throws(() => validatePageLinks('[&Tab;&NewLine;](https://ox0.uk/)'), /link text must be non-empty/);
   assert.throws(() => validatePageLinks('[` `](https://ox0.uk/)'), /link text must be non-empty/);
   validatePageLinks('[`code`](https://ox0.uk/)');
+  validatePageLinks('[`&nbsp;`](https://ox0.uk/)');
+  validatePageLinks('[`&#32;`](https://ox0.uk/)');
+  validatePageLinks('[&**nbsp**;](https://ox0.uk/)');
   assert.throws(
     () => validatePageLinks('[Label](https://ox0.uk/?q=&constructor;)'),
     /unsupported named character reference/

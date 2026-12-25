@@ -29,6 +29,13 @@ function inlineText(token) {
   return String(token.text ?? '');
 }
 
+function inlineTextSegments(token) {
+  if (Array.isArray(token.tokens) && token.tokens.length > 0) {
+    return token.tokens.flatMap(inlineTextSegments);
+  }
+  return [{ text: String(token.text ?? ''), literal: token.type === 'codespan' }];
+}
+
 export function collectMarkdownLinks(source) {
   const marked = new Marked({ gfm: true, breaks: false });
   const tokens = marked.lexer(String(source));
@@ -37,7 +44,8 @@ export function collectMarkdownLinks(source) {
     if (token.type === 'link') {
       links.push({
         href: String(token.href),
-        text: inlineText(token)
+        text: inlineText(token),
+        textSegments: inlineTextSegments(token)
       });
     }
   });
