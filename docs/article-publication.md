@@ -80,13 +80,15 @@ The target manual GitHub Actions production surface intentionally adds a stronge
 
 Article publication must use the same compiler host context semantics as validation/review.
 
-The workflow resolves ProjectContext once per LocaleVariant evaluation snapshot and retains that resolved context as runtime evidence.
+The workflow resolves ProjectContext once per LocaleVariant evaluation snapshot and retains its publication context as runtime evidence: a shallow per-locale descriptor/prototype capture for ordinary records, or the stable original receiver for class-backed hosts.
 
-When a local body asset requires recompilation with an AssetPublisher delivery URL, the workflow reuses the exact resolved ProjectContext and overrides only `resolveResource`.
+When a local body asset requires recompilation with an AssetPublisher delivery URL, the workflow reuses that retained per-locale publication context and overrides only `resolveResource`.
+
+For managed Article links, publication rendering also overlays the validated Ghost public-site origin as `publicationSiteOrigin`. Explicit overlay values are available as direct properties, without modifying the supplied host context. Successive overlays carry forward the intermediate context's current own descriptors (including compiler-local additions, changes and deletions), replacing only the newly supplied explicit override. Ordinary record getters and methods execute on the derived context, allowing them to read the overlay values. For class-backed hosts with receiver-sensitive private fields or internal slots, existing getter reads and method calls retain their original receiver; those host computations observe their original instance state, not injected properties. Writes through existing inherited or configurable own host setters are instead local data shadows, without invoking the host setter or changing its private state; writes through nonconfigurable own host setters are rejected. Compiler-local accessors retain ordinary derived-receiver semantics. A compiler should read the explicit overlay properties directly when combining these with class-backed host services. Compilation remains sequential across locale variants; concurrent compiler use is not required.
 
 This is important for future compiler backends such as Arkst/VirtualProject: resource delivery must not silently discard unrelated compiler/project context merely because Marked currently does not use it.
 
-The same ProjectContext is threaded through the post-asset source revalidation pass. A backend/context change that affects the compiled projection therefore changes the projection source fingerprint and fails the stability check rather than being ignored.
+The same ProjectContext configuration or factory is threaded through the post-asset source revalidation pass, which resolves and retains fresh per-locale publication contexts. A backend/context change that affects the compiled projection therefore changes the projection source fingerprint and fails the stability check rather than being ignored.
 
 Target scripts may load deployment-specific ProjectContext/AssetPublisher/remote-resource policy dependencies through an operator-controlled `OX0_HOST_RUNTIME_MODULE=host/...mjs`. Article source cannot select this runtime module, and path/symlink escapes are rejected.
 
@@ -119,6 +121,10 @@ remoteResourceApprovals[] = {
 The complete preparation pass is repeated before Ghost mutation. URL/kind/policy-evidence drift is treated as source-policy drift and causes `SOURCE_REVALIDATION`.
 
 Draft planning/mutation may retain remote HTTPS image dependencies without production trust approval because it is not a public publication authorization boundary.
+
+A custom publication context factory may reuse an ordinary record: evaluation retains its per-locale top-level property descriptors and prototype after compilation. This is a shallow capture, not a clone of nested objects, external getter state, or class/private fields. Receiver-sensitive host instances remain original receivers and must keep locale-specific state stable throughout evaluation and publication recompilation. Inherited standard `Object.prototype` operations act on the derived overlay; host-specific methods retain their original receiver.
+
+Publication recompilation must preserve the evaluated source resource inventory reported by the compiler. Before any Ghost mutation, the final compiler-reported local image targets must match their planned delivery URLs, and production remote body image targets must match the previously approved normalized source URLs. This publication-specific proof requires an explicit final `resolvedHref` for each local image rewritten to its planned delivery URL. The shipped Marked compiler already reports this field. An ordinary source-only compiler observation is still accepted for source evaluation and previews, and an unchanged remote image may omit it. Missing local delivery proof fails before Ghost mutation, even if a custom compiler claims to have rendered the URL. The compiler contract requires faithful resource observations; this check does not parse arbitrary custom compiler HTML or grant new remote approvals.
 
 See `docs/remote-resource-policy.md`.
 

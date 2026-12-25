@@ -1,4 +1,5 @@
 import { Marked } from 'marked';
+import { resolveManagedArticlePublicationLink } from '../article-links.mjs';
 import { requireCompiledDocument, requireLocaleVariant } from './document-compiler.mjs';
 
 const LINK_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:']);
@@ -97,6 +98,10 @@ export class MarkedCompiler {
       }
       if (token.type === 'link') {
         requireSafeHref(token.href, 'link');
+        if (projectContext.publicationSiteOrigin != null) {
+          token.href = resolveManagedArticlePublicationLink(token.href, projectContext.publicationSiteOrigin);
+          requireSafeHref(token.href, 'link');
+        }
         return undefined;
       }
       if (token.type !== 'image') return undefined;

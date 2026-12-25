@@ -20,7 +20,7 @@ function requireFingerprint(value, name) {
   return fingerprint;
 }
 
-function requireHttpsUrl(value, name) {
+export function requireAssetDeliveryUrl(value, name = 'AssetPublisher delivery URL') {
   const source = requireString(value, name);
   let parsed;
   try { parsed = new URL(source); } catch { throw new Error(`${name} must be a valid URL`); }
@@ -47,7 +47,7 @@ function normalizePlan(raw, asset) {
   if (!['publish', 'reuse'].includes(action)) {
     throw new Error('AssetPublisher plan.action must be publish or reuse');
   }
-  const url = requireHttpsUrl(value.url, 'AssetPublisher plan.url');
+  const url = requireAssetDeliveryUrl(value.url, 'AssetPublisher plan.url');
   const ref = requireString(value.ref, 'AssetPublisher plan.ref');
   const fingerprint = requireFingerprint(value.fingerprint, 'AssetPublisher plan.fingerprint');
   if (ref !== asset.ref || fingerprint !== asset.fingerprint) {
@@ -91,7 +91,7 @@ export async function publishAssetDelivery(publisher, rawAsset, bytes, rawPlan) 
     await target.publishAsset({ ...asset }, bytes, { ...plan }),
     'AssetPublisher publish result'
   );
-  const url = requireHttpsUrl(result.url, 'AssetPublisher publish result.url');
+  const url = requireAssetDeliveryUrl(result.url, 'AssetPublisher publish result.url');
   if (url !== plan.url) {
     throw new Error(`AssetPublisher publish result changed planned URL: expected ${plan.url}, got ${url}`);
   }

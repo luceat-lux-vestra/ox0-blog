@@ -27,20 +27,57 @@ export function collectMarkdownLinks(source) {
   return links;
 }
 
+// Marked preserves semicolon-terminated character references in href
+// attributes. Match the browser-visible ASCII managed route, not its source
+// spelling. The HTML named-character-reference table has six semicolon
+// names whose values consist solely of managed-route ASCII characters or
+// ignored C0 whitespace: sol, num, quest, fjlig, Tab, NewLine.
+// Preserve the raw suffix otherwise: reinterpreting its entities a second time
+// would change the query/fragment data when Marked renders the projection.
+function managedRoutePathAndSuffix(value) {
+  let routePath = '';
+  let suffix = '';
+  const units = /&#([0-9]{1,7});|&#[xX]([0-9a-fA-F]{1,6});|&(sol|num|quest|fjlig|Tab|NewLine);|./gs;
+  for (const unit of value.matchAll(units)) {
+    let decoded = unit[0];
+    if (unit[1] || unit[2]) {
+      const code = Number.parseInt(unit[1] ?? unit[2], unit[1] ? 10 : 16);
+      // HTML numeric references to NUL or invalid Unicode scalars become
+      // replacement characters rather than browser-trimmable controls.
+      decoded = code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)
+        ? String.fromCodePoint(code) : '\uFFFD';
+    } else if (unit[3]) {
+      decoded = { sol: '/', num: '#', quest: '?', fjlig: 'fj', Tab: '\t', NewLine: '\n' }[unit[3]];
+    } else if (/^[\u0000-\u0020]$/.test(decoded)) {
+      // Marked percent-encodes literal spaces/controls before rendering href.
+      // Unlike character references, these are meaningful URL path bytes.
+      decoded = encodeURIComponent(decoded);
+    }
+    if (decoded === '?' || decoded === '#') {
+      suffix = decoded + value.slice(unit.index + unit[0].length);
+      break;
+    }
+    routePath += decoded;
+  }
+  // URL parsing ignores ASCII tabs/newlines and trims boundary C0 controls/spaces.
+  // Before a query or fragment, however, a space belongs to the path. The
+  // compiler still enforces its existing control-character restrictions.
+  routePath = routePath.replace(/[\t\n\r]/g, '').replace(/^[\u0000-\u0020]+/, '');
+  if (!suffix) routePath = routePath.replace(/[\u0000-\u0020]+$/, '');
+  return { routePath, suffix };
+}
+
 export function managedArticleRoute(href) {
   if (typeof href !== 'string') return null;
-  const value = href.trim();
-  if (!value.startsWith('/') || value.startsWith('//')) return null;
+  const { routePath, suffix } = managedRoutePathAndSuffix(href);
+  if (!routePath.startsWith('/') || routePath.startsWith('//') || routePath === '/') return null;
 
-  const path = value.split(/[?#]/, 1)[0];
-  if (path === '/') return null;
-
-  const match = path.match(/^\/([a-z0-9]+(?:-[a-z0-9]+)*)(\/?)$/);
+  const match = routePath.match(/^\/([a-z0-9]+(?:-[a-z0-9]+)*)(\/?)$/);
   if (!match) return null;
   return {
     slug: match[1],
     canonical: match[2] === '/',
-    href: value
+    href: routePath + suffix
   };
 }
 
@@ -111,7 +148,7 @@ function validateManagedRoute({ route, sourceArticle, sourceVariant, bySlug, rel
   }
 }
 
-export function validateArticleLinks(articles) {
+export function validateArticleLinks(articles, { sources = articles } = {}) {
   if (!Array.isArray(articles)) throw new Error('articles must be an array');
 
   const bySlug = new Map();
@@ -122,7 +159,7 @@ export function validateArticleLinks(articles) {
     bySlug.set(variant.slug, { article, variant });
   }
 
-  for (const { article, variant } of articleVariants(articles)) {
+  for (const { article, variant } of articleVariants(sources)) {
     for (const link of collectMarkdownLinks(variant.body)) {
       const route = managedArticleRoute(link.href);
       if (!route) continue;
@@ -159,4 +196,30 @@ export function validateArticleLinks(articles) {
   }
 
   return articles;
+}
+
+// Ghost stores root-relative managed article links as absolute public-site URLs.
+// Use the configured public site, never the (potentially different) admin host.
+export function requireRootPublicationSiteOrigin(siteUrl) {
+  if (typeof siteUrl !== 'string' || siteUrl.trim() !== siteUrl || !/^https:\/\//i.test(siteUrl)) {
+    throw new Error('Ghost public site URL must be a credential-free HTTPS root URL');
+  }
+  let parsed;
+  try { parsed = new URL(siteUrl); } catch {
+    throw new Error('Ghost public site URL must be a credential-free HTTPS root URL');
+  }
+  if (parsed.protocol !== 'https:' || parsed.username || parsed.password
+    || parsed.pathname !== '/' || parsed.search || parsed.hash
+    || !/^https:\/\/[^/?#\\@\s]+\/?$/i.test(siteUrl)) {
+    throw new Error('Ghost public site URL must be a credential-free HTTPS root URL');
+  }
+  return parsed.origin;
+}
+
+export function resolveManagedArticlePublicationLink(href, publicSiteOrigin) {
+  const route = managedArticleRoute(href);
+  if (!route?.canonical) return href;
+  // Preserve the authored query and fragment exactly; the validated route starts
+  // with one slash and an ASCII slug. Do not reinterpret external or relative links.
+  return requireRootPublicationSiteOrigin(publicSiteOrigin) + route.href;
 }
