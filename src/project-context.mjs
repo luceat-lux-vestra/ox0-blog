@@ -44,44 +44,61 @@ function withProjectContextValue(resolvedProjectContext, name, value) {
   }
 
   const original = prior?.original ?? base;
-  const overrides = new Map(prior?.overrides ?? []);
-  overrides.set(name, value);
-  const descriptors = Object.getOwnPropertyDescriptors(original);
+  const prototype = Object.getPrototypeOf(original);
+  // Carry the previous overlay's live own descriptors, not a historical map
+  // of original values. Compiler-local changes must survive a later overlay.
+  const originalDescriptors = Object.getOwnPropertyDescriptors(original);
+  const descriptors = Object.getOwnPropertyDescriptors(base);
+  const overrides = new Set([...prior?.overrides ?? []].filter((property) => Object.hasOwn(descriptors, property)));
+  overrides.add(name);
   const methodWrappers = new WeakMap();
+  const methodSources = new WeakMap();
   let derived;
   const preserveMethodReceiver = (method) => {
     if (!methodWrappers.has(method)) {
-      methodWrappers.set(method, new Proxy(method, {
+      const wrapper = new Proxy(method, {
         apply(target, receiver, args) {
           return Reflect.apply(target, receiver === derived ? original : receiver, args);
         }
-      }));
+      });
+      methodWrappers.set(method, wrapper);
+      methodSources.set(wrapper, method);
     }
     return methodWrappers.get(method);
   };
 
   // Own nonconfigurable data properties must expose the exact value on the
-  // proxy target. Install method wrappers in the copied descriptors upfront.
+  // proxy target. Rewrap only original host methods; compiler-local functions
+  // keep their own receiver semantics.
   for (const property of Reflect.ownKeys(descriptors)) {
     const descriptor = descriptors[property];
-    if (property !== 'constructor' && !overrides.has(property) && typeof descriptor.value === 'function') {
-      descriptor.value = preserveMethodReceiver(descriptor.value);
-    }
+    if (property === 'constructor' || overrides.has(property) || typeof descriptor.value !== 'function') continue;
+    const source = prior?.methodSources.get(descriptor.value)
+      ?? (Object.hasOwn(originalDescriptors, property) && originalDescriptors[property].value === descriptor.value
+        ? descriptor.value : null);
+    if (source) descriptor.value = preserveMethodReceiver(source);
   }
-  for (const [property, replacement] of overrides) {
-    descriptors[property] = overrideDescriptor(replacement);
-  }
-  const target = Object.create(Object.getPrototypeOf(original), descriptors);
+  descriptors[name] = overrideDescriptor(value);
+  const target = Object.create(prototype, descriptors);
   derived = new Proxy(target, {
     get(local, property, receiver) {
       if (overrides.has(property) || property === 'constructor') return Reflect.get(local, property, receiver);
       const descriptor = Object.getOwnPropertyDescriptor(local, property);
-      if (descriptor && Object.hasOwn(descriptor, 'value')) return Reflect.get(local, property, receiver);
-      const inheritedOrComputed = Reflect.get(original, property, original);
-      return typeof inheritedOrComputed === 'function' ? preserveMethodReceiver(inheritedOrComputed) : inheritedOrComputed;
+      if (descriptor) {
+        const originalDescriptor = Object.hasOwn(originalDescriptors, property) ? originalDescriptors[property] : null;
+        const originalAccessor = !Object.hasOwn(descriptor, 'value') && originalDescriptor
+          && descriptor.get === originalDescriptor.get && descriptor.set === originalDescriptor.set;
+        if (!originalAccessor) return Reflect.get(local, property, receiver);
+        const computed = descriptor.get ? Reflect.apply(descriptor.get, original, []) : undefined;
+        return typeof computed === 'function' ? preserveMethodReceiver(computed) : computed;
+      }
+      // A deleted own property must not be resurrected from the original.
+      // Inherited class getters/methods still use the original receiver.
+      const inherited = prototype == null ? undefined : Reflect.get(prototype, property, original);
+      return typeof inherited === 'function' ? preserveMethodReceiver(inherited) : inherited;
     }
   });
-  brandedOverlays.set(derived, { original, overrides });
+  brandedOverlays.set(derived, { original, overrides, methodSources });
   return derived;
 }
 

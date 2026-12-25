@@ -819,3 +819,73 @@ test('publication link binding never recompiles multiple locales concurrently', 
   assert.equal(draft.status, 'SUCCESS');
   assert.deepEqual(observed, ['ko-KR', 'en', 'ko-KR', 'en']);
 });
+
+test('successive class overlays preserve live intermediate descriptors through actual draft compilation', async () => {
+  const value = await directTargetFixture();
+  const marked = new MarkedCompiler();
+  const hosts = [];
+  let deliveryCompiles = 0;
+  let finalCompiles = 0;
+  class HostContext {
+    #locale;
+    constructor(locale) {
+      this.#locale = locale;
+      this.label = 'original-label';
+      this.removed = 'original-removed';
+      Object.defineProperty(this, 'fallback', { value: 'original-own', configurable: true });
+    }
+    get fallback() { return `inherited-${this.#locale}`; }
+    marker() { return this.#locale; }
+  }
+  const projectContext = (variant) => {
+    const host = new HostContext(variant.locale);
+    hosts.push(host);
+    return host;
+  };
+  const compiler = {
+    async compile(variant, context) {
+      assert.equal(context.marker(), variant.locale);
+      if (variant.locale === 'en' && typeof context.resolveResource === 'function') {
+        if (!context.publicationSiteOrigin) {
+          deliveryCompiles++;
+          context.label = 'changed-label';
+          delete context.removed;
+          delete context.fallback;
+          context.added = 'compiler-local';
+          // Preserve the active delivery resolver's behavior, but replace its
+          // value with a compiler-local wrapper before binding the origin.
+          const resolver = context.resolveResource;
+          context.resolveResource = (...args) => resolver(...args);
+          context.localMethod = function() { return this.added; };
+          Object.defineProperty(context, 'computed', {
+            get() { return `${this.added}:${this.publicationSiteOrigin}`; }, configurable: true
+          });
+        } else {
+          finalCompiles++;
+          assert.equal(context.label, 'changed-label');
+          assert.equal(context.removed, undefined);
+          assert.equal(context.fallback, 'inherited-en');
+          assert.equal(context.localMethod(), 'compiler-local');
+          assert.equal(context.computed, 'compiler-local:https://public.example');
+          assert.equal(Object.hasOwn(context, 'removed'), false);
+          assert.equal(Object.hasOwn(context, 'fallback'), false);
+        }
+      }
+      return marked.compile(variant, context);
+    }
+  };
+  const client = new RootRelativeGhostClient();
+  const draft = await synchronizeArticlePublication({
+    ...value, action: 'draft', client, compiler, projectContext, assetPublisher: new FakeAssetPublisher()
+  });
+  assert.equal(draft.status, 'SUCCESS');
+  assert.equal(deliveryCompiles, 2);
+  assert.equal(finalCompiles, 2);
+  for (const host of hosts) {
+    assert.equal(host.label, 'original-label');
+    assert.equal(host.removed, 'original-removed');
+    assert.equal(host.fallback, 'original-own');
+    assert.equal(Object.hasOwn(host, 'added'), false);
+    assert.equal(Object.hasOwn(host, 'resolveResource'), false);
+  }
+});
