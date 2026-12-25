@@ -1,6 +1,7 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { validateArticleRepository } from './article-validation.mjs';
+import { validatePageRepository } from './page-validation.mjs';
 
 async function collectMarkdownFiles(dir, repoRoot) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -36,5 +37,6 @@ export async function validateRepository(repoRoot = process.cwd()) {
       throw new Error(`posts/ Markdown must belong to an Article manifest: ${path.relative(root, file)}`);
     }
   }
-  return { articles };
+  const pages = await validatePageRepository(root, { articles });
+  return { articles, pages };
 }
