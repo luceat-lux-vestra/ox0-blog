@@ -21,7 +21,7 @@
           "Engineering"
         ],
         "featureImage": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/cover.png",
-        "featureImageAlt": "선정 25문항 중 GGUF 최종 답변 25개, 사용자 중단 0개, 엄격 통과 23개, 허용 오차에서만 통과 1개, 채점 환경 제한으로 테스트 실행 0건인 미채점 1개. QAD 최종 답변 24개, 엄격 통과 22개, 허용 오차에서만 통과 1개, 그 외 오답 1개, 최종 답변 없이 사용자 지시로 중단 1개. 공통 채점 문항 23개.",
+        "featureImageAlt": "흰 배경의 GGUF vs QAD 표지. 남색 제목과 보라색 테두리의 두 모델 구성 카드가 나란히 배치되어 있다.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -42,7 +42,7 @@
           "Engineering"
         ],
         "featureImage": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/cover.png",
-        "featureImageAlt": "25 selected tasks/model. GGUF 25 final: 23 strict, 1 tolerance-only, 1 ungraded (0 tests run). QAD 24 final: 22 strict, 1 tolerance-only, 1 wrong. 1 user-stopped, no final. 23 common eval.",
+        "featureImageAlt": "Light GGUF vs QAD cover with a navy heading and two side-by-side model configuration cards outlined in indigo.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -53,8 +53,8 @@
     "version": 1,
     "fingerprintVersion": 1,
     "accepted": {
-      "ko-KR": "sha256:1aa253c41c2c18e86f06e073cbe849501a9407b929aacc26858f08248f171f38",
-      "en": "sha256:13cf31e1c6c16e9cc89d18691ef49a32751a22416fca86a2b58d6b6b4e08995b"
+      "ko-KR": "sha256:55037a70ed302688129e17f0c330827b826ca58069e8746f7338bd90a5a4e5f3",
+      "en": "sha256:cd66a3fc8c82d7022578a03c1311ce7751ba9a7e838a4d5b900a82ab1b61cc9f"
     },
     "review": {
       "kind": "agent",
@@ -62,15 +62,15 @@
     }
   },
   "readiness": {
-    "epoch": 7,
+    "epoch": 8,
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:82d7b173234438df6489a8f88956d7abd27eb6065f25d933c6bdcae12df361c1",
+      "sourceFingerprint": "sha256:ce5eff64784410ac7e58b51c8563f5a1359c89a13f0a433756708f22482f3dd2",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:ca9f61705c0f695122e14ffb5d916d3aea6b17eae6e138191be21b4e569058d2",
-      "priorReviewedEpoch": 7,
-      "reviewedEpoch": 7,
+      "claimProofFingerprint": "sha256:eca520cacbc4a5c07a1de2e6a63dbddfd1a998f4b53cf95cd8ce47d08d777ecf",
+      "priorReviewedEpoch": 8,
+      "reviewedEpoch": 8,
       "resolvedInvalidationIds": [],
       "review": {
         "kind": "agent",
