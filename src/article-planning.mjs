@@ -5,6 +5,7 @@ import { loadArticleManifest } from './article-manifest.mjs';
 import { MarkedCompiler } from './compiler/marked-compiler.mjs';
 import { requireCompiledDocument } from './compiler/document-compiler.mjs';
 import { createLocaleProjectionFromCompiledDocument } from './locale-projection.mjs';
+import { resolveMaterialImageReference } from './material-asset-evidence.mjs';
 import { planMaterialResourceDelivery } from './material-resource-delivery.mjs';
 import {
   assertProjectionManagedAndUnchanged,
@@ -205,6 +206,46 @@ async function bindPublicationSiteLinks({ prepared, loaded, compiler, client, re
   return bound;
 }
 
+
+// Recompilation changes delivery URLs and managed links, not the source
+// resource inventory. Bind the compiler-reported final effective images to
+// the evaluated material/remote evidence before planning a Ghost mutation.
+function assertFinalResourceInventory({ prepared, evaluation, action, repoRoot }) {
+  const { variant, compiledDocument, assetPlans, remoteResourceApprovals } = prepared;
+  const evidence = evaluation.variantEvidence.get(variant.locale);
+  const local = new Set();
+  const remote = new Set();
+  const resources = [];
+  for (const resource of compiledDocument.referencedAssets) {
+    if (!resource || resource.kind !== 'image') {
+      throw new Error(`unsupported final material resource kind: ${resource?.kind ?? '<missing>'}`);
+    }
+    const source = resolveMaterialImageReference({ variant, href: resource.href, repoRoot });
+    if (source.kind === 'local') local.add(source.ref);
+    else remote.add(source.href);
+    resources.push({ source, effectiveHref: resource.resolvedHref ?? resource.href });
+  }
+  const sameInventory = (actual, expected) => actual.size === expected.length && expected.every((value) => actual.has(value));
+  if (!sameInventory(local, evidence.materialAssets.map((asset) => asset.ref))
+    || !sameInventory(remote, evidence.remoteResources.map((resource) => resource.href))) {
+    throw new Error(`final compiled resource inventory changed since Article evaluation: ${variant.locale}`);
+  }
+
+  const planned = new Map(assetPlans.map((plan) => [plan.ref, plan.url]));
+  const approved = new Set(remoteResourceApprovals.filter((approval) => approval.kind === 'body-image').map((approval) => approval.href));
+  for (const { source, effectiveHref } of resources) {
+    if (source.kind === 'remote' && action !== 'publish') continue;
+    const effective = resolveMaterialImageReference({ variant, href: effectiveHref, repoRoot });
+    if (source.kind === 'local') {
+      if (effective.kind !== 'remote' || effective.href !== planned.get(source.ref)) {
+        throw new Error(`final local image does not match planned asset delivery: ${variant.locale}`);
+      }
+    } else if (effective.kind !== 'remote' || effective.href !== source.href || !approved.has(effective.href)) {
+      throw new Error(`final remote body image does not match approved source resource: ${variant.locale}`);
+    }
+  }
+}
+
 function tagNames(tags) {
   return (tags ?? [])
     .map((tag) => typeof tag === 'string' ? tag : tag?.name)
@@ -297,6 +338,7 @@ export async function planArticleProjection({
     remoteResourceApprovals: context.remoteApprovalsByLocale.get(locale) ?? []
   });
   const [bound] = await bindPublicationSiteLinks({ prepared: [prepared], loaded: context.loaded, compiler, client, repoRoot });
+  assertFinalResourceInventory({ prepared: bound, evaluation: context.evaluation, action: context.desiredAction, repoRoot });
   const planned = await planPreparedProjection({
     prepared: bound,
     action: context.desiredAction,
@@ -354,6 +396,9 @@ export async function prepareArticlePublicationOperation({
   }
 
   prepared = await bindPublicationSiteLinks({ prepared, loaded: context.loaded, compiler, client, repoRoot });
+  for (const projection of prepared) {
+    assertFinalResourceInventory({ prepared: projection, evaluation: context.evaluation, action: context.desiredAction, repoRoot });
+  }
   const variants = [];
   for (const projection of prepared) {
     variants.push(await planPreparedProjection({

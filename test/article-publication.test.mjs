@@ -987,3 +987,65 @@ test('class-backed host setter writes are local shadows in real draft synchroniz
     assert.equal(Object.hasOwn(host, 'localReadback'), false);
   }
 });
+
+test('origin-dependent recompile cannot introduce an unapproved final resource into production publication', async () => {
+  const value = await directTargetFixture();
+  await makeReady(value);
+  const marked = new MarkedCompiler();
+  const client = new RootRelativeGhostClient();
+  const assetPublisher = new FakeAssetPublisher();
+  const baseArgs = { ...value, action: 'publish', client, assetPublisher };
+  const safe = await prepareArticlePublicationOperation(baseArgs);
+  const authorization = authorizationFromPlan(safe.plan);
+  const compiler = { async compile(variant, context) {
+    const source = context.publicationSiteOrigin && variant.locale === 'ko-KR'
+      ? { ...variant, body: variant.body + '\n\n![Synthetic fixture](https://example.invalid/derived-only.png)\n' }
+      : variant;
+    return marked.compile(source, context);
+  } };
+  await assert.rejects(prepareArticlePublicationOperation({ ...baseArgs, compiler }), /final compiled resource inventory changed/);
+  await assert.rejects(planArticleProjection({ ...baseArgs, compiler, locale: 'ko-KR' }), /final compiled resource inventory changed/);
+  await assert.rejects(synchronizeArticlePublication({ ...baseArgs, compiler, authorization }),
+    (error) => error.stage === 'PREFLIGHT' && /final compiled resource inventory changed/.test(error.cause.message));
+  assert.equal(client.posts.size, 0);
+  assert.ok(!client.log.some(([kind]) => ['ghost-create', 'ghost-stamp', 'ghost-update'].includes(kind)));
+});
+
+test('final effective remote image must still be the approved source URL in production', async () => {
+  const value = await directTargetFixture();
+  await writeFile(value.koPath, '# 본문\n\n[이전](/target-ko/)\n![Remote](https://example.invalid/approved.png)\n');
+  await makeReady(value);
+  const marked = new MarkedCompiler();
+  const compiler = { async compile(variant, context) {
+    if (context.publicationSiteOrigin && variant.locale === 'ko-KR') {
+      return marked.compile(variant, { ...context, resolveResource: () => ({ href: 'https://example.invalid/different.png' }) });
+    }
+    return marked.compile(variant, context);
+  } };
+  const client = new RootRelativeGhostClient();
+  const approved = [];
+  const args = {
+    ...value, action: 'publish', client, compiler, assetPublisher: new FakeAssetPublisher(),
+    remoteResourcePolicy(resource) { approved.push(resource.href); return { decision: 'ALLOW', evidence: 'fixture' }; }
+  };
+  await assert.rejects(prepareArticlePublicationOperation(args), /final remote body image does not match approved source resource/);
+  assert.deepEqual(approved, ['https://example.invalid/approved.png']);
+  assert.equal(client.posts.size, 0);
+});
+
+test('final local image effective target must match its planned immutable delivery URL', async () => {
+  const value = await directTargetFixture();
+  const marked = new MarkedCompiler();
+  const compiler = { async compile(variant, context) {
+    if (context.publicationSiteOrigin && variant.locale === 'en') {
+      return marked.compile(variant, { ...context, resolveResource: () => ({ href: 'https://example.invalid/different.png' }) });
+    }
+    return marked.compile(variant, context);
+  } };
+  const client = new RootRelativeGhostClient();
+  await assert.rejects(
+    prepareArticlePublicationOperation({ ...value, action: 'draft', client, compiler, assetPublisher: new FakeAssetPublisher() }),
+    /final local image does not match planned asset delivery/
+  );
+  assert.equal(client.posts.size, 0);
+});

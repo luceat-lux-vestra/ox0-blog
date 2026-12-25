@@ -122,6 +122,8 @@ The complete preparation pass is repeated before Ghost mutation. URL/kind/policy
 
 Draft planning/mutation may retain remote HTTPS image dependencies without production trust approval because it is not a public publication authorization boundary.
 
+Publication recompilation must preserve the evaluated source resource inventory reported by the compiler. Before any Ghost mutation, the final compiler-reported local image targets must match their planned delivery URLs, and production remote body image targets must match the previously approved normalized source URLs. The compiler contract requires faithful resource observations; this check does not parse arbitrary custom compiler HTML or grant new remote approvals.
+
 See `docs/remote-resource-policy.md`.
 
 ## Public URL safety boundary
