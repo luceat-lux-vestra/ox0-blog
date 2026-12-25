@@ -282,10 +282,9 @@ export async function planArticleProjection({
   };
 }
 
-export async function prepareArticlePublicationOperation({
+export async function prepareArticlePublicationSource({
   manifestPath,
   action,
-  client,
   repoRoot,
   compiler = new MarkedCompiler(),
   projectContext = {},
@@ -317,6 +316,12 @@ export async function prepareArticlePublicationOperation({
     }));
   }
 
+  return { context, prepared };
+}
+
+export async function prepareArticlePublicationOperation({ client, ...options }) {
+  const { context, prepared } = await prepareArticlePublicationSource(options);
+  const { repoRoot } = options;
   const variants = [];
   for (const projection of prepared) {
     variants.push(await planPreparedProjection({

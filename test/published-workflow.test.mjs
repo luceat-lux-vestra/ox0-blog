@@ -1,0 +1,322 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {planAssetDelivery} from '../src/asset-publisher.mjs';
+import {publishPlannedMaterialAssets} from '../src/material-resource-delivery.mjs';
+import {cp,mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {verifiedAssetDelivery,runPublishedWorkflow} from '../src/published-workflow.mjs';
+import {MarkedCompiler} from '../src/compiler/marked-compiler.mjs';
+import {createGitHubRawAssetPublisher} from '../host/github-raw-asset-publisher.mjs';
+import {writePassingClaimProof} from './helpers/claim-proof-fixture.mjs';
+
+const ref='posts/request-scope-bean-context-boundary/article.json';
+const source=path.join(path.dirname(fileURLToPath(import.meta.url)),'..',path.dirname(ref));
+function git(cwd,...args){return execFileSync('git',['-c','user.name=Fixture','-c','user.email=fixture@example.invalid',
+ '-c','core.hooksPath=/dev/null',...args],{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();}
+function fixtureGhost(){
+ let time=0,nextId=100;const posts=new Map(), calls=[];
+ const client={
+  async getPostBySlug(slug){return [...posts.values()].find(x=>x.slug===slug)??null},
+  async getPageBySlug(){return null},
+  async getPostById(id){return structuredClone(posts.get(id))},
+  async createPost(p){calls.push('post:'+p.status);const id=(nextId++).toString(16).padStart(24,'0');
+   const v={...p,id,updated_at:'version-'+(++time)};posts.set(id,v);return structuredClone(v);},
+  async updatePost(id,p){calls.push('put:'+p.status);const old=posts.get(id);assert.equal(old.updated_at,p.updated_at);
+   const v={...old,...p,updated_at:'version-'+(++time),published_at:'2026-12-21T13:45:00.000Z',url:'https://fixture.invalid/'+old.slug+'/'};
+   posts.set(id,v);return structuredClone(v);}
+ };
+ return {posts,calls,client};
+}
+function fixturePublicBinding(ghost, manifest, variant) {
+ const observed=[...ghost.posts.values()].find(p=>p.slug===variant.slug);
+ return {articleId:manifest.articleId,variantId:variant.variantId,locale:variant.locale,
+  ghostPostId:observed.id,publicUrl:observed.url,publishedAt:observed.published_at};
+}
+test('real prior Git tree and compiler feed one active first/public revision engine',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'ox0-source-proof-'));
+ try {
+  git(root,'init','-q','-b','main');
+  for(const d of ['posts','assets']){
+   await mkdir(path.join(root,d));await writeFile(path.join(root,d,'.gitkeep'),'');
+  }
+  git(root,'add','.');git(root,'commit','-qm','baseline without Article');
+  const genesis=git(root,'rev-parse','HEAD');
+  await cp(source,path.join(root,path.dirname(ref)),{recursive:true});
+  git(root,'add','.');git(root,'commit','-qm','reviewed first Article');
+  const first=git(root,'rev-parse','HEAD');
+  const compiler=new MarkedCompiler();
+ const hostRuntime={projectContext:v=>({marker:v.locale}),compiler:{async compile(v,p){
+   const document=await compiler.compile(v,p);
+   assert.equal(p.marker,v.locale);
+   return {...document,htmlFragment:document.htmlFragment+'<p>fixture-renderer-'+p.marker+'</p>'};
+ }}};
+ const ghost=fixtureGhost();const common={repoRoot:root,repository:'fixture/ox0',client:ghost.client,hostRuntime,
+    planningOnly:false,assertFreshAuthority:async()=>{}};
+  const r=await runPublishedWorkflow({...common,context:{sourceSha:first,manifestRef:ref},priorSha:genesis,authorizedFirst:true});
+  assert.equal(r.status,'VERIFIED');assert.equal(r.variants.length,2);
+  assert.deepEqual(ghost.calls,['post:draft','put:published','post:draft','put:published']);
+  const manifest=JSON.parse(await readFile(path.join(root,ref),'utf8'));
+  const entries=manifest.variants.map(v=>fixturePublicBinding(ghost,manifest,v));
+  await writeFile(path.join(root,'published-bindings.json'),JSON.stringify({version:1,entries})+'\n');
+  for(const v of manifest.variants)v.publication.tags.push('Fixture subject');
+  await writeFile(path.join(root,ref),JSON.stringify(manifest)+'\n');
+  git(root,'add','.');git(root,'commit','-qm','reviewed metadata revision and fixture public map');
+  const newer=git(root,'rev-parse','HEAD');
+  const revised=await runPublishedWorkflow({...common,context:{sourceSha:newer,manifestRef:ref},priorSha:first,authorizedFirst:false});
+  assert.equal(revised.status,'VERIFIED');assert.equal(revised.variants.filter(v=>v.state==='PUBLISHED_REVISION').length,2);
+  assert.equal(ghost.posts.size,2);assert.equal(ghost.calls.length,6);
+  const no=await runPublishedWorkflow({...common,context:{sourceSha:newer,manifestRef:ref},priorSha:first,authorizedFirst:false});
+  assert.equal(no.variants.filter(v=>v.state==='ALREADY_MATCHING').length,2);assert.equal(ghost.calls.length,6);
+  await writeFile(path.join(root,'published-bindings.json'),'informal attempt to alter bindings');
+  await assert.rejects(()=>runPublishedWorkflow({...common,context:{sourceSha:newer,manifestRef:ref},priorSha:first,authorizedFirst:false}));
+  assert.equal(ghost.calls.length,6);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('known Article preserves exact committed images despite export exclusions and safely changes or adds GitHub Raw assets',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'ox0-pub-image-proof-'));
+ const repo=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
+ const ref='posts/rust-custom-allocators-oxidebatch-benchmark/article.json';
+ try{
+  git(root,'init','-q','-b','main');
+  await mkdir(path.join(root,'posts'));await mkdir(path.join(root,'assets'));
+  await writeFile(path.join(root,'posts','.gitkeep'),'');
+  await writeFile(path.join(root,'assets','.gitkeep'),'');
+  git(root,'add','.');git(root,'commit','-qm','fixture without Article');
+  const genesis=git(root,'rev-parse','HEAD');
+  await cp(path.join(repo,path.dirname(ref)),path.join(root,path.dirname(ref)),{recursive:true});
+  await cp(path.join(repo,'assets/articles/rust-custom-allocators-oxidebatch-benchmark'),
+    path.join(root,'assets/articles/rust-custom-allocators-oxidebatch-benchmark'),{recursive:true});
+  // A normal distribution export excludes authoring assets; historical source
+  // compilation must still recover their reviewed exact Git bytes.
+  await writeFile(path.join(root,'.gitattributes'),'assets export-ignore\n');
+  git(root,'add','.');git(root,'commit','-qm','first Article with data assets');
+  const first=git(root,'rev-parse','HEAD');
+  const ghost=fixtureGhost();
+  let plannedSource=first,hostPlans=0;
+  const hostRuntime={assetPublisher:{async planAsset(a){
+   hostPlans++;
+   return {action:'reuse',url:'https://raw.githubusercontent.com/fixture/ox0/'+plannedSource+'/'+a.ref,ref:a.ref,fingerprint:a.fingerprint};
+  }}};
+  const common={repoRoot:root,repository:'fixture/ox0',client:ghost.client,hostRuntime,planningOnly:false,assertFreshAuthority:async()=>{}};
+  const created=await runPublishedWorkflow({...common,context:{sourceSha:first,manifestRef:ref},priorSha:genesis,authorizedFirst:true});
+  assert.equal(created.status,'VERIFIED');
+  assert.ok(hostPlans>0);
+  const originalBodies=new Map([...ghost.posts.values()].map(p=>[p.id,p.lexical]));
+  assert.ok([...originalBodies.values()].every(x=>x.includes(first)));
+  const manifest=JSON.parse(await readFile(path.join(root,ref),'utf8'));
+  const entries=manifest.variants.map(v=>({...fixturePublicBinding(ghost,manifest,v),priorAssetCarrier:first}));
+  await writeFile(path.join(root,'published-bindings.json'),JSON.stringify({version:1,entries})+'\n');
+  for(const v of manifest.variants)v.publication.tags.push('Fixture subject');
+  await writeFile(path.join(root,ref),JSON.stringify(manifest)+'\n');
+  git(root,'add','.');git(root,'commit','-qm','metadata revision with stable images');
+  const second=git(root,'rev-parse','HEAD');plannedSource=second;hostPlans=0;
+  assert.equal((await runPublishedWorkflow({...common,context:{sourceSha:second,manifestRef:ref},priorSha:first,authorizedFirst:false})).status,'VERIFIED');
+  assert.equal(hostPlans,0);
+  assert.ok([...ghost.posts.values()].every(p=>p.lexical===originalBodies.get(p.id)&&p.tags.includes('Fixture subject')));
+  await writeFile(path.join(root,'README.md'),'unrelated');
+  git(root,'add','.');git(root,'commit','-qm','unrelated follow-up');
+  const third=git(root,'rev-parse','HEAD');plannedSource=third;
+  const plan=await runPublishedWorkflow({...common,planningOnly:true,context:{sourceSha:third,manifestRef:ref},priorSha:second,authorizedFirst:false});
+  assert.equal(hostPlans,0);
+  assert.equal(plan.variants.filter(v=>v.operation==='noop').length,2);
+
+  const assetDir='assets/articles/rust-custom-allocators-oxidebatch-benchmark';
+  const edited=assetDir+'/allocator-tradeoff.svg',added=assetDir+'/fixture-new.svg';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg"><title>fixture</title></svg>';
+  await writeFile(path.join(root,edited),svg);
+  await writeFile(path.join(root,added),svg+'<!-- new -->');
+  for(const v of manifest.variants){
+   const md=path.join(root,path.dirname(ref),v.source);
+   await writeFile(md,await readFile(md,'utf8')+'\n![New fixture image](../../'+added+')\n');
+  }
+  const manifestPath=path.join(root,ref);
+  const proof=await writePassingClaimProof({repoRoot:root,manifestPath});
+  manifest.translationCheckpoint.accepted=proof.translationFingerprints;
+  manifest.readiness.checkpoint.sourceFingerprint=proof.articleSourceFingerprint;
+  manifest.readiness.checkpoint.claimProofFingerprint=proof.fingerprint;
+  await writeFile(manifestPath,JSON.stringify(manifest)+'\n');
+  git(root,'add','.');git(root,'commit','-qm','reviewed attachment addition and replacement');
+  const fourth=git(root,'rev-parse','HEAD');
+  const githubReads=[];let wrongBlob=true,wrongOrigin=false,unavailable=false;
+  hostRuntime.assetPublisher=createGitHubRawAssetPublisher({
+   repository:'fixture/ox0',sourceSha:fourth,token:'fixture-only',apiBaseUrl:'https://api.github.com',
+   async fetchImpl(input,opts){
+    const u=new URL(input);githubReads.push([u.pathname,opts.method??'GET']);
+    assert.equal(opts.redirect,'error');
+    if(u.hostname==='api.github.com'){
+     const file=u.pathname.replace(/^\/repos\/fixture\/ox0\/contents\//,'');
+     assert.ok([edited,added].includes(file));
+     assert.equal(u.searchParams.get('ref'),fourth);
+     const blob=git(root,'rev-parse',fourth+':'+file);
+     return Response.json({type:'file',path:file,name:path.basename(file),
+      size:(await readFile(path.join(root,file))).length,
+      sha:wrongBlob?'0'.repeat(40):blob,
+      download_url:'https://'+(wrongOrigin?'other.example':'raw.githubusercontent.com')+'/fixture/ox0/'+fourth+'/'+file});
+    }
+    assert.equal(u.hostname,'raw.githubusercontent.com');
+    assert.equal(opts.method,'HEAD');
+    assert.equal(opts.headers.Authorization,undefined);
+    return new Response(null,{status:unavailable?404:200,headers:{'content-type':'image/svg+xml'}});
+   },
+  });
+  const current={...common,context:{sourceSha:fourth,manifestRef:ref},priorSha:third,authorizedFirst:false};
+  const beforeWrites=ghost.calls.length;
+  await assert.rejects(()=>runPublishedWorkflow(current),/exact trusted Git asset blob/);
+  assert.equal(ghost.calls.length,beforeWrites);
+  wrongBlob=false;wrongOrigin=true;
+  await assert.rejects(()=>runPublishedWorkflow(current),/exact trusted repository and asset carrier/);
+  assert.equal(ghost.calls.length,beforeWrites);
+  wrongOrigin=false;unavailable=true;
+  await assert.rejects(()=>runPublishedWorkflow(current),/probe failed with HTTP 404/);
+  assert.equal(ghost.calls.length,beforeWrites);
+  unavailable=false;githubReads.length=0;
+  assert.equal((await runPublishedWorkflow(current)).status,'VERIFIED');
+  assert.equal(ghost.calls.length,beforeWrites+2);
+  assert.ok(githubReads.some(([p,m])=>m==='HEAD'&&p.endsWith(edited)));
+  assert.ok(githubReads.some(([p,m])=>m==='HEAD'&&p.endsWith(added)));
+  for(const p of ghost.posts.values()){
+   assert.ok(p.lexical.includes(fourth+'/'+edited));
+   assert.ok(p.lexical.includes(fourth+'/'+added));
+   assert.ok(p.lexical.includes(first+'/'+assetDir+'/allocator-retention.svg'));
+  }
+  await writeFile(path.join(root,'README.md'),'unrelated again');
+  git(root,'add','.');git(root,'commit','-qm','another unrelated follow-up');
+  const fifth=git(root,'rev-parse','HEAD');githubReads.length=0;
+  const later=await runPublishedWorkflow({...current,planningOnly:true,context:{sourceSha:fifth,manifestRef:ref},priorSha:fourth});
+  assert.equal(later.variants.filter(v=>v.operation==='noop').length,2);
+  assert.deepEqual(githubReads,[]);
+ } finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('prior generic stable asset delivery is reconstructed read-only against the accepted public projection',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'ox0-generic-prior-proof-'));
+ const repo=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
+ const ref='posts/rust-custom-allocators-oxidebatch-benchmark/article.json';
+ try{
+  git(root,'init','-q','-b','main');
+  for(const dir of ['posts','assets']){
+   await mkdir(path.join(root,dir));await writeFile(path.join(root,dir,'.gitkeep'),'');
+  }
+  git(root,'add','.');git(root,'commit','-qm','fixture without Article');
+  const genesis=git(root,'rev-parse','HEAD');
+  await cp(path.join(repo,path.dirname(ref)),path.join(root,path.dirname(ref)),{recursive:true});
+  const assets='assets/articles/rust-custom-allocators-oxidebatch-benchmark';
+  await cp(path.join(repo,assets),path.join(root,assets),{recursive:true});
+  git(root,'add','.');git(root,'commit','-qm','first Article with generic asset provider');
+  const first=git(root,'rev-parse','HEAD');
+  const ghost=fixtureGhost();
+  let missing=false,changedUrl=false,badFingerprint=false,uploads=0;
+  const urls=new Map();
+  const hostPublisher={
+   async planAsset(asset){
+    // The fake provider has an immutable URL determined by exact content.
+    // No network or provider write is needed to reconstruct historical bytes.
+    assert.equal(this,hostPublisher);
+    const original='https://assets.example.invalid/'+asset.fingerprint.slice(7)+'/'+asset.filename;
+    urls.set(asset.fingerprint,original);
+    return {action:missing?'publish':'reuse',
+     url:changedUrl?original.replace('assets.example.invalid','different.example.invalid'):original,
+     ref:asset.ref,fingerprint:badFingerprint?'sha256:'+'0'.repeat(64):asset.fingerprint};
+   },
+   async publishAsset(){uploads++;throw Error('unexpected generic prior upload');}
+  };
+  const common={repoRoot:root,repository:'fixture/ox0',client:ghost.client,
+   hostRuntime:{assetPublisher:hostPublisher},planningOnly:false,assertFreshAuthority:async()=>{}};
+  assert.equal((await runPublishedWorkflow({...common,context:{sourceSha:first,manifestRef:ref},
+   priorSha:genesis,authorizedFirst:true})).status,'VERIFIED');
+  const originalBodies=new Map([...ghost.posts.values()].map(p=>[p.id,p.lexical]));
+  assert.ok(urls.size>0);
+  assert.ok([...originalBodies.values()].every(body=>body.includes('https://assets.example.invalid/')));
+  assert.equal(uploads,0);
+
+  const manifest=JSON.parse(await readFile(path.join(root,ref),'utf8'));
+  // No Raw carrier: the accepted generic content URL is reconstructed using
+  // exact prior asset metadata, not a live Ghost body's claims or a new URL.
+  const entries=manifest.variants.map(v=>fixturePublicBinding(ghost,manifest,v));
+  await writeFile(path.join(root,'published-bindings.json'),JSON.stringify({version:1,entries})+'\n');
+  for(const v of manifest.variants)v.publication.tags.push('Fixture subject');
+  await writeFile(path.join(root,ref),JSON.stringify(manifest)+'\n');
+  git(root,'add','.');git(root,'commit','-qm','reviewed metadata-only revision');
+  const second=git(root,'rev-parse','HEAD');
+  const current={...common,context:{sourceSha:second,manifestRef:ref},priorSha:first,authorizedFirst:false};
+  const before=ghost.calls.length;
+  const beforePosts=structuredClone([...ghost.posts]);
+  missing=true;
+  await assert.rejects(()=>runPublishedWorkflow(current),/prior body asset is not proven reusable/);
+  missing=false;changedUrl=true;
+  await assert.rejects(()=>runPublishedWorkflow(current),{reason:'MANUAL_DRIFT_OR_BASELINE_MISMATCH'});
+  changedUrl=false;badFingerprint=true;
+  await assert.rejects(()=>runPublishedWorkflow(current),/does not cover the exact asset ref\/fingerprint/);
+  badFingerprint=false;
+  assert.equal(ghost.calls.length,before);
+  assert.deepEqual([...ghost.posts],beforePosts);
+  assert.equal(uploads,0);
+
+  const plan=await runPublishedWorkflow({...current,planningOnly:true});
+  assert.equal(plan.variants.filter(v=>v.operation==='revision').length,2);
+  assert.equal(ghost.calls.length,before);
+  assert.equal((await runPublishedWorkflow(current)).status,'VERIFIED');
+  assert.ok([...ghost.posts.values()].every(p=>p.lexical===originalBodies.get(p.id)&&p.tags.includes('Fixture subject')));
+  assert.equal(ghost.calls.length,before+2);
+  assert.equal(uploads,0);
+  const already=await runPublishedWorkflow(current);
+  assert.equal(already.variants.filter(v=>v.state==='ALREADY_MATCHING').length,2);
+  assert.equal(ghost.calls.length,before+2);
+  assert.equal(uploads,0);
+ } finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('known post with no source-aware host cannot switch to unverified image bytes',async()=>{
+ const prior={action:'reuse',ref:'assets/fixture.svg',url:'https://assets.example/immutable.svg',size:145,fingerprint:'sha256:'+'1'.repeat(64)};
+ const fromPrior=verifiedAssetDelivery({priorPlans:[prior],known:true});
+ assert.deepEqual(await fromPrior.planAsset(prior),prior);
+ await assert.rejects(()=>fromPrior.planAsset({...prior,fingerprint:'sha256:'+'2'.repeat(64)}),{reason:'LOCAL_BODY_ASSET_CHANGE_REQUIRES_PROVENANCE'});
+ await assert.rejects(()=>fromPrior.planAsset({...prior,ref:'assets/new.svg'}),{reason:'LOCAL_BODY_ASSET_CHANGE_REQUIRES_PROVENANCE'});
+});
+
+test('first publication dispatches the approved new asset to the original generic host receiver',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'ox0-first-asset-proof-'));
+ try {
+  const bytes=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>');
+  const asset={ref:'assets/fixture.svg',filename:'fixture.svg',size:bytes.length,
+    fingerprint:'sha256:'+createHash('sha256').update(bytes).digest('hex')};
+  await mkdir(path.join(root,'assets'));
+  await writeFile(path.join(root,asset.ref),bytes);
+  const url='https://assets.example.invalid/fixture.svg';
+  const host={
+   writes:0,
+   async planAsset(a) {
+    assert.equal(this,host);
+    return {action:'publish',url,ref:a.ref,fingerprint:a.fingerprint};
+   },
+   async publishAsset(a,data,p) {
+    assert.equal(this,host);
+    assert.deepEqual(a,asset);
+    assert.deepEqual(data,bytes);
+    assert.equal(p.url,url);
+    this.writes++;
+    return {url};
+   }
+  };
+  const delivery=verifiedAssetDelivery({priorPlans:[],hostPublisher:host,known:false});
+  const {plan}=await planAssetDelivery(delivery,asset);
+  assert.equal(host.writes,0);
+  assert.deepEqual(await publishPlannedMaterialAssets({
+   plans:[{...asset,...plan}],repoRoot:root,assetPublisher:delivery
+  }),[{ref:asset.ref,url,fingerprint:asset.fingerprint,action:'publish'}]);
+  assert.equal(host.writes,1);
+  const known=verifiedAssetDelivery({priorPlans:[],hostPublisher:host,known:true});
+  assert.equal(known.publishAsset,undefined);
+  await assert.rejects(()=>known.planAsset(asset),{reason:'LOCAL_BODY_ASSET_CHANGE_REQUIRES_PROVENANCE'});
+  const sourceAware=verifiedAssetDelivery({priorPlans:[],hostPublisher:{
+   ...host,async planAssetAtSource(){throw Error('unexpected source lookup')}
+  },known:false});
+  assert.equal(sourceAware.publishAsset,undefined);
+  assert.equal(host.writes,1);
+ }finally{await rm(root,{recursive:true,force:true});}
+});

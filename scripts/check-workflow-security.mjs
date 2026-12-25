@@ -149,11 +149,10 @@ function armRunnerOwnershipSelfTest() {
   console.log('ARM64 runner ownership controls: PASS');
 }
 
-// The hosted Ubuntu runner includes Ruby/Psych. Parse actual job/step mappings,
-// including YAML aliases; do not count shell text or comments as action uses.
-// Syntax-node traversal preserves literal scalar keys without object conversion.
-// Resolve anchors at the inspected paths; parse errors fail closed.
-function codeqlBoundaryViolations(sources) {
+// The hosted Ubuntu runner includes Ruby/Psych. Parse the actual event, job,
+// and step mappings without YAML 1.1 coercion of literal keys such as `on`.
+// Resolve aliases at inspected paths; malformed structures fail closed.
+function structuredWorkflowViolations(sources) {
   const parser = String.raw`
     sources = JSON.parse(STDIN.read)
     violations = []
@@ -191,7 +190,183 @@ function codeqlBoundaryViolations(sources) {
         end
         result
       end
-      jobs = mapping.call(mapping.call(root).fetch("jobs"))
+      # Inspect resolved scalar keys and values, including nested run/with/env
+      # fields. A repeated alias along one path is malformed for this policy.
+      ghost_reference = lambda do |node, active = []|
+        node = resolve.call(node)
+        raise "#{name}: recursive YAML alias" if active.include?(node.object_id)
+        if node.is_a?(Psych::Nodes::Scalar)
+          node.value.match?(/GHOST_ADMIN_/i)
+        else
+          (node.children || []).any? { |child| ghost_reference.call(child, active + [node.object_id]) }
+        end
+      end
+      ghost_mapping = lambda do |fields|
+        fields.any? { |key, value| key.match?(/GHOST_ADMIN_/i) || ghost_reference.call(value) }
+      end
+      workflow = mapping.call(root)
+      jobs = mapping.call(workflow.fetch("jobs"))
+      if ["article-publication-lifecycle.yml", "article-ghost.yml"].include?(name)
+        sequence = lambda do |node|
+          node = resolve.call(node)
+          raise "#{name}: expected sequence" unless node.is_a?(Psych::Nodes::Sequence)
+          node.children
+        end
+        scalar_list = ->(node) { sequence.call(node).map { |child| scalar.call(child) } }
+        auto = name == "article-publication-lifecycle.yml"
+        event, job_id = auto ? ["push", "main-publish"] : ["workflow_dispatch", "article"]
+        events = mapping.call(workflow.fetch("on"))
+        if events.keys != [event]
+          violations << "#{name} must declare exactly the #{event} event"
+        end
+        if jobs.keys != [job_id]
+          violations << "#{name} must declare only its #{job_id} publication job"
+        end
+        job = mapping.call(jobs.fetch(job_id))
+        # Reviewed publication steps have no inherited execution overrides.
+        # A future workflow or job default requires separate policy review.
+        {"workflow" => workflow, "job" => job}.each do |scope, fields|
+          if fields.key?("defaults")
+            violations << "#{name}: publication #{scope} must not declare inherited defaults"
+          end
+        end
+        actual_guard = scalar.call(job.fetch("if")).split.join(" ")
+        expected_guard = if auto
+          "github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.forced == false && github.event.deleted == false && github.event.before != '0000000000000000000000000000000000000000'"
+        else
+          "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.operation == 'plan-publish' || inputs.operation == 'publish')"
+        end
+        unless actual_guard == expected_guard
+          violations << "#{name}: #{job_id} must retain its exact protected-main job guard"
+        end
+
+        if auto
+          push = mapping.call(events.fetch("push"))
+          unless push.keys.sort == %w[branches paths] &&
+                 scalar_list.call(push.fetch("branches")) == ["main"] &&
+                 scalar_list.call(push.fetch("paths")).sort == ["host/**", "posts/**"]
+            violations << "#{name}: push must be restricted to main and the exact publication paths"
+          end
+
+        end
+
+        steps = sequence.call(job.fetch("steps")).map { |step| mapping.call(step) }
+        step_name = ->(step) { step.key?("name") ? scalar.call(step["name"]) : "" }
+        expression = ->(text) { '$' + '{{ ' + text + ' }}' }
+        credential_env = {
+          "GITHUB_TOKEN" => expression.call("github.token"),
+          "GHOST_ADMIN_URL" => expression.call("vars.GHOST_ADMIN_URL || secrets.GHOST_ADMIN_URL"),
+          "GHOST_ADMIN_API_KEY" => expression.call("secrets.GHOST_ADMIN_API_KEY")
+        }
+        credential_steps = auto ? {
+          "Preflight every selected production transition" => "plan-publish",
+          "Publish exact merged Articles" => "publish"
+        } : { "Execute guarded Article operation" => nil }
+        # No named Ghost credentials at workflow/job scope or any unexpected
+        # step (including nested aliases). Only the two reviewed env bindings
+        # in these exact operations may carry Ghost authority.
+        if ghost_mapping.call(workflow.reject { |key, _| key == "jobs" }) ||
+           ghost_mapping.call(job.reject { |key, _| key == "steps" })
+          violations << "#{name}: Ghost authority is not allowed at workflow or job scope"
+        end
+        authority_indexes = []
+        steps.each_with_index do |step, i|
+          label = step_name.call(step)
+          unless credential_steps.key?(label)
+            if ghost_mapping.call(step)
+              violations << "#{name}: Ghost authority outside a reviewed operation"
+            end
+            next
+          end
+          authority_indexes << i
+          expected_keys = auto ? %w[env if name run] : %w[env name run]
+          exact_env = step.key?("env") && mapping.call(step["env"]).transform_values { |value| scalar.call(value) }
+          remaining_fields = step.reject { |key, _| key == "env" }
+          actual_run = step.key?("run") && scalar.call(step["run"]).strip
+          expected_run = if auto
+            # Identical trusted, bounded Article loop; plan is read-only.
+            operation = credential_steps.fetch(label)
+            suffix = operation == "plan-publish" ? " > /dev/null" : ""
+            [
+              "set -eu",
+              'while IFS= read -r manifest; do',
+              '  [ -n "$manifest" ] || continue',
+              '  node scripts/main-push-article.mjs "$manifest" ' + operation + suffix,
+              'done < "$RUNNER_TEMP/publish-article-manifests.txt"'
+            ].join("\n")
+          else
+            'node scripts/workflow-dispatch-article.mjs "$MANIFEST_PATH"'
+          end
+          unless step.keys.sort == expected_keys && exact_env == credential_env &&
+                 !ghost_mapping.call(remaining_fields) && actual_run == expected_run &&
+                 (!auto || scalar.call(step["if"]) == "steps.discover.outputs.has_articles == 'true'")
+            violations << "#{name}: Ghost authority requires the exact reviewed operation and credential bindings"
+          end
+        end
+        if authority_indexes.map { |i| step_name.call(steps[i]) } != credential_steps.keys
+          violations << "#{name}: reviewed Ghost operations are missing, repeated, or reordered"
+        end
+
+        if auto
+          proof_indexes = steps.each_index.select { |i| step_name.call(steps[i]) == "Prove source is a reviewed PR merge to main" }
+          proof_index = proof_indexes.first
+          proof = proof_index && steps[proof_index]
+          # Bind the actual executable step, not merely labels or the
+          # presence of substrings that resemble the required predicate.
+          expected_proof = <<~'PROOF'
+            set -eu
+            merged_match="$(
+              curl --fail --silent --show-error \
+                --header "Authorization: Bearer $GITHUB_TOKEN" \
+                --header 'Accept: application/vnd.github+json' \
+                --header 'X-GitHub-Api-Version: 2022-11-28' \
+                "https://api.github.com/repos/$GITHUB_REPOSITORY/commits/$SOURCE_SHA/pulls" \
+              | python3 -c 'import json, os, sys; sha=os.environ["SOURCE_SHA"]; prs=json.load(sys.stdin); print(sum(1 for pr in prs if pr.get("merged_at") and pr.get("base", {}).get("ref") == "main" and pr.get("merge_commit_sha") == sha))'
+            )"
+            test "$merged_match" -ge 1 || {
+              echo 'main push is not the exact merge commit of a reviewed PR; refusing automatic publication' >&2
+              exit 1
+            }
+          PROOF
+          if proof_indexes.length != 1 || authority_indexes.empty? || proof_index >= authority_indexes.first ||
+             proof.keys.sort != %w[env name run] ||
+             mapping.call(proof["env"]).transform_values { |value| scalar.call(value) } != {"GITHUB_TOKEN" => expression.call("github.token")} ||
+             scalar.call(proof["run"]).strip != expected_proof.strip
+            violations << "#{name}: exact reviewed-merge proof must run unconditionally before any Ghost authority"
+          end
+        else
+          recheck_indexes = steps.each_index.select { |i| step_name.call(steps[i]) == "Reverify current main immediately before operation" }
+          recheck_index = recheck_indexes.first
+          recheck = recheck_index && steps[recheck_index]
+          # As with the automatic merge proof, require the actual unconditional
+          # executable check and exact credential binding, not just its label.
+          expected_recheck = <<~'RECHECK'
+            set -eu
+            CURRENT_MAIN_SHA="$(
+              curl --fail --silent --show-error \
+                --header "Authorization: Bearer $GITHUB_TOKEN" \
+                --header 'Accept: application/vnd.github+json' \
+                --header 'X-GitHub-Api-Version: 2022-11-28' \
+                "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/heads/main" \
+              | python3 -c 'import json, sys; print(json.load(sys.stdin)["object"]["sha"])'
+            )"
+            test "$CURRENT_MAIN_SHA" = "$OX0_ARTICLE_SOURCE_SHA" || {
+              echo 'main advanced during workflow; refusing stale Article operation' >&2
+              exit 1
+            }
+          RECHECK
+          if recheck_indexes.length != 1 || authority_indexes.length != 1 ||
+             recheck_index + 1 != authority_indexes.first ||
+             recheck.keys.sort != %w[env name run] ||
+             mapping.call(recheck["env"]).transform_values { |value| scalar.call(value) } != {"GITHUB_TOKEN" => expression.call("github.token")} ||
+             scalar.call(recheck["run"]).strip != expected_recheck.strip
+            violations << "#{name}: manual Ghost operation must follow its exact-main recheck"
+          end
+        end
+      elsif ghost_reference.call(root)
+        violations << "#{name}: Ghost authority outside the two reviewed publication workflows"
+      end
+
       allowed_job = {"codeql.yml" => "analyze", "validate.yml" => "codeql-runtime"}[name]
       jobs.each do |job_id, job_node|
         job = mapping.call(job_node)
@@ -259,17 +434,86 @@ function codeqlBoundarySelfTest() {
     ['validate.yml', 'jobs: [', false],
   ];
   for (const [name, source, pass] of cases) {
-    const violations = codeqlBoundaryViolations({[name]: source});
+    const violations = structuredWorkflowViolations({[name]: source});
     if ((violations.length === 0) !== pass) {
       throw new Error('CodeQL execution boundary self-test failed: ' + name + ': ' + violations.join('; '));
     }
   }
 }
 
+async function publicationBoundarySelfTest() {
+  const autoName = 'article-publication-lifecycle.yml';
+  const manualName = 'article-ghost.yml';
+  const [auto, manual] = await Promise.all([autoName, manualName].map((name) =>
+    readFile(path.join(root, '.github/workflows', name), 'utf8')));
+  const recheckLabel = '      - name: Reverify current main immediately before operation\n';
+  const operationLabel = '      - name: Execute guarded Article operation';
+  const recheckStart = manual.indexOf(recheckLabel);
+  const recheckEnd = manual.indexOf(operationLabel, recheckStart + recheckLabel.length);
+  if (recheckStart === -1 || recheckEnd === -1) {
+    throw new Error('Missing manual recheck fixture');
+  }
+  const recheckStep = manual.slice(recheckStart, recheckEnd);
+  const changeRecheck = (change) => {
+    const changed = change(recheckStep);
+    if (changed === recheckStep) throw new Error('Manual recheck fixture did not change');
+    return manual.slice(0, recheckStart) + changed + manual.slice(recheckEnd);
+  };
+  const cases = [
+    [autoName, auto, true, 'automatic workflow'],
+    [manualName, manual, true, 'manual workflow'],
+    [autoName, auto.replace('on:\n', 'on:\n  schedule: []\n'), false, 'unapproved event'],
+    [autoName, auto.replace("      - 'host/**'\n", ''), false, 'missing publication path'],
+    [autoName, auto.replace('pr.get("merge_commit_sha") == sha', 'pr.get("merged_at")'), false, 'proof omits exact merge identity'],
+    [autoName, auto.replace('name: Prove source is a reviewed PR merge to main\n', 'name: Prove source is a reviewed PR merge to main\n        continue-on-error: true\n'), false, 'proof must fail closed'],
+    [manualName, manual.replace("github.ref == 'refs/heads/main'", "github.ref == 'refs/heads/other'"), false, 'wrong manual job branch'],
+    [autoName, auto.replace("      - name: Check out exact merged main source", "      - name: Inert AST fixture\n        run: GHOST_ADMIN_API_KEY\n      - name: Check out exact merged main source"), false, 'unexpected Ghost reference in scalar'],
+    [autoName, auto.replace("      - name: Check out exact merged main source", "      - name: Inert AST fixture\n        with:\n          fixture: GHOST_ADMIN_API_KEY\n      - name: Check out exact merged main source"), false, 'unexpected nested Ghost reference'],
+    [autoName, auto.replace('GHOST_ADMIN_API_KEY: ', 'OTHER_FIXTURE_KEY: '), false, 'credential shape drift'],
+    [autoName, auto.replace('          set -eu\n          merged_match=', '          set -u\n          merged_match='), false, 'reviewed proof executable body drift'],
+    [autoName, auto.replace('node scripts/main-push-article.mjs "$manifest" plan-publish', 'node scripts/main-push-article.mjs "$manifest" unrelated'), false, 'reviewed execution step drift'],
+    [manualName, manual.replace('name: Reverify current main immediately before operation', 'name: unrelated verification'), false, 'manual authority ordering drift'],
+    [manualName, changeRecheck((step) => step.replace('          set -eu\n', '          set -e\n')), false, 'manual recheck executable body drift'],
+    [manualName, changeRecheck(() => recheckLabel + '        uses: fixture/action@' + 'a'.repeat(40) + '\n\n'), false, 'manual recheck must be an executable run step'],
+    [manualName, changeRecheck((step) => step.replace('GITHUB_TOKEN: ', 'OTHER_FIXTURE_KEY: ')), false, 'manual recheck credential binding drift'],
+    [manualName, changeRecheck((step) => step.replace(recheckLabel, recheckLabel + '        if: false\n')), false, 'manual recheck must run unconditionally'],
+    [manualName, changeRecheck((step) => step.replace(recheckLabel, recheckLabel + '        continue-on-error: true\n')), false, 'manual recheck must fail closed'],
+    [manualName, changeRecheck((step) => step + step), false, 'manual recheck must be unique'],
+    ['other.yml', 'jobs:\n  fixture:\n    steps:\n      - run: GHOST_ADMIN_API_KEY\n', false, 'Ghost authority outside reviewed workflows'],
+  ];
+  for (const [file, source, pass, label] of cases) {
+    const violations = structuredWorkflowViolations({[file]: source});
+    if ((violations.length === 0) !== pass) {
+      throw new Error('Publication boundary self-test failed: ' + label + ': ' + violations.join('; '));
+    }
+  }
+  // Exercise benign YAML defaults as data only; inherited execution settings
+  // are outside the reviewed publication contract at either scope.
+  for (const [name, source, job] of [
+    [autoName, auto, 'main-publish'], [manualName, manual, 'article']
+  ]) {
+    const jobHeader = '  ' + job + ':\n';
+    const fixtures = [
+      ['workflow', 'defaults:\n  run:\n    shell: bash\n' + source],
+      ['job', source.replace(jobHeader, jobHeader + '    defaults:\n      run:\n        shell: bash\n')]
+    ];
+    for (const [scope, fixture] of fixtures) {
+      if (fixture === source) throw new Error('Inherited defaults fixture did not change');
+      const expected = name + ': publication ' + scope + ' must not declare inherited defaults';
+      const violations = structuredWorkflowViolations({[name]: fixture});
+      if (!violations.includes(expected)) {
+        throw new Error('Publication inherited defaults self-test failed: ' + scope + ': ' + violations.join('; '));
+      }
+    }
+  }
+  console.log('Publication boundary controls: PASS');
+}
+
 if (process.argv.includes('--self-test')) {
   permissionSelfTest();
   armRunnerOwnershipSelfTest();
   codeqlBoundarySelfTest();
+  await publicationBoundarySelfTest();
   process.exit(0);
 }
 
@@ -321,7 +565,7 @@ for (const violation of armRunnerOwnershipViolations(dependencyRegistry, runnerS
 
 // New CodeQL execution authority must be designed explicitly rather than
 // silently appearing in an unrelated workflow outside the reviewed contract.
-for (const violation of codeqlBoundaryViolations(Object.fromEntries(workflowSources))) fail(violation);
+for (const violation of structuredWorkflowViolations(Object.fromEntries(workflowSources))) fail(violation);
 
 for (const publicationWorkflow of ['article-publication-lifecycle.yml', 'article-ghost.yml']) {
   const source = workflowSources.get(publicationWorkflow) || '';
@@ -352,6 +596,10 @@ if (!Array.isArray(eventPolicyExpectations)) {
     if (!['active', 'absent'].includes(expectation.state)) {
       fail(`Actions event policy ${expectation.id} has unsupported state ${JSON.stringify(expectation.state)}`);
     }
+    if (expectation.state === 'active' && (typeof expectation.workflow !== 'string' || !expectation.workflow.trim())) {
+      fail(`Active Actions event policy ${expectation.id} must name its workflow`);
+      continue;
+    }
     byId.set(expectation.id, expectation);
   }
 
@@ -359,39 +607,32 @@ if (!Array.isArray(eventPolicyExpectations)) {
   if (!publicationPolicy ||
       publicationPolicy.state !== 'active' ||
       publicationPolicy.workflow !== '.github/workflows/article-publication-lifecycle.yml' ||
-      !sameSet(publicationPolicy.allowed_events || [], ['pull_request_target', 'push'])) {
-    fail('Actions event policy 5156 must remain active for article-publication-lifecycle.yml with pull_request_target + push only');
+      !sameSet(publicationPolicy.allowed_events || [], ['push'])) {
+    fail('Actions event policy 5156 must remain active for article-publication-lifecycle.yml with protected-main push only');
   }
 
   const activePolicyWorkflows = eventPolicyExpectations
     .filter((entry) => entry.state === 'active')
     .map((entry) => entry.workflow)
-    .filter(Boolean)
     .sort();
-  if (!sameSet(activePolicyWorkflows, allowed)) {
-    fail(`active Actions event-policy workflow ownership drifted: actual=${JSON.stringify(activePolicyWorkflows)} expected=${JSON.stringify(allowed)}`);
+  if (!sameSet(activePolicyWorkflows, ['.github/workflows/article-publication-lifecycle.yml'])) {
+    fail(`unexpected active Actions event-policy workflow ownership: ${JSON.stringify(activePolicyWorkflows)}`);
   }
 }
 
 const lifecycle = await readFile(path.join(root, '.github/workflows/article-publication-lifecycle.yml'), 'utf8');
 for (const invariant of [
-  "github.event.pull_request.head.repo.full_name == github.repository",
-  'ref: ${{ env.BASE_SHA }}',
-  'path: tooling',
-  'path: candidate',
-  'working-directory: tooling',
+  'ref: ${{ env.SOURCE_SHA }}',
+  'OX0_ARTICLE_PREVIOUS_SHA: ${{ github.event.before }}',
   'npm ci --ignore-scripts',
-  'Reverify exact PR head before Ghost access'
+  'environment: ox0-blog',
+  'node scripts/main-push-article.mjs "$manifest" publish'
 ]) {
   if (!lifecycle.includes(invariant)) fail(`publication trust-boundary invariant missing: ${invariant}`);
 }
-if (lifecycle.includes('working-directory: candidate\n        run: npm ci')) {
-  fail('candidate-controlled dependencies must not execute with Ghost authority');
-}
-for (const trigger of ['pull_request_target:', 'push:']) {
-  if (!lifecycle.includes(trigger)) {
-    fail(`article publication lifecycle lost event required by Actions policy 5156: ${trigger}`);
-  }
+const validation = workflowSources.get('validate.yml') || '';
+if (!validation.includes('npm run preview:articles') || /GHOST_ADMIN_API_KEY|environment: ox0-blog/.test(validation)) {
+  fail('PR source validation must preserve HTML preview without Ghost authority');
 }
 
 function sameSet(left, right) {

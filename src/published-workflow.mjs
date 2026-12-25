@@ -1,0 +1,240 @@
+import {execFileSync} from 'node:child_process';
+import {mkdtemp, lstat, readFile, readdir, rm, mkdir, writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {prepareArticlePublicationSource} from './article-planning.mjs';
+import {loadArticleManifest} from './article-manifest.mjs';
+import {desiredPublishedPayload,publishPreparedLocales,validPublishedIdentity} from './published-lifecycle.mjs';
+import {publishPlannedMaterialAssets} from './material-resource-delivery.mjs';
+import {planAssetDelivery} from './asset-publisher.mjs';
+import {parseStrictJson} from './strict-json.mjs';
+
+const SHA=/^[a-f0-9]{40}$/;
+const ID=/^[a-f0-9]{24}$/;
+const SAFE_REPO=/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/;
+const REF=/^posts\/[a-zA-Z0-9_.-]+\/article\.json$/;
+const REGISTRY='published-bindings.json';
+const GIT_MAX_BUFFER=64*1024*1024;
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const encRef=r=>r.split('/').map(encodeURIComponent).join('/');
+function git(repoRoot,args, encoding) {
+ return execFileSync('git',args,{cwd:repoRoot,encoding,maxBuffer:GIT_MAX_BUFFER,stdio:['ignore','pipe','pipe']});
+}
+function requireSha(v,n){if(!SHA.test(v??'')||/^0+$/.test(v))throw Error(n+' must be a full nonzero Git SHA');return v}
+function assertAncestor(repoRoot, older, newer) { git(repoRoot,['merge-base','--is-ancestor',older,newer]); }
+function contentDigest(b){return 'sha256:'+createHash('sha256').update(b).digest('hex')}
+function requireSafeRef(ref){if(!REF.test(ref)||ref.split('/').some(x=>x==='.'||x==='..'))throw Error('invalid Article manifest ref');}
+
+export function validatePublicBindings(data){
+ if(!data||data.version!==1||!Array.isArray(data.entries)||Object.keys(data).some(k=>!['version','entries'].includes(k)))throw Error('invalid published bindings registry');
+ const byVariant=new Map(), ids=new Set();
+ for(const e of data.entries) {
+  if(!e||Object.keys(e).some(k=>!['articleId','variantId','locale','ghostPostId','publicUrl','publishedAt','priorAssetCarrier'].includes(k)) ||
+   ['articleId','variantId','locale'].some(k=>typeof e[k]!=='string'||!e[k].trim()||e[k].trim()!==e[k])||
+   !['ko-KR','en'].includes(e.locale)||!ID.test(e.ghostPostId??'')||!validPublishedIdentity(e)||
+   (own(e,'priorAssetCarrier')&&!SHA.test(e.priorAssetCarrier??'')))throw Error('invalid public binding entry');
+  if(byVariant.has(e.variantId)||ids.has(e.ghostPostId))throw Error('duplicate public binding ownership');
+  byVariant.set(e.variantId,Object.freeze({...e}));ids.add(e.ghostPostId);
+ }
+ return byVariant;
+}
+function readBindings(root, sourceSha) {
+ const record=git(root,['ls-tree',sourceSha,'--',REGISTRY],'utf8').trim();
+ if(!record)return new Map();
+ if(!/^100644 blob [a-f0-9]{40}\tpublished-bindings[.]json$/.test(record))throw Error('invalid published bindings file mode');
+ return validatePublicBindings(parseStrictJson(git(root,['show',sourceSha+':'+REGISTRY],'utf8')));
+}
+function assertExactInputs(repoRoot,sourceSha){
+ git(repoRoot,['diff','--quiet',sourceSha,'--','posts','assets','host',REGISTRY]);
+ if(git(repoRoot,['ls-files','--others','--','posts','assets','host',REGISTRY],'utf8').trim())throw Error('untracked publication input');
+}
+async function priorManifestByIdentity(root, articleId){
+ const refs=[];
+ for(const entry of await readdir(path.join(root,'posts'),{withFileTypes:true})){
+  if(!entry.isDirectory()) continue;
+  const ref='posts/'+entry.name+'/article.json';
+  requireSafeRef(ref);
+  const candidate=path.join(root,ref);
+  let parsed;try {
+   const stat=await lstat(candidate);
+   if(!stat.isFile()||stat.isSymbolicLink())throw Error('prior manifest is not a regular source file');
+   parsed=parseStrictJson(await readFile(candidate,'utf8'));
+  }catch(err){if(err.code==='ENOENT')continue;throw err;}
+  if(parsed?.articleId===articleId)refs.push(ref);
+ }
+ if(refs.length>1)throw Error('prior article identity is ambiguous');
+ return refs[0]??null;
+}
+function verifiedAssetBlob(repoRoot, carrier, asset) {
+ const entry=git(repoRoot,['ls-tree','-z',carrier,'--',':(literal)'+asset.ref],'utf8');
+ const match=/^100644 blob ([a-f0-9]{40})\t/.exec(entry);
+ if(!match||entry.slice(match[0].length)!==asset.ref+'\0')return null;
+ const bytes=git(repoRoot,['cat-file','blob',match[1]]);
+ return bytes.length===asset.size&&contentDigest(bytes)===asset.fingerprint ? match[1] : null;
+}
+function assetCarrier({repoRoot,repository,sourceSha,legacyCarrier=null},asset){
+ // Preserve already-published historical URLs when their exact bytes still
+ // match. Otherwise use the deterministic first-parent content carrier.
+ const legacyBlob=legacyCarrier ? verifiedAssetBlob(repoRoot,legacyCarrier,asset) : null;
+ const sha=legacyBlob ? legacyCarrier : requireSha(git(repoRoot,[
+  'log','--first-parent','-1','--format=%H',sourceSha,'--',':(literal)'+asset.ref
+ ],'utf8').trim(),'article asset carrier');
+ assertAncestor(repoRoot,sha,sourceSha);
+ const blob=legacyBlob??verifiedAssetBlob(repoRoot,sha,asset);
+ if(!blob)throw Error('asset carrier does not contain the exact compiled asset bytes');
+ return {sha,blob,url:'https://raw.githubusercontent.com/'+repository+'/'+sha+'/'+encRef(asset.ref)};
+}
+function readOnlyPriorAssets(context, hostPublisher) {
+ // An explicit historical Raw carrier takes precedence. A source-aware
+ // Raw host follows the existing exact Git carrier path. For a generic
+ // host without a carrier, ask only its read-only planner whether the
+ // archived asset identity already has a stable public delivery URL.
+ const generic = hostPublisher && typeof hostPublisher.planAssetAtSource !== 'function'
+  && !context.legacyCarrier;
+ return {async planAsset(asset){
+  if(generic){
+   const {plan}=await planAssetDelivery(hostPublisher,asset);
+   if(plan.action!=='reuse')throw Error('prior body asset is not proven reusable; reconciliation required');
+   return plan;
+  }
+  return {action:'reuse',url:assetCarrier(context,asset).url,ref:asset.ref,fingerprint:asset.fingerprint};
+ }};
+}
+async function materializePriorSource(repoRoot, priorSha, destination) {
+ // Read only reviewed regular blobs, never export-filtered files or executable
+ // code. Keep the total content within the existing Git buffer bound.
+ const tree=new TextDecoder('utf-8',{fatal:true}).decode(
+  git(repoRoot,['ls-tree','-r','-l','-z',priorSha,'--','posts','assets'])
+ );
+ if(tree && !tree.endsWith('\0'))throw Error('invalid prior source tree listing');
+ const entries=[];
+ let total=0;
+ for(const line of tree ? tree.slice(0,-1).split('\0') : []){
+  const match=/^100644 blob ([a-f0-9]{40}) +(\d+)\t([\s\S]+)$/.exec(line);
+  if(!match)throw Error('prior source contains an unsupported file mode or tree entry');
+  const [,blob,sizeText,ref]=match;
+  const parts=ref.split('/');
+  if(!['posts','assets'].includes(parts[0])||parts.length<2||
+     parts.some(part=>!part||part==='.'||part==='..'||part.includes('\\'))) {
+   throw Error('prior source contains an invalid file path');
+  }
+  const target=path.resolve(destination,...parts);
+  if(path.relative(destination,target)!==parts.join(path.sep))throw Error('prior source path escaped reconstruction root');
+  const size=Number(sizeText);
+  if(!Number.isSafeInteger(size)||size>GIT_MAX_BUFFER-total)throw Error('prior source exceeds the size bound');
+  total+=size;
+  entries.push({blob,size,target});
+ }
+ for(const {blob,size,target} of entries){
+  const bytes=git(repoRoot,['cat-file','blob',blob]);
+  if(bytes.length!==size)throw Error('prior source blob size mismatch');
+  await mkdir(path.dirname(target),{recursive:true});
+  await writeFile(target,bytes,{flag:'wx'});
+ }
+}
+async function preparePrior({repoRoot,priorSha,repository,articleId,variants,bindings,hostRuntime}) {
+ const r=await mkdtemp(path.join(tmpdir(),'ox0-pub-base-'));
+ try {
+  await materializePriorSource(repoRoot,priorSha,r);
+  const ref=await priorManifestByIdentity(r,articleId);
+  if(!ref)return {exists:false,byVariant:new Map()};
+  const carriers=new Set(variants.map(v=>bindings.get(v.variantId)?.priorAssetCarrier).filter(Boolean));
+  if(carriers.size>1)throw Error('prior article has conflicting asset carriers');
+  const carrier=[...carriers][0]??null;
+  if(carrier)assertAncestor(repoRoot,carrier,priorSha);
+  const previous=await prepareArticlePublicationSource({
+   manifestPath:path.join(r,ref),repoRoot:r,action:'draft',
+   // Recompile as historical data with the trusted renderer and project
+   // context; the production remote policy is applied to the desired output.
+   compiler:hostRuntime.compiler,projectContext:hostRuntime.projectContext,
+   assetPublisher:readOnlyPriorAssets({repoRoot,repository,sourceSha:priorSha,legacyCarrier:carrier},hostRuntime.assetPublisher)
+  });
+  return {exists:true,legacyCarrier:carrier,byVariant:new Map(previous.prepared.map(v=>[v.variant.variantId,v]))};
+ }finally{await rm(r,{recursive:true,force:true});}
+}
+function desiredAssets(prepared){
+ const assets=new Map();
+ for(const v of prepared)for(const a of v.assetPlans??[]){
+  if(assets.has(a.ref)&&JSON.stringify(assets.get(a.ref))!==JSON.stringify(a))throw Error('conflicting article asset plan');
+  assets.set(a.ref,a);
+ }
+ return [...assets.values()];
+}
+
+export function verifiedAssetDelivery({priorPlans,hostPublisher,known,carrierContext}) {
+ const existing=new Map(priorPlans.map(p=>[p.ref,p]));
+ // Only the generic first-publication route may use the host's upload operation.
+ const publishFirstAsset=!known&&typeof hostPublisher?.planAssetAtSource!=='function'
+  &&typeof hostPublisher?.publishAsset==='function' ? hostPublisher.publishAsset.bind(hostPublisher) : null;
+ return {...(publishFirstAsset ? {publishAsset:publishFirstAsset} : {}),async planAsset(asset){
+  const prior=existing.get(asset.ref);
+  if(prior?.action==='reuse'&&prior.fingerprint===asset.fingerprint&&prior.size===asset.size)return prior;
+  if(typeof hostPublisher?.planAssetAtSource!=='function'){
+   if(!known&&hostPublisher)return hostPublisher.planAsset(asset);
+   const e=Error('local body asset requires the trusted exact-source GitHub Raw publisher');
+   e.reason='LOCAL_BODY_ASSET_CHANGE_REQUIRES_PROVENANCE';
+   throw e;
+  }
+  const carrier=assetCarrier(carrierContext,asset);
+  const plan=await hostPublisher.planAssetAtSource(asset,carrier.sha,carrier.blob);
+  if(plan?.action!=='reuse'||plan.url!==carrier.url)throw Error('body asset delivery does not match the exact trusted carrier');
+  return plan;
+ }};
+}
+
+export async function runPublishedWorkflow({
+ context,repoRoot,priorSha,repository,client,hostRuntime,planningOnly,authorizedFirst,assertFreshAuthority
+}){
+ requireSafeRef(context.manifestRef);
+ requireSha(context.sourceSha,'source');requireSha(priorSha,'previous source');
+ if(priorSha===context.sourceSha)throw Error('previous source must precede approved source');
+ if(!SAFE_REPO.test(repository??''))throw Error('GitHub repository identity is missing');
+ if(git(repoRoot,['rev-parse','HEAD'],'utf8').trim()!==context.sourceSha)throw Error('publication source is not checked out');
+ assertAncestor(repoRoot,priorSha,context.sourceSha);
+ assertExactInputs(repoRoot,context.sourceSha);
+ await assertFreshAuthority();
+ const manifestPath=path.join(repoRoot,context.manifestRef);
+ const {bundle:{article}}=await loadArticleManifest({manifestPath,repoRoot});
+ const {articleId,variants}=article;
+ const bindings=readBindings(repoRoot,context.sourceSha);
+ const prior=await preparePrior({repoRoot,priorSha,repository,articleId,variants,bindings,hostRuntime});
+ // The old public URL is part of the managed projection, not a version token
+ // to regenerate for unrelated source changes. Keep exact accepted bytes.
+ const assetPublisher=verifiedAssetDelivery({priorPlans:desiredAssets([...prior.byVariant.values()]),
+  hostPublisher:hostRuntime.assetPublisher,known:prior.exists,
+  carrierContext:{repoRoot,repository,sourceSha:context.sourceSha,legacyCarrier:prior.legacyCarrier}
+ });
+ const renderer={...hostRuntime,assetPublisher};
+ const fresh=await prepareArticlePublicationSource({repoRoot,manifestPath,action:'publish',...renderer});
+ const locales=fresh.prepared.map(v=>{
+  const {variantId,locale}=v.variant;
+  const bound=bindings.get(variantId)??null;
+  if(bound&&(bound.articleId!==articleId||bound.locale!==locale))throw Error('source identity differs from approved public binding');
+  const old=prior.byVariant.get(variantId)??null;
+  if(old&&old.variant.locale!==locale)throw Error('previous locale ownership differs');
+  return {locale, binding:bound, prior:old?desiredPublishedPayload(old):null, desired:desiredPublishedPayload(v),
+   authorizedFirst:authorizedFirst&&!prior.exists&&!bound};
+ });
+ return publishPreparedLocales({client,locales,planningOnly,assertFreshAuthority,
+  async prepareAssets(){
+   await publishPlannedMaterialAssets({plans:desiredAssets(fresh.prepared),repoRoot,assetPublisher});
+   await assertFreshAuthority();
+   assertExactInputs(repoRoot,context.sourceSha);
+   const again=await prepareArticlePublicationSource({repoRoot,manifestPath,action:'publish',...renderer});
+   const snapshot=prepared=>JSON.stringify(prepared.map(x=>({source:x.sourceFingerprint,payload:desiredPublishedPayload(x),remote:x.remoteResourceApprovals,
+    assets:(x.assetPlans??[]).map(({action,...asset})=>asset)})));
+   if(snapshot(again.prepared)!==snapshot(fresh.prepared))throw Error('authorized source/output or asset target changed after preflight');
+  }
+ });
+}
+export function freshMainAuthority({repository,sourceSha,token,fetchImpl=globalThis.fetch}){
+ if(!SAFE_REPO.test(repository??'')||!token)throw Error('trusted GitHub main read is unavailable');
+ return async ()=>{
+   const response=await fetchImpl('https://api.github.com/repos/'+repository+'/git/ref/heads/main',{
+    headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},
+    redirect:'error',signal:AbortSignal.timeout(15000)
+   });
+   if(!response.ok||(await response.json()).object?.sha!==sourceSha)throw Error('protected main advanced or could not be verified');
+ };
+}

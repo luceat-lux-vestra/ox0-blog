@@ -101,13 +101,13 @@ See `docs/article-preview.md`.
 
 Repository-owned body images are referenced from locale Markdown and must resolve inside repository `assets/`. Source evaluation fingerprints their exact bytes.
 
-Delivery is not owned by the compiler. A host `AssetPublisher` maps exact repository asset evidence to stable credential-free HTTPS delivery. Draft or published-revision operations may prepare an asset when required; production planning revalidates exact ref/digest/size/target evidence before Ghost mutation.
+Delivery is not owned by the compiler. A host `AssetPublisher` maps exact repository asset evidence to stable credential-free HTTPS delivery. Protected-main publication planning revalidates exact asset ref, digest, size and delivery target before Ghost mutation. PR HTML previews do not upload assets or access Ghost.
 
 External HTTPS images remain authored URLs. Production use requires current explicit host `remoteResourcePolicy` approval.
 
 ## Feature images
 
-Feature image metadata is stored per LocaleVariant publication metadata. A local feature image must resolve inside repository `assets/` and is fingerprinted by exact bytes. Publication uses Ghost's Image API and treats upload as a non-transactional side effect; a later post mutation failure may leave orphan media, which is reported as bounded evidence rather than silently rolled back.
+Feature image metadata is stored per locale. A local feature image must resolve inside repository `assets/` and is fingerprinted by exact bytes. The active published-only workflow rejects every local feature image, even if source bytes are available; support requires a separately reviewed implementation of a verified public-URL binding. An external HTTPS feature image still requires current host approval.
 
 ## Authoring flow
 
@@ -119,9 +119,9 @@ create Article manifest + locale Markdown
 → translation review/checkpoint
 → semantic readiness review
 → same-repository PR
-→ trusted workflow stages managed draft
+→ credential-free PR HTML preview
 → explicit merge judgment + PASS + squash merge
-→ automatic exact-merge production publish
+→ first protected-main attempt stages an unpublished post, verifies exact Ghost readback, then publishes
 ```
 
 An already-published Article revision remains public:
@@ -148,6 +148,6 @@ Repository validation checks the complete Article corpus and rejects unclaimed M
 
 ## Publication authorization
 
-`draft|publish` remains an explicit low-level operation. Production publication authorization is not stored in `article.json`, inferred from Article readiness, or recovered from Ghost status. It comes either from an explicit manual/recovery publication task or from the approved Article lifecycle, where an explicitly authorized exact-HEAD Article merge that PASSes and is successfully squash-merged authorizes publication of that exact affected merged source.
+The active Ghost control surface accepts only `plan-publish` (read-only) and explicitly authorized `publish`; direct local publication and PR drafts are retired. Production publication authorization is not stored in `article.json`, inferred from Article readiness, or recovered from Ghost status. It comes either from an explicit manual/recovery publication task or from the approved Article lifecycle, where an explicitly authorized exact-HEAD Article merge that PASSes and is successfully squash-merged authorizes publication of that exact affected merged source.
 
 See `docs/article-manifest-v1.md`, `docs/article-review-operations.md`, `docs/article-operations.md`, and `docs/article-publication.md` for the detailed contracts.

@@ -12,6 +12,7 @@ import {
 } from '../src/workflow-dispatch-control.mjs';
 
 const SHA = 'a'.repeat(40);
+const PREVIOUS = 'c'.repeat(40);
 const MANIFEST = 'posts/example/article.json';
 
 function context(overrides = {}) {
@@ -22,9 +23,10 @@ function context(overrides = {}) {
     ref: 'refs/heads/main',
     sha: SHA,
     expectedSha: SHA,
+    previousSourceSha: PREVIOUS,
     manifestRef: MANIFEST,
     operation,
-    publishConfirmation: operation === 'publish' ? `publish:${MANIFEST}@${SHA}` : '',
+    publishConfirmation: operation === 'publish' ? `publish:${MANIFEST}@${SHA}:before:${PREVIOUS}` : '',
     ...overrides
   };
 }
@@ -114,7 +116,7 @@ test('workflow dispatch context distinguishes read-only plans, draft mutation an
     ['plan-draft', 'plan-publish', 'draft', 'publish'].map((operation) => {
       const value = requireArticleWorkflowDispatchContext(context({
         operation,
-        publishConfirmation: operation === 'publish' ? `publish:${MANIFEST}@${SHA}` : ''
+        publishConfirmation: operation === 'publish' ? `publish:${MANIFEST}@${SHA}:before:${PREVIOUS}` : ''
       }));
       return [value.operation, value.action, value.mutatesGhost, value.productionPublish];
     }),
@@ -141,6 +143,15 @@ test('workflow dispatch context fails closed outside exact main workflow_dispatc
   }
 });
 
+test('active manual plan and publish require a distinct nonzero previous source', () => {
+  for (const operation of ['plan-publish', 'publish']) {
+    for (const previousSourceSha of [undefined, '', '0'.repeat(40), SHA, 'A'.repeat(40), [PREVIOUS], 123]) {
+      assert.throws(() => requireArticleWorkflowDispatchContext(context({operation, previousSourceSha})),
+        /previous_source_sha must be a different nonzero/);
+    }
+  }
+});
+
 test('workflow manifest path cannot escape or alias the Article source root', () => {
   for (const manifestRef of [
     '../article.json',
@@ -154,19 +165,21 @@ test('workflow manifest path cannot escape or alias the Article source root', ()
     assert.throws(
       () => requireArticleWorkflowDispatchContext(context({
         manifestRef,
-        publishConfirmation: `publish:${manifestRef}@${SHA}`
+        publishConfirmation: `publish:${manifestRef}@${SHA}:before:${PREVIOUS}`
       })),
       /workflow manifest path/
     );
   }
 });
 
-test('production publish confirmation binds exact normalized manifest and source SHA', () => {
+test('production publish confirmation binds exact normalized manifest, source SHA and prior SHA', () => {
   for (const publishConfirmation of [
     '',
-    `publish:${MANIFEST}@${'b'.repeat(40)}`,
-    `publish:posts/other/article.json@${SHA}`,
-    `draft:${MANIFEST}@${SHA}`
+    `publish:${MANIFEST}@${SHA}`,
+    `publish:${MANIFEST}@${'b'.repeat(40)}:before:${PREVIOUS}`,
+    `publish:posts/other/article.json@${SHA}:before:${PREVIOUS}`,
+    `publish:${MANIFEST}@${SHA}:before:${'d'.repeat(40)}`,
+    `draft:${MANIFEST}@${SHA}:before:${PREVIOUS}`
   ]) {
     assert.throws(
       () => requireArticleWorkflowDispatchContext(context({ publishConfirmation })),

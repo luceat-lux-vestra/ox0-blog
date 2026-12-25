@@ -155,7 +155,7 @@ Examples: `merge 판단 들어가`, `merge해`.
 
 This explicitly permits entering `MERGE_REVIEW`; `merge해` also authorizes the squash merge only if every exact-HEAD proof obligation passes. A failed/unknown gate remains blocked.
 
-For a newly added canonical Article, the approved lifecycle may stage a managed Ghost draft from the exact same-repository PR candidate using trusted base tooling. After an explicit merge instruction and exact-HEAD merge gate PASS, the successful squash merge becomes production-publication authorization for the exact affected merged Article source.
+Article PRs produce an HTML preview only, without Ghost access. After an explicit merge instruction and exact-HEAD merge gate PASS, the successful squash merge becomes production-publication authorization for the exact affected merged Article source. The first attempt of that protected-main run may stage a new post only as part of the approved first publication.
 
 ### `PREPARE_PUBLISH`
 
@@ -165,7 +165,7 @@ This is **read-only with respect to Ghost and publication resource storage by de
 
 Preparation must not create/update a Ghost draft, publish a post, or upload/mutate publication resources merely as a side effect. A host `plan` operation may inspect provider state but must remain read-only.
 
-A Ghost draft mutation normally requires a task that authorizes draft projection. The approved exception is `.github/workflows/article-publication-lifecycle.yml`: for a same-repository non-draft PR, trusted base tooling may synchronize a newly added exact `SYNCED + READY` Article candidate to managed drafts under the shared Ghost mutation lock.
+A draft is no longer an independent Article operation. Only the in-run first-publication stage may create an unpublished post after an authorized reviewed merge. See the [published-only workflow](../published-only-workflow.md).
 
 ### `PUBLISH`
 
@@ -175,7 +175,7 @@ For manual/recovery operations, this is explicit production-publication authoriz
 
 Production authorization does not substitute for host external-resource trust. If a publication resource is external to repository-owned bytes, any required current host approval/policy evidence must be present in the fresh plan under repository policy.
 
-For multiple locale projections, success is established per variant and then aggregated; partial success is recovered from fresh Ghost reads and is never reported as whole-Article publication success. If a post write may have succeeded but final publisher revision/sync evidence is missing or invalid, recover it as reconciliation-required rather than not-projected.
+For multiple locale projections, success is established per variant and then aggregated; partial success is recovered from fresh Ghost reads and is never reported as whole-Article publication success. If a post write may have succeeded but exact identity and managed fields cannot be confirmed, require reconciliation rather than declaring the post absent or retrying creation.
 
 Authorization is not a substitute for validation. A stale plan, changed canonical source, changed resource target/host policy evidence, changed Ghost state, or unresolved reconciliation condition requires re-planning/re-validation before the write.
 
@@ -194,11 +194,7 @@ constructed public evidence rather than superficial renaming of private scenario
 
 Never expose credentials, personal secrets, private/customer/company details,
 raw transcripts, private provenance or organization-specific implementation
-identifiers. Preserve publisher-owned `#ox0-*` state tags; authors must not add
-them manually. Never put Ghost Admin credentials in source, logs, examples,
-issues or PRs. Use read-only/dry-run planning before first mutation where
-supported. Projection success is per locale, not inferred from partial writes;
-missing final publisher revision/sync evidence is reconciliation-required.
+identifiers. Keep public subject tags tied to the Article and use exactly one internal language tag. Do not add old publication-state tags. Never put Ghost Admin credentials in source, logs, examples, issues or PRs. Use protected-main read-only planning for known revisions where supported. Projection success is per locale and requires exact observed identity and managed fields; incomplete or ambiguous evidence requires reconciliation.
 A published managed projection is not a routine draft-staging surface; preserve
 published visibility unless an explicitly authorized production-impacting
 operation says otherwise.

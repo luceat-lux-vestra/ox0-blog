@@ -1,6 +1,8 @@
 # Target Article publication orchestration
 
-This document describes the target Article-level mutation library, low-level execution CLI, and guarded manual GitHub Actions control surface on the authoring branch.
+> The tag-stamped draft-promotion design below is historical. For the active workflow and operator recovery boundary, use [Published-only Ghost workflow](published-only-workflow.md).
+
+This historical design records the Article-level mutation library and the former low-level CLI/control surface. The active workflow no longer exposes the former commands or PR draft staging; do not use the historical mechanics below as operating instructions.
 
 The durable workflow policy in `docs/workflow/` remains authoritative for deciding whether a task is authorized to mutate Ghost. Low-level repository mechanics consume authorization; they do not create evidence of user intent by themselves.
 
@@ -418,14 +420,9 @@ Errors may contain successfully published body-asset records, bounded feature-im
 
 ## Low-level CLI boundary
 
-The generic target mutation library is exposed through:
+The former low-level synchronization command is retired and is no longer an npm script. Use the active [Published-only Ghost workflow](published-only-workflow.md) for protected-main planning or explicitly authorized public revisions.
 
-```bash
-npm run sync:article -- posts/example/article.json draft
-npm run sync:article -- posts/example/article.json publish
-```
-
-The CLI is deliberately thin. It loads Ghost credentials plus optional host runtime dependencies and delegates to the guarded Article publication library.
+The historical CLI described below loaded Ghost credentials plus optional host runtime dependencies and delegated to the guarded Article publication library. These are historical authorization mechanics, not a supported direct execution path.
 
 For `publish`, it requires:
 
@@ -445,6 +442,6 @@ The CLI:
 - loads the same host AssetPublisher/ProjectContext/remote-resource policy contract used by dry-run;
 - reports Article publication failures as structured JSON with stage/side-effect/recovery evidence.
 
-This CLI being executable does not mean the agent may invoke `publish` without a user's explicit publication instruction. The workflow authorization contract remains above the CLI.
+The historical CLI did not create publication authority; the active protected-main workflow authorization contract remains authoritative.
 
-The target manual production workflow is `.github/workflows/article-ghost.yml`. `.github/workflows/ghost-publish.yml` remains explicitly named **Legacy Publish to Ghost (compatibility)** and must not be treated as the target Article publication surface.
+The active manual production workflow remains `.github/workflows/article-ghost.yml`, under the published-only contract. The former `.github/workflows/ghost-publish.yml` is removed.
