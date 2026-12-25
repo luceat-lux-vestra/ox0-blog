@@ -9,7 +9,7 @@ import {
   synchronizeArticlePublication
 } from '../src/article-publication.mjs';
 import { htmlFromSingleCardLexical, createHtmlCardLexical } from '../src/lexical.mjs';
-import { prepareArticlePublicationOperation } from '../src/article-planning.mjs';
+import { planArticleProjection, prepareArticlePublicationOperation } from '../src/article-planning.mjs';
 import {
   acceptArticleSemanticReview,
   acceptArticleTranslationReview,
@@ -485,4 +485,29 @@ test('changed public origin after preflight invalidates exact source before any 
     (error) => error.stage === 'SOURCE_REVALIDATION');
   assert.equal(client.posts.size, 0);
   assert.ok(!client.log.some(([kind]) => ['ghost-create', 'ghost-stamp', 'ghost-update'].includes(kind)));
+});
+
+test('managed link corpus compilation respects supplied compiler and per-variant project context in both planning paths', async () => {
+  const value = await managedLinksFixture();
+  await writeFile(value.koPath, '# 본문\n\n<custom>\n\n[이전](/article-ko/)\n');
+  const marked = new MarkedCompiler();
+  const seen = [];
+  const compiler = {
+    async compile(variant, context) {
+      assert.equal(context.marker, variant.locale);
+      seen.push([variant.locale, context.publicationSiteOrigin ?? null]);
+      return marked.compile({ ...variant, body: variant.body.replace('<custom>', 'Custom content') }, context);
+    }
+  };
+  const projectContext = (variant) => ({ marker: variant.locale });
+  const client = new RootRelativeGhostClient();
+  const args = { ...value, action: 'draft', client, compiler, projectContext, assetPublisher: new FakeAssetPublisher() };
+  const planned = await prepareArticlePublicationOperation(args);
+  assert.equal(planned.plan.variants.length, 2);
+  assert.match(planned.prepared[0].compiledDocument.htmlFragment, /Custom content/);
+  assert.match(planned.prepared[0].compiledDocument.htmlFragment, /href="https:\/\/public.example\/article-ko\/"/);
+  const single = await planArticleProjection({ ...args, locale: 'ko-KR' });
+  assert.equal(single.sourceFingerprint, planned.plan.variants[0].sourceFingerprint);
+  assert.equal(client.siteReads, 2);
+  assert.ok(seen.some(([locale, origin]) => locale === 'en' && origin === 'https://public.example'));
 });
