@@ -1,8 +1,11 @@
 import test from 'node:test';
+import { Marked } from 'marked';
 import assert from 'node:assert/strict';
 import {
   collectMarkdownLinks,
   managedArticleRoute,
+  requireRootPublicationSiteOrigin,
+  resolveManagedArticlePublicationLink,
   relatedArticlesSection,
   validateArticleLinks
 } from '../src/article-links.mjs';
@@ -217,4 +220,105 @@ test('non-Article routes and external links remain outside the managed Article n
     })
   ];
   assert.equal(validateArticleLinks(articles), articles);
+});
+
+test('managed publication links use the trusted site origin only for canonical managed routes', () => {
+  const origin = requireRootPublicationSiteOrigin('https://public.example:8443/');
+  assert.equal(origin, 'https://public.example:8443');
+  assert.equal(resolveManagedArticlePublicationLink('/target/?a=1&b=2#anchor', origin),
+    'https://public.example:8443/target/?a=1&b=2#anchor');
+  for (const href of ['#section', 'https://external.example/target/', 'https://public.example:8443/target/',
+    '/tag/topic/', '/', 'relative/path', '/target', 'mailto:team@example.com']) {
+    assert.equal(resolveManagedArticlePublicationLink(href, origin), href);
+  }
+  for (const url of [null, 'public.example', 'http://public.example/', 'https://user@public.example/',
+    'https://@public.example/', 'https://public.example/subdir/', 'https://public.example/?q=1',
+    'https://public.example/#', 'https://public.example/../', 'https://public.example/\\', 'https://public.example/?']) {
+    assert.throws(() => requireRootPublicationSiteOrigin(url), /credential-free HTTPS root URL/);
+  }
+});
+
+test('managed route classification uses browser-visible semicolon-terminated character references exactly once', () => {
+  for (const href of ['&#47;alpha/', '&#x2f;alpha&#47;', '&#X2F;alpha/', '&sol;alpha&sol;', '/&#97;lpha/', '/al&#112;ha/']) {
+    assert.deepEqual(managedArticleRoute(href), { slug: 'alpha', canonical: true, href: '/alpha/' }, href);
+  }
+  assert.deepEqual(managedArticleRoute('&sol;alpha&quest;a=1&amp;b=2'), {
+    slug: 'alpha', canonical: false, href: '/alpha?a=1&amp;b=2'
+  });
+  assert.equal(resolveManagedArticlePublicationLink('&sol;alpha&sol;&quest;q=&amp;sol;&num;part', 'https://public.example/'),
+    'https://public.example/alpha/?q=&amp;sol;&num;part');
+  for (const href of ['&amp;#47;alpha/', '&#38;#47;alpha/', '&#47alpha/', '&#00000047;alpha/', '&SOL;alpha/',
+    'https://other.example/&#97;lpha/', '&sol;tag&sol;topic&sol;', '&#47;&#47;other.example/']) {
+    assert.equal(managedArticleRoute(href), null, href);
+    assert.equal(resolveManagedArticlePublicationLink(href, 'https://public.example/'), href);
+  }
+});
+
+test('entity-spelled root-relative managed routes cannot bypass target or locale validation', () => {
+  const target = article({
+    repositoryPath: 'posts/b/article.json', articleId: 'b', variantId: 'b-en', slug: 'beta', body: '# B\n'
+  });
+  for (const [href, locale, error] of [
+    ['&#47;missing/', 'en', /broken managed Article link/],
+    ['&sol;beta&sol;', 'ko-KR', /locale mismatch/],
+    ['&#x2f;beta', 'en', /canonical trailing-slash/]
+  ]) {
+    const source = article({
+      repositoryPath: 'posts/a/article.json', articleId: 'a', variantId: 'a', slug: 'alpha', locale, body: `# A\n\n[Link](${href})\n`
+    });
+    assert.throws(() => validateArticleLinks([source, target]), error, href);
+  }
+});
+
+test('managed route classification matches browser-ignored encoded ASCII whitespace without dropping meaningful path spaces', () => {
+  for (const href of ['&#9;/alpha/', '&#10;/alpha/', '&#11;/alpha/', '&#12;/alpha/', '&#13;/alpha/', '&Tab;/alpha/', '&NewLine;/alpha/',
+    '/alpha/&#9;', '/alpha/&#10;', '/alpha/&#11;', '/alpha/&#12;', '/alpha/&#13;', '/alpha/&Tab;', '/alpha/&NewLine;']) {
+    assert.deepEqual(managedArticleRoute(href), { slug: 'alpha', canonical: true, href: '/alpha/' }, href);
+  }
+  assert.equal(new URL('\t/alpha/\r\n', 'https://public.example/').href, 'https://public.example/alpha/');
+  assert.equal(new URL('\v\f/alpha/\v\f', 'https://public.example/').href, 'https://public.example/alpha/');
+  assert.equal(managedArticleRoute('&#0;/alpha/'), null);
+  assert.equal(managedArticleRoute('&#xD800;/alpha/'), null);
+  assert.equal(resolveManagedArticlePublicationLink('&Tab;/alpha/&quest;q=one%20two&amp;x=3', 'https://public.example/'),
+    'https://public.example/alpha/?q=one%20two&amp;x=3');
+  assert.equal(managedArticleRoute('/alpha/&#32;&quest;q=1'), null);
+  assert.equal(managedArticleRoute('&Tab;//other.example/'), null);
+});
+
+test('pinned Marked escapes overlong references rather than rendering a browser-visible slash', () => {
+  const marked = new Marked({ gfm: true, breaks: false });
+  for (const href of ['&#00000047;missing/', '&#x000002f;missing/', '&#47missing/']) {
+    assert.ok(marked.parse(`[Link](${href})`).includes(`href="&amp;${href.slice(1)}"`), href);
+    assert.equal(managedArticleRoute(href), null);
+  }
+});
+
+test('all HTML named references yielding managed ASCII path characters are supported', () => {
+  assert.deepEqual(managedArticleRoute('/&fjlig;alpha/'), { slug: 'fjalpha', canonical: true, href: '/fjalpha/' });
+  assert.equal(resolveManagedArticlePublicationLink('/&fjlig;alpha/?q=x ', 'https://public.example/'),
+    'https://public.example/fjalpha/?q=x ');
+  assert.equal(resolveManagedArticlePublicationLink('/&amp;fjlig;alpha/', 'https://public.example/'), '/&amp;fjlig;alpha/');
+});
+
+test('literal path and suffix whitespace retain actual Marked-rendered URL data', () => {
+  const marked = new Marked({ gfm: true, breaks: false });
+  const origin = 'https://public.example';
+  for (const [href, expected] of [
+    ['/alpha/?q=value ', '/alpha/?q=value%20'],
+    ['/alpha/#part ', '/alpha/#part%20'],
+    ['/alpha/?q=value\u00a0', '/alpha/?q=value%C2%A0']
+  ]) {
+    assert.ok(marked.parse(`[Link](<${href}>)`).includes(`href="${expected}"`), href);
+    const resolved = resolveManagedArticlePublicationLink(href, origin);
+    assert.equal(resolved, origin + href);
+    assert.ok(marked.parse(`[Link](<${resolved}>)`).includes(`href="${origin + expected}"`));
+  }
+  for (const [href, expected] of [
+    [' /alpha/', '%20/alpha/'], ['/alpha/ ', '/alpha/%20'],
+    ['/alpha/\u00a0', '/alpha/%C2%A0'], ['/alpha/\t', '/alpha/%09']
+  ]) {
+    assert.ok(marked.parse(`[Link](<${href}>)`).includes(`href="${expected}"`), href);
+    assert.equal(managedArticleRoute(href), null, href);
+    assert.equal(resolveManagedArticlePublicationLink(href, origin), href);
+  }
 });

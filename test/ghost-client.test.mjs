@@ -224,3 +224,21 @@ test('image upload rejects malformed or unsafe returned URLs before post mutatio
     await temp.cleanup();
   }
 });
+
+test('publication site origin comes from the documented site response, not the Admin host', async () => {
+  const seen = [];
+  const client = new GhostAdminClient({
+    url: 'https://admin.example', key: `abc:${'11'.repeat(32)}`,
+    fetchImpl: async (url, options) => {
+      seen.push([String(url), options.method]);
+      return Response.json({ site: { url: 'https://public.example/' } });
+    }
+  });
+  assert.equal(await client.getPublicationSiteOrigin(), 'https://public.example');
+  assert.deepEqual(seen, [['https://admin.example/ghost/api/admin/site/', 'GET']]);
+  const invalid = new GhostAdminClient({
+    url: 'https://admin.example', key: `abc:${'11'.repeat(32)}`,
+    fetchImpl: async () => Response.json({ site: {} })
+  });
+  await assert.rejects(invalid.getPublicationSiteOrigin(), /credential-free HTTPS root URL/);
+});

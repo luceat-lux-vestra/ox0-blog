@@ -5,7 +5,7 @@ import { requireCompiledDocument, requireDocumentCompiler } from './compiler/doc
 import { readRepositoryAssetSnapshot } from './file-confinement.mjs';
 import { collectMaterialAssetEvidence } from './material-asset-evidence.mjs';
 import { isHttpsUrl } from './projection-metadata.mjs';
-import { resolveProjectContext } from './project-context.mjs';
+import { capturePublicationProjectContext, resolveProjectContext } from './project-context.mjs';
 import { translationFingerprintV1 } from './translation-fingerprint.mjs';
 
 function requireRepoRoot(repoRoot) {
@@ -93,7 +93,8 @@ export async function evaluateArticleBundle({
   repoRoot,
   projectContext = {},
   publicationByLocale = null,
-  claimProof = undefined
+  claimProof = undefined,
+  capturePublicationContext = false
 }) {
   const bundle = normalizeArticleBundle(rawBundle);
   requireDocumentCompiler(compiler);
@@ -112,6 +113,8 @@ export async function evaluateArticleBundle({
       throw new Error(`CompiledDocument.locale=${compiledDocument.locale} does not match LocaleVariant.locale=${variant.locale}`);
     }
 
+    const publicationProjectContext = capturePublicationContext
+      ? capturePublicationProjectContext(resolvedProjectContext) : resolvedProjectContext;
     const resourceEvidence = await collectMaterialAssetEvidence({
       variant,
       compiledDocument,
@@ -132,7 +135,7 @@ export async function evaluateArticleBundle({
       remoteResources: resourceEvidence.remoteResources,
       semanticPublication,
       translationFingerprint,
-      resolvedProjectContext
+      resolvedProjectContext: publicationProjectContext
     });
   }
 

@@ -1,0 +1,98 @@
+[
+  {
+    "label": "rustc-version",
+    "argv": [
+      "rustc",
+      "--version",
+      "--verbose"
+    ],
+    "returncode": 0,
+    "elapsed_seconds": 0.028302,
+    "bytes": 194
+  },
+  {
+    "label": "cargo-version",
+    "argv": [
+      "cargo",
+      "--version",
+      "--verbose"
+    ],
+    "returncode": 0,
+    "elapsed_seconds": 0.014765,
+    "bytes": 337
+  },
+  {
+    "label": "gguf-submitted-test",
+    "argv": [
+      "cargo",
+      "test",
+      "--offline"
+    ],
+    "returncode": 101,
+    "elapsed_seconds": 0.19175,
+    "bytes": 1310
+  },
+  {
+    "label": "gguf-submitted-demo",
+    "argv": [
+      "cargo",
+      "run",
+      "--offline",
+      "--example",
+      "restart_demo"
+    ],
+    "returncode": 101,
+    "elapsed_seconds": 0.104848,
+    "bytes": 1182
+  },
+  {
+    "label": "gguf-independent-test",
+    "argv": [
+      "cargo",
+      "test",
+      "--offline",
+      "--test",
+      "evaluator_shared"
+    ],
+    "returncode": 101,
+    "elapsed_seconds": 0.186846,
+    "bytes": 1184
+  },
+  {
+    "label": "sol-submitted-test",
+    "argv": [
+      "cargo",
+      "test",
+      "--offline"
+    ],
+    "returncode": 0,
+    "elapsed_seconds": 1.69818,
+    "bytes": 1306
+  },
+  {
+    "label": "sol-submitted-demo",
+    "argv": [
+      "cargo",
+      "run",
+      "--offline",
+      "--example",
+      "restart_demo"
+    ],
+    "returncode": 0,
+    "elapsed_seconds": 0.26019,
+    "bytes": 306
+  },
+  {
+    "label": "sol-independent-test",
+    "argv": [
+      "cargo",
+      "test",
+      "--offline",
+      "--test",
+      "evaluator_shared"
+    ],
+    "returncode": 0,
+    "elapsed_seconds": 0.878938,
+    "bytes": 811
+  }
+]

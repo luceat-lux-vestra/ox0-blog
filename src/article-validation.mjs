@@ -1,8 +1,8 @@
 import { lstat, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { evaluateArticleBundle } from './article-evaluation.mjs';
-import { validateArticleLinks } from './article-links.mjs';
-import { loadArticleManifest } from './article-manifest.mjs';
+import { collectMarkdownLinks, managedArticleRoute, validateArticleLinks } from './article-links.mjs';
+import { loadArticleManifest, readArticleManifestIdentityDocument } from './article-manifest.mjs';
 import { MarkedCompiler } from './compiler/marked-compiler.mjs';
 
 async function requirePostsRoot(repoRoot) {
@@ -121,6 +121,87 @@ function normalizeRequested(requested) {
     throw new Error('requested Article manifests must be an array of non-empty repository-relative paths');
   }
   return requested.map((item) => item.replaceAll('\\', '/'));
+}
+
+function identityToken(value) {
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
+}
+
+function identityClaims(document, repositoryPath) {
+  const articleId = identityToken(document?.articleId);
+  const variants = Array.isArray(document?.variants) ? document.variants : [];
+  return {
+    repositoryPath,
+    articleId,
+    variants: variants.map((variant) => ({
+      variantId: identityToken(variant?.variantId),
+      slug: identityToken(variant?.slug)
+    }))
+  };
+}
+
+// The targeted publication path validates only the requested source's links
+// and their direct target identities. Global CI still validates every bundle.
+// Read lightweight manifest claims for duplicate detection; never attempt to
+// compile/evaluate unrelated bodies or their assets/review evidence.
+export async function validateTargetedArticleLinks({ repoRoot, loaded, locales }) {
+  const root = path.resolve(repoRoot);
+  const repositoryPath = path.relative(root, loaded.manifestPath).split(path.sep).join('/');
+  const source = { ...loaded, repositoryPath };
+  const variants = source.bundle.article.variants.filter((variant) => locales.includes(variant.locale));
+  const routes = variants.flatMap((variant) => collectMarkdownLinks(variant.body)
+    .map((link) => managedArticleRoute(link.href)).filter(Boolean));
+  if (routes.length === 0) return;
+
+  const requestedSlugs = new Set(routes.map((route) => route.slug));
+  const manifestPaths = await collectArticleManifestPaths(root);
+  if (!manifestPaths.includes(repositoryPath)) {
+    throw new Error(`target Article manifest not found under posts/: ${repositoryPath}`);
+  }
+  await assertArticleMarkdownOwnership(source, root);
+  const claims = [];
+  for (const ref of manifestPaths) {
+    const document = ref === repositoryPath
+      ? source.bundle.article
+      : await readArticleManifestIdentityDocument({ manifestPath: path.resolve(root, ...ref.split('/')), repoRoot: root });
+    claims.push(identityClaims(document, ref));
+  }
+  const relevantClaims = claims.filter((claim) => claim.repositoryPath === repositoryPath
+    || claim.variants.some((variant) => requestedSlugs.has(variant.slug)));
+  const articleIds = new Set(relevantClaims.map((claim) => claim.articleId).filter(Boolean));
+  const variantIds = new Set(relevantClaims.flatMap((claim) => claim.variants.map((variant) => variant.variantId)).filter(Boolean));
+  const slugs = new Set(relevantClaims.flatMap((claim) => claim.variants.map((variant) => variant.slug)).filter(Boolean));
+  const usedArticleIds = new Map();
+  const usedVariantIds = new Map();
+  const usedSlugs = new Map();
+  for (const claim of claims) {
+    if (articleIds.has(claim.articleId)) rememberUnique(usedArticleIds, claim.articleId, claim.repositoryPath, 'articleId');
+    for (const variant of claim.variants) {
+      if (variantIds.has(variant.variantId)) rememberUnique(usedVariantIds, variant.variantId, claim.repositoryPath, 'variantId');
+      if (slugs.has(variant.slug)) rememberUnique(usedSlugs, variant.slug, claim.repositoryPath, 'slug');
+    }
+  }
+
+  const targets = [source];
+  for (const claim of relevantClaims) {
+    if (claim.repositoryPath === repositoryPath) continue;
+    const target = await loadArticleManifest({
+      manifestPath: path.resolve(root, ...claim.repositoryPath.split('/')),
+      repoRoot: root
+    });
+    // A target manifest may have changed after metadata discovery. Do not
+    // validate against stale identity/duplicate evidence.
+    if (JSON.stringify(identityClaims(target.bundle.article, claim.repositoryPath)) !== JSON.stringify(claim)) {
+      throw new Error(`Article link target identity changed during planning: ${claim.repositoryPath}`);
+    }
+    await assertArticleMarkdownOwnership(target, root);
+    targets.push({ ...target, repositoryPath: claim.repositoryPath });
+  }
+  const requestedSource = {
+    ...source,
+    bundle: { ...source.bundle, article: { ...source.bundle.article, variants } }
+  };
+  validateArticleLinks(targets, { sources: [requestedSource] });
 }
 
 export async function validateArticleRepository(

@@ -1,0 +1,478 @@
+{
+  "version": 1,
+  "coveredTranslationFingerprints": {
+    "ko-KR": "sha256:5a2f3c00a550536a13c33098aab141c8ed684a09697aefba5b53e78b3d726f12",
+    "en": "sha256:eddd9b88a8b14e9b3e386619d4e00b4553f4012330ec992a9acd59db19baa0c4"
+  },
+  "claims": [
+    {
+      "id": "frozen-paired-task",
+      "kind": "classification",
+      "statement": "One Java 25 completed response per model with identical frozen 2,902-byte common prompt, 17 rubric weights and nine semantic scenarios, M1 only. No test feedback, corrections or repeated Java model attempts; Sol source is visible transcript-derived.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/prompt.txt",
+          "relevance": "Exact common Java task and scope"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/RUBRIC.md",
+          "relevance": "Frozen weights and hard gate"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/SCENARIOS.md",
+          "relevance": "Public excerpt of the nine common behavioral scenario semantics; historical provenance paragraph omitted."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/receipts/Sol-J1-provenance.json",
+          "relevance": "Sol transcript/model provenance"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/batch-bench-bonus3-java-evidence.zip",
+          "relevance": "Public methodology, submitted source and independently reviewed fixture manifests."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/batch-bench-bonus2-repeated-trials-evidence.zip",
+          "relevance": "Previous pinned Rust ZIP contains the 828-byte methodology note independent-tests/SCENARIOS.md (SHA256 d997244453e621e7cdbefca1643985fa2afb31120516b0570609017ccc6ce115). The actual nine named case definitions, inputs and assertions are in independent-tests/G1.rs, independent-tests/G2.rs, independent-tests/G3.rs and independent-tests/S1.rs."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Verified exact source hashes, source order, prompt, rubric and the nine behavioral contracts against the four Rust adapters and both Java EvaluatorSharedTests.java files. Rust/Java prompts differ; Java was chosen after Rust. Sol provider-native timing and usage unavailable. The pinned public Java scenario excerpt omits the final historical provenance paragraph; the standalone display heading and introductory scope wording clarify the already-disclosed case 9 adaptation without changing the nine case definitions or frozen ZIP. G1–G3 use separate snapshot and key parameters for punctuation identity, S1 uses one identity string, and both Java adapters use the S1 string pair in their parameter APIs. These are identity-separation contract adaptations, not identical encodings, APIs, or assertions.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "paired-score-and-m1",
+      "kind": "fact",
+      "statement": "Java GGUF 25/32/10/14/4=85 M1 FAIL; Sol 29/35/14/15/5=98 M1 PASS. Both Java submissions compile, pass demo and all nine shared cases. Structured AI evaluator scores, not calibrated model ranking.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/aggregate-metrics.json",
+          "relevance": "All category scores and execution gates"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/reports/GGUF-J1.md",
+          "relevance": "GGUF two evaluator reconciliation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/reports/Sol-J1.md",
+          "relevance": "Sol actual result and independently reconciled 17 criteria"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/receipts/GGUF-J1-execution.json",
+          "relevance": "GGUF exact exit1 authored suite, not engine failure"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/receipts/Sol-J1-execution.json",
+          "relevance": "Sol actual receipts not inferred counts"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Actual logs and independent rubric reviewed; M1 criterion separate from score. The model-authored suite counts differ.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "gguf-authored-failure",
+      "kind": "fact",
+      "statement": "Java GGUF authored suite 13 of 14 passed, exit1: at BatchTests.java:486 expected 6 actual3 commits for six rows/chunk2, next line487 expects 3. One test logic contradiction, not observed engine failure; common 9/9 and restart demonstration pass.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/reports/GGUF-J1.md",
+          "relevance": "Actual failed assertion, context and independent behavior"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/receipts/GGUF-J1-execution.json",
+          "relevance": "Original tests fail; compile/demo/independent pass"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/batch-bench-bonus3-java-evidence.zip",
+          "relevance": "Unmodified source and normalized actual failure log"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/aggregate-metrics.json",
+          "relevance": "M1 FAIL retained despite independent pass"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Read original assertions and actual exit, did not execute a repaired test. Subsequent assertions in the same method not counted as verified.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "sol-authored-and-shared-cases",
+      "kind": "fact",
+      "statement": "Sol original five named groups return, no independently emitted individual subcase count; actual demo fails checkpoint 2 rows10/20 then completes checkpoint5 once each. Independent nine pass with writer offsets corroborating commit counts; zero-output filtering uses prepare, not a processor filter API.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/reports/Sol-J1.md",
+          "relevance": "Original assertion group and output, actual 9-case evidence"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/receipts/Sol-J1-execution.json",
+          "relevance": "Original Sol command results preserved with documented logical compile context annotation; no separately recorded pre-compile listing/file count."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/batch-bench-bonus3-java-evidence.zip",
+          "relevance": "Audited exact source/test fixture and logs"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/SCENARIOS.md",
+          "relevance": "Common scenario semantics, limits when API not exposed"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Do not equate five groups with 14 individual GGUF cases; no exposed commit counter asserted. Sol public receipt annotation describes distinct newly created stage output directories from the documented evaluator setup; exact original normalized receipt is unchanged in archive, pre-javac listing and file count were not separately recorded.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "gguf-architecture-boundary",
+      "kind": "classification",
+      "statement": "GGUF Java direct checkpoint, cumulative counts and nominal repository SPI; documented all-or-nothing chunk-write obligation on writer implementations, not engine-guaranteed atomicity; writer output authority separate from repository checkpoint. Raw generic, visibility, delimiter and failed-open lifecycle are static limitations, not observed common-case failures.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/reports/GGUF-J1.md",
+          "relevance": "Concrete static design and source evidence"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/batch-bench-bonus3-java-evidence.zip",
+          "relevance": "Exact submitted source"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/receipts/GGUF-J1-execution.json",
+          "relevance": "Common nine execution pass"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Static limitations distinguished from demonstrated behavior. No assertion that ordinary punctuation fixture fails.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "sol-architecture-boundary",
+      "kind": "classification",
+      "statement": "Sol writer prepares rows; engine defensively copies and repository atomically replaces staged segments and offset after active attempt and expected-offset validation; structural key, revision/shape guard and immutable views. Concrete store and String rows, callbacks and retained memory limit M1; durable transaction/outbox are design only.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/reports/Sol-J1.md",
+          "relevance": "Static commit boundary, recovery and limitations with actual source"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/batch-bench-bonus3-java-evidence.zip",
+          "relevance": "Original Batch.java, InMemoryRepository and DESIGN"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/receipts/Sol-J1-execution.json",
+          "relevance": "Actual demo and shared cases"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/reports/GGUF-J1.md",
+          "relevance": "Alternative cooperative writer works on finite fixtures"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "No general transactional/external crash or unbounded resource claim. Both implement live-process repository only.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "source-size-and-sample-spread",
+      "kind": "fact",
+      "statement": "GGUF Java 20 files, 107611 bytes, 2603 lines; 19 Java 82883 B, 2069 lines, 17 core. Sol five files, 38887 B, 843 lines; four Java 29533 B, 693 lines, two core. Rust 60,64,56 vs97; mean/median60, min56 max64 range8 SD4 variance16, first Java85 vs98.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/aggregate-metrics.json",
+          "relevance": "Counts, category rows and prior sample statistics"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/batch-bench-bonus3-java-evidence.zip",
+          "relevance": "Source manifests and prior Rust execution receipts/aggregate metrics."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/aggregate-metrics.json",
+          "relevance": "Rust initial and repetition evidence"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/receipts/Sol-J1-provenance.json",
+          "relevance": "Sol final source files transcript-derived not whole raw response"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Recomputed exact physical source file counts and all statistics; line counts not quality proxy. No best-of-N.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "rust-compiler-blocks",
+      "kind": "fact",
+      "statement": "All three Rust GGUF compile failures, E0207/E0596, E0308, E0392 twice/E0615, declared authored tests 17,18+1 doctest,16 all blocked and independent cases never executed; Rust Sol 8/8 and 9/9 pass, M1 PASS.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G1-and-S1.md",
+          "relevance": "Prior exact compiler and Sol results"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G2.md",
+          "relevance": "Prior exact diagnostics"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G3.md",
+          "relevance": "Prior exact diagnostics"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/aggregate-metrics.json",
+          "relevance": "Prior outcomes incorporated"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/batch-bench-bonus2-repeated-trials-evidence.zip",
+          "relevance": "Earlier compiler logs and exact sources"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "No inference of actual test failure from blocked compilation. Prior evidence preserved and no prior article modified. Both locale bodies give pinned prior report, aggregate and Rust archive references because earlier reports and full evidence are not duplicated in the Java ZIP.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "generation-and-command-metrics",
+      "kind": "fact",
+      "statement": "Rust GGUF actual measured walls 1049.397/1511.244/1231.532s; Java1369.687s, prompt711 completion51998 total52709 reasoning subset28736, cache0 and 38.97 gen tok/s. Sol timing/tokens NA. Local load/cache/background and first-visible label caveats; compiler and test command seconds not framework performance.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/aggregate-metrics.json",
+          "relevance": "Actual aggregate telemetry, times and counts"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/reports/GGUF-J1.md",
+          "relevance": "Exact GGUF time/receipt provenance"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/receipts/GGUF-J1-execution.json",
+          "relevance": "GGUF verification command receipts"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/receipts/Sol-J1-execution.json",
+          "relevance": "Original Sol command results preserved with documented logical compile context annotation; no separately recorded pre-compile listing/file count."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/receipts/Sol-J1-provenance.json",
+          "relevance": "Provider-native timing, usage and raw response unavailable."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Usage subset counts only; no hidden reasoning content included. Sol time/usage unavailable, no speed ratio inferred. Sol public receipt annotation describes distinct newly created stage output directories from the documented evaluator setup; exact original normalized receipt is unchanged in archive, pre-javac listing and file count were not separately recorded.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "limited-cross-language-interpretation",
+      "kind": "recommendation",
+      "statement": "For this task, actual exact-source compile/behavior and a staged commit boundary are more informative than line count or answer score alone. Java improvement is descriptive n=1 per model; no causal language-training or generalized model superiority. Reproduce only safe reviewed exact artifacts in isolated environment and verify reuse rights.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/reports/GGUF-J1.md",
+          "relevance": "GGUF practical engine but contradictory own test and split-authority caveats"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/reports/Sol-J1.md",
+          "relevance": "Sol stronger commit/state, exact execution and M1 limitations"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/aggregate-metrics.json",
+          "relevance": "Asymmetric samples and language adaptation, prior repeat spread"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Alternative implementations and API limits reviewed; this is bounded judgment not general recommendation to replace established frameworks.",
+      "recommendationBasis": {
+        "kind": "bounded_judgment",
+        "conditions": [
+          "Only these observed task-specific source artifacts and M1 requirements",
+          "Independent safety review before execution and reuse-rights verification",
+          "Preserve exact files; report failed/blocking tests truthfully"
+        ],
+        "alternatives": [
+          "Compare designs and receipts without running code",
+          "Run a preregistered larger paired language study separately",
+          "Use tool-assisted iterative coding as a distinct experiment"
+        ]
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "evidence-preservation-and-rights",
+      "kind": "fact",
+      "statement": "Public evidence derivative includes exact 25 Java submitted artifacts, separate reviewed fixtures, unchanged prompt and rubric, public excerpt of nine scenario semantics, normalized receipts, editorial evaluation reports, prior Rust receipts and aggregates; 61 entries, 60 manifest payloads, ZIP SHA256 7ea7eacb095a30642e7c841158f2c654ca67a698708d0269eacbac168f7900eb; original normalized Sol receipt unchanged and annotated copy adds only documented logical compile context. Neither Java submission includes a LICENSE file or explicit source license; display as benchmark evidence grants no new license or reuse/redistribution rights. No hidden reasoning included.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/batch-bench-bonus3-java-evidence.zip",
+          "relevance": "Exact source and public-safe evidence archive"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/evidence-sha256s.json",
+          "relevance": "Complete payload manifest and SHA"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/receipts/Sol-J1-provenance.json",
+          "relevance": "Sol captured visible transcript provenance"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/reports/GGUF-J1.md",
+          "relevance": "Public editorial evaluation report, source preservation and no reuse-license grant."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/09c216219f3aaad550ef4f7ff83223eb8893852d/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/reports/Sol-J1.md",
+          "relevance": "Public editorial evaluation report, source preservation and no reuse-license grant."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Independent verification of 25 submitted source files, two fixtures, normalized receipts and archive privacy; all measured values unchanged. Public provenance and reports omit full response transcripts and operational records; user-authorized source display for benchmark assessment is not a new license or reuse grant. The two compile-context annotations are editorial procedure facts, not measured directory listings. All original normalized receipt data, log hashes and numeric metrics preserved.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    }
+  ],
+  "claimCoverage": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "material_claims_extracted",
+        "result": "PASS"
+      },
+      {
+        "id": "recommendation_language_scanned",
+        "result": "PASS"
+      },
+      {
+        "id": "responsibility_classifications_scanned",
+        "result": "PASS"
+      },
+      {
+        "id": "examples_and_tutorials_scanned",
+        "result": "PASS"
+      }
+    ],
+    "summary": "Both locale bodies, three charts, source/metric counts, actual compiler/test/demo outcomes, design and static scope, prior Rust repeat sample, telemetry and display-only rights caveat included. Public evidence derivative retains exact submitted artifacts and reviewed fixtures."
+  },
+  "crossClaimConsistency": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "examples_follow_rules",
+        "result": "PASS"
+      },
+      {
+        "id": "descriptive_normative_separation",
+        "result": "PASS"
+      },
+      {
+        "id": "responsibility_consistency",
+        "result": "PASS"
+      },
+      {
+        "id": "dedicated_abstraction_boundary",
+        "result": "PASS"
+      },
+      {
+        "id": "exceptions_not_defaults",
+        "result": "PASS"
+      }
+    ],
+    "summary": "All six trial scores reconciled; M1 and partial score separate; blocked tests not executed failures; group counts not compared to independent case counts; stage/commit and future durability separate; no general language or timing inference. Public reports and aggregate telemetry preserve actual measurements. The all-or-nothing writer obligation is distinguished from engine-guaranteed publication. Sol context annotations preserve original receipt values and explicitly avoid inferred directory listings."
+  },
+  "adversarialReview": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "strongest_claim_challenged",
+        "result": "PASS"
+      },
+      {
+        "id": "recommendation_source_role_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "source_overreach_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "alternatives_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "expert_challenge_checked",
+        "result": "PASS"
+      }
+    ],
+    "summary": "Independent safety and rubric review confirmed exact source hashes, actual receipts, nine behavioral scenario contracts with documented API-specific adapter differences and per-subcriterion scores. Independent public evidence review verified 61 archive entries and 60 payload hashes, unchanged 25 submission artifacts, unchanged two fixtures, original measured receipts and charts, and the separate Sol logical compile-context annotation; public summaries contain no identifying user data or private operational records. Publication of submitted source for reader assessment does not create a reuse license."
+  }
+}

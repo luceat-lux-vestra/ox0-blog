@@ -1,0 +1,13 @@
+{
+  "submission": "Java Sol J1",
+  "model": "gpt-6.2-sol",
+  "reasoning_effort": "high",
+  "common_prompt_sha256": "d806299ec58b28b2796a930667a1441212584a0d9354ac820cc4e4770d69774e",
+  "source_manifest_sha256": "76ad641e6f60d4b83a84362952242711a861601a9d62b5cb2cc2577ba0fe9405",
+  "source_file_count": 5,
+  "source_provenance": "Five complete path-labeled file contents extracted from the final visible response, without reconstructing or editing source. This is transcript-derived source, not a provider-native raw API response.",
+  "provider_raw_response_available": false,
+  "provider_usage": null,
+  "provider_inference_duration_seconds": null,
+  "benchmark_feedback": "No model feedback, external tool use, prior submissions or compiler/test execution during generation. Independent verification occurred afterwards."
+}

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="755" viewBox="0 0 1320 755" role="img"><title>All three GGUF attempts stopped at compilation</title><desc>GGUF G1 0/17 submitted executed, G2 0/18 integration and 0/1 authored doc test executed, G3 0/16 submitted executed; 0/9 independent executed for each. Sol 8/8 and 9/9 passed; example passed.</desc>
+<defs><pattern id="blocked" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#F4F6F8"/><line x1="0" y1="0" x2="0" y2="12" stroke="#C8D1DB" stroke-width="3"/></pattern></defs>
+<rect x="0" y="0" width="1320" height="755" rx="0" fill="#FFFFFF"/>
+<text x="44" y="55" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#18273A" text-anchor="start">All three GGUF attempts stopped at compilation</text>
+<text x="44" y="94" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#44556B" text-anchor="start">Exact-source M1 / compile pass: Glimmer 0 of 3 completed responses  |  Sol 1 of 1</text>
+<text x="355" y="151" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#205AA7" text-anchor="start">GGUF G1</text>
+<text x="355" y="183" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#18273A" text-anchor="start">FAIL – compile</text>
+<text x="590" y="151" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#205AA7" text-anchor="start">GGUF G2</text>
+<text x="590" y="183" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#18273A" text-anchor="start">FAIL – compile</text>
+<text x="825" y="151" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#205AA7" text-anchor="start">GGUF G3</text>
+<text x="825" y="183" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#18273A" text-anchor="start">FAIL – compile</text>
+<text x="1060" y="151" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#B64A05" text-anchor="start">Sol S1</text>
+<text x="1060" y="183" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#18273A" text-anchor="start">PASS</text>
+<text x="44" y="262" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#18273A" text-anchor="start">Submitted tests</text>
+<rect x="355" y="219" width="215" height="108" rx="8" fill="url(#blocked)" stroke="#CFD7E2" stroke-width="1.5"/>
+<text x="365" y="261" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#18273A" text-anchor="start">0 / 17 integration</text>
+<text x="365" y="295" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="start">Not executed</text>
+<rect x="590" y="219" width="215" height="108" rx="8" fill="url(#blocked)" stroke="#CFD7E2" stroke-width="1.5"/>
+<text x="600" y="261" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#18273A" text-anchor="start">0 / 18 integration</text>
+<text x="600" y="295" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="start">+ 0 / 1 doc test</text>
+<rect x="825" y="219" width="215" height="108" rx="8" fill="url(#blocked)" stroke="#CFD7E2" stroke-width="1.5"/>
+<text x="835" y="261" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#18273A" text-anchor="start">0 / 16 integration</text>
+<text x="835" y="295" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="start">Not executed</text>
+<rect x="1060" y="219" width="215" height="108" rx="8" fill="#FFF5EB" stroke="#E6C8AF" stroke-width="1.5"/>
+<text x="1070" y="261" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#B64A05" text-anchor="start">8 / 8 passed</text>
+<text x="1070" y="295" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="start">Executed</text>
+<text x="44" y="397" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#18273A" text-anchor="start">Independent tests</text>
+<rect x="355" y="354" width="215" height="108" rx="8" fill="url(#blocked)" stroke="#CFD7E2" stroke-width="1.5"/>
+<text x="365" y="396" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#18273A" text-anchor="start">0 / 9 executed</text>
+<text x="365" y="430" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="start">Build blocked</text>
+<rect x="590" y="354" width="215" height="108" rx="8" fill="url(#blocked)" stroke="#CFD7E2" stroke-width="1.5"/>
+<text x="600" y="396" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#18273A" text-anchor="start">0 / 9 executed</text>
+<text x="600" y="430" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="start">Build blocked</text>
+<rect x="825" y="354" width="215" height="108" rx="8" fill="url(#blocked)" stroke="#CFD7E2" stroke-width="1.5"/>
+<text x="835" y="396" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#18273A" text-anchor="start">0 / 9 executed</text>
+<text x="835" y="430" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="start">Build blocked</text>
+<rect x="1060" y="354" width="215" height="108" rx="8" fill="#FFF5EB" stroke="#E6C8AF" stroke-width="1.5"/>
+<text x="1070" y="396" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#B64A05" text-anchor="start">9 / 9 passed</text>
+<text x="1070" y="430" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="start">Executed</text>
+<text x="44" y="532" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#18273A" text-anchor="start">Restart demo</text>
+<rect x="355" y="489" width="215" height="108" rx="8" fill="url(#blocked)" stroke="#CFD7E2" stroke-width="1.5"/>
+<text x="365" y="531" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#18273A" text-anchor="start">Build blocked</text>
+<text x="365" y="565" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="start">Not executed</text>
+<rect x="590" y="489" width="215" height="108" rx="8" fill="url(#blocked)" stroke="#CFD7E2" stroke-width="1.5"/>
+<text x="600" y="531" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#18273A" text-anchor="start">Build blocked</text>
+<text x="600" y="565" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="start">Not executed</text>
+<rect x="825" y="489" width="215" height="108" rx="8" fill="url(#blocked)" stroke="#CFD7E2" stroke-width="1.5"/>
+<text x="835" y="531" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#18273A" text-anchor="start">Build blocked</text>
+<text x="835" y="565" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="start">Not executed</text>
+<rect x="1060" y="489" width="215" height="108" rx="8" fill="#FFF5EB" stroke="#E6C8AF" stroke-width="1.5"/>
+<text x="1070" y="531" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#B64A05" text-anchor="start">Passed</text>
+<text x="1070" y="565" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#44556B" text-anchor="start">Executed</text>
+<rect x="44" y="630" width="1232" height="90" rx="8" fill="#F2F5F9" stroke="#CFD7E2" stroke-width="1.5"/>
+<text x="61" y="666" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#18273A" text-anchor="start">G1: E0207 / E0596    •    G2: E0308    •    G3: E0392 (twice) / E0615</text>
+<text x="61" y="697" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#44556B" text-anchor="start">Zero GGUF tests ran. A library compilation block is not an executed test failure.</text>
+</svg>

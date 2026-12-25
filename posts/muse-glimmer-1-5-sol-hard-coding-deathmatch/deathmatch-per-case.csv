@@ -1,0 +1,11 @@
+task,gguf_strict,sol_strict,gguf_spec_diagnostic,sol_spec_diagnostic,gguf_api_wall_s,sol_parent_wall_s,gguf_completion_tokens,gguf_reasoning_tokens,gguf_ttft_s,gguf_generation_tps,gguf_code_lines,sol_code_lines,sol_disclosed_tool_assisted
+arc191_c,wrong_answer,wrong_answer,valid_constructive_witness,valid_constructive_witness,270.078990375,46.610336125,6959,6821,3.49,30.34,20,9,False
+abc393_f,PASS,PASS,strict_PASS,strict_PASS,365.629717334,33.4176625,10997,10464,4.11,30.42,75,31,False
+abc392_f,runtime_error,runtime_error,passes_all_spec_valid_fixtures,passes_all_spec_valid_fixtures,572.858976208,33.731139333,18321,17410,3.12,32.16,114,36,False
+arc190_d,PASS,PASS,strict_PASS,strict_PASS,551.920155708,152.74313575,18942,17549,4.45,34.6,159,63,False
+abc394_g,runtime_error,not_executed,ungraded_required_dependency_unavailable,ungraded_guard,757.562547542,108.403808291,24206,22747,6.17,32.22,173,74,False
+arc194_c,PASS,PASS,strict_PASS,strict_PASS,686.944056416,61.170989042,25126,24524,5.12,36.86,81,49,False
+abc390_g,PASS,PASS,strict_PASS,strict_PASS,448.939839209,62.965138333,16116,15199,3.11,36.15,106,84,False
+arc192_e,PASS,PASS,strict_PASS,strict_PASS,1400.320529542,84.026456541,48637,46715,3.59,34.83,157,54,True
+abc388_g,PASS,PASS,strict_PASS,strict_PASS,1260.18040825,86.678827083,39827,38688,5.36,31.74,135,67,False
+arc196_d,runtime_error,PASS,ungraded_required_dependency_unavailable,strict_PASS,2896.684053083,131.542023167,83814,81651,5.84,29.0,270,100,False

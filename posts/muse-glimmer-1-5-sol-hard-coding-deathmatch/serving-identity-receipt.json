@@ -1,0 +1,19 @@
+{
+  "schema": "hard10-observed-serving-identity-v1",
+  "meaning": "Public-safe aggregate of exact requester and returned model labels plus post-response status; does not identify inference-time model weight SHA or assistant/drafter per request. No device credentials or private paths.",
+  "requested_model_labels": [
+    "Muse-Glimmer-1.5-30B-INT4-Q4_K"
+  ],
+  "returned_model_labels": [
+    "Muse-Glimmer-1.5-30B-INT4-Q4_K"
+  ],
+  "final_response_count": 10,
+  "post_response_backend_status_count": 10,
+  "post_response_external_engine_labels": [
+    "splash"
+  ],
+  "local_requested_reasoning_effort": "xhigh",
+  "native_model_label": "GPT-6.2 Sol",
+  "native_reasoning_effort": "high",
+  "native_model_identity_limitation": "Native task request selector; underlying provider inference/weights not independently observable."
+}

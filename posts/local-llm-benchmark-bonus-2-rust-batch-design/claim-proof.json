@@ -1,0 +1,537 @@
+{
+  "version": 1,
+  "coveredTranslationFingerprints": {
+    "ko-KR": "sha256:c3c93f301685b0c7859e011ba48b81711f137f67bac057e5a3ee59cad02e8959",
+    "en": "sha256:1959e21d4bcc5807f8bf745cf7b8217c59e195555fae8c90c53882816387f6ba"
+  },
+  "claims": [
+    {
+      "id": "frozen-task-scope",
+      "kind": "classification",
+      "statement": "One identical frozen software design/implementation task, complete architecture plus M1 only, standard-library stable Rust; three fresh completed GGUF xhigh samples and one Sol high sample, repetition decided after G1 before G2/G3 assessment. Earlier technical/user stop requests not scored, no repair or compiler feedback.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/evidence-receipt.json",
+          "relevance": "Frozen prompt and repeat protocol digests, preserved evidence scope."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/batch-bench-bonus2-repeated-trials-evidence.zip",
+          "relevance": "Exact prompt, rubric, public protocol excerpt and unmodified visible answers."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G1-and-S1.md",
+          "relevance": "Initial single-answer scope, transcript-derived Sol and missing telemetry."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G2.md",
+          "relevance": "Second trial distinct completed response and predeclared repeated evaluation."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "The exact prompt and rule receipts, visible source, three completed metadata rows and G1 score were reviewed; repetition is post-G1 and not original fixed 3-trial design. No representativeness or tool-assisted workflow claim.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "fixed-rubric-and-score-spread",
+      "kind": "fact",
+      "statement": "Fixed in-house AI rubric category maxima 30/35/15/15/5; all GGUF score rows 24/17/8/8/3=60,25/19/9/8/3=64,24/15/7/7/3=56; sample mean/median 60, min56 max64 range8 sample SD4 variance16; S1 29/35/14/14/5=97, n=1 no variance.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/aggregate-metrics.json",
+          "relevance": "All score rows, computed category statistics and gate counts."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G1-and-S1.md",
+          "relevance": "Initial rubric rationale."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G2.md",
+          "relevance": "Second trial exact per-subcriterion score."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G3.md",
+          "relevance": "Third trial exact per-subcriterion score."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/evidence-receipt.json",
+          "relevance": "Asymmetric sampling and Sol transcript preservation caveat."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Independent arithmetic reconciliation of each category, total and sample denominator n-1. Rubric judgments and actual M1 gate are distinct; no population success estimate or normalized frontier score.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "compile-gates",
+      "kind": "fact",
+      "statement": "All three unmodified GGUF projects fail Rust/Cargo 1.100.1 library compilation in original tests, example and independent-test commands, exit 101; Sol compiles and runs. GGUF 0/17, 0/18+0/1 authored doc test, 0/16 submitted execution and 0/9 independent for each; Sol 8/8 submitted, 9/9 independent and demo PASS. No executed GGUF test failures.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/receipts/G1-S1-execution-receipt.json",
+          "relevance": "Actual original test/demo and independent test exit/wall measurements for G1 and S1."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/receipts/G2-execution-receipt.json",
+          "relevance": "G2 three actual compilation-blocked commands."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/receipts/G3-execution-receipt.json",
+          "relevance": "G3 three actual compilation-blocked commands."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/aggregate-metrics.json",
+          "relevance": "Complete M1, compile and executed-test counts."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/batch-bench-bonus2-repeated-trials-evidence.zip",
+          "relevance": "Normalized exact compiler logs and Sol test/demo outputs distinguish declarations and actual executions."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Compared exact-source logs, declared test counts and fixture counts; no compilation repair, test-failure count or favorable build selection. M1 fails from actual compiler errors, not environment waivers.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "actual-compiler-diagnostics",
+      "kind": "fact",
+      "statement": "G1 actual E0207 (unconstrained generic) and E0596 (immutable receiver borrow); G2 E0308 Option versus bare Box; G3 E0392 twice unused input/output types and E0615 method value expression. G2 private import E0603 is only a latent static observation.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G1-and-S1.md",
+          "relevance": "Exact G1 source lines and diagnostics."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G2.md",
+          "relevance": "G2 actual E0308 and separately static private import."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G3.md",
+          "relevance": "G3 actual E0392/E0615 and one warning."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/batch-bench-bonus2-repeated-trials-evidence.zip",
+          "relevance": "Original unmodified source and compiler output; no later compiler diagnostics inferred beyond observed messages."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Independent static source review and repeated actual compiler receipts agree; distinguish latent static issues from runtime/observed compiler outcomes.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "common-fixture-contract",
+      "kind": "classification",
+      "statement": "Same nine API-independent behavioral contracts for all four submissions; separate API adapters reviewed for equivalence, independently safety-audited prior to bounded offline scratch execution. Test sources and model submissions not repaired.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/batch-bench-bonus2-repeated-trials-evidence.zip",
+          "relevance": "Frozen common scenario file and four API-adapted fixtures, exact project sources and receipts."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/evidence-receipt.json",
+          "relevance": "45 frozen source/fixture hashes, privacy and provenance."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/aggregate-metrics.json",
+          "relevance": "GGUF fixtures build blocked; Sol passes 9/9. This is not exhaustive validation."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Compared bounded fixtures case by case with original implementation roles and documented contracts; no arbitrary writer-side-effect assumption; compilation blockage not actual test execution.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "g1-static-design",
+      "kind": "example_interpretation",
+      "statement": "G1 has heterogeneous generic role API, explicit state and broad roadmap; cooperative writer atomicity and separate checkpoint update, ambiguous unescaped parameter key, prefix replay and consuming job collector are static limitations.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G1-and-S1.md",
+          "relevance": "Detailed G1 design/code rubric and static findings."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/batch-bench-bonus2-repeated-trials-evidence.zip",
+          "relevance": "Exact G1 design and source payloads."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/aggregate-metrics.json",
+          "relevance": "G1 does not compile; no runtime demonstration of partial writer effects or identity collisions."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Inspected exact source and documented scope, not a claim of executed transaction failure.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "g2-static-design",
+      "kind": "example_interpretation",
+      "statement": "G2 fresh factories, immutable reusable job, module structure and constrained canonical parameter fingerprint improve G1; writer-before-metadata remains separate, prefix replay and concrete repository-coupled extension remain limitations.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G2.md",
+          "relevance": "Detailed G2 static architecture and per-criterion rationale."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/batch-bench-bonus2-repeated-trials-evidence.zip",
+          "relevance": "Exact G2 design/source/fixture files."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/receipts/G2-execution-receipt.json",
+          "relevance": "All three exact G2 invocations compile-blocked; no runtime credit."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Compared the distinct submitted APIs and design rather than implying a repair; findings static only. G2 highest GGUF rubric score does not establish executable M1.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "g3-static-design",
+      "kind": "example_interpretation",
+      "statement": "G3 direct seek, exact parameter map, staged supplied writer and forbid-unsafe improve selected design elements; resumed row zeroed until next commit means a second failure can lose checkpoint; duplicate name can skip later step; optional NUL key helper ambiguous but actual map equality unaffected; whole-sink copy potentially quadratic and two test counters statically inconsistent.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G3.md",
+          "relevance": "Exact G3 static code findings with source citations and distinction from execution."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/batch-bench-bonus2-repeated-trials-evidence.zip",
+          "relevance": "Exact unchanged G3 sources, docs and tests."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/receipts/G3-execution-receipt.json",
+          "relevance": "No G3 tests or demo executed; no observed runtime duplicate or assertion failure."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Independently traced checkpoint initialization, duplicate step lookup, parameter equality and tests. Adapter-owned staging is not engine-enforced atomicity. No hypothetical repair or runtime assertion result.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "sol-executed-commit-boundary",
+      "kind": "example_interpretation",
+      "statement": "Sol owns an engine-staged ChunkOutput and commit authority, checks counters/reserves capacity, uses direct checkpoint reading and definition compatibility. Actual example after staged failure has checkpoint2, committed [2,4], restart checkpoint5 committed [2,4,6,8,10]. Same-store UoW/outbox/fencing/uncertain commit are future design, not implemented durability.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G1-and-S1.md",
+          "relevance": "Sol exact execution example and detailed design/rubric."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/batch-bench-bonus2-repeated-trials-evidence.zip",
+          "relevance": "Sol exact preserved sources and actual normalized demo/independent logs."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/aggregate-metrics.json",
+          "relevance": "Sol single sample only, no native generation metrics."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Static design distinction and real restart receipts checked. Sol still job-wide output type, in-memory retention, caller-owned snapshot/callback meaning; no process-death or external effect rollback guarantee.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "artifact-size",
+      "kind": "fact",
+      "statement": "Unmodified project size bytes/physical lines: G1 71123/2121, G2 102510/2841, G3 78786/2245, S1 36956/983; all component sizes in tables, not token counts.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/aggregate-metrics.json",
+          "relevance": "Exact per-trial source size counters."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/evidence-SHA256SUMS.json",
+          "relevance": "SHA-256 for exact project files across all four trials."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/evidence-receipt.json",
+          "relevance": "Exact visible answer preservation differs from extracted file size; Sol transcript-derived."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Recomputed individual file byte/line counts, not inference length or code-quality proxy.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "observed-generation-telemetry",
+      "kind": "fact",
+      "statement": "All completed GGUF responses returned HTTP200 stop SSE DONE no parse errors, requested/returned recorded ID and xhigh. Actual starts/ends, client elapsed 1049.397/1511.244/1231.532s, provider completion 39723/56370/46618; reasoning count subset 23335/32708/27762, generation rates 37.98/38.18/37.87; all published descriptive statistics, G2 load31.53s, G3 cached544/570. Sol native metrics unavailable.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/aggregate-metrics.json",
+          "relevance": "All measured per-trial provider/client usage and computed sample statistics."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G2.md",
+          "relevance": "Model load, headers, provider/client labels separated."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G3.md",
+          "relevance": "Cached prompt and timing receipt."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G1-and-S1.md",
+          "relevance": "Initial warm observation and provider label vs actual visible delta discrepancy, missing native Sol telemetry."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "All aggregates recomputed using three available observations, sample n−1 denominator. Load/cache/background noise differs. No isolated reasoning time, no controlled speed or Sol speed/cost ranking.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "preservation-privacy-and-rights",
+      "kind": "fact",
+      "statement": "Visible-answer SHA and project bytes fixed; Sol transcript-derived five files not certified raw export. Public proof/archive contains 41 model source files, four fixtures, normalized logs and aggregate usage, no hidden reasoning/raw event streams, private paths or conversation. G1/S1 no license declaration; G2 MIT OR Apache-2.0 and G3 MIT manifest declarations with no separate license text; no additional license grant.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/evidence-receipt.json",
+          "relevance": "Archive exact SHA/size/manifest counts, public excerpt redaction and rights/telemetry scope."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/evidence-SHA256SUMS.json",
+          "relevance": "All 88 exact file hashes."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/batch-bench-bonus2-repeated-trials-evidence.zip",
+          "relevance": "Original Cargo manifest declarations and Sol provenance; public protocol excerpt omits one non-benchmark operational hold line."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Independently verified archive membership, safety, all 45 frozen source hashes, privacy scan and exact visible artifact sizes. User-authorized publication preparation does not assert production reuse rights or invent repository licensing.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "reproduce-bounded-verification",
+      "kind": "recommendation",
+      "statement": "For reproducing this benchmark, inspect the exact audited source before temporarily running it with installed trusted tools in an isolated environment; compiler/test checks are natural next verification steps for this task, not evidence of iterative workflow performance.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/batch-bench-bonus2-repeated-trials-evidence.zip",
+          "relevance": "Frozen hash-gated optional repro script and actual exact-build/test logs."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G1-and-S1.md",
+          "relevance": "Bounded offline execution protocol and Sol PASS, G1 compile failure."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G3.md",
+          "relevance": "Repeated actual compile failure and independent safety audit."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/aggregate-metrics.json",
+          "relevance": "One frozen task and asymmetric sample; no iterative-tool-assisted results."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Review the potential risk of arbitrary generated code, scope of exact audited files, test constraints, no production execution, and offline mode not equivalent to OS sandbox. No recommendation of frameworks for production.",
+      "recommendationBasis": {
+        "kind": "bounded_judgment",
+        "conditions": [
+          "This benchmark’s reviewed frozen source and fixtures only",
+          "Trusted installed stable compiler; disposable, nonprivileged and network-disabled environment",
+          "Keep source unmodified when reproducing original score"
+        ],
+        "alternatives": [
+          "Verify hashes and read code/logs without executing anything",
+          "Use a separate reviewed sandbox for any changed or unknown source",
+          "Measure iterative tool-assisted coding as a separate future experiment"
+        ]
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "bounded-comparative-conclusion",
+      "kind": "classification",
+      "statement": "On these exact artifacts Sol demonstrates stronger executable M1 and engine-owned commit authority; all three Glimmer answers have useful design ideas but compile-blocked. This is not a generalized intelligence ranking, model reliability probability, or directly comparable LiveCodeBench score.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/aggregate-metrics.json",
+          "relevance": "All four scores and independent M1/compile gates."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G1-and-S1.md",
+          "relevance": "Sol runtime demonstration and G1 architecture limitations."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G2.md",
+          "relevance": "G2 improvement and continued compile gate failure."
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/reports/G3.md",
+          "relevance": "G3 design merits and specific compile/static regression findings."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/evidence-receipt.json",
+          "relevance": "Single fixed task, 3 vs 1 completed samples; distinct preservation/telemetry."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Strongest conclusion explicitly scoped to the submitted source and actual validation; positive GGUF design features, Sol tradeoffs and missing Sol timing retained; no generalization to all model tasks.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    }
+  ],
+  "claimCoverage": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "material_claims_extracted",
+        "result": "PASS"
+      },
+      {
+        "id": "recommendation_language_scanned",
+        "result": "PASS"
+      },
+      {
+        "id": "responsibility_classifications_scanned",
+        "result": "PASS"
+      },
+      {
+        "id": "examples_and_tutorials_scanned",
+        "result": "PASS"
+      }
+    ],
+    "summary": "Both localized bodies, publication metadata, all three charts and exact public artifact receipt scanned. Claims extract fixed protocol, selection/nonrepair, score statistics, actual compiler/test results, static architecture comparisons, Sol evidence, artifact sizes, usage/timing caveats, preservation, privacy/licensing, reproduction conditions and bounded conclusion. No generic benchmark score or broad release claim."
+  },
+  "crossClaimConsistency": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "examples_follow_rules",
+        "result": "PASS"
+      },
+      {
+        "id": "descriptive_normative_separation",
+        "result": "PASS"
+      },
+      {
+        "id": "responsibility_consistency",
+        "result": "PASS"
+      },
+      {
+        "id": "dedicated_abstraction_boundary",
+        "result": "PASS"
+      },
+      {
+        "id": "exceptions_not_defaults",
+        "result": "PASS"
+      }
+    ],
+    "summary": "All four trial rows and 8 aggregate metric distributions reconciled with original receipts. Compiler blocks and unexecuted cases never become runtime test failures. Static code observations remain distinct from actual Sol M1 semantics. Adapter staging not conflated with engine-owned commit; future design not implementation. Sol one sample and no native speed metrics; load/cache context caveat. Archive and exact source hashes verified independently."
+  },
+  "adversarialReview": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "strongest_claim_challenged",
+        "result": "PASS"
+      },
+      {
+        "id": "recommendation_source_role_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "source_overreach_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "alternatives_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "expert_challenge_checked",
+        "result": "PASS"
+      }
+    ],
+    "summary": "Separate static design review and actual execution evidence agreed on each score. Independent bilingual/metric review recomputed scores, source sizes, all recorded tests and aggregate distributions, examined three chart renders, verified 45 exact source/fixture hashes and archive privacy. Strongest compile/M1 claim narrowed to actual library failures and one observed Sol pass, with G3 latent failures static only; recommendation scope limits reproduction to exact reviewed artifact and isolated environment. Public archive excerpts only non-benchmark hold sentence; original metrics/code unchanged, no additional license granted."
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "schema": "hard10-blind-static-review-observations-v1",
+  "scope": "Two independently model-blinded implementations per task, public specifications; no code execution or hidden fixtures accessible to reviewers. Ordinal dimensions separate, not a composite. No concrete mathematical correctness defects found under valid input by static reviewers; this is not proof of dynamic correctness or performance in ungraded code.",
+  "disclosure": "ARC192 E Sol generation reported self-testing; other native tool non-use not independently verified. Static review independent of model generation; guard/dependency limitation preserved.",
+  "tasks": [
+    {
+      "task": "arc191_c",
+      "gguf_observation": "Construct A=N+1, M=N²; defensive input branch unnecessary.",
+      "sol_observation": "Same constructive binomial order argument; shorter direct implementation.",
+      "gguf_rubric": {
+        "complexity_feasibility": 3,
+        "boundary_handling": 3,
+        "clarity": 2,
+        "portability": 3
+      },
+      "sol_rubric": {
+        "complexity_feasibility": 3,
+        "boundary_handling": 3,
+        "clarity": 3,
+        "portability": 3
+      }
+    },
+    {
+      "task": "abc393_f",
+      "gguf_observation": "Offline prefix sweep with compression and Fenwick maximum; additional sorting/representations.",
+      "sol_observation": "Offline prefix sweep with patience-sorting LIS tails and bisection; simpler state and less practical overhead.",
+      "gguf_rubric": {
+        "complexity_feasibility": 2,
+        "boundary_handling": 3,
+        "clarity": 2,
+        "portability": 3
+      },
+      "sol_rubric": {
+        "complexity_feasibility": 3,
+        "boundary_handling": 3,
+        "clarity": 3,
+        "portability": 3
+      }
+    },
+    {
+      "task": "abc392_f",
+      "gguf_observation": "Reverse insertion, optional compiled NumPy/Numba Fenwick; block-Fenwick fallback has within-block list deletion overhead.",
+      "sol_observation": "Reverse insertion, compact segment tree storing only free left-subtree positions; standard library.",
+      "gguf_rubric": {
+        "complexity_feasibility": 2,
+        "boundary_handling": 3,
+        "clarity": 2,
+        "portability": 2
+      },
+      "sol_rubric": {
+        "complexity_feasibility": 3,
+        "boundary_handling": 3,
+        "clarity": 3,
+        "portability": 3
+      }
+    },
+    {
+      "task": "arc190_d",
+      "gguf_observation": "Finite-field moment reduction and matrix powering; optional bounded NumPy path plus cubic Python fallback.",
+      "sol_observation": "Same finite-field reduction, carry-free packed integer matrix multiplication; stdlib and efficient p=2 case.",
+      "gguf_rubric": {
+        "complexity_feasibility": 2,
+        "boundary_handling": 3,
+        "clarity": 2,
+        "portability": 2
+      },
+      "sol_rubric": {
+        "complexity_feasibility": 3,
+        "boundary_handling": 3,
+        "clarity": 3,
+        "portability": 3
+      }
+    },
+    {
+      "task": "abc394_g",
+      "gguf_observation": "Maximum spanning tree, vectorized binary lifting; O(N log N+Q) storage, mandatory NumPy.",
+      "sol_observation": "Descending activation, union-by-size DSU preserving parent merge heights; O(N+Q) auxiliary memory. Guard blocked benign special method; not dynamically verified.",
+      "gguf_rubric": {
+        "complexity_feasibility": 2,
+        "boundary_handling": 3,
+        "clarity": 2,
+        "portability": 1
+      },
+      "sol_rubric": {
+        "complexity_feasibility": 3,
+        "boundary_handling": 3,
+        "clarity": 3,
+        "portability": 3
+      }
+    },
+    {
+      "task": "arc194_c",
+      "gguf_observation": "Sorted cost groups, prefix sums, binary searches; O(N log N) total.",
+      "sol_observation": "Sorted mismatches, monotone pointer and linear post-sort sweep; same O(N log N) total.",
+      "gguf_rubric": {
+        "complexity_feasibility": 3,
+        "boundary_handling": 3,
+        "clarity": 2,
+        "portability": 3
+      },
+      "sol_rubric": {
+        "complexity_feasibility": 3,
+        "boundary_handling": 3,
+        "clarity": 2,
+        "portability": 3
+      }
+    },
+    {
+      "task": "abc390_g",
+      "gguf_observation": "Full product differential recurrence and synthetic division; same grouped-polynomial principle, less explicit explanation.",
+      "sol_observation": "Factorized polynomial differential recurrence and suffix permutation weights; clear decomposition. Both Θ(ND+D³), D≤6.",
+      "gguf_rubric": {
+        "complexity_feasibility": 3,
+        "boundary_handling": 3,
+        "clarity": 2,
+        "portability": 3
+      },
+      "sol_rubric": {
+        "complexity_feasibility": 3,
+        "boundary_handling": 3,
+        "clarity": 3,
+        "portability": 3
+      }
+    },
+    {
+      "task": "arc192_e",
+      "gguf_observation": "Combinatorial entry/exit corrections; duplicated NumPy vector path O((W+H)log(W+H)), pure Python linear fallback, memory overhead.",
+      "sol_observation": "First-entry combinatorial counting and inclusion-exclusion, linear time/space with packed stdlib arrays; terse formulas. Native disclosed self-testing, retain diagnostic label.",
+      "gguf_rubric": {
+        "complexity_feasibility": 2,
+        "boundary_handling": 3,
+        "clarity": 1,
+        "portability": 2
+      },
+      "sol_rubric": {
+        "complexity_feasibility": 3,
+        "boundary_handling": 3,
+        "clarity": 2,
+        "portability": 3
+      }
+    },
+    {
+      "task": "abc388_g",
+      "gguf_observation": "Sorted matching criterion, sparse table RMQ with binary search, O(N log N+Q log N)/O(N log N+Q); optional NumPy with fallback.",
+      "sol_observation": "Same feasibility criterion, segment tree prefix search O(N+Q log N)/O(N+Q); stdlib.",
+      "gguf_rubric": {
+        "complexity_feasibility": 2,
+        "boundary_handling": 3,
+        "clarity": 2,
+        "portability": 2
+      },
+      "sol_rubric": {
+        "complexity_feasibility": 3,
+        "boundary_handling": 3,
+        "clarity": 2,
+        "portability": 3
+      }
+    },
+    {
+      "task": "arc196_d",
+      "gguf_observation": "Pair obstructions, directional CDQ sweeps, sparse-table query processing; mandatory NumPy and optional Numba; higher complexity and memory.",
+      "sol_observation": "Same pair obstruction characterization; sliding window and laminar interval segment trees, O(N+M log N+Q)/O(N+M+Q), stdlib.",
+      "gguf_rubric": {
+        "complexity_feasibility": 2,
+        "boundary_handling": 3,
+        "clarity": 2,
+        "portability": 1
+      },
+      "sol_rubric": {
+        "complexity_feasibility": 3,
+        "boundary_handling": 3,
+        "clarity": 3,
+        "portability": 3
+      }
+    }
+  ]
+}

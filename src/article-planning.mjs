@@ -1,15 +1,19 @@
+import { requireAssetDeliveryUrl } from './asset-publisher.mjs';
+import { collectMarkdownLinks, managedArticleRoute, requireRootPublicationSiteOrigin } from './article-links.mjs';
+import { validateTargetedArticleLinks } from './article-validation.mjs';
 import { evaluateArticleBundle } from './article-evaluation.mjs';
 import { loadArticleManifest } from './article-manifest.mjs';
 import { MarkedCompiler } from './compiler/marked-compiler.mjs';
 import { requireCompiledDocument } from './compiler/document-compiler.mjs';
 import { createLocaleProjectionFromCompiledDocument } from './locale-projection.mjs';
+import { resolveMaterialImageReference } from './material-asset-evidence.mjs';
 import { planMaterialResourceDelivery } from './material-resource-delivery.mjs';
 import {
   assertProjectionManagedAndUnchanged,
   getProjectionSourceFingerprint,
   getProjectionSyncHash
 } from './projection-managed-state.mjs';
-import { withProjectResourceResolver } from './project-context.mjs';
+import { withProjectPublicationSiteOrigin, withProjectResourceResolver } from './project-context.mjs';
 import { planProjectionSynchronization } from './publisher.mjs';
 import { approveRemoteResources } from './remote-resource-policy.mjs';
 
@@ -90,7 +94,8 @@ async function loadPlanningContext({
     repoRoot,
     projectContext,
     publicationByLocale: loaded.publicationByLocale,
-    claimProof: loaded.claimProof
+    claimProof: loaded.claimProof,
+    capturePublicationContext: true
   });
   let remoteApprovalsByLocale = new Map(
     loaded.bundle.article.requiredLocales.map((locale) => [locale, []])
@@ -126,6 +131,7 @@ async function prepareLocaleProjection({
   if (!variant) throw new Error(`required LocaleVariant is missing: ${locale}`);
 
   let compiledDocument = variantEvidence.compiledDocument;
+  let renderContext = variantEvidence.resolvedProjectContext;
   let assetPlans = [];
   if (variantEvidence.materialAssets.length > 0) {
     if (!assetPublisher) {
@@ -140,10 +146,8 @@ async function prepareLocaleProjection({
       repoRoot,
       assetPublisher
     });
-    compiledDocument = requireCompiledDocument(await compiler.compile(
-      variant,
-      withProjectResourceResolver(variantEvidence.resolvedProjectContext, delivery.resolveResource)
-    ));
+    renderContext = withProjectResourceResolver(renderContext, delivery.resolveResource);
+    compiledDocument = requireCompiledDocument(await compiler.compile(variant, renderContext));
     if (compiledDocument.locale !== variant.locale) {
       throw new Error(`compiler returned locale=${compiledDocument.locale} for LocaleVariant.locale=${variant.locale}`);
     }
@@ -165,9 +169,89 @@ async function prepareLocaleProjection({
   });
   return {
     ...prepared,
+    renderContext,
     assetPlans,
     remoteResourceApprovals: remoteResourceApprovals.map((approval) => ({ ...approval }))
   };
+}
+
+async function bindPublicationSiteLinks({ prepared, loaded, compiler, client, repoRoot }) {
+  const hasManagedLinks = (entry) => collectMarkdownLinks(entry.variant.body)
+    .some((link) => managedArticleRoute(link.href));
+  if (!prepared.some(hasManagedLinks)) return prepared;
+
+  // Validate requested source links and their direct targets before any Ghost
+  // read, without requiring unrelated articles to load and compile.
+  await validateTargetedArticleLinks({ repoRoot, loaded, locales: prepared.map((entry) => entry.variant.locale) });
+  const publicationSiteOrigin = requireRootPublicationSiteOrigin(await client.getPublicationSiteOrigin());
+  // Like source evaluation and asset preparation, never overlap compilation
+  // calls on an injected stateful compiler; the contract permits sequential use.
+  const bound = [];
+  for (const entry of prepared) {
+    if (!hasManagedLinks(entry)) {
+      bound.push(entry);
+      continue;
+    }
+    const compiledDocument = requireCompiledDocument(await compiler.compile(
+      entry.variant,
+      withProjectPublicationSiteOrigin(entry.renderContext, publicationSiteOrigin)
+    ));
+    const normalized = createLocaleProjectionFromCompiledDocument({
+      article: loaded.bundle.article,
+      locale: entry.variant.locale,
+      publication: loaded.publicationByLocale.get(entry.variant.locale),
+      compiledDocument,
+      fingerprintEvidence: entry.fingerprintEvidence
+    });
+    bound.push({ ...entry, ...normalized });
+  }
+  return bound;
+}
+
+
+// Recompilation changes delivery URLs and managed links, not the source
+// resource inventory. Bind the compiler-reported final effective images to
+// the evaluated material/remote evidence before planning a Ghost mutation.
+function assertFinalResourceInventory({ prepared, evaluation, action, repoRoot }) {
+  const { variant, compiledDocument, assetPlans, remoteResourceApprovals } = prepared;
+  const evidence = evaluation.variantEvidence.get(variant.locale);
+  const local = new Set();
+  const remote = new Set();
+  const resources = [];
+  for (const resource of compiledDocument.referencedAssets) {
+    if (!resource || resource.kind !== 'image') {
+      throw new Error(`unsupported final material resource kind: ${resource?.kind ?? '<missing>'}`);
+    }
+    const source = resolveMaterialImageReference({ variant, href: resource.href, repoRoot });
+    if (source.kind === 'local') local.add(source.ref);
+    else remote.add(source.href);
+    resources.push({ source, resource });
+  }
+  const sameInventory = (actual, expected) => actual.size === expected.length && expected.every((value) => actual.has(value));
+  if (!sameInventory(local, evidence.materialAssets.map((asset) => asset.ref))
+    || !sameInventory(remote, evidence.remoteResources.map((resource) => resource.href))) {
+    throw new Error(`final compiled resource inventory changed since Article evaluation: ${variant.locale}`);
+  }
+
+  const planned = new Map(assetPlans.map((plan) => [plan.ref, plan.url]));
+  const approved = new Set(remoteResourceApprovals.filter((approval) => approval.kind === 'body-image').map((approval) => approval.href));
+  for (const { source, resource } of resources) {
+    if (source.kind === 'remote' && action !== 'publish') continue;
+    if (source.kind === 'local' && resource.resolvedHref == null) {
+      throw new Error(`final local image requires an explicit resolvedHref observation for publication delivery: ${variant.locale}`);
+    }
+    if (source.kind === 'local') {
+      const effective = requireAssetDeliveryUrl(resource.resolvedHref, 'final local image delivery URL');
+      if (effective !== planned.get(source.ref)) {
+        throw new Error(`final local image does not match planned asset delivery: ${variant.locale}`);
+      }
+    } else {
+      const effective = resolveMaterialImageReference({ variant, href: resource.resolvedHref ?? resource.href, repoRoot });
+      if (effective.kind !== 'remote' || effective.href !== source.href || !approved.has(effective.href)) {
+        throw new Error(`final remote body image does not match approved source resource: ${variant.locale}`);
+      }
+    }
+  }
 }
 
 function tagNames(tags) {
@@ -261,8 +345,10 @@ export async function planArticleProjection({
     assetPublisher,
     remoteResourceApprovals: context.remoteApprovalsByLocale.get(locale) ?? []
   });
+  const [bound] = await bindPublicationSiteLinks({ prepared: [prepared], loaded: context.loaded, compiler, client, repoRoot });
+  assertFinalResourceInventory({ prepared: bound, evaluation: context.evaluation, action: context.desiredAction, repoRoot });
   const planned = await planPreparedProjection({
-    prepared,
+    prepared: bound,
     action: context.desiredAction,
     client,
     repoRoot
@@ -304,7 +390,7 @@ export async function prepareArticlePublicationOperation({
   // Preflight every required locale before the first Ghost read. PREPARE_PUBLISH
   // must not produce a partial plan merely because one sibling projection cannot
   // be represented by the current host policy.
-  const prepared = [];
+  let prepared = [];
   for (const locale of context.loaded.bundle.article.requiredLocales) {
     prepared.push(await prepareLocaleProjection({
       loaded: context.loaded,
@@ -317,6 +403,10 @@ export async function prepareArticlePublicationOperation({
     }));
   }
 
+  prepared = await bindPublicationSiteLinks({ prepared, loaded: context.loaded, compiler, client, repoRoot });
+  for (const projection of prepared) {
+    assertFinalResourceInventory({ prepared: projection, evaluation: context.evaluation, action: context.desiredAction, repoRoot });
+  }
   const variants = [];
   for (const projection of prepared) {
     variants.push(await planPreparedProjection({

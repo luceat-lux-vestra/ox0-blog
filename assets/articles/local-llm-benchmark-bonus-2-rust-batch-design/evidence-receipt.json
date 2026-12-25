@@ -1,0 +1,41 @@
+{
+  "schema": "batch-bench-bonus2-evidence-v1",
+  "prompt_sha256": "bfad7f50cb339fe3794b51cc5ff0578afb1fd26809e77004ea674b8f6bb3493d",
+  "original_frozen_rubric_sha256": "f7b18df67dc06d9dddc26c214d8bfbd2180b1d255dfc0d778c70d4d43cc2a1db",
+  "original_repeat_protocol_sha256": "577db9347692248bbe4e39101e3342ac20a58229368e43608fe981f7c2ecc3a9",
+  "protocol_public_excerpt_sha256": "cf8f1884267f71373678edce29afe5aa9f00e7d2ddc0a083410d9310d4f624fc",
+  "public_excerpt_note": "Only non-benchmark operational hold line omitted; task, grading, provenance, scoring and aggregation rules preserved.",
+  "archive": {
+    "file": "batch-bench-bonus2-repeated-trials-evidence.zip",
+    "bytes": 215286,
+    "sha256": "85b2ecdf780faa2a5270b1a17a6f969a99cd3213a6d0df1a6c07377dfdd8864b",
+    "entries": 89,
+    "manifest_entries": 88
+  },
+  "scope": {
+    "submitted_project_files": 41,
+    "reviewed_fixture_files": 4,
+    "frozen_source_fixture_hashes": 45,
+    "visible_answers": 4,
+    "gguf_completed_responses": 3,
+    "sol_completed_responses": 1,
+    "native_sol_metrics": null
+  },
+  "privacy": {
+    "hidden_reasoning": "excluded",
+    "raw_stream": "excluded",
+    "private_conversations": "excluded",
+    "personal_file_paths": "normalized/excluded",
+    "token_counts": "aggregate counts only",
+    "sol_provenance": "transcript-derived, raw message bytes unavailable"
+  },
+  "rights": {
+    "G1": "no Cargo license declaration",
+    "G2": "MIT OR Apache-2.0 manifest declaration only",
+    "G3": "MIT manifest declaration only",
+    "S1": "no Cargo license declaration",
+    "license_text_files": 0,
+    "new_license_grant": false,
+    "scope": "benchmark evidence, not production crate or additional redistribution license"
+  }
+}
