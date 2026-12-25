@@ -601,3 +601,21 @@ test('direct target validation does not recursively validate that target’s unr
   await prepareArticlePublicationOperation({ ...value, action: 'draft', client, assetPublisher: new FakeAssetPublisher() });
   assert.equal(client.siteReads, 1);
 });
+
+test('entity-spelled target href normalizes before the exact publication projection without reinterpreting suffix data', async () => {
+  const value = await directTargetFixture();
+  await writeFile(value.koPath, '# 본문\n\n[이전](&sol;target&#45;ko&#47;&quest;q=&amp;sol;&num;anchor)\n');
+  await writeFile(value.enPath, '# Body\n\n[Prior](&#47;target-en/) [External](https://external.example/&#97;lpha/) [Literal](&amp;#47;target-en/)\n');
+  const client = new RootRelativeGhostClient();
+  const args = { ...value, action: 'draft', client, assetPublisher: new FakeAssetPublisher() };
+  const result = await prepareArticlePublicationOperation(args);
+  assert.match(result.prepared[0].compiledDocument.htmlFragment, /href="https:\/\/public.example\/target-ko\/\?q=&amp;sol;&num;anchor"/);
+  const en = result.prepared[1].compiledDocument.htmlFragment;
+  assert.ok(en.includes('href="https://public.example/target-en/"'));
+  assert.ok(en.includes('href="https://external.example/&#97;lpha/"'));
+  assert.ok(en.includes('href="&amp;#47;target-en/"'));
+  assert.equal(client.siteReads, 1);
+  await writeFile(value.koPath, '# 본문\n\n[Invalid](&sol;missing&sol;)\n');
+  await assert.rejects(prepareArticlePublicationOperation(args), /broken managed Article link/);
+  assert.equal(client.siteReads, 1);
+});

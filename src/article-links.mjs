@@ -27,20 +27,49 @@ export function collectMarkdownLinks(source) {
   return links;
 }
 
+// Marked preserves semicolon-terminated character references in href
+// attributes. Match the browser-visible ASCII managed route, not its source
+// spelling. Numeric references and the three named delimiters are sufficient
+// for the narrow route grammar (lowercase ASCII slug, slash, query/fragment).
+// Preserve the raw suffix otherwise: reinterpreting its entities a second time
+// would change the query/fragment data when Marked renders the projection.
+function managedRoutePathAndSuffix(value) {
+  let routePath = '';
+  let suffix = '';
+  const units = /&#([0-9]{1,7});|&#[xX]([0-9a-fA-F]{1,6});|&(sol|num|quest);|./gs;
+  for (const unit of value.matchAll(units)) {
+    let decoded = unit[0];
+    if (unit[1] || unit[2]) {
+      const code = Number.parseInt(unit[1] ?? unit[2], unit[1] ? 10 : 16);
+      decoded = code <= 0x10ffff ? String.fromCodePoint(code) : '\uFFFD';
+    } else if (unit[3]) {
+      decoded = { sol: '/', num: '#', quest: '?' }[unit[3]];
+    }
+    if (decoded === '?' || decoded === '#') {
+      suffix = decoded + value.slice(unit.index + unit[0].length);
+      break;
+    }
+    routePath += decoded;
+  }
+  // Leading/trailing ASCII spaces in a URL attribute are insignificant to the
+  // browser. Before a query or fragment, however, a space belongs to the path.
+  routePath = routePath.replace(/^ +/, '');
+  if (!suffix) routePath = routePath.replace(/ +$/, '');
+  return { routePath, suffix };
+}
+
 export function managedArticleRoute(href) {
   if (typeof href !== 'string') return null;
   const value = href.trim();
-  if (!value.startsWith('/') || value.startsWith('//')) return null;
+  const { routePath, suffix } = managedRoutePathAndSuffix(value);
+  if (!routePath.startsWith('/') || routePath.startsWith('//') || routePath === '/') return null;
 
-  const path = value.split(/[?#]/, 1)[0];
-  if (path === '/') return null;
-
-  const match = path.match(/^\/([a-z0-9]+(?:-[a-z0-9]+)*)(\/?)$/);
+  const match = routePath.match(/^\/([a-z0-9]+(?:-[a-z0-9]+)*)(\/?)$/);
   if (!match) return null;
   return {
     slug: match[1],
     canonical: match[2] === '/',
-    href: value
+    href: routePath + suffix
   };
 }
 

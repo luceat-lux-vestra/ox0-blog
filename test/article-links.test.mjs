@@ -236,3 +236,35 @@ test('managed publication links use the trusted site origin only for canonical m
     assert.throws(() => requireRootPublicationSiteOrigin(url), /credential-free HTTPS root URL/);
   }
 });
+
+test('managed route classification uses browser-visible semicolon-terminated character references exactly once', () => {
+  for (const href of ['&#47;alpha/', '&#x2f;alpha&#47;', '&#X2F;alpha/', '&sol;alpha&sol;', '/&#97;lpha/', '/al&#112;ha/']) {
+    assert.deepEqual(managedArticleRoute(href), { slug: 'alpha', canonical: true, href: '/alpha/' }, href);
+  }
+  assert.deepEqual(managedArticleRoute('&sol;alpha&quest;a=1&amp;b=2'), {
+    slug: 'alpha', canonical: false, href: '/alpha?a=1&amp;b=2'
+  });
+  assert.equal(resolveManagedArticlePublicationLink('&sol;alpha&sol;&quest;q=&amp;sol;&num;part', 'https://public.example/'),
+    'https://public.example/alpha/?q=&amp;sol;&num;part');
+  for (const href of ['&amp;#47;alpha/', '&#38;#47;alpha/', '&#47alpha/', '&#00000047;alpha/', '&SOL;alpha/',
+    'https://other.example/&#97;lpha/', '&sol;tag&sol;topic&sol;', '&#47;&#47;other.example/']) {
+    assert.equal(managedArticleRoute(href), null, href);
+    assert.equal(resolveManagedArticlePublicationLink(href, 'https://public.example/'), href);
+  }
+});
+
+test('entity-spelled root-relative managed routes cannot bypass target or locale validation', () => {
+  const target = article({
+    repositoryPath: 'posts/b/article.json', articleId: 'b', variantId: 'b-en', slug: 'beta', body: '# B\n'
+  });
+  for (const [href, locale, error] of [
+    ['&#47;missing/', 'en', /broken managed Article link/],
+    ['&sol;beta&sol;', 'ko-KR', /locale mismatch/],
+    ['&#x2f;beta', 'en', /canonical trailing-slash/]
+  ]) {
+    const source = article({
+      repositoryPath: 'posts/a/article.json', articleId: 'a', variantId: 'a', slug: 'alpha', locale, body: `# A\n\n[Link](${href})\n`
+    });
+    assert.throws(() => validateArticleLinks([source, target]), error, href);
+  }
+});
