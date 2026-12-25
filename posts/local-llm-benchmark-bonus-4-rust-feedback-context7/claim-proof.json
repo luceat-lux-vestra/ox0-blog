@@ -1,0 +1,413 @@
+{
+  "version": 1,
+  "coveredTranslationFingerprints": {
+    "ko-KR": "sha256:4637d7621ae85d12c81885a999cfc58347ebb705c1778d6d3a743233100fec42",
+    "en": "sha256:6d3dce64fc737a6db63826301902a423e1ac75e9679afaa3d31f0eab24e9d495"
+  },
+  "claims": [
+    {
+      "id": "history-scope",
+      "kind": "fact",
+      "statement": "Same Rust M1 task historical context: three one-shot GGUF scores 60/64/56 all fail; earlier one-shot Sol High 97 M1 pass. Optional Context7 60/75/64 all M1 fail with zero calls; one required trial 61 M1 fail, 3 calls/2 queries, 11,841 delivered bytes.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/aggregate-metrics.json",
+          "relevance": "Prior descriptive trials and explicit gate counts"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/aggregate-metrics.json",
+          "relevance": "Earlier baseline exact paired and repeated trial results"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/REPORT.md",
+          "relevance": "Explains transport, sample and different protocol limitations"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Reviewed prior actual experiment summaries and prior pinned repeated-Rust evidence; no inference of comparable pass@1 or causal effect.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "history-blocked-tests",
+      "kind": "fact",
+      "statement": "Optional C7-G2 library/demo and independent 9/9 passed, authored test compile blocked; other optional libraries failed. Required retrieval submission E0310 blocked own15 and independent9, not assertion failures.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/aggregate-metrics.json",
+          "relevance": "Individual source gates and execution counts"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/REPORT.md",
+          "relevance": "Previous exact observed compile outcomes"
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Inspected prior per-trial summary, distinguishing blocked execution from failed assertions; prior Sol score context only.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "same-task-loop-protocol",
+      "kind": "classification",
+      "statement": "One independently fresh session per arm with identical frozen M1 task and rubric, same GGUF/Splash/official-assistant xhigh model and Mac stable Rust/Cargo 1.100.1: A code/compiler/test feedback only, B adds actual Context7. No manual code edits or held-out feedback.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/prompt.txt",
+          "relevance": "Exact common design and M1 task"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/RUBRIC.md",
+          "relevance": "Predeclared 17-criterion weights"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/REPORT.md",
+          "relevance": "Protocol, tool access, stop rules and final independent evaluator"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/rust-m1-feedback-context7-reader-evidence.zip",
+          "relevance": "Exact final source/manifests, actual normalized logs and independent fixtures"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/aggregate-metrics.json",
+          "relevance": "Different rounds, timing, source, cache, and authored suites"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Compared frozen prompt and original research report with public allowlist. Audited exact source; offline commands do not establish OS-level network isolation.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "arm-a-corrections",
+      "kind": "fact",
+      "statement": "A4 reached goal after 4 complete submissions/3 corrections; E0599 x4 then E0310/E0282 then one E0282; final check and authored 12/12, unchanged assertions/inputs. Final source 12 files, 1,650 Rust lines, 68,950 total bytes.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/aggregate-metrics.json",
+          "relevance": "Per-submission source metrics and actual check/test return codes"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/rust-m1-feedback-context7-reader-evidence.zip",
+          "relevance": "A1–A4 real diagnostic and final source/test logs"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/REPORT.md",
+          "relevance": "Observed exact correction progression and original assertion verification"
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Cross-checked first and later test files in the original evidence and audited actual per-round diagnostics; public derivative omits earlier full answers.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "arm-b-real-document-use",
+      "kind": "fact",
+      "statement": "B1 library compiled, authored tests blocked E0277 for Step without Debug. Actual Context7 resolve + query success, 662 + 5,178 UTF-8 bytes (5,840 total), tool wall 2.966s. B2 manually implements Debug on four types using relevant API; own tests/example byte-identical, check and own 14/14; 2 submissions/1 correction.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/aggregate-metrics.json",
+          "relevance": "Per-tool duration, delivered hashes and byte counts, query topics and observed response status"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/rust-m1-feedback-context7-reader-evidence.zip",
+          "relevance": "B1/B2 normalized logs and final exact source"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/REPORT.md",
+          "relevance": "Actual prior test/demo byte identity comparison and source inspection"
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Checked actual B query/topic and subsequent relevant Debug code, with no retrieved text republished. Alignment is observed; no causal proof that docs produced the correction.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "shared-final-gates",
+      "kind": "fact",
+      "statement": "Final M1 PASS both; own suites 12/12 and 14/14, demonstration PASS each, independent checks 9/9 each after both loops. A writer failure checkpoint2→6; B processor failure second chunk value6 checkpoint3→10 without duplicate; B example comment inaccurate.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/rust-m1-feedback-context7-reader-evidence.zip",
+          "relevance": "Exact source, independent API-adapted fixtures and actual final demonstration and independent test logs"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/REPORT.md",
+          "relevance": "Specific behavior, code limitations, and comment mismatch"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/aggregate-metrics.json",
+          "relevance": "Both final gates and normalized receipt hashes"
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Reviewed the actual command outcomes and nine behavioral cases with API-specific adaptations. Demonstration and actual comment differ; no production restart/durability generalization.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "measured-work",
+      "kind": "fact",
+      "statement": "A vs B elapsed goal 2034.846 vs 1488.448s, model requests 1851.684 vs 1395.387s, tokens 189395 vs 124954 (input 104639/65545, output 84756/59409, reasoning count 19911/21590). Observed B used 546.398s (26.85%) less elapsed and 64441 (34.02%) fewer tokens.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/aggregate-metrics.json",
+          "relevance": "Per-request provider metrics and sums, including cached/repeated context"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/REPORT.md",
+          "relevance": "Exact round progression and arithmetic"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/goal-work.png",
+          "relevance": "Chart labels descriptive observations, not causal"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Recomputed elapsed/token differences from exact receipt aggregates; A reported initial 34.03s loading, B sequential/cache differ. Timing noise and no monetary cost inference.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "scoring-and-size",
+      "kind": "fact",
+      "statement": "Rubric A=25+31+10+14+4=84; B=26+33+11+15+4=89. B source 11 files, 2,034 Rust lines, 84,933 bytes. All 17 subscores and byte counts refer to exact artifacts; not calibrated model ranking.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/RUBRIC.md",
+          "relevance": "Frozen categories and weights"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/aggregate-metrics.json",
+          "relevance": "All category and subcriterion scores; per-submission source metrics"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/REPORT.md",
+          "relevance": "Independent rubric interpretation and static design deficiencies"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/rust-m1-feedback-context7-reader-evidence.zip",
+          "relevance": "Exact sources and checked source manifests"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Scores are bounded independent rubric judgments; own suite counts not comparable as equivalent cases. Static risks not reported as tested failures.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "bounded-design-findings",
+      "kind": "example_interpretation",
+      "statement": "A checkpoint reader reset/settings with possible no-op reader and delimiter-collision risk; B fresh adapter factories, length-prefix job name, deterministic input discard, metadata growth. Both cooperative writer all-or-nothing and separate checkpoint update; production durability and arbitrary external transaction absent.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/rust-m1-feedback-context7-reader-evidence.zip",
+          "relevance": "Both exact generated designs, implementations and cases"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/REPORT.md",
+          "relevance": "Specific adjacent static risks and assumptions"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/aggregate-metrics.json",
+          "relevance": "Exact passing limited M1 gates, not production certification"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Confirmed source and static review findings, including limitations despite passing common tests; do not claim tested regressions or Spring Batch replacement completion.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "evidence-rights-and-boundary",
+      "kind": "classification",
+      "statement": "Public evidence derivative includes 23 final submitted files, two independent fixtures, normalized actual logs and metrics; excludes raw conversation, retrieved docs, identifiers and reasoning content. Cargo manifest license declarations retained without separate license grant.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/rust-m1-feedback-context7-reader-evidence.zip",
+          "relevance": "Reader evidence exact allowlist, source and manifest"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/evidence-sha256s.json",
+          "relevance": "47 payload integrity hashes"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/REPORT.md",
+          "relevance": "Explicit rights, privacy and limitations"
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Independent review of all 48 ZIP entries and digest 7970ce881f46a6d2568265a2594b5767aaa8e8886419ef81a3315fcf99f95dda found no private paths or credentials; original declarations not augmented.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "workflow-direction",
+      "kind": "recommendation",
+      "statement": "For comparable development tasks, use actual compiler/test feedback, relevant documentation as appropriate, and a separate final evaluator rather than relying on one-shot docs. Future randomized equivalent-failure repetitions could better estimate retrieval contribution; no causal or universal recommendation.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/REPORT.md",
+          "relevance": "Observed two sessions, detailed limitations and historical failed one-shot delivery"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/aggregate-metrics.json",
+          "relevance": "Measured tool usage, correction cost and final M1 results"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/a4ba0e4630e658695b6ed120107cf9b132956526/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/RUBRIC.md",
+          "relevance": "Separates own tests from independent checks"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/13c1b8d00bc61b807c48ec430be2774001598781/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/aggregate-metrics.json",
+          "relevance": "Earlier Sol one-shot success"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Considered no-document A, one-shot alternatives including Sol, different initial implementations, sample/sequence effects and matched future repeated designs. No general superiority or guarantee claimed.",
+      "recommendationBasis": {
+        "kind": "bounded_judgment",
+        "conditions": [
+          "Tasks with objective compilation/test feedback and separately assessed acceptance criteria.",
+          "Only observed C7 usage and specific local M1 setting: actual retrieval optional and relevant; independently review exact candidate and test integrity.",
+          "Treat observed changes as descriptive until randomized matched repetitions and broader workloads."
+        ],
+        "alternatives": [
+          "Use compiler/test feedback without documentation where sufficient.",
+          "Use one-shot or other model solutions, independently verified.",
+          "Run separate matched repeated trials to measure retrieval effect."
+        ]
+      },
+      "verdict": "PASS"
+    }
+  ],
+  "claimCoverage": {
+    "verdict": "PASS",
+    "summary": "Extracted all major historical trials, actual treatment/progression, retrieval receipt, M1 tests, scores, timing/token observations, scoped design limits, privacy and rights, and conditional workflow recommendation from both locale sources.",
+    "checks": [
+      {
+        "id": "material_claims_extracted",
+        "result": "PASS"
+      },
+      {
+        "id": "recommendation_language_scanned",
+        "result": "PASS"
+      },
+      {
+        "id": "responsibility_classifications_scanned",
+        "result": "PASS"
+      },
+      {
+        "id": "examples_and_tutorials_scanned",
+        "result": "PASS"
+      }
+    ]
+  },
+  "crossClaimConsistency": {
+    "verdict": "PASS",
+    "summary": "Both new sessions and historical one-shot samples stay separate; actual tool calls rather than permission, own tests versus independent cases, runtime boundaries and evidence rights kept explicit.",
+    "checks": [
+      {
+        "id": "examples_follow_rules",
+        "result": "PASS"
+      },
+      {
+        "id": "descriptive_normative_separation",
+        "result": "PASS"
+      },
+      {
+        "id": "responsibility_consistency",
+        "result": "PASS"
+      },
+      {
+        "id": "dedicated_abstraction_boundary",
+        "result": "PASS"
+      },
+      {
+        "id": "exceptions_not_defaults",
+        "result": "PASS"
+      }
+    ]
+  },
+  "adversarialReview": {
+    "verdict": "PASS",
+    "summary": "Independent adversarial verification of locale parity, exact public evidence and source bytes checked strongest observations and limitations; one session per arm, differing initial architecture/diagnostics/test count, cache/load and sequential execution rule out causal estimates. Separate final evaluator, A without retrieval and successful prior Sol one-shot remain alternatives; publication is reader assessment, not a new license.",
+    "checks": [
+      {
+        "id": "strongest_claim_challenged",
+        "result": "PASS"
+      },
+      {
+        "id": "recommendation_source_role_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "source_overreach_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "alternatives_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "expert_challenge_checked",
+        "result": "PASS"
+      }
+    ]
+  }
+}

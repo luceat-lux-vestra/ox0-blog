@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "articleId": "local-llm-benchmark-bonus-4-rust-feedback-context7",
+  "requiredLocales": [
+    "ko-KR",
+    "en"
+  ],
+  "variants": [
+    {
+      "variantId": "local-llm-benchmark-bonus-4-rust-feedback-context7-ko",
+      "locale": "ko-KR",
+      "source": "ko-KR.md",
+      "title": "로컬 LLM 벤치마크 번외편 4: 문서를 읽는 것과 실제로 빌드하는 것",
+      "excerpt": "Rust 배치 프레임워크 M1에서 Glimmer의 컴파일·테스트 피드백 루프와 Context7 활용 여부를 비교했다. 두 조건 모두 독립 검증 9개를 통과했다.",
+      "slug": "local-llm-benchmark-bonus-4-rust-feedback-context7",
+      "publication": {
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Benchmark",
+          "Engineering",
+          "Rust",
+          "Context7"
+        ],
+        "featureImage": "assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/cover.png",
+        "featureImageAlt": "흰 배경에 남색 제목 From Code to Passing Tests, Rust·Feedback Loop·Context7과 BUILD → TEST → REFINE 순환을 나타낸 번외편 4 표지.",
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    },
+    {
+      "variantId": "local-llm-benchmark-bonus-4-rust-feedback-context7-en",
+      "locale": "en",
+      "source": "en.md",
+      "title": "Local LLM benchmark bonus 4: reading documentation versus actually building software",
+      "excerpt": "Two Rust batch M1 feedback-loop sessions compare Glimmer with and without Context7. Both passed nine independent cases; sample sizes preclude causal claims.",
+      "slug": "local-llm-benchmark-bonus-4-rust-feedback-context7-en",
+      "publication": {
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Benchmark",
+          "Engineering",
+          "Rust",
+          "Context7"
+        ],
+        "featureImage": "assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/cover.png",
+        "featureImageAlt": "Bonus 04 white cover with a navy From Code to Passing Tests title, Rust, Feedback Loop and Context7 labels, and a BUILD → TEST → REFINE loop.",
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    }
+  ],
+  "translationCheckpoint": {
+    "version": 1,
+    "fingerprintVersion": 1,
+    "accepted": {
+      "ko-KR": "sha256:4637d7621ae85d12c81885a999cfc58347ebb705c1778d6d3a743233100fec42",
+      "en": "sha256:6d3dce64fc737a6db63826301902a423e1ac75e9679afaa3d31f0eab24e9d495"
+    },
+    "review": {
+      "kind": "agent",
+      "contractVersion": 1
+    }
+  },
+  "readiness": {
+    "epoch": 1,
+    "checkpoint": {
+      "version": 2,
+      "sourceFingerprintVersion": 1,
+      "sourceFingerprint": "sha256:9df894b91b62e5b944e614bf5178b90d77c46cee1dce549dff216973fc6bfa6e",
+      "claimProofFingerprintVersion": 1,
+      "claimProofFingerprint": "sha256:d534725b6451f5f66acd0887d31a786307405dd13e80d33905574d519134180e",
+      "priorReviewedEpoch": 1,
+      "reviewedEpoch": 1,
+      "resolvedInvalidationIds": [],
+      "review": {
+        "kind": "agent",
+        "contractVersion": 1
+      }
+    },
+    "invalidations": []
+  }
+}
