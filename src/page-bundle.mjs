@@ -209,7 +209,7 @@ const NAMED_CHARACTER_REFERENCES = {
   equals: '=', ast: '*', grave: '`', hat: '^', tilde: '~'
 };
 
-function decodeCharacterReferences(value) {
+function decodeCharacterReferences(value, { preserveUnknownNamedReferences = false } = {}) {
   return String(value).replace(
     /&#([0-9]{1,7});|&#[xX]([0-9a-fA-F]{1,6});|&([A-Za-z][A-Za-z0-9]+);/g,
     (match, decimal, hex, name) => {
@@ -219,6 +219,7 @@ function decodeCharacterReferences(value) {
           ? String.fromCodePoint(code) : '\uFFFD';
       }
       if (!(name in NAMED_CHARACTER_REFERENCES)) {
+        if (preserveUnknownNamedReferences) return match;
         throw new Error(`unsupported named character reference in Page link: &${name};`);
       }
       return NAMED_CHARACTER_REFERENCES[name];
@@ -234,7 +235,7 @@ export function validatePageLinks(body, owner = 'Page') {
     throw new Error(`${owner}: raw HTML is not allowed in Page bodies`);
   }
   for (const link of collectMarkdownLinks(body)) {
-    if (decodeCharacterReferences(link.text).trim() === '') {
+    if (decodeCharacterReferences(link.text, { preserveUnknownNamedReferences: true }).trim() === '') {
       throw new Error(`${owner}: link text must be non-empty`);
     }
     const href = decodeCharacterReferences(link.href);

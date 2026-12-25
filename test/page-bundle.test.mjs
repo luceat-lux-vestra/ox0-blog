@@ -105,6 +105,11 @@ test('page links reject private repositories, relative links, and other hosts', 
   );
   validatePageLinks('[Source](https://github.com/luceat-lux-vestra/ox0-blog.git)');
   assert.throws(() => validatePageLinks('[&nbsp;](https://ox0.uk/)'), /link text must be non-empty/);
+  validatePageLinks('[Copyright &copy; 2026](https://ox0.uk/)');
+  validatePageLinks('[Caf&eacute;](https://ox0.uk/)');
+  validatePageLinks('[Before &mdash; after](https://ox0.uk/)');
+  assert.throws(() => validatePageLinks('[   ](https://ox0.uk/)'), /link text must be non-empty/);
+  assert.throws(() => validatePageLinks('[&Tab;&NewLine;](https://ox0.uk/)'), /link text must be non-empty/);
   assert.throws(
     () => validatePageLinks('[EG](https://github.com/luceat-lux-vestra/engineering-governance&period;git)'),
     /private repository/
