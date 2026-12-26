@@ -17,4 +17,5 @@ test('Page Ghost workflow is dispatch-only exact-main with adoption inputs', asy
     'npm run validate:pages -- --ready'
   ]) assert.ok(source.includes(expected), `missing ${expected}`);
   assert.doesNotMatch(source, /CodeQL|codeql/);
+  assert.doesNotMatch(source, /contents: write/);
 });
