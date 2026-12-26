@@ -12,6 +12,30 @@ function articleVariants(articles) {
   );
 }
 
+export function containsRawHtml(source) {
+  const marked = new Marked({ gfm: true, breaks: false });
+  const tokens = marked.lexer(String(source));
+  let found = false;
+  marked.walkTokens(tokens, (token) => {
+    if (token.type === 'html') found = true;
+  });
+  return found;
+}
+
+function inlineText(token) {
+  if (Array.isArray(token.tokens) && token.tokens.length > 0) {
+    return token.tokens.map(inlineText).join('');
+  }
+  return String(token.text ?? '');
+}
+
+function inlineTextSegments(token) {
+  if (Array.isArray(token.tokens) && token.tokens.length > 0) {
+    return token.tokens.flatMap(inlineTextSegments);
+  }
+  return [{ text: String(token.text ?? ''), literal: token.type === 'codespan' }];
+}
+
 export function collectMarkdownLinks(source) {
   const marked = new Marked({ gfm: true, breaks: false });
   const tokens = marked.lexer(String(source));
@@ -20,7 +44,8 @@ export function collectMarkdownLinks(source) {
     if (token.type === 'link') {
       links.push({
         href: String(token.href),
-        text: String(token.text ?? '')
+        text: inlineText(token),
+        textSegments: inlineTextSegments(token)
       });
     }
   });

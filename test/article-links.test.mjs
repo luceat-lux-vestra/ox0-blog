@@ -42,8 +42,8 @@ test('collectMarkdownLinks finds normal links but not images', () => {
   assert.deepEqual(
     collectMarkdownLinks('[A](/alpha/)\n![image](https://example.com/a.png)\n[B](https://example.com)'),
     [
-      { href: '/alpha/', text: 'A' },
-      { href: 'https://example.com', text: 'B' }
+      { href: '/alpha/', text: 'A', textSegments: [{ text: 'A', literal: false }] },
+      { href: 'https://example.com', text: 'B', textSegments: [{ text: 'B', literal: false }] }
     ]
   );
 });
