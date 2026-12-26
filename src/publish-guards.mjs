@@ -68,8 +68,8 @@ export async function assertDesiredPageSlugAvailable(client, desiredSlug, existi
 }
 
 export function assertPageMutationApplied(page, payload) {
+  // Ghost Pages responses use the documented Post shape and do not carry a
+  // page boolean. Resource identity is established by the Pages endpoint
+  // readback; verify the managed fields exactly.
   assertMutationApplied(page, payload);
-  if (page.page !== true) {
-    throw new Error('Ghost mutation did not preserve page=true; refusing sync stamp');
-  }
 }

@@ -236,10 +236,15 @@ export class GhostAdminClient {
   }
 
   async getPageById(id) {
-    const payload = await this.request(`pages/${encodeURIComponent(id)}/`, {
-      query: { formats: 'lexical', include: 'tags' }
-    });
-    return payload.pages[0];
+    try {
+      const payload = await this.request(`pages/${encodeURIComponent(id)}/`, {
+        query: { formats: 'lexical', include: 'tags' }
+      });
+      return payload.pages[0] ?? null;
+    } catch (error) {
+      if (error.status === 404) return null;
+      throw error;
+    }
   }
 
   async createPage(page) {

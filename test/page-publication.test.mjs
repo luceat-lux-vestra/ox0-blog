@@ -54,7 +54,7 @@ test('Page publish creates both managed Ghost Pages with page identity', async (
   assert.equal(result.status, 'PUBLISHED');
   assert.deepEqual(result.variants.map((variant) => variant.slug), ['projects-ko', 'projects']);
   for (const page of client.pages.values()) {
-    assert.equal(page.page, true);
+    assert.equal('page' in page, false);
     assert.equal(page.status, 'published');
     assert.ok(client.tagNames(page).some((tag) => tag.startsWith('#ox0-page-')));
     assert.ok(client.tagNames(page).some((tag) => tag.startsWith('#ox0-sync:')));
@@ -65,7 +65,7 @@ test('Page publish creates both managed Ghost Pages with page identity', async (
 
 test('Page publish refuses unmanaged slug occupation before mutation', async () => {
   const client = new FakePageClient([{
-    id: 'existing', slug: 'projects', title: 'Projects', status: 'published', page: true,
+    id: 'existing', slug: 'projects', title: 'Projects', status: 'published',
     lexical: '{}', custom_excerpt: null, feature_image: null, feature_image_alt: null,
     featured: false, visibility: 'public', canonical_url: null,
     updated_at: '2026-01-01T00:00:00.000Z', tags: []
@@ -79,7 +79,7 @@ test('Page publish refuses unmanaged slug occupation before mutation', async () 
 
 test('explicit adoption stamps existing English page and publishes Korean sibling', async () => {
   const client = new FakePageClient([{
-    id: 'ghost-projects', slug: 'projects', title: 'Old Projects', status: 'published', page: true,
+    id: 'ghost-projects', slug: 'projects', title: 'Old Projects', status: 'published',
     lexical: '{}', custom_excerpt: null, feature_image: null, feature_image_alt: null,
     featured: false, visibility: 'public', canonical_url: null,
     updated_at: '2026-01-01T00:00:00.000Z', tags: []
@@ -104,7 +104,7 @@ test('explicit adoption stamps existing English page and publishes Korean siblin
 
 test('adoption refuses stale updated_at and slug inference', async () => {
   const client = new FakePageClient([{
-    id: 'ghost-projects', slug: 'projects', title: 'Old', status: 'published', page: true,
+    id: 'ghost-projects', slug: 'projects', title: 'Old', status: 'published',
     lexical: '{}', tags: [], updated_at: '2026-01-02T00:00:00.000Z'
   }]);
   await assert.rejects(adoptPagePublication({

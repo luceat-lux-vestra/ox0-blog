@@ -241,8 +241,7 @@ async function inspectProjectionSynchronization({ projection: rawProjection, com
     featured: projection.featured,
     visibility: projection.visibility,
     canonical_url: projection.canonicalUrl,
-    status: desiredStatus,
-    ...(resourceKind === 'page' ? { page: true } : {})
+    status: desiredStatus
   };
 
   return {

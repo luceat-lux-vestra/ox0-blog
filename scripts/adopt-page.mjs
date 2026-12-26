@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 import { GhostAdminClient } from '../src/ghost-client.mjs';
 import { adoptPagePublication } from '../src/page-publication.mjs';
+import { assertLocalPageConfirmation } from '../src/page-local-confirmation.mjs';
 const [manifestRef, ...extra] = process.argv.slice(2);
 if (!manifestRef || extra.length > 0) throw new Error('usage: node scripts/adopt-page.mjs <pages/.../page.json>');
-if (process.env.OX0_PAGE_ADOPT_CONFIRMATION !== `adopt:${manifestRef}`) {
-  throw new Error('adopt requires OX0_PAGE_ADOPT_CONFIRMATION=adopt:<manifest>');
-}
+assertLocalPageConfirmation({
+  operation: 'adopt',
+  manifestRef,
+  confirmation: process.env.OX0_PAGE_ADOPT_CONFIRMATION ?? ''
+});
 const url = process.env.GHOST_ADMIN_URL; const key = process.env.GHOST_ADMIN_API_KEY;
 if (!url || !key) throw new Error('GHOST_ADMIN_URL and GHOST_ADMIN_API_KEY are required');
 const result = await adoptPagePublication({
