@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 export function assertLocalPageConfirmation({ operation, manifestRef, confirmation, repoRoot = process.cwd() }) {
@@ -10,9 +11,10 @@ export function assertLocalPageConfirmation({ operation, manifestRef, confirmati
   if (git(['status', '--porcelain', '--untracked-files=all']) !== '') {
     throw new Error('local Page operation requires a clean working tree at the confirmed HEAD');
   }
-  const bundleDir = manifestRef.replace(/\/page\.json$/, '');
+  const normalizedManifest = path.relative(path.resolve(repoRoot), path.resolve(repoRoot, manifestRef)).split(path.sep).join('/');
+  const bundleDir = normalizedManifest.replace(/\/page\.json$/, '');
   const tracked = new Set(git(['ls-tree', '-r', '--name-only', head, '--', bundleDir]).split('\n').filter(Boolean));
-  for (const required of [manifestRef, `${bundleDir}/ko-KR.md`, `${bundleDir}/en.md`]) {
+  for (const required of [normalizedManifest, `${bundleDir}/ko-KR.md`, `${bundleDir}/en.md`]) {
     if (!tracked.has(required)) {
       throw new Error(`local Page operation requires ${required} in confirmed HEAD`);
     }
