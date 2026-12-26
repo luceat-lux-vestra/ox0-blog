@@ -10,5 +10,12 @@ export function assertLocalPageConfirmation({ operation, manifestRef, confirmati
   if (git(['status', '--porcelain', '--untracked-files=all']) !== '') {
     throw new Error('local Page operation requires a clean working tree at the confirmed HEAD');
   }
+  const bundleDir = manifestRef.replace(/\/page\.json$/, '');
+  const tracked = new Set(git(['ls-tree', '-r', '--name-only', head, '--', bundleDir]).split('\n').filter(Boolean));
+  for (const required of [manifestRef, `${bundleDir}/ko-KR.md`, `${bundleDir}/en.md`]) {
+    if (!tracked.has(required)) {
+      throw new Error(`local Page operation requires ${required} in confirmed HEAD`);
+    }
+  }
   return head;
 }

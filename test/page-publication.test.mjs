@@ -120,7 +120,8 @@ test('adoption refuses stale updated_at and slug inference', async () => {
 test('Page mutation failure attaches fresh per-locale recovery', async () => {
   class FailingStampClient extends FakePageClient {
     async updatePageMetadata(id, payload) {
-      if (payload.slug === 'projects') throw new Error('stamp failed');
+      this.stamps = (this.stamps ?? 0) + 1;
+      if (this.stamps === 2) throw new Error('stamp failed');
       return super.updatePageMetadata(id, payload);
     }
   }

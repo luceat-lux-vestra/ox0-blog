@@ -23,7 +23,7 @@ export class PagePublicationError extends Error {
   }
 }
 
-async function recoverPageStates({ prepared, planned, client, successfulLocales = new Set() }) {
+async function recoverPageStates({ prepared, planned, client, successfulLocales = new Set(), adoptionLocale = null }) {
   const states = [];
   for (let index = 0; index < prepared.length; index += 1) {
     const entry = prepared[index];
@@ -42,7 +42,7 @@ async function recoverPageStates({ prepared, planned, client, successfulLocales 
         state: deriveProjectionState({
           observedPost: observed,
           expectedIdentityTags: entry.projection.identityTags,
-          hadManagedMapping: planned[index]?.ghost?.existingPostId != null || successfulLocales.has(locale),
+          hadManagedMapping: successfulLocales.has(locale) || (locale !== adoptionLocale && planned[index]?.ghost?.existingPostId != null),
           currentSourceFingerprint: entry.projection.sourceFingerprint
         })
       });
@@ -304,7 +304,7 @@ export async function adoptPagePublication({
     } catch (cause) {
       throw new PagePublicationError(`Page projection mutation failed for locale ${candidate.variant.locale}`, {
         stage: 'GHOST_MUTATION', cause,
-        recovery: await recoverPageStates({ prepared, planned, client, successfulLocales })
+        recovery: await recoverPageStates({ prepared, planned, client, successfulLocales, adoptionLocale: locale })
       });
     }
     successfulLocales.add(candidate.variant.locale);
