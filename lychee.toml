@@ -10,9 +10,15 @@ retry_wait_time = 2
 timeout = 20
 no_progress = true
 include_mail = false
+# Root-relative Ghost site paths (for example /some-post/) are published
+# site routes, not repository files. Lychee refuses root-relative links
+# in local files unless a root_dir is set, and exclude patterns match
+# the resolved URI rather than the raw link, so point root_dir at a
+# sentinel path that is not a real directory and exclude everything
+# resolved under it. The resulting "root dir does not exist" warning is
+# expected. Relative asset links resolve under the checkout instead and
+# are still checked in the offline internal job.
+root_dir = "/ghost-site-routes"
 exclude = [
-  # Root-relative Ghost site paths (for example /some-post/) are published
-  # site routes, not repository files. Relative asset links are still
-  # checked in the offline internal job.
-  "^/[^/]",
+  "^file:///ghost-site-routes/",
 ]
