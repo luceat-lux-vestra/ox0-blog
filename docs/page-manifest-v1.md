@@ -67,7 +67,11 @@ before the first Ghost mutation.
 
 `.github/workflows/page-ghost.yml` is the dispatch-only control surface:
 exact current-main SHA, `plan-draft`, `draft`, `plan-publish`, `publish`,
-and `adopt`. Publish requires `publish:<manifest>@<source_sha>`.
+and `adopt`. Publish requires `publish:<manifest>@<source_sha>`. Local draft, publish, and
+adoption mutations likewise require exact-source confirmation
+(`draft:`/`publish:` in `OX0_PAGE_CONFIRMATION`, `adopt:` in
+`OX0_PAGE_ADOPT_CONFIRMATION`) bound to a clean working tree at that HEAD;
+draft synchronization is a Ghost mutation, not a read-only plan.
 
 An existing unmanaged Ghost Page is never adopted by slug match. Adoption
 requires operator-asserted exact Ghost page ID, expected `updated_at`, and

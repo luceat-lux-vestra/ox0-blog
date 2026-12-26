@@ -18,5 +18,6 @@ test('local Page confirmation binds manifest to exact HEAD and clean tree', asyn
     const source = await readFile(new URL(`../scripts/${script}`, import.meta.url), 'utf8');
     assert.match(source, /assertLocalPageConfirmation/);
     assert.doesNotMatch(source, /CONFIRMATION !== `(?:publish|adopt):\$\{manifestRef\}`/);
+    assert.doesNotMatch(source, /OX0_PAGE_PUBLISH_CONFIRMATION/);
   }
 });

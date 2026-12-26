@@ -8,7 +8,7 @@ if (!['draft', 'publish'].includes(action)) throw new Error('action must be draf
 assertLocalPageConfirmation({
   operation: action,
   manifestRef,
-  confirmation: process.env.OX0_PAGE_PUBLISH_CONFIRMATION ?? ''
+  confirmation: process.env.OX0_PAGE_CONFIRMATION ?? ''
 });
 const url = process.env.GHOST_ADMIN_URL; const key = process.env.GHOST_ADMIN_API_KEY;
 if (!url || !key) throw new Error('GHOST_ADMIN_URL and GHOST_ADMIN_API_KEY are required');
