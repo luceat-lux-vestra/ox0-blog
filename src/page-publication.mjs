@@ -274,15 +274,6 @@ export async function adoptPagePublication({
   if (entry.variant.slug !== ghostSlug) {
     throw new Error(`adoption slug ${ghostSlug} does not match Page variant slug ${entry.variant.slug}`);
   }
-  const existing = await client.getPageById(ghostPageId);
-  if (!existing || existing.id !== ghostPageId) throw new Error('adoption Ghost page ID not found');
-  if (existing.slug !== ghostSlug) throw new Error('adoption Ghost page slug mismatch; refusing adoption');
-  if (existing.updated_at !== expectedUpdatedAt) {
-    throw new Error('adoption Ghost page updated_at mismatch; refusing stale adoption');
-  }
-  if (publisherTagNames(existing.tags).length > 0) {
-    throw new Error('Ghost page already carries ox0 publisher tags; refusing adoption');
-  }
   const refreshed = await client.getPageById(ghostPageId);
   if (!refreshed || refreshed.id !== ghostPageId) throw new Error('adoption Ghost page ID not found');
   if (refreshed.slug !== ghostSlug) throw new Error('adoption Ghost page slug mismatch; refusing adoption');
