@@ -218,3 +218,5 @@ CI green is necessary development evidence; strict merge judgment still
 requires exact-head proof, zero unresolved review threads, fresh live
 branch/ruleset enforcement readback, and any triggered settings evidence
 under the merge gate.
+
+Managed Pages live under `pages/<page>/page.json` with bilingual Markdown; see `docs/page-manifest-v1.md`. Page Ghost operations use the dispatch-only `.github/workflows/page-ghost.yml` control surface, including explicit adoption by exact Ghost page ID and expected `updated_at`.

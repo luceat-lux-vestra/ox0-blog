@@ -9,6 +9,7 @@
         ".github/workflows/article-ghost.yml",
         ".github/workflows/article-publication-lifecycle.yml",
         ".github/workflows/codeql.yml",
+        ".github/workflows/page-ghost.yml",
         ".github/workflows/validate.yml"
       ],
       "strategy": "UPDATE_PR",

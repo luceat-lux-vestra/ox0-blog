@@ -76,3 +76,5 @@ Initial-adoption evidence in #99 remains separately owned and unverified where
 missing. No recurring or blanket manual audit, replacement checker, new
 required context or dedicated credential. Out-of-band settings drift may not
 be detected immediately. This adopts [EG #59](https://github.com/luceat-lux-vestra/engineering-governance/issues/59).
+
+Page changes follow `docs/page-manifest-v1.md`: bilingual READY + SYNCED before publish/adoption, no slug-inferred adoption, and no Ghost mutation from ordinary PR validation.

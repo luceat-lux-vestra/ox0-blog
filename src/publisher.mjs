@@ -15,11 +15,40 @@ import {
   replaceProjectionPublisherTags
 } from './projection-managed-state.mjs';
 import { normalizeProjectionMetadata } from './projection-metadata.mjs';
-import { assertDesiredSlugAvailable, assertMutationApplied } from './publish-guards.mjs';
+import { assertDesiredPageSlugAvailable, assertDesiredSlugAvailable, assertMutationApplied, assertPageMutationApplied } from './publish-guards.mjs';
+import { publisherTagNames } from './projection-managed-state.mjs';
 
 function desiredStatusForAction(action) {
   if (!['draft', 'publish'].includes(action)) throw new Error('action must be draft or publish');
   return action === 'publish' ? 'published' : 'draft';
+}
+
+function resourceAdapter(client, resourceKind = 'post') {
+  if (resourceKind === 'post') {
+    return {
+      kind: 'post',
+      getBySourceTag: (tag) => client.getPostsBySourceTag(tag),
+      getById: (id) => client.getPostById(id),
+      create: (payload) => client.createPost(payload),
+      update: (id, payload) => client.updatePost(id, payload),
+      updateMetadata: (id, payload) => client.updatePostMetadata(id, payload),
+      assertSlug: (slug, existing) => assertDesiredSlugAvailable(client, slug, existing),
+      assertMutation: assertMutationApplied
+    };
+  }
+  if (resourceKind === 'page') {
+    return {
+      kind: 'page',
+      getBySourceTag: (tag) => client.getPagesBySourceTag(tag),
+      getById: (id) => client.getPageById(id),
+      create: (payload) => client.createPage(payload),
+      update: (id, payload) => client.updatePage(id, payload),
+      updateMetadata: (id, payload) => client.updatePageMetadata(id, payload),
+      assertSlug: (slug, existing) => assertDesiredPageSlugAvailable(client, slug, existing),
+      assertMutation: assertPageMutationApplied
+    };
+  }
+  throw new Error('resourceKind must be post or page');
 }
 
 function tagNames(tags) {
@@ -36,7 +65,7 @@ function requireProjectionDescriptor(projection) {
   if (!projection || typeof projection !== 'object') throw new Error('projection descriptor is required');
   const identityTags = normalizeProjectionIdentityTags(projection.identityTags);
   if (identityTags.length !== 3) {
-    throw new Error('projection identity must contain article + locale + variant identity');
+    throw new Error('projection identity must contain content + locale + variant identity');
   }
   const sourceFingerprint = normalizeSourceFingerprint(
     projection.sourceFingerprint,
@@ -97,8 +126,8 @@ async function snapshotStableLocalFeatureImage(projection, repoRoot) {
   return snapshot;
 }
 
-async function assertExclusiveProjectionIdentity(client, lookupTag, projection, postId) {
-  const matches = await client.getPostsBySourceTag(lookupTag);
+async function assertExclusiveProjectionIdentity(adapter, lookupTag, projection, postId) {
+  const matches = await adapter.getBySourceTag(lookupTag);
   if (matches.length !== 1 || matches[0]?.id !== postId) {
     throw new Error('Ghost projection identity ownership changed during synchronization; projection identity is no longer exclusive; refusing sync stamp');
   }
@@ -107,8 +136,21 @@ async function assertExclusiveProjectionIdentity(client, lookupTag, projection, 
   });
 }
 
-async function assertProjectionIdentityStableBeforeMutation(client, lookupTag, projection, existing) {
-  const matches = await client.getPostsBySourceTag(lookupTag);
+async function assertProjectionIdentityStableBeforeMutation(adapter, lookupTag, projection, existing, adoption = null) {
+  const matches = await adapter.getBySourceTag(lookupTag);
+  if (adoption) {
+    if (matches.length !== 0) {
+      throw new Error('Ghost projection identity became owned before adoption; refusing write');
+    }
+    const fresh = await adapter.getById(adoption.id);
+    if (!fresh || fresh.id !== adoption.id || fresh.slug !== adoption.slug || fresh.updated_at !== adoption.updated_at) {
+      throw new Error('Ghost page changed before adoption; refusing stale adoption');
+    }
+    if (publisherTagNames(fresh.tags).length > 0) {
+      throw new Error('Ghost page already carries ox0 publisher tags; refusing adoption');
+    }
+    return;
+  }
   if (!existing) {
     if (matches.length !== 0) {
       throw new Error('Ghost projection identity ownership changed before mutation; projection identity is no longer unowned; refusing write');
@@ -134,8 +176,11 @@ function synchronizationOperation(inspected) {
   return inspected.existing.status === inspected.desiredStatus ? 'noop' : 'status-update';
 }
 
-async function inspectProjectionSynchronization({ projection: rawProjection, compiledDocument: rawDocument, action, client, repoRoot }) {
-  const desiredStatus = desiredStatusForAction(action);
+async function inspectProjectionSynchronization({ projection: rawProjection, compiledDocument: rawDocument, action, client, repoRoot, resourceKind = 'post', adoptionExisting = null }) {
+  const adapter = resourceAdapter(client, resourceKind);
+  if (adoptionExisting && resourceKind !== 'page') throw new Error('adoptionExisting is only valid for Ghost Pages');
+  if (action === 'adopt' && !adoptionExisting) throw new Error('adopt action requires adoptionExisting');
+  const desiredStatus = action === 'adopt' ? adoptionExisting.status : desiredStatusForAction(action);
   const projection = requireProjectionDescriptor(rawProjection);
   const compiledDocument = requireCompiledDocument(rawDocument);
   if (projection.locale != null && compiledDocument.locale !== projection.locale) {
@@ -147,20 +192,34 @@ async function inspectProjectionSynchronization({ projection: rawProjection, com
 
   const lexical = createHtmlCardLexical(compiledDocument.htmlFragment);
   const lookupTag = projectionLookupTag(projection.identityTags);
-  const identityMatches = await client.getPostsBySourceTag(lookupTag);
-  if (identityMatches.length > 1) throw new Error('multiple Ghost posts claim the same projection identity');
-  const existing = identityMatches[0] ?? null;
+  const identityMatches = await adapter.getBySourceTag(lookupTag);
+  if (identityMatches.length > 1) throw new Error('multiple Ghost projections claim the same projection identity');
+  if (adoptionExisting && identityMatches.length > 0) {
+    throw new Error('Ghost projection identity is already owned; refusing adoption');
+  }
+  const existing = adoptionExisting ?? identityMatches[0] ?? null;
 
   if (action === 'draft' && existing?.status === 'published') {
-    throw new Error('draft sync refuses to unpublish an existing published Ghost post');
+    throw new Error('draft sync refuses to unpublish an existing published Ghost projection');
   }
-  if (existing) {
+  if (existing && !adoptionExisting) {
     assertProjectionManagedAndUnchanged(existing, projection.identityTags, {
       requireSourceFingerprint: true
     });
   }
+  if (adoptionExisting) {
+    if (adoptionExisting.slug !== projection.slug) {
+      throw new Error('adoption slug does not match Page variant slug; refusing adoption');
+    }
+    if (publisherTagNames(adoptionExisting.tags).length > 0) {
+      throw new Error('Ghost page already carries ox0 publisher tags; refusing adoption');
+    }
+    if (!['draft', 'published'].includes(adoptionExisting.status)) {
+      throw new Error('adoption page status must be draft or published');
+    }
+  }
 
-  await assertDesiredSlugAvailable(client, projection.slug, existing);
+  await adapter.assertSlug(projection.slug, existing);
 
   const oldSourceFingerprint = existing == null ? null : getProjectionSourceFingerprint(existing);
   const oldSyncTag = existing == null ? null : getProjectionSyncHash(existing);
@@ -186,6 +245,8 @@ async function inspectProjectionSynchronization({ projection: rawProjection, com
   };
 
   return {
+    adapter,
+    adoptionExisting,
     desiredStatus,
     projection,
     compiledDocument,
@@ -222,6 +283,8 @@ export async function planProjectionSynchronization(args) {
   return {
     operation,
     existingPostId: inspected.existing?.id ?? null,
+    existingId: inspected.existing?.id ?? null,
+    resourceKind: inspected.adapter.kind,
     sourceIdentity: inspected.lookupTag,
     identityTags: [...inspected.projection.identityTags],
     locale: inspected.compiledDocument.locale,
@@ -241,26 +304,26 @@ export async function planProjectionSynchronization(args) {
 
 async function verifyNoopProjection(client, inspected) {
   await assertProjectionIdentityStableBeforeMutation(
-    client,
+    inspected.adapter,
     inspected.lookupTag,
     inspected.projection,
     inspected.existing
   );
-  const fresh = await client.getPostById(inspected.existing.id);
+  const fresh = await inspected.adapter.getById(inspected.existing.id);
   assertProjectionManagedAndUnchanged(fresh, inspected.projection.identityTags, {
     requireSourceFingerprint: true
   });
   if (fresh.updated_at !== inspected.existing.updated_at) {
     throw new Error('Ghost managed projection changed during no-op verification; refusing stale success');
   }
-  await assertDesiredSlugAvailable(client, inspected.projection.slug, fresh);
-  await assertExclusiveProjectionIdentity(client, inspected.lookupTag, inspected.projection, fresh.id);
+  await inspected.adapter.assertSlug(inspected.projection.slug, fresh);
+  await assertExclusiveProjectionIdentity(inspected.adapter, inspected.lookupTag, inspected.projection, fresh.id);
   return fresh;
 }
 
 async function synchronizeStatusOnly(client, inspected) {
   await assertProjectionIdentityStableBeforeMutation(
-    client,
+    inspected.adapter,
     inspected.lookupTag,
     inspected.projection,
     inspected.existing
@@ -270,11 +333,11 @@ async function synchronizeStatusOnly(client, inspected) {
     ...inspected.existing,
     status: inspected.desiredStatus
   });
-  const changed = await client.updatePost(inspected.existing.id, {
+  const changed = await inspected.adapter.update(inspected.existing.id, {
     status: inspected.desiredStatus,
     updated_at: inspected.existing.updated_at
   });
-  const fresh = await client.getPostById(changed.id);
+  const fresh = await inspected.adapter.getById(changed.id);
   if (fresh.status !== inspected.desiredStatus) {
     throw new Error('Ghost status-only projection mutation did not apply requested status');
   }
@@ -285,14 +348,14 @@ async function synchronizeStatusOnly(client, inspected) {
     throw new Error('Ghost status-only projection mutation changed publisher/author tags; refusing sync stamp');
   }
 
-  await assertDesiredSlugAvailable(client, inspected.projection.slug, fresh);
-  const ownershipMatches = await client.getPostsBySourceTag(inspected.lookupTag);
+  await inspected.adapter.assertSlug(inspected.projection.slug, fresh);
+  const ownershipMatches = await inspected.adapter.getBySourceTag(inspected.lookupTag);
   if (ownershipMatches.length !== 1 || ownershipMatches[0]?.id !== fresh.id) {
     throw new Error('Ghost projection identity ownership changed after status mutation; projection identity owner changed; refusing sync stamp');
   }
 
   const hash = projectionSnapshotHash(fresh);
-  const stamped = await client.updatePostMetadata(fresh.id, {
+  const stamped = await inspected.adapter.updateMetadata(fresh.id, {
     tags: replaceProjectionPublisherTags(fresh.tags, inspected.projection.identityTags, hash, {
       sourceFingerprint: inspected.projection.sourceFingerprint
     }),
@@ -302,12 +365,12 @@ async function synchronizeStatusOnly(client, inspected) {
     requireSourceFingerprint: true
   });
 
-  const final = await client.getPostById(fresh.id);
+  const final = await inspected.adapter.getById(fresh.id);
   assertProjectionManagedAndUnchanged(final, inspected.projection.identityTags, {
     requireSourceFingerprint: true
   });
-  await assertDesiredSlugAvailable(client, inspected.projection.slug, final);
-  await assertExclusiveProjectionIdentity(client, inspected.lookupTag, inspected.projection, final.id);
+  await inspected.adapter.assertSlug(inspected.projection.slug, final);
+  await assertExclusiveProjectionIdentity(inspected.adapter, inspected.lookupTag, inspected.projection, final.id);
   return final;
 }
 
@@ -335,35 +398,36 @@ export async function synchronizeProjection(args) {
       uploaded = await client.uploadImage(featureImage, ref);
     }
     featureImage = uploaded.url;
-    await assertDesiredSlugAvailable(client, inspected.projection.slug, inspected.existing);
+    await inspected.adapter.assertSlug(inspected.projection.slug, inspected.existing);
   }
   await assertProjectionIdentityStableBeforeMutation(
-    client,
+    inspected.adapter,
     inspected.lookupTag,
     inspected.projection,
-    inspected.existing
+    inspected.existing,
+    inspected.adoptionExisting
   );
 
   const payload = { ...inspected.payload, feature_image: featureImage };
   let changed;
   if (inspected.existing) {
     payload.updated_at = inspected.existing.updated_at;
-    changed = await client.updatePost(inspected.existing.id, payload);
+    changed = await inspected.adapter.update(inspected.existing.id, payload);
   } else {
-    changed = await client.createPost(payload);
+    changed = await inspected.adapter.create(payload);
   }
 
-  const fresh = await client.getPostById(changed.id);
-  assertMutationApplied(fresh, payload);
-  await assertDesiredSlugAvailable(client, inspected.projection.slug, fresh);
+  const fresh = await inspected.adapter.getById(changed.id);
+  inspected.adapter.assertMutation(fresh, payload);
+  await inspected.adapter.assertSlug(inspected.projection.slug, fresh);
 
-  const ownershipMatches = await client.getPostsBySourceTag(inspected.lookupTag);
+  const ownershipMatches = await inspected.adapter.getBySourceTag(inspected.lookupTag);
   if (ownershipMatches.length !== 1 || ownershipMatches[0]?.id !== fresh.id) {
     throw new Error('Ghost projection identity ownership changed after mutation; projection identity owner changed; refusing sync stamp');
   }
 
   const hash = projectionSnapshotHash(fresh);
-  const stamped = await client.updatePostMetadata(fresh.id, {
+  const stamped = await inspected.adapter.updateMetadata(fresh.id, {
     tags: replaceProjectionPublisherTags(fresh.tags, inspected.projection.identityTags, hash, {
       sourceFingerprint: inspected.projection.sourceFingerprint
     }),
@@ -373,11 +437,11 @@ export async function synchronizeProjection(args) {
     requireSourceFingerprint: true
   });
 
-  const final = await client.getPostById(fresh.id);
+  const final = await inspected.adapter.getById(fresh.id);
   assertProjectionManagedAndUnchanged(final, inspected.projection.identityTags, {
     requireSourceFingerprint: true
   });
-  await assertDesiredSlugAvailable(client, inspected.projection.slug, final);
-  await assertExclusiveProjectionIdentity(client, inspected.lookupTag, inspected.projection, final.id);
+  await inspected.adapter.assertSlug(inspected.projection.slug, final);
+  await assertExclusiveProjectionIdentity(inspected.adapter, inspected.lookupTag, inspected.projection, final.id);
   return final;
 }

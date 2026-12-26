@@ -51,3 +51,25 @@ export function assertMutationApplied(post, payload) {
     throw new Error('Ghost Lexical document differs; expected the requested direct Lexical representation exactly; refusing sync stamp');
   }
 }
+
+export async function assertDesiredPageSlugAvailable(client, desiredSlug, existing) {
+  const occupyingPost = await client.getPostBySlug(desiredSlug);
+  if (occupyingPost) {
+    throw new Error(`Ghost slug ${desiredSlug} is already occupied by a post; refusing mutation`);
+  }
+  const occupyingPage = await client.getPageBySlug(desiredSlug);
+  if (existing?.slug === desiredSlug) {
+    if (!occupyingPage || occupyingPage.id !== existing.id) {
+      throw new Error(`Ghost slug ${desiredSlug} no longer resolves to the expected managed page; refusing mutation`);
+    }
+  } else if (occupyingPage) {
+    throw new Error(`Ghost slug ${desiredSlug} is already occupied by a page; refusing mutation`);
+  }
+}
+
+export function assertPageMutationApplied(page, payload) {
+  // Ghost Pages responses use the documented Post shape and do not carry a
+  // page boolean. Resource identity is established by the Pages endpoint
+  // readback; verify the managed fields exactly.
+  assertMutationApplied(page, payload);
+}
