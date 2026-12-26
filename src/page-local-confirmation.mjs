@@ -13,7 +13,7 @@ export function assertLocalPageConfirmation({ operation, manifestRef, confirmati
   }
   const normalizedManifest = path.relative(path.resolve(repoRoot), path.resolve(repoRoot, manifestRef)).split(path.sep).join('/');
   const bundleDir = normalizedManifest.replace(/\/page\.json$/, '');
-  const tracked = new Set(git(['ls-tree', '-r', '--name-only', head, '--', bundleDir]).split('\n').filter(Boolean));
+  const tracked = new Set(git(['ls-tree', '-z', '-r', '--name-only', head, '--', bundleDir]).split('\0').filter(Boolean));
   for (const required of [normalizedManifest, `${bundleDir}/ko-KR.md`, `${bundleDir}/en.md`]) {
     if (!tracked.has(required)) {
       throw new Error(`local Page operation requires ${required} in confirmed HEAD`);

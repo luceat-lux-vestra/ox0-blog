@@ -283,7 +283,16 @@ export async function adoptPagePublication({
   if (publisherTagNames(existing.tags).length > 0) {
     throw new Error('Ghost page already carries ox0 publisher tags; refusing adoption');
   }
-  const adoption = { locale, existing };
+  const refreshed = await client.getPageById(ghostPageId);
+  if (!refreshed || refreshed.id !== ghostPageId) throw new Error('adoption Ghost page ID not found');
+  if (refreshed.slug !== ghostSlug) throw new Error('adoption Ghost page slug mismatch; refusing adoption');
+  if (refreshed.updated_at !== expectedUpdatedAt) {
+    throw new Error('adoption Ghost page updated_at mismatch; refusing stale adoption');
+  }
+  if (publisherTagNames(refreshed.tags).length > 0) {
+    throw new Error('Ghost page already carries ox0 publisher tags; refusing adoption');
+  }
+  const adoption = { locale, existing: refreshed };
   // Preflight adopted locale and sibling publish before mutation.
   const planned = await planPrepared({ prepared, action: 'publish', client, repoRoot: page.repoRoot, adoption });
   const variants = [];
@@ -299,7 +308,7 @@ export async function adoptPagePublication({
         client,
         repoRoot: page.repoRoot,
         resourceKind: 'page',
-        adoptionExisting: isAdoptionLocale ? existing : null
+        adoptionExisting: isAdoptionLocale ? refreshed : null
       });
     } catch (cause) {
       throw new PagePublicationError(`Page projection mutation failed for locale ${candidate.variant.locale}`, {
