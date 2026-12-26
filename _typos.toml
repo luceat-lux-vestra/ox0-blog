@@ -1,0 +1,6 @@
+# Quality step 1 pilot (advisory first): known-typo checking scoped by the
+# docs-consistency workflow to posts/, pages/, and templates/.
+# Add extend-words entries only for verified false positives from actual
+# findings, declared as word = "word". This includes identifiers in Korean
+# files; there is no pre-seeded dictionary and no Korean prose rule here.
+[default.extend-words]
