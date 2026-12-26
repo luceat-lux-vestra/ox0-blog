@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "pageId": "projects",
+  "requiredLocales": [
+    "ko-KR",
+    "en"
+  ],
+  "variants": [
+    {
+      "variantId": "projects-ko",
+      "locale": "ko-KR",
+      "source": "ko-KR.md",
+      "title": "프로젝트",
+      "excerpt": "개발 도구, 시스템과 라이브러리, 지식·출판 인프라 프로젝트 모음입니다.",
+      "slug": "projects-ko",
+      "publication": {
+        "tags": [],
+        "featureImage": null,
+        "featureImageAlt": null,
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    },
+    {
+      "variantId": "projects-en",
+      "locale": "en",
+      "source": "en.md",
+      "title": "Projects",
+      "excerpt": "Developer tools, systems and libraries, and knowledge and publishing infrastructure projects.",
+      "slug": "projects",
+      "publication": {
+        "tags": [],
+        "featureImage": null,
+        "featureImageAlt": null,
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    }
+  ],
+  "translationCheckpoint": {
+    "version": 1,
+    "fingerprintVersion": 1,
+    "accepted": {
+      "ko-KR": "sha256:9506432860d52bcbc6ace8b40f33458388303b15234aacb4eb05932c6811dfb8",
+      "en": "sha256:3ac5d4ef1388f874ce4dc5b494ad669d49932ca46f01417496f47bd3b767acdb"
+    },
+    "review": {
+      "kind": "agent",
+      "contractVersion": 1
+    }
+  },
+  "readiness": {
+    "epoch": 0,
+    "checkpoint": {
+      "version": 1,
+      "sourceFingerprintVersion": 1,
+      "sourceFingerprint": "sha256:e170f5ece17323210172fbccc41f7202c215965ad151ce1e09310b901eca39e6",
+      "priorReviewedEpoch": 0,
+      "reviewedEpoch": 0,
+      "resolvedInvalidationIds": [],
+      "review": {
+        "kind": "agent",
+        "contractVersion": 1
+      }
+    },
+    "invalidations": []
+  }
+}
