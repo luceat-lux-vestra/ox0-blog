@@ -151,3 +151,5 @@ Repository validation checks the complete Article corpus and rejects unclaimed M
 `draft|publish` remains an explicit low-level operation. Production publication authorization is not stored in `article.json`, inferred from Article readiness, or recovered from Ghost status. It comes either from an explicit manual/recovery publication task or from the approved Article lifecycle, where an explicitly authorized exact-HEAD Article merge that PASSes and is successfully squash-merged authorizes publication of that exact affected merged source.
 
 See `docs/article-manifest-v1.md`, `docs/article-review-operations.md`, `docs/article-operations.md`, and `docs/article-publication.md` for the detailed contracts.
+
+Managed Pages are authored as `pages/<page>/{page.json,ko-KR.md,en.md}`; see `docs/page-manifest-v1.md` for link, readiness, publisher, and adoption rules.

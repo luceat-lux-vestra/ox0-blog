@@ -56,8 +56,22 @@ Pages together.
 
 READY (semantic review) and SYNCED (translation checkpoint) keep their
 Article meanings and remain independent; neither authorizes merge or
-publication. This contract PR adds validation only: no Ghost mutation, no
-Page content, and no publication workflow. Publisher support and explicit
-operator adoption of an existing Ghost Page — asserted by exact Ghost page
-ID and expected `updated_at`, never inferred from a slug match — are
-separate follow-up work.
+publication. Publish and adoption require READY + SYNCED.
+
+## Publisher and adoption
+
+Managed Pages use publisher-owned internal tags `#ox0-page-…`,
+`#ox0-locale-…`, `#ox0-source-…`, plus revision and sync evidence. Drift
+outside Git refuses overwrite, as with Articles. Both locales are planned
+before the first Ghost mutation.
+
+`.github/workflows/page-ghost.yml` is the dispatch-only control surface:
+exact current-main SHA, `plan-draft`, `draft`, `plan-publish`, `publish`,
+and `adopt`. Publish requires `publish:<manifest>@<source_sha>`.
+
+An existing unmanaged Ghost Page is never adopted by slug match. Adoption
+requires operator-asserted exact Ghost page ID, expected `updated_at`, and
+slug, plus `adopt:<manifest>@<source_sha>`. The adopted locale keeps its
+current status, receives the Git body and identity tags in the publisher
+mutation, and the sibling locale is published. Stale `updated_at`, slug
+mismatch, existing ox0 tags, or an already-owned identity refuse adoption.

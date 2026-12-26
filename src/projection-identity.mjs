@@ -19,6 +19,11 @@ export function articleIdentityTag(articleId) {
   return `#ox0-article-${identityHash('article', id)}`;
 }
 
+export function pageIdentityTag(pageId) {
+  const id = requireIdentity(pageId, 'pageId');
+  return `#ox0-page-${identityHash('page', id)}`;
+}
+
 export function variantIdentityTag(variantId) {
   const id = requireIdentity(variantId, 'variantId');
   return `#ox0-source-${identityHash('variant', id)}`;
@@ -32,6 +37,14 @@ export function localeIdentityTag(locale) {
 export function projectionIdentityTags({ articleId, variantId, locale }) {
   return [
     articleIdentityTag(articleId),
+    localeIdentityTag(locale),
+    variantIdentityTag(variantId)
+  ];
+}
+
+export function pageProjectionIdentityTags({ pageId, variantId, locale }) {
+  return [
+    pageIdentityTag(pageId),
     localeIdentityTag(locale),
     variantIdentityTag(variantId)
   ];
