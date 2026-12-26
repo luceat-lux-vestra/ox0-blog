@@ -1,0 +1,109 @@
+name: Docs consistency
+
+# Quality step 1 pilot (advisory first): typos, structural markdownlint,
+# and offline internal lychee on pull requests/pushes; external lychee on
+# a weekly schedule. Remove the advisory continue-on-error settings only
+# after cleanup evidence from the first two weeks, per the step-1 decision.
+
+on:
+  pull_request:
+    paths:
+      - "posts/**"
+      - "pages/**"
+      - "templates/**"
+      - "_typos.toml"
+      - ".markdownlint-cli2.yaml"
+      - "lychee.toml"
+      - ".github/workflows/docs-consistency.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "posts/**"
+      - "pages/**"
+      - "templates/**"
+      - "_typos.toml"
+      - ".markdownlint-cli2.yaml"
+      - "lychee.toml"
+      - ".github/workflows/docs-consistency.yml"
+  schedule:
+    # Weekly external-link rot check, Mondays 09:00 KST.
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "docs-consistency-${{ github.event_name }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  typos:
+    name: typos (advisory)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: crate-ci/typos@8b391c196c2711a727fc315f8746b2257df46920 # v1.53.0
+        with:
+          files: posts pages templates
+
+  markdownlint:
+    name: markdownlint (advisory)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: DavidAnson/markdownlint-cli2-action@36744e48c825cb8d549f6353f8837505de1922c7 # v25.1.0
+        with:
+          globs: |
+            posts/**/*.md
+            pages/**/*.md
+            templates/**/*.md
+
+  lychee-internal:
+    name: lychee internal (advisory)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --offline --config lychee.toml "posts/**/*.md" "pages/**/*.md" "templates/**/*.md"
+          fail: true
+
+  lychee-external:
+    name: lychee external (advisory, weekly)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config lychee.toml "posts/**/*.md" "pages/**/*.md" "templates/**/*.md"
+          fail: true

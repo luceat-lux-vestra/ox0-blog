@@ -1,0 +1,13 @@
+# Quality step 1 pilot (advisory first): structural Markdown checks only,
+# scoped to posts/, pages/, and templates/. Every other rule, including
+# MD013 line length and style rules, stays disabled via default: false.
+globs:
+  - "posts/**/*.md"
+  - "pages/**/*.md"
+  - "templates/**/*.md"
+config:
+  default: false
+  MD001: true # heading-increment
+  MD025: true # single-title / single-h1
+  MD040: true # fenced-code-language
+  MD051: true # link-fragments
