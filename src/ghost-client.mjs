@@ -176,17 +176,34 @@ export class GhostAdminClient {
     return payload.posts ?? [];
   }
 
-  async getPostsBySourceTag(sourceTag) {
+  async sourceTagSlug(sourceTag) {
     const payload = await this.request('tags/', {
       query: { filter: `name:${nqlString(sourceTag)}`, limit: 2 }
     });
     const tags = (payload.tags ?? []).filter((tag) => tag?.name === sourceTag);
     if (tags.length > 1) throw new Error('multiple Ghost tags claim the same ox0 source identity');
-    if (tags.length === 0) return [];
+    if (tags.length === 0) return null;
     if (typeof tags[0].slug !== 'string' || tags[0].slug === '') {
       throw new Error('Ghost source identity tag is missing a slug');
     }
-    return this.getPostsByTagSlug(tags[0].slug);
+    return tags[0].slug;
+  }
+
+  async getPostsBySourceTag(sourceTag) {
+    const slug = await this.sourceTagSlug(sourceTag);
+    return slug == null ? [] : this.getPostsByTagSlug(slug);
+  }
+
+  async getPagesByTagSlug(tagSlug) {
+    const payload = await this.request('pages/', {
+      query: { filter: `tag:${tagSlug}`, limit: 2, formats: 'lexical', include: 'tags' }
+    });
+    return payload.pages ?? [];
+  }
+
+  async getPagesBySourceTag(sourceTag) {
+    const slug = await this.sourceTagSlug(sourceTag);
+    return slug == null ? [] : this.getPagesByTagSlug(slug);
   }
 
   async getPostBySlug(slug) {
@@ -203,7 +220,7 @@ export class GhostAdminClient {
 
   async getPageBySlug(slug) {
     try {
-      const payload = await this.request(`pages/slug/${encodeURIComponent(slug)}/`, { query: { formats: 'lexical' } });
+      const payload = await this.request(`pages/slug/${encodeURIComponent(slug)}/`, { query: { formats: 'lexical', include: 'tags' } });
       return payload.pages[0];
     } catch (error) {
       if (error.status === 404) return null;
@@ -216,6 +233,45 @@ export class GhostAdminClient {
       query: { formats: 'lexical', include: 'tags' }
     });
     return payload.posts[0];
+  }
+
+  async getPageById(id) {
+    try {
+      const payload = await this.request(`pages/${encodeURIComponent(id)}/`, {
+        query: { formats: 'lexical', include: 'tags' }
+      });
+      return payload.pages[0] ?? null;
+    } catch (error) {
+      if (error.status === 404) return null;
+      throw error;
+    }
+  }
+
+  async createPage(page) {
+    const payload = await this.request('pages/', {
+      method: 'POST',
+      query: { formats: 'lexical' },
+      body: { pages: [page] }
+    });
+    return payload.pages[0];
+  }
+
+  async updatePage(id, page) {
+    const payload = await this.request(`pages/${encodeURIComponent(id)}/`, {
+      method: 'PUT',
+      query: { save_revision: 'true', formats: 'lexical' },
+      body: { pages: [page] }
+    });
+    return payload.pages[0];
+  }
+
+  async updatePageMetadata(id, page) {
+    const payload = await this.request(`pages/${encodeURIComponent(id)}/`, {
+      method: 'PUT',
+      query: { formats: 'lexical' },
+      body: { pages: [page] }
+    });
+    return payload.pages[0];
   }
 
   async createPost(post) {

@@ -323,7 +323,7 @@ for (const violation of armRunnerOwnershipViolations(dependencyRegistry, runnerS
 // silently appearing in an unrelated workflow outside the reviewed contract.
 for (const violation of codeqlBoundaryViolations(Object.fromEntries(workflowSources))) fail(violation);
 
-for (const publicationWorkflow of ['article-publication-lifecycle.yml', 'article-ghost.yml']) {
+for (const publicationWorkflow of ['article-publication-lifecycle.yml', 'article-ghost.yml', 'page-ghost.yml']) {
   const source = workflowSources.get(publicationWorkflow) || '';
   if (/CodeQL|codeql/.test(source)) {
     fail(publicationWorkflow + ' must remain outside CodeQL execution and evidence authority');
