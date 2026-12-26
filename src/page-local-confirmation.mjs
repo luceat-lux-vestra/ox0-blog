@@ -7,7 +7,7 @@ export function assertLocalPageConfirmation({ operation, manifestRef, confirmati
   if (confirmation !== `${operation}:${manifestRef}@${head}`) {
     throw new Error(`${operation} requires confirmation ${operation}:<manifest>@<exact HEAD SHA>`);
   }
-  if (git(['status', '--porcelain']) !== '') {
+  if (git(['status', '--porcelain', '--untracked-files=all']) !== '') {
     throw new Error('local Page operation requires a clean working tree at the confirmed HEAD');
   }
   return head;

@@ -7,11 +7,51 @@ import { requireCompiledDocument, requireDocumentCompiler } from './compiler/doc
 import { validatePageRepository } from './page-validation.mjs';
 import { projectionSourceFingerprintV1 } from './projection-fingerprint.mjs';
 import { pageProjectionIdentityTags } from './projection-identity.mjs';
-import { publisherTagNames } from './projection-managed-state.mjs';
+import { projectionLookupTag, publisherTagNames } from './projection-managed-state.mjs';
+import { deriveProjectionState } from './projection-state.mjs';
 import { planProjectionSynchronization, synchronizeProjection } from './publisher.mjs';
 import { acceptedFingerprintsFromCheckpoint } from './translation-checkpoint.mjs';
 import { translationFingerprintV1 } from './translation-fingerprint.mjs';
 import { deriveTranslationState } from './translation-state.mjs';
+
+export class PagePublicationError extends Error {
+  constructor(message, { stage, cause = null, recovery = null } = {}) {
+    super(message, cause ? { cause } : undefined);
+    this.name = 'PagePublicationError';
+    this.stage = stage;
+    this.recovery = recovery;
+  }
+}
+
+async function recoverPageStates({ prepared, planned, client, successfulLocales = new Set() }) {
+  const states = [];
+  for (let index = 0; index < prepared.length; index += 1) {
+    const entry = prepared[index];
+    const locale = entry.variant.locale;
+    const sourceIdentity = projectionLookupTag(entry.projection.identityTags);
+    try {
+      const matches = await client.getPagesBySourceTag(sourceIdentity);
+      if (matches.length > 1) {
+        states.push({ locale, state: { state: 'RECONCILIATION_REQUIRED', reason: 'IDENTITY_AMBIGUITY', diagnostic: `multiple Ghost pages claim ${sourceIdentity}` } });
+        continue;
+      }
+      const observed = matches[0] ?? null;
+      states.push({
+        locale,
+        pageId: observed?.id ?? null,
+        state: deriveProjectionState({
+          observedPost: observed,
+          expectedIdentityTags: entry.projection.identityTags,
+          hadManagedMapping: planned[index]?.ghost?.observed != null || successfulLocales.has(locale),
+          currentSourceFingerprint: entry.projection.sourceFingerprint
+        })
+      });
+    } catch (error) {
+      states.push({ locale, state: { state: 'RECONCILIATION_REQUIRED', reason: 'RECOVERY_READ_FAILED', diagnostic: error instanceof Error ? error.message : String(error) } });
+    }
+  }
+  return states;
+}
 
 function requireAction(action) {
   if (!['draft', 'publish'].includes(action)) throw new Error('action must be draft or publish');
@@ -169,17 +209,27 @@ export async function synchronizePagePublication({
   const { page, evaluation, prepared } = await preparePage({ manifestPath, repoRoot, compiler });
   if (desiredAction === 'publish') assertPublishReady(evaluation, page.repositoryPath);
   // Preflight every locale before the first Ghost mutation.
-  await planPrepared({ prepared, action: desiredAction, client, repoRoot: page.repoRoot });
+  const planned = await planPrepared({ prepared, action: desiredAction, client, repoRoot: page.repoRoot });
   const variants = [];
+  const successfulLocales = new Set();
   for (const entry of prepared) {
-    const result = await synchronizeProjection({
-      projection: entry.projection,
-      compiledDocument: entry.compiledDocument,
-      action: desiredAction,
-      client,
-      repoRoot: page.repoRoot,
-      resourceKind: 'page'
-    });
+    let result;
+    try {
+      result = await synchronizeProjection({
+        projection: entry.projection,
+        compiledDocument: entry.compiledDocument,
+        action: desiredAction,
+        client,
+        repoRoot: page.repoRoot,
+        resourceKind: 'page'
+      });
+    } catch (cause) {
+      throw new PagePublicationError(`Page projection mutation failed for locale ${entry.variant.locale}`, {
+        stage: 'GHOST_MUTATION', cause,
+        recovery: await recoverPageStates({ prepared, planned, client, successfulLocales })
+      });
+    }
+    successfulLocales.add(entry.variant.locale);
     variants.push({
       locale: entry.variant.locale,
       variantId: entry.variant.variantId,
@@ -235,19 +285,29 @@ export async function adoptPagePublication({
   }
   const adoption = { locale, existing };
   // Preflight adopted locale and sibling publish before mutation.
-  await planPrepared({ prepared, action: 'publish', client, repoRoot: page.repoRoot, adoption });
+  const planned = await planPrepared({ prepared, action: 'publish', client, repoRoot: page.repoRoot, adoption });
   const variants = [];
+  const successfulLocales = new Set();
   for (const candidate of prepared) {
     const isAdoptionLocale = candidate.variant.locale === locale;
-    const result = await synchronizeProjection({
-      projection: candidate.projection,
-      compiledDocument: candidate.compiledDocument,
-      action: isAdoptionLocale ? 'adopt' : 'publish',
-      client,
-      repoRoot: page.repoRoot,
-      resourceKind: 'page',
-      adoptionExisting: isAdoptionLocale ? existing : null
-    });
+    let result;
+    try {
+      result = await synchronizeProjection({
+        projection: candidate.projection,
+        compiledDocument: candidate.compiledDocument,
+        action: isAdoptionLocale ? 'adopt' : 'publish',
+        client,
+        repoRoot: page.repoRoot,
+        resourceKind: 'page',
+        adoptionExisting: isAdoptionLocale ? existing : null
+      });
+    } catch (cause) {
+      throw new PagePublicationError(`Page projection mutation failed for locale ${candidate.variant.locale}`, {
+        stage: 'GHOST_MUTATION', cause,
+        recovery: await recoverPageStates({ prepared, planned, client, successfulLocales })
+      });
+    }
+    successfulLocales.add(candidate.variant.locale);
     variants.push({
       locale: candidate.variant.locale,
       variantId: candidate.variant.variantId,

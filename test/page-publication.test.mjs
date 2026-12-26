@@ -116,3 +116,26 @@ test('adoption refuses stale updated_at and slug inference', async () => {
   }), /exact Ghost page ID/);
   assert.deepEqual(client.mutations, []);
 });
+
+test('Page mutation failure attaches fresh per-locale recovery', async () => {
+  class FailingStampClient extends FakePageClient {
+    async updatePageMetadata(id, payload) {
+      if (payload.slug === 'projects') throw new Error('stamp failed');
+      return super.updatePageMetadata(id, payload);
+    }
+  }
+  const client = new FailingStampClient();
+  await assert.rejects(
+    synchronizePagePublication({ manifestPath, action: 'publish', client }),
+    (error) => {
+      assert.equal(error.name, 'PagePublicationError');
+      assert.equal(error.stage, 'GHOST_MUTATION');
+      assert.deepEqual(error.recovery.map((entry) => [entry.locale, entry.state.state]), [
+        ['ko-KR', 'PUBLISHED_CURRENT'],
+        ['en', 'RECONCILIATION_REQUIRED']
+      ]);
+      assert.ok(error.recovery[1].pageId);
+      return true;
+    }
+  );
+});
