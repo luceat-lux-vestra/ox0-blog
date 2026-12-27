@@ -4,3 +4,4 @@
 # findings, declared as word = "word". This includes identifiers in Korean
 # files; there is no pre-seeded dictionary and no Korean prose rule here.
 [default.extend-words]
+Gitar = "Gitar" # product name, verified false positive in PR #130

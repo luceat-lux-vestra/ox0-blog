@@ -1,14 +1,14 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:2950f0cbb51cc1ec1325bb7acd71a8fc9d034cda06ea1c43241b1546c71dc0da",
-    "en": "sha256:9ff196d8dd7769d04b5e452a913d9315f97073733aea288852251854680adc71"
+    "ko-KR": "sha256:0c7ae1859d620b8c4804b6a59e71251ad32df28308b5397c4cf068c32b444833",
+    "en": "sha256:4a28ac43987b34f9b3d4946cdb13ae98556257b63fcf69d617428c08e002e1a3"
   },
   "claims": [
     {
       "id": "recount-scope-counts",
       "kind": "fact",
-      "statement": "Across the 18 EP/EG managed repositories, from first bot adoption on 2026-11-19 to 2026-12-27, review bots commented on 332 pull requests with 1,839 review threads, 1,834 attributed to eight bots and 5 unattributed.",
+      "statement": "Across the 18 EP/EG managed repositories, from first bot adoption on 2026-11-19 to 2026-12-27, review bots commented on 332 pull requests with 1,839 review threads (1,834 attributed to eight bots, 5 unattributed); the public reader-verifiable part is 298 PRs and 1,752 threads, and the two private repositories contribute a combined aggregate of 34 PRs and 87 threads.",
       "evidence": [
         {
           "role": "repository_evidence",
@@ -33,7 +33,7 @@
       ],
       "counterEvidence": [],
       "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
-      "counterEvidenceReview": "Recount method is public and reproducible: per-bot commenter search across the owner, filtered to the 18 managed repositories, union of PRs, then review threads per PR with a 100-thread cap; aggregate per-bot and per-repository tables are in the article, private repositories aggregate only. No contradictory totals found.",
+      "counterEvidenceReview": "Recount method is public and reproducible for the public part: per-bot commenter search across the owner, filtered to the 16 public managed repositories, union of PRs, then review threads per PR with a 100-thread cap. The article separates that public result (298 PRs, 1,752 threads, with per-repository PR and thread breakdowns) from the combined private aggregate (34 PRs, 87 threads) that cannot be linked. No contradictory totals found.",
       "recommendationBasis": null,
       "verdict": "PASS"
     },
