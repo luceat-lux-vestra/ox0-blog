@@ -83,7 +83,7 @@ This is not a controlled benchmark, and I did not adjudicate every thread for un
 | PR Lens | Low-medium | Medium | High | Minor | Medium | — |
 | Greptile | Insufficient evidence — 4 PRs, one P1 catch | Unknown | Unknown | P1/P2 | Unknown | Short trial only |
 
-Compressed into a tier list, my judgment is:
+Compressed into a tier list, my judgment is — Kilo ranks high on coverage and catch volume (373 threads) despite its noise, while Qodo and cubic are cleaner but narrower in my record:
 
 | Tier | Bots |
 |---|---|
