@@ -1,0 +1,361 @@
+{
+  "version": 1,
+  "coveredTranslationFingerprints": {
+    "ko-KR": "sha256:dd655914f3a298835c996e976c37097b91e783aff867e51660ebfe244cf7a21f",
+    "en": "sha256:4ff83cc2e6e4660d41b1359e3cad3e2940f1e8fff7e3da34cfb3c9b8de8168f9"
+  },
+  "claims": [
+    {
+      "id": "recount-scope-counts",
+      "kind": "fact",
+      "statement": "Across the 18 EP/EG managed repositories, from first bot adoption on 2026-11-19 to 2026-12-27, review bots commented on 332 pull requests with 1,839 review threads, 1,834 attributed to eight bots and 5 unattributed.",
+      "evidence": [
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/zMyBatis/pull/628",
+          "relevance": "Largest thread-volume repository in the recount; its minimized comment flood is cited as noise evidence."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/pull/128",
+          "relevance": "Managed-repository PR in the recount window with bot threads triaged to zero unresolved before merge."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/engineering-knowledge/pull/40",
+          "relevance": "Managed-repository PR in the recount window; CodeRabbit full review was the final gate."
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Checked the full-window recount record and the cited pull requests for contradictory evidence; none found within the stated scope.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "adoption-timeline",
+      "kind": "fact",
+      "statement": "The author adopted CodeRabbit on 2026-11-19, PR Lens/Qodo/Kilo/HeyDeer/Gitar on MarkFlow on 2026-11-22, cubic on 2026-12-11, and Greptile only briefly on 2026-12-12/13 for zMyBatis #598/#601/#602 and MarkFlow #701, rolling bots out across managed repositories mainly 2026-12-13 to 2026-12-20.",
+      "evidence": [
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/zMyBatis/pull/602",
+          "relevance": "Greptile P1 thread and CodeRabbit Major on successful CI runs hiding the API inventory."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/MarkFlow/pull/701",
+          "relevance": "Greptile review present in the short trial window."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/MarkFlow/pull/635",
+          "relevance": "Early MarkFlow adoption-window PR with Kilo and HeyDeer serious findings."
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Checked the full-window recount record and the cited pull requests for contradictory evidence; none found within the stated scope.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "serious-catches",
+      "kind": "example_interpretation",
+      "statement": "Bots caught serious issues in major repositories, including MarkFlow fold/token problems, oxide-batch restart/UnknownCommit semantics, zMyBatis save-failure masking, ox0-blog Ghost secret/invariant issues, ox0-uk private-reference retention, erdMaid SARIF acceptance, and engineering-knowledge transaction/YAML issues.",
+      "evidence": [
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/MarkFlow/pull/703",
+          "relevance": "HeyDeer flagged a workflow token passed into PR-controlled package production."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/oxide-batch/pull/760",
+          "relevance": "HeyDeer High finding on uncertain writer outcomes being replaced by plain failure."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/pull/112",
+          "relevance": "Gitar flagged Ghost secrets running alongside pinned-checkout code."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-uk/pull/1",
+          "relevance": "HeyDeer High security findings on retention of references to repositories that became private."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/erdMaid/pull/281",
+          "relevance": "Incomplete SARIF being accepted as a clean verdict was caught in review."
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Checked the full-window recount record and the cited pull requests for contradictory evidence; none found within the stated scope.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "coderabbit-final-gate-value",
+      "kind": "example_interpretation",
+      "statement": "CodeRabbit full review repeatedly found major issues incremental bots missed, such as adoption revalidation and tracked-path quoting in the ox0-blog page publisher.",
+      "evidence": [
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/pull/128",
+          "relevance": "CodeRabbit full review found adoption-candidate revalidation and tracked-path quoting issues after other bots were resolved."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/engineering-knowledge/pull/40",
+          "relevance": "CodeRabbit full review on the combined translation PR found a remaining minor issue before merge."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "incident",
+          "url": "https://github.com/luceat-lux-vestra/payment-reference/pull/11",
+          "relevance": "CodeRabbit full review is quota-limited; a fix after the final review required another quota window, which is a real cost of the gate."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Counter-evidence recorded: quota waits and re-review cost are stated in the article and do not contradict the catch value.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "noise-and-duplicates",
+      "kind": "fact",
+      "statement": "Duplicate findings, summary comment floods, diff restatement, and at least one regex false positive are recurring costs; minimizing hundreds of comments on one zMyBatis PR collapsed them without reducing the visible count.",
+      "evidence": [
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/zMyBatis/pull/628",
+          "relevance": "Long-lived PR accumulated hundreds of comments/reviews; minimization collapsed but did not reduce the count."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/pull/129",
+          "relevance": "A bot flagged the root-relative regex as wrong; it was correct for root-relative paths."
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Checked the full-window recount record and the cited pull requests for contradictory evidence; none found within the stated scope.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "merge-gate-order",
+      "kind": "recommendation",
+      "statement": "Triage every other review bot first, leave nothing unresolved, then request CodeRabbit full review once on the final head of public repositories; a fix after the final review requires a new final review.",
+      "evidence": [
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/pull/128",
+          "relevance": "Gate applied in practice: other bots resolved first, CodeRabbit full review last, merged only when clean."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/engineering-knowledge/pull/40",
+          "relevance": "Same gate order on a public repository with quota spent on the final head."
+        },
+        {
+          "role": "incident",
+          "url": "https://github.com/luceat-lux-vestra/payment-reference/pull/11",
+          "relevance": "Quota block after a post-review fix shows why the gate must bind to the exact final head."
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Checked the full-window recount record and the cited pull requests for contradictory evidence; none found within the stated scope.",
+      "recommendationBasis": {
+        "kind": "bounded_judgment",
+        "conditions": [
+          "The repository is public and CodeRabbit full review is available for it.",
+          "Auto-review is disabled so quota is spent once, on the final head.",
+          "Private repositories use other bots and checks as the gate instead."
+        ],
+        "alternatives": [
+          "Let every bot auto-review every push and accept quota burn and comment floods.",
+          "Skip the final full review and rely on incremental bots plus checks.",
+          "Use a single bot only and accept missing cross-bot catches."
+        ]
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "triage-rules",
+      "kind": "recommendation",
+      "statement": "Apply valid findings with a commit reply, refute invalid findings with a stated basis, resolve duplicates pointing at the fixing thread, and resolve every thread before merge.",
+      "evidence": [
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/pull/125",
+          "relevance": "Valid and invalid bot findings were applied or refuted with basis across many review rounds before merge."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/zMyBatis/pull/628",
+          "relevance": "Unresolved threads were preserved as unmade decisions while resolved noise was minimized."
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Checked the full-window recount record and the cited pull requests for contradictory evidence; none found within the stated scope.",
+      "recommendationBasis": {
+        "kind": "bounded_judgment",
+        "conditions": [
+          "A maintainer actually reads and adjudicates each thread.",
+          "Refutations cite a test, spec, or counterexample rather than preference."
+        ],
+        "alternatives": [
+          "Resolve threads without replies and lose the decision record.",
+          "Leave threads unresolved and merge anyway, hiding unmade decisions."
+        ]
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "judgment-not-benchmark",
+      "kind": "classification",
+      "statement": "The bot ratings are maintainer judgment from triage, not a controlled benchmark: no thread-level unique-valid/false-positive/duplicate adjudication, no blind scoring, one maintainer, staggered adoption.",
+      "evidence": [
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/zMyBatis/pull/602",
+          "relevance": "Greptile evidence is only four PRs, explicitly insufficient for a rating."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/MarkFlow/pull/635",
+          "relevance": "Early-adoption PRs are not a same-period controlled trial across bots."
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Checked the full-window recount record and the cited pull requests for contradictory evidence; none found within the stated scope.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "verdict-keep-and-trial",
+      "kind": "recommendation",
+      "statement": "Keep CodeRabbit as final gate and HeyDeer/Qodo as first readers for now, keep other bots on bounded trial until unique catches justify noise, and either activate Gitar consistently or remove it.",
+      "evidence": [
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/pull/128",
+          "relevance": "CodeRabbit final-gate catches justify keeping it last in the gate."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/oxide-batch/pull/749",
+          "relevance": "HeyDeer High restart-guarantee findings justify first-reader status."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/zMyBatis/pull/601",
+          "relevance": "Qodo caught later errors hiding the first save failure."
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "incident",
+          "url": "https://github.com/luceat-lux-vestra/engineering-knowledge/pull/46",
+          "relevance": "Gitar was approved for OSS use but absent from engineering-knowledge, showing inconsistent activation is pure overhead until fixed."
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Counter-evidence recorded: Gitar inconsistency and Greptile insufficient evidence are stated in the article; the verdict is provisional.",
+      "recommendationBasis": {
+        "kind": "bounded_judgment",
+        "conditions": [
+          "Unique valid catches continue to outweigh triage noise in the maintainer record.",
+          "Duplicate bots are trialed for a bounded period and then kept or dropped on evidence."
+        ],
+        "alternatives": [
+          "Drop all bots and rely on human review and checks only.",
+          "Keep every bot permanently without measuring unique catches.",
+          "Consolidate to one bot immediately without a trial record."
+        ]
+      },
+      "verdict": "PASS"
+    }
+  ],
+  "claimCoverage": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "material_claims_extracted",
+        "result": "PASS"
+      },
+      {
+        "id": "recommendation_language_scanned",
+        "result": "PASS"
+      },
+      {
+        "id": "responsibility_classifications_scanned",
+        "result": "PASS"
+      },
+      {
+        "id": "examples_and_tutorials_scanned",
+        "result": "PASS"
+      }
+    ],
+    "summary": "Scanned both final locale sources end-to-end for material counts, adoption dates, serious-case claims, recommendation language, responsibility classifications, and example implications. Extracted claims cover recount scope, timeline, catches, noise, gate order, triage rules, judgment limits, and verdict."
+  },
+  "crossClaimConsistency": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "examples_follow_rules",
+        "result": "PASS"
+      },
+      {
+        "id": "descriptive_normative_separation",
+        "result": "PASS"
+      },
+      {
+        "id": "responsibility_consistency",
+        "result": "PASS"
+      },
+      {
+        "id": "dedicated_abstraction_boundary",
+        "result": "PASS"
+      },
+      {
+        "id": "exceptions_not_defaults",
+        "result": "PASS"
+      }
+    ],
+    "summary": "Cross-checked that activity counts are not presented as quality, resolution is not validity, ratings are labeled judgment not benchmark, private repositories appear only in aggregate, and Korean and English preserve the same scope, counts, and decision boundaries."
+  },
+  "adversarialReview": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "strongest_claim_challenged",
+        "result": "PASS"
+      },
+      {
+        "id": "recommendation_source_role_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "source_overreach_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "alternatives_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "expert_challenge_checked",
+        "result": "PASS"
+      }
+    ],
+    "summary": "Adversarial review challenged the strongest keep-CodeRabbit-last claim, quota cost, Greptile insufficient evidence, Gitar inconsistent activation, staggered-adoption comparability, and whether serious cases were cherry-picked; the article states these limits explicitly and keeps the verdict provisional."
+  }
+}
