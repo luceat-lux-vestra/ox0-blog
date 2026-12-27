@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Inter, Noto Sans, sans-serif">
+<rect width="1200" height="630" fill="#ffffff"/><rect width="14" height="630" fill="#b45309"/>
+<text x="70" y="110" font-size="30" font-weight="700" letter-spacing="3" fill="#b45309">REVIEW BOTS</text>
+<text x="70" y="200" font-size="64" font-weight="700" fill="#1e293b">Adversarial readers,</text>
+<text x="70" y="280" font-size="64" font-weight="700" fill="#1e293b">not merge authorities</text>
+<text x="70" y="350" font-size="30" fill="#64748b">Five weeks · 332 PRs · 8 bots · 1,839 threads</text>
+<rect x="70" y="430" width="52" height="52" rx="10" fill="#b45309"/><text x="96" y="466" font-size="28" font-weight="700" text-anchor="middle" fill="#ffffff">S</text>
+<text x="70" y="520" font-size="19" fill="#1e293b">CodeRabbit</text>
+<rect x="290" y="430" width="52" height="52" rx="10" fill="#0f766e"/><text x="316" y="466" font-size="28" font-weight="700" text-anchor="middle" fill="#ffffff">A</text>
+<text x="290" y="520" font-size="19" fill="#1e293b">HeyDeer · Kilo</text>
+<rect x="510" y="430" width="52" height="52" rx="10" fill="#1d4ed8"/><text x="536" y="466" font-size="28" font-weight="700" text-anchor="middle" fill="#ffffff">B</text>
+<text x="510" y="520" font-size="19" fill="#1e293b">cubic · Qodo</text>
+<rect x="730" y="430" width="52" height="52" rx="10" fill="#64748b"/><text x="756" y="466" font-size="28" font-weight="700" text-anchor="middle" fill="#ffffff">C</text>
+<text x="730" y="520" font-size="19" fill="#1e293b">Gitar · PR Lens</text>
+<rect x="950" y="430" width="52" height="52" rx="10" fill="#7c3aed"/><text x="976" y="466" font-size="28" font-weight="700" text-anchor="middle" fill="#ffffff">?</text>
+<text x="950" y="520" font-size="19" fill="#1e293b">Greptile</text>
+</svg>

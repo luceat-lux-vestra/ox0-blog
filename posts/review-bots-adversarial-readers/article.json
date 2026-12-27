@@ -19,8 +19,8 @@
           "Code Review",
           "AI"
         ],
-        "featureImage": null,
-        "featureImageAlt": null,
+        "featureImage": "assets/articles/review-bots-adversarial-readers/cover.svg",
+        "featureImageAlt": "리뷰 봇 티어 표지: S CodeRabbit, A HeyDeer·Kilo, B cubic·Qodo, C Gitar·PR Lens, 미확인 Greptile. 5주, PR 332개, 봇 8개, 스레드 1,839개.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -39,8 +39,8 @@
           "Code Review",
           "AI"
         ],
-        "featureImage": null,
-        "featureImageAlt": null,
+        "featureImage": "assets/articles/review-bots-adversarial-readers/cover.svg",
+        "featureImageAlt": "Review-bot tier cover: S CodeRabbit, A HeyDeer and Kilo, B cubic and Qodo, C Gitar and PR Lens, unknown Greptile. Five weeks, 332 PRs, 8 bots, 1,839 threads.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null

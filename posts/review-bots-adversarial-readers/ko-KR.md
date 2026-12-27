@@ -24,6 +24,10 @@
 | cubic | 43 | 139 | 136 | 64 |
 | Greptile | 4 | 4 | 3 | 2 |
 
+![봇별 리뷰 스레드 막대 차트: CodeRabbit 563, HeyDeer 461, Kilo 373, Gitar 160, cubic 139, Qodo 102, PR Lens 32, Greptile 4. 막대 색은 티어를 나타낸다: S 진한 금색, A 청록, B 파랑, C 회색, 미확인 보라.](../../assets/articles/review-bots-adversarial-readers/threads-by-bot.svg)
+
+![저장소별 리뷰 스레드 막대 차트: zMyBatis 419, ox0-uk 259, MarkFlow 246, oxide-batch 218, erdMaid 149, ox0-blog 141, engineering-knowledge 107, 비공개 저장소 두 개 합산 87, oxide-batch-workloads 63, arkst 60, crossinput 35, zed-spring-tools 30, payment-reference 24, ox0-press 1.](../../assets/articles/review-bots-adversarial-readers/threads-by-repo.svg)
+
 위 여덟 봇에 귀속되는 스레드는 1,834개이고, 작성자를 귀속하지 못한 스레드가 5개 더 있어 전체는 1,839개다. 저장소별 스레드는 zMyBatis 419, ox0-uk 259, MarkFlow 246, oxide-batch 218, erdMaid 149, ox0-blog 141, engineering-knowledge 107이다. 나머지 저장소가 300개다: oxide-batch-workloads 63, arkst 60, crossinput 35, zed-spring-tools 30, payment-reference 24, ox0-press 1, 비공개 두 저장소 합산 87, ox0-research·프로필·.github는 0이다. 저장소별 고유 PR은 MarkFlow 62, zMyBatis 42, oxide-batch-workloads 31, oxide-batch 28, erdMaid 27, ox0-blog 27, engineering-knowledge 26, arkst 14, zed-spring-tools 12, ox0-uk 10, crossinput 9, payment-reference 5, 프로필 2, ox0-research 1, ox0-press 1, .github 1, 비공개 두 저장소 합산 34다. 즉 독자가 검증할 수 있는 공개 부분은 PR 298개·스레드 1,752개이고, 링크 없이 집계로만 보고하는 비공개 부분은 PR 34개·스레드 87개다. 존재는 활동이지 품질이 아니고, 해결은 유효성이 아니다. 방법의 한계: 봇 코멘트 작성자 검색으로 PR을 찾았으므로 설명만 편집하거나 코멘트 없이 검사만 실행한 봇은 놓친다. 스레드 수집은 PR당 100개로 제한됐고, 도입 날짜는 이 범위에서 처음 관찰된 시점으로 내가 활성화한 시점의 대리 지표다. 이 수치는 2026-12-27 기준의 날짜가 박힌 스냅샷이다. PR을 찾은 코멘트 작성자 검색에는 날짜 제한이 없어서, 나중에 다시 실행하면 더 큰 다른 집합이 나오고 이 역사적 수치를 재현하지 못한다. 위의 저장소별 breakdown이 날짜가 박힌 기록이다.
 
 봇이 스스로 붙인 심각도 라벨: CodeRabbit Major 121·Minor 432·무라벨 10, HeyDeer High 72·Medium 284·Low 105, Kilo Critical 16·Warning 169·Suggestion 184·무라벨 4, Qodo High 102(전부), cubic P1 10·P2 99·P3 30, Greptile P1 1·P2 3. 라벨은 봇 간 비교할 수 없다. Qodo가 전부 High라고 부르는 것 자체가 보정에 대한 신호다.
