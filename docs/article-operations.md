@@ -46,7 +46,7 @@ This is stronger evidence, not merge or publication authorization. Repository-wi
 
 ## Review a PR
 
-Open the `article-preview.html` artifact from `Validate source` and confirm both `Validate source` and `Merge Gate` passed on the current candidate. The preview renders the affected Articles without Ghost credentials, draft creation, or resource upload. See [Article previews](article-preview.md) for local generation.
+For a non-draft PR with affected Articles, open the `article-preview.html` artifact from `Validate source` and confirm both `Validate source` and `Merge Gate` passed on the current candidate. Draft PRs skip preview generation; PRs without affected Articles report that no preview is required in the job summary. Missing or expired artifacts are not approval evidence: see [Article previews](article-preview.md) for local generation. The preview renders the affected Articles without Ghost credentials, draft creation, or resource upload.
 
 ## Publish a reviewed merge
 

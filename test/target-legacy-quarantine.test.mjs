@@ -67,13 +67,17 @@ test('removed one-file runtime and source files stay absent', async () => {
   }
 });
 
-test('package scripts expose validation and credential-free preview, not retired publication commands', async () => {
+test('package scripts preserve validation, credential-free Article preview and the independent Page commands, not retired Article commands', async () => {
   const pkg = JSON.parse(await source('../package.json'));
   assert.deepEqual(pkg.scripts, {
     test: 'node --test',
     validate: 'node scripts/validate-repository.mjs',
     'validate:articles': 'node scripts/validate-articles.mjs',
-    'preview:articles': 'node scripts/build-article-preview.mjs'
+    'preview:articles': 'node scripts/build-article-preview.mjs',
+    'adopt:page': 'node scripts/adopt-page.mjs',
+    'dry-run:page': 'node scripts/plan-page.mjs',
+    'sync:page': 'node scripts/sync-page.mjs',
+    'validate:pages': 'node scripts/validate-pages.mjs'
   });
 });
 
