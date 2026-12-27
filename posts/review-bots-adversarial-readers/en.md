@@ -4,10 +4,10 @@ My conclusion after about five weeks of living with them: review bots are useful
 
 ## Scope: managed targets, from adoption to today
 
-This is not a sample of every repository I own, and it is not a latest-5 sample. The scope is the managed target registry I maintain through Engineering Portfolio (EP, a GitHub Project registry) and engineering-governance (EG): 18 repositories. I recounted every pull request in those repositories where a review bot commented, from when I adopted each bot to 2026-12-27: **332 PRs and 1,839 review threads** (1,834 attributed to the eight bots below, plus 5 whose author the recount could not attribute).
+This is not a sample of every repository I own, and it is not a latest-5 sample. The scope is the managed target registry I maintain through Engineering Portfolio (EP, a GitHub Project registry) and a private governance registry: 18 repositories. I recounted every pull request in those repositories where a review bot commented, from when I adopted each bot to 2026-12-27: **332 PRs and 1,839 review threads** (1,834 attributed to the eight bots below, plus 5 whose author the recount could not attribute).
 
 - Knowledge and publishing: engineering-knowledge, ox0-blog, ox0-uk, ox0-research, ox0-press
-- Governance and research (private, aggregate counts only): engineering-governance, research-to-action
+- Governance and research (private, aggregate counts only): two private repositories
 - Product repositories: zed-spring-tools, MarkFlow, oxide-batch, oxide-batch-workloads, zMyBatis, erdMaid, crossinput, arkst, payment-reference
 - Profile and organization meta: luceat-lux-vestra (profile), .github
 

@@ -4,10 +4,10 @@
 
 ## 범위: 관리 대상, 도입부터 오늘까지
 
-내가 소유한 모든 저장소의 표본도, 최신 5개 표본도 아니다. 범위는 Engineering Portfolio(EP)와 engineering-governance(EG)로 관리하는 대상 레지스트리 18개 저장소다. 내가 각 봇을 도입한 시점부터 2026-12-27까지, 리뷰 봇이 코멘트한 모든 PR을 재집계했다: **332개 PR, 리뷰 스레드 1,839개**.
+내가 소유한 모든 저장소의 표본도, 최신 5개 표본도 아니다. 범위는 Engineering Portfolio(EP)와 비공개 거버넌스 레지스트리로 관리하는 대상 레지스트리 18개 저장소다. 내가 각 봇을 도입한 시점부터 2026-12-27까지, 리뷰 봇이 코멘트한 모든 PR을 재집계했다: **332개 PR, 리뷰 스레드 1,839개**.
 
 - 지식·출판: engineering-knowledge, ox0-blog, ox0-uk, ox0-research, ox0-press
-- 거버넌스·연구(비공개, 집계만): engineering-governance, research-to-action
+- 거버넌스·연구(비공개, 집계만): 비공개 저장소 두 개
 - 제품 저장소: zed-spring-tools, MarkFlow, oxide-batch, oxide-batch-workloads, zMyBatis, erdMaid, crossinput, arkst, payment-reference
 - 프로필·조직 메타: luceat-lux-vestra(프로필), .github
 
