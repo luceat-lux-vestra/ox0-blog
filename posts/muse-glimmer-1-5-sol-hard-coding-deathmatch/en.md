@@ -2,6 +2,13 @@
 
 **Muse Glimmer 1.5 30B GGUF (xhigh) vs. GPT-6.2 Sol (high) | A separate LiveCodeBench v6 hard-only pilot**
 
+**Related benchmarks**
+
+- [Bonus 2: Rust batch framework design and M1 implementation](/local-llm-benchmark-bonus-2-rust-batch-design-en/): All three completed Glimmer GGUF submissions failed compilation; Sol passed M1 on its first submission.
+- [Bonus 3: Java 25 batch framework design and M1 implementation](/local-llm-benchmark-bonus-3-java-batch-design-en/): Both Java submissions compiled and passed all nine independent shared cases; Glimmer GGUF failed one of its own tests, so its M1 verdict remained FAIL.
+
+These experiments do not share identical tasks and evaluation conditions, so they are not combined into an overall model ranking.
+
 The original 25-problem comparison was not enough to tell whether a local 30B model and a hosted coding model differed in the way they solved hard problems. For this separate run, I selected ten previously unused hard-labelled problems and examined the submitted programs, not just the final answers.
 
 The result is more interesting than a single win/loss score. Both models solved all seven shared executable tasks after excluding the disclosed tool-assisted case, under a problem-spec diagnostic. Sol nevertheless produced more compact and portable implementations. Its parent-observed response intervals were shorter than the local API observations, but these differ in timing protocol and are not a controlled inference-speed comparison. Two Glimmer submissions depended on NumPy, which the restricted evaluator deliberately does not permit.
