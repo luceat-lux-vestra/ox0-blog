@@ -316,7 +316,7 @@
         {
           "role": "repository_evidence",
           "url": "https://github.com/search?q=owner%3Aluceat-lux-vestra+is%3Apr+commenter%3Acoldtea-pr-lens%5Bbot%5D&type=pullrequests",
-          "relevance": "PR Lens commenter search entry point for its 252 managed-scope PRs; its 32 threads are the smallest thread volume despite wide PR presence, which bounds its activity figures."
+          "relevance": "PR Lens commenter search entry point for its 252 managed-scope PRs; its 32 threads are the smallest thread volume among the non-trial bots (Greptile's short trial had 4) despite wide PR presence, which bounds its activity figures."
         },
         {
           "role": "repository_evidence",
