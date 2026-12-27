@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-
-const PLAN_SCRIPT_URL = new URL('../scripts/plan-article.mjs', import.meta.url);
-
-test('target publish dry-run applies the same production mode policy as execution', async () => {
-  const source = await readFile(PLAN_SCRIPT_URL, 'utf8');
-  assert.match(source, /productionPublishModeForPlan\(plan\)/);
-  assert.match(source, /action === 'publish'/);
-  assert.match(source, /productionMode/);
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+test('retired Ghost entrypoint never performs live operations', () => {
+  const script=fileURLToPath(new URL('../scripts/plan-article.mjs',import.meta.url));
+  const r=spawnSync(process.execPath,[script,'posts/test/article.json','publish'],{
+    env:{GHOST_ADMIN_URL:'https://invalid.example',GHOST_ADMIN_API_KEY:'fixture'},encoding:'utf8',timeout:3000
+  });
+  assert.equal(r.status,1);
+  assert.match(r.stderr,/retired/);
+  assert.doesNotMatch(r.stderr,/fetch|invalid[.]example/);
 });

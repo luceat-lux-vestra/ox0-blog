@@ -368,7 +368,7 @@ export async function planArticleProjection({
   };
 }
 
-export async function prepareArticlePublicationOperation({
+export async function prepareArticlePublicationSource({
   manifestPath,
   action,
   client,
@@ -407,6 +407,12 @@ export async function prepareArticlePublicationOperation({
   for (const projection of prepared) {
     assertFinalResourceInventory({ prepared: projection, evaluation: context.evaluation, action: context.desiredAction, repoRoot });
   }
+  return { context, prepared };
+}
+
+export async function prepareArticlePublicationOperation({ client, ...options }) {
+  const { context, prepared } = await prepareArticlePublicationSource({ ...options, client });
+  const { repoRoot } = options;
   const variants = [];
   for (const projection of prepared) {
     variants.push(await planPreparedProjection({

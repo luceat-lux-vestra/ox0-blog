@@ -30,7 +30,7 @@ The agent normally owns:
 - RTA duplicate search and routing when justified and authorized;
 - branch, commit, rebase/restack, PR, and conflict mechanics;
 - validation, CI/review evidence, dry-run, candidate preparation, and merge-gate execution after authorization;
-- authorized Ghost draft/publish mechanics and persisted-state verification.
+- authorized protected-main publication and persisted-state verification; PR previews remain read-only.
 
 ## Escalation rule
 
