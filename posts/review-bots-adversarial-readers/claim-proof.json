@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:607829d9c6f1c9d17a09057c4e46b8e9daeeb5e8d8d65f428c390ffe2e2c6e4d",
-    "en": "sha256:d5e45d154c62d5717e90c0f3301c72a8fe690d9120e409843f9a560cbb752503"
+    "ko-KR": "sha256:43131a4907f56b96d2379f662f946f3df5e7f0f0ad4035695d4a49d8d82e90c3",
+    "en": "sha256:8fc36824087d512204a6ddd9a81e4c1e863dba7a463f37ab0e405328c0bcbe54"
   },
   "claims": [
     {
@@ -353,7 +353,7 @@
     {
       "id": "comparative-ratings-judgment",
       "kind": "classification",
-      "statement": "The comparative table (unique valid / false positives / duplicates / severity / noise / quota per bot, including PR Lens low-medium unique valid, medium false positives, high duplicates) is the maintainer's bounded judgment from triaging the dated window, not measured rates: no thread-level adjudication, staggered adoption, one maintainer. Greptile is rated insufficient evidence on four PRs.",
+      "statement": "The comparative table (unique valid / false positives / duplicates / severity / noise / quota per bot, including PR Lens low-medium unique valid, medium false positives, high duplicates) is the maintainer's bounded judgment from triaging the dated window, not measured rates: no thread-level adjudication, staggered adoption, one maintainer. Greptile is rated insufficient evidence on four PRs. Compressed tier list: S CodeRabbit; A HeyDeer, Kilo; B cubic, Qodo; C Gitar, PR Lens; ? Greptile (insufficient evidence).",
       "evidence": [
         {
           "role": "repository_evidence",
