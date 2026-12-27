@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:18cad9f85640a87022d90c28e23a858f8f40d1c97d1b2adfa739eae21d85b44c",
-    "en": "sha256:2ff46dde5b0c5127cbb1c089ab4308b99fe2d688505aa4d57d2398cc566fb7ec"
+    "ko-KR": "sha256:68a4652ae6a2e5148d236712f2486ad6b0f486666835700ea9e08092be8460e7",
+    "en": "sha256:d6329210f28163fbbb8cf5a9041b7d344833725594b4de40d8677b146fe4f9af"
   },
   "claims": [
     {
@@ -353,7 +353,7 @@
     {
       "id": "comparative-ratings-judgment",
       "kind": "classification",
-      "statement": "The comparative table (unique valid / false positives / duplicates / severity / noise / quota per bot, including PR Lens low-medium unique valid, medium false positives, high duplicates) is the maintainer's bounded judgment from triaging the dated window, not measured rates: no thread-level adjudication, staggered adoption, one maintainer. Greptile is rated insufficient evidence on four PRs. Compressed tier list: S CodeRabbit; A HeyDeer, Kilo; B cubic, Qodo; C Gitar, PR Lens; ? Greptile (insufficient evidence). Kilo's A placement reflects coverage and catch volume (373 threads) despite noise; Qodo and cubic are cleaner but narrower in this record.",
+      "statement": "The comparative table (unique valid / false positives / duplicates / severity / noise / quota per bot, including PR Lens low-medium unique valid, medium false positives, high duplicates) is the maintainer's bounded judgment from triaging the dated window, not measured rates: no thread-level adjudication, staggered adoption, one maintainer. Greptile is rated insufficient evidence on four PRs. Compressed tier list: S CodeRabbit; A HeyDeer, Kilo; B cubic, Qodo; C Gitar, PR Lens; ? Greptile (insufficient evidence). Kilo's A placement reflects maintainer preference for raw reporting volume (373 threads, unverified/duplicate-heavy), not verified coverage; Qodo covered more PRs (209 vs 164), cubic cleaner but lower-volume.",
       "evidence": [
         {
           "role": "repository_evidence",
