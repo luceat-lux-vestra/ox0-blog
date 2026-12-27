@@ -98,6 +98,21 @@
           "role": "repository_evidence",
           "url": "https://github.com/luceat-lux-vestra/erdMaid/pull/281",
           "relevance": "Incomplete SARIF being accepted as a clean verdict was caught in review."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/zMyBatis/pull/601",
+          "relevance": "Qodo caught later errors hiding the first save failure and approval saves escaping the probe."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/engineering-knowledge/pull/21",
+          "relevance": "CodeRabbit Major on transaction examples discarding pre-existing work on rollback; related EK cases in #25/#28 cover the YAML frontmatter parser divergence."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/pull/113",
+          "relevance": "cubic P1 showed a security invariant that stayed green if only the step label remained."
         }
       ],
       "counterEvidence": [],
