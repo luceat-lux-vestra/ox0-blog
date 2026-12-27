@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "articleId": "review-bots-adversarial-readers",
+  "requiredLocales": [
+    "ko-KR",
+    "en"
+  ],
+  "variants": [
+    {
+      "variantId": "review-bots-adversarial-readers-ko",
+      "locale": "ko-KR",
+      "source": "ko-KR.md",
+      "title": "리뷰 봇은 적대적 독자이지, 머지 권한자가 아니다",
+      "excerpt": "내가 관리하는 저장소들에서 5주간 PR 332개와 리뷰 봇 8개를 직접 써 본 기록. 봇이 잡아낸 것과 비용, 그리고 봇보다 트리아지 규율이 중요한 이유를 정리한다.",
+      "slug": "review-bots-adversarial-readers",
+      "publication": {
+        "tags": [
+          "Engineering",
+          "Code Review",
+          "AI"
+        ],
+        "featureImage": null,
+        "featureImageAlt": null,
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    },
+    {
+      "variantId": "review-bots-adversarial-readers-en",
+      "locale": "en",
+      "source": "en.md",
+      "title": "Review Bots Are Adversarial Readers, Not Merge Authorities",
+      "excerpt": "Five weeks, 332 pull requests, and eight review bots across the repositories I manage: what they caught, what they cost, and why triage discipline matters more than the bots.",
+      "slug": "review-bots-adversarial-readers-en",
+      "publication": {
+        "tags": [
+          "Engineering",
+          "Code Review",
+          "AI"
+        ],
+        "featureImage": null,
+        "featureImageAlt": null,
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    }
+  ],
+  "translationCheckpoint": {
+    "version": 1,
+    "fingerprintVersion": 1,
+    "accepted": {
+      "ko-KR": "sha256:607829d9c6f1c9d17a09057c4e46b8e9daeeb5e8d8d65f428c390ffe2e2c6e4d",
+      "en": "sha256:d5e45d154c62d5717e90c0f3301c72a8fe690d9120e409843f9a560cbb752503"
+    },
+    "review": {
+      "kind": "agent",
+      "contractVersion": 1
+    }
+  },
+  "readiness": {
+    "epoch": 1,
+    "checkpoint": {
+      "version": 2,
+      "sourceFingerprintVersion": 1,
+      "sourceFingerprint": "sha256:046d52aa89b1aded9b9e3ae4787c37df8a8bf65ebb9c4c869f0b577a884002e7",
+      "claimProofFingerprintVersion": 1,
+      "claimProofFingerprint": "sha256:c611e8f8dd729a69320995d0183ae096dd18ae4810161b03a9b500a39e90b8c3",
+      "priorReviewedEpoch": 1,
+      "reviewedEpoch": 1,
+      "resolvedInvalidationIds": [],
+      "review": {
+        "kind": "agent",
+        "contractVersion": 1
+      }
+    },
+    "invalidations": []
+  }
+}
