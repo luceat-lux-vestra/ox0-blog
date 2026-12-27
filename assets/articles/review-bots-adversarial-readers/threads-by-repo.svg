@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="938" viewBox="0 0 1200 938" font-family="Inter, Noto Sans, sans-serif">
+<rect width="1200" height="938" fill="#ffffff"/>
+<text x="48" y="64" font-size="36" font-weight="700" fill="#1e293b">Review threads by repository</text>
+<text x="48" y="104" font-size="22" fill="#64748b">Managed repositories, adoption to 2026-12-27. Private repositories aggregated.</text>
+<text x="330" y="174" font-size="23" text-anchor="end" fill="#1e293b">zMyBatis</text>
+<rect x="350" y="150" width="740" height="32" fill="#e2e8f0" rx="4"/>
+<rect x="350" y="150" width="740.0" height="32" fill="#1d4ed8" rx="4"/>
+<text x="1104.0" y="174" font-size="23" font-weight="600" fill="#1e293b">419</text>
+<text x="330" y="226" font-size="23" text-anchor="end" fill="#1e293b">ox0-uk</text>
+<rect x="350" y="202" width="740" height="32" fill="#e2e8f0" rx="4"/>
+<rect x="350" y="202" width="457.4" height="32" fill="#1d4ed8" rx="4"/>
+<text x="821.4" y="226" font-size="23" font-weight="600" fill="#1e293b">259</text>
+<text x="330" y="278" font-size="23" text-anchor="end" fill="#1e293b">MarkFlow</text>
+<rect x="350" y="254" width="740" height="32" fill="#e2e8f0" rx="4"/>
+<rect x="350" y="254" width="434.5" height="32" fill="#1d4ed8" rx="4"/>
+<text x="798.5" y="278" font-size="23" font-weight="600" fill="#1e293b">246</text>
+<text x="330" y="330" font-size="23" text-anchor="end" fill="#1e293b">oxide-batch</text>
+<rect x="350" y="306" width="740" height="32" fill="#e2e8f0" rx="4"/>
+<rect x="350" y="306" width="385.0" height="32" fill="#1d4ed8" rx="4"/>
+<text x="749.0" y="330" font-size="23" font-weight="600" fill="#1e293b">218</text>
+<text x="330" y="382" font-size="23" text-anchor="end" fill="#1e293b">erdMaid</text>
+<rect x="350" y="358" width="740" height="32" fill="#e2e8f0" rx="4"/>
+<rect x="350" y="358" width="263.2" height="32" fill="#1d4ed8" rx="4"/>
+<text x="627.2" y="382" font-size="23" font-weight="600" fill="#1e293b">149</text>
+<text x="330" y="434" font-size="23" text-anchor="end" fill="#1e293b">ox0-blog</text>
+<rect x="350" y="410" width="740" height="32" fill="#e2e8f0" rx="4"/>
+<rect x="350" y="410" width="249.0" height="32" fill="#1d4ed8" rx="4"/>
+<text x="613.0" y="434" font-size="23" font-weight="600" fill="#1e293b">141</text>
+<text x="330" y="486" font-size="23" text-anchor="end" fill="#1e293b">engineering-knowledge</text>
+<rect x="350" y="462" width="740" height="32" fill="#e2e8f0" rx="4"/>
+<rect x="350" y="462" width="189.0" height="32" fill="#1d4ed8" rx="4"/>
+<text x="553.0" y="486" font-size="23" font-weight="600" fill="#1e293b">107</text>
+<text x="330" y="538" font-size="23" text-anchor="end" fill="#1e293b">private repos (2, aggregate)</text>
+<rect x="350" y="514" width="740" height="32" fill="#e2e8f0" rx="4"/>
+<rect x="350" y="514" width="153.7" height="32" fill="#1d4ed8" rx="4"/>
+<text x="517.7" y="538" font-size="23" font-weight="600" fill="#1e293b">87</text>
+<text x="330" y="590" font-size="23" text-anchor="end" fill="#1e293b">oxide-batch-workloads</text>
+<rect x="350" y="566" width="740" height="32" fill="#e2e8f0" rx="4"/>
+<rect x="350" y="566" width="111.3" height="32" fill="#1d4ed8" rx="4"/>
+<text x="475.3" y="590" font-size="23" font-weight="600" fill="#1e293b">63</text>
+<text x="330" y="642" font-size="23" text-anchor="end" fill="#1e293b">arkst</text>
+<rect x="350" y="618" width="740" height="32" fill="#e2e8f0" rx="4"/>
+<rect x="350" y="618" width="106.0" height="32" fill="#1d4ed8" rx="4"/>
+<text x="470.0" y="642" font-size="23" font-weight="600" fill="#1e293b">60</text>
+<text x="330" y="694" font-size="23" text-anchor="end" fill="#1e293b">crossinput</text>
+<rect x="350" y="670" width="740" height="32" fill="#e2e8f0" rx="4"/>
+<rect x="350" y="670" width="61.8" height="32" fill="#1d4ed8" rx="4"/>
+<text x="425.8" y="694" font-size="23" font-weight="600" fill="#1e293b">35</text>
+<text x="330" y="746" font-size="23" text-anchor="end" fill="#1e293b">zed-spring-tools</text>
+<rect x="350" y="722" width="740" height="32" fill="#e2e8f0" rx="4"/>
+<rect x="350" y="722" width="53.0" height="32" fill="#1d4ed8" rx="4"/>
+<text x="417.0" y="746" font-size="23" font-weight="600" fill="#1e293b">30</text>
+<text x="330" y="798" font-size="23" text-anchor="end" fill="#1e293b">payment-reference</text>
+<rect x="350" y="774" width="740" height="32" fill="#e2e8f0" rx="4"/>
+<rect x="350" y="774" width="42.4" height="32" fill="#1d4ed8" rx="4"/>
+<text x="406.4" y="798" font-size="23" font-weight="600" fill="#1e293b">24</text>
+<text x="330" y="850" font-size="23" text-anchor="end" fill="#1e293b">ox0-press</text>
+<rect x="350" y="826" width="740" height="32" fill="#e2e8f0" rx="4"/>
+<rect x="350" y="826" width="6.0" height="32" fill="#1d4ed8" rx="4"/>
+<text x="365.8" y="850" font-size="23" font-weight="600" fill="#1e293b">1</text>
+</svg>

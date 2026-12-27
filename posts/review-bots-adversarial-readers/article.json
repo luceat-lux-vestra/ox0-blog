@@ -19,8 +19,8 @@
           "Code Review",
           "AI"
         ],
-        "featureImage": null,
-        "featureImageAlt": null,
+        "featureImage": "assets/articles/review-bots-adversarial-readers/cover.svg",
+        "featureImageAlt": "리뷰 봇 티어 표지: S CodeRabbit, A HeyDeer·Kilo, B cubic·Qodo, C Gitar·PR Lens, 미확인 Greptile. 5주, PR 332개, 봇 8개, 스레드 1,839개.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -39,8 +39,8 @@
           "Code Review",
           "AI"
         ],
-        "featureImage": null,
-        "featureImageAlt": null,
+        "featureImage": "assets/articles/review-bots-adversarial-readers/cover.svg",
+        "featureImageAlt": "Review-bot tier cover: S CodeRabbit, A HeyDeer and Kilo, B cubic and Qodo, C Gitar and PR Lens, unknown Greptile. Five weeks, 332 PRs, 8 bots, 1,839 threads.",
         "featured": false,
         "visibility": "public",
         "canonicalUrl": null
@@ -51,8 +51,8 @@
     "version": 1,
     "fingerprintVersion": 1,
     "accepted": {
-      "ko-KR": "sha256:68a4652ae6a2e5148d236712f2486ad6b0f486666835700ea9e08092be8460e7",
-      "en": "sha256:d6329210f28163fbbb8cf5a9041b7d344833725594b4de40d8677b146fe4f9af"
+      "ko-KR": "sha256:ae35779f5d818ccf63f4b368ed325577f335c47a9ea9c693dd7154bb588a2dcb",
+      "en": "sha256:87f41935608a5608727b62ef658a165db3aa6331a9d4b39164ff6eff7dafe30d"
     },
     "review": {
       "kind": "agent",
@@ -64,9 +64,9 @@
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:c06c85c8b5def6c7c116faa54dcb19456c61cee9e468bd5bb2607f9912800027",
+      "sourceFingerprint": "sha256:1bf918173323d18bf9a1ec4b997d7b4f7187c773682cff3259f75064d082bccc",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:a9d3b13e9e7f1574b2a72b831c469cb0c03105416e1828f5d208c6a241644439",
+      "claimProofFingerprint": "sha256:60711600422a7763baf10b2303492d1d25c9d61c29c05dae67b6778e12571e23",
       "priorReviewedEpoch": 1,
       "reviewedEpoch": 1,
       "resolvedInvalidationIds": [],
