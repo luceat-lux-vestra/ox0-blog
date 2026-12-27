@@ -46,6 +46,13 @@ test('read-only plan and existing unowned slug are distinct',async()=>{
  assert.deepEqual(g.events,[]);
  g.addPost(publicPost);await assert.rejects(()=>run(g,[v]),/COLLISION/);assert.deepEqual(g.events,[]);
 });
+test('existing unbound source and later first-create attempts stay fail-closed before any write',async()=>{
+ const g=new Ghost();let assets=false;
+ for(const v of [{...first('en',E),prior},{...first('en',E),authorizedFirst:false}]){
+  await assert.rejects(()=>run(g,[v],{prepareAssets:async()=>{assets=true}}),{reason:'KNOWN_PUBLIC_BINDING_REQUIRED'});
+  assert.deepEqual(g.events,[]);assert.equal(assets,false);
+ }
+});
 test('asserts all locales before asset upload or the first create',async()=>{
  const g=new Ghost();let assets=false;
  g.addPost(publicPost);

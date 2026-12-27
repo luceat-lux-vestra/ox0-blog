@@ -190,19 +190,23 @@ function structuredWorkflowViolations(sources) {
         end
         result
       end
-      # Inspect resolved scalar keys and values, including nested run/with/env
-      # fields. A repeated alias along one path is malformed for this policy.
-      ghost_reference = lambda do |node, active = []|
+      # Treat any secret-context token or named credential reference as
+      # authority, not just a literal Ghost secret name. This deliberately
+      # rejects unreviewed references in data as well as expressions, including
+      # implicit if expressions and aliases; only exact reviewed operation
+      # bindings below are exempt.
+      credential_name = ->(value) { value.match?(/\bsecrets\b|GHOST_ADMIN_|PROFILE_REPO_DISPATCH_TOKEN/i) }
+      credential_reference = lambda do |node, active = []|
         node = resolve.call(node)
         raise "#{name}: recursive YAML alias" if active.include?(node.object_id)
         if node.is_a?(Psych::Nodes::Scalar)
-          node.value.match?(/GHOST_ADMIN_/i)
+          credential_name.call(node.value)
         else
-          (node.children || []).any? { |child| ghost_reference.call(child, active + [node.object_id]) }
+          (node.children || []).any? { |child| credential_reference.call(child, active + [node.object_id]) }
         end
       end
-      ghost_mapping = lambda do |fields|
-        fields.any? { |key, value| key.match?(/GHOST_ADMIN_/i) || ghost_reference.call(value) }
+      credential_mapping = lambda do |fields|
+        fields.any? { |key, value| credential_name.call(key) || credential_reference.call(value) }
       end
       workflow = mapping.call(root)
       jobs = mapping.call(workflow.fetch("jobs"))
@@ -276,16 +280,39 @@ function structuredWorkflowViolations(sources) {
         # No named Ghost credentials at workflow/job scope or any unexpected
         # step (including nested aliases). Only the two reviewed env bindings
         # in these exact operations may carry Ghost authority.
-        if ghost_mapping.call(workflow.reject { |key, _| key == "jobs" }) ||
-           ghost_mapping.call(job.reject { |key, _| key == "steps" })
-          violations << "#{name}: Ghost authority is not allowed at workflow or job scope"
+        if credential_mapping.call(workflow.reject { |key, _| key == "jobs" }) ||
+           credential_mapping.call(job.reject { |key, _| key == "steps" })
+          violations << "#{name}: Credential authority is not allowed at workflow or job scope"
+        end
+        # Preserve the already-reviewed profile notification binding without
+        # giving a step with the same name arbitrary credential authority.
+        # Pin the exact existing guard, scalar env map and run body digest.
+        # A changed operation requires an explicit policy update.
+        profile_label = "Trigger profile Publications refresh"
+        profile_indexes = []
+        profile_digest = auto ? "c6a34993c854387bbe654a19bf9021165338daa5cdf1229f0f623f18cfb91427" :
+                               "13bac38d45e7d3804786159d85b1c8830d225f16bf2a062bd6025dd797c46127"
+        profile_guard = auto ? "steps.discover.outputs.has_articles == 'true'" : "inputs.operation == 'publish'"
+        profile_env = {"PROFILE_REPO_DISPATCH_TOKEN" => expression.call("secrets.PROFILE_REPO_DISPATCH_TOKEN")}
+        profile_valid = lambda do |step|
+          step.keys.sort == %w[env if name run] &&
+            mapping.call(step["env"]).transform_values { |value| scalar.call(value) } == profile_env &&
+            scalar.call(step["if"]) == profile_guard &&
+            Digest::SHA256.hexdigest(scalar.call(step["run"]).strip) == profile_digest
         end
         authority_indexes = []
         steps.each_with_index do |step, i|
           label = step_name.call(step)
+          if !page && label == profile_label
+            profile_indexes << i
+            unless profile_valid.call(step)
+              violations << "#{name}: profile credential requires its exact reviewed operation"
+            end
+            next
+          end
           unless credential_steps.key?(label)
-            if ghost_mapping.call(step)
-              violations << "#{name}: Ghost authority outside a reviewed operation"
+            if credential_mapping.call(step)
+              violations << "#{name}: Credential authority outside a reviewed operation"
             end
             next
           end
@@ -311,13 +338,16 @@ function structuredWorkflowViolations(sources) {
             'node scripts/workflow-dispatch-article.mjs "$MANIFEST_PATH"'
           end
           unless step.keys.sort == expected_keys && exact_env == credential_env &&
-                 !ghost_mapping.call(remaining_fields) && actual_run == expected_run &&
+                 !credential_mapping.call(remaining_fields) && actual_run == expected_run &&
                  (!auto || scalar.call(step["if"]) == "steps.discover.outputs.has_articles == 'true'")
             violations << "#{name}: Ghost authority requires the exact reviewed operation and credential bindings"
           end
         end
         if authority_indexes.map { |i| step_name.call(steps[i]) } != credential_steps.keys
           violations << "#{name}: reviewed Ghost operations are missing, repeated, or reordered"
+        end
+        if !page && (profile_indexes.length != 1 || authority_indexes.empty? || profile_indexes.first <= authority_indexes.last)
+          violations << "#{name}: reviewed profile operation must follow the exact Ghost operation once"
         end
 
         if auto
@@ -379,8 +409,8 @@ function structuredWorkflowViolations(sources) {
             violations << "#{name}: manual Ghost operation must follow its exact-main recheck"
           end
         end
-      elsif ghost_reference.call(root)
-        violations << "#{name}: Ghost authority outside reviewed Article or Page publication workflows"
+      elsif credential_reference.call(root)
+        violations << "#{name}: Credential authority outside reviewed Article or Page publication workflows"
       end
 
       allowed_job = {"codeql.yml" => "analyze", "validate.yml" => "codeql-runtime"}[name]
@@ -402,7 +432,7 @@ function structuredWorkflowViolations(sources) {
     end
     puts JSON.generate(violations)
   `;
-  const result = spawnSync('ruby', ['-ryaml', '-rjson', '-e', parser], {
+  const result = spawnSync('ruby', ['-ryaml', '-rjson', '-rdigest', '-e', parser], {
     input: JSON.stringify(sources),
     encoding: 'utf8',
     timeout: 10000,
@@ -492,6 +522,15 @@ async function publicationBoundarySelfTest() {
     [manualName, manual.replace("github.ref == 'refs/heads/main'", "github.ref == 'refs/heads/other'"), false, 'wrong manual job branch'],
     [autoName, auto.replace("      - name: Check out exact merged main source", "      - name: Inert AST fixture\n        run: GHOST_ADMIN_API_KEY\n      - name: Check out exact merged main source"), false, 'unexpected Ghost reference in scalar'],
     [autoName, auto.replace("      - name: Check out exact merged main source", "      - name: Inert AST fixture\n        with:\n          fixture: GHOST_ADMIN_API_KEY\n      - name: Check out exact merged main source"), false, 'unexpected nested Ghost reference'],
+    [autoName, auto.replace("      - name: Check out exact merged main source", "      - name: Inert context fixture\n        env:\n          FIXTURE: " + '$' + "{{ toJSON(secrets) }}\n      - name: Check out exact merged main source"), false, 'unreviewed whole secret context'],
+    [autoName, auto.replace("      - name: Check out exact merged main source", "      - name: Inert context fixture\n        env:\n          FIXTURE: " + '$' + "{{ secrets[inputs.fixture] }}\n      - name: Check out exact merged main source"), false, 'unreviewed dynamic secret binding'],
+    [autoName, auto.replace("      - name: Check out exact merged main source", "      - name: Inert context fixture\n        if: secrets.fixture != ''\n        run: echo inert\n      - name: Check out exact merged main source"), false, 'unreviewed implicit secret context'],
+    [autoName, auto.replace("      - name: Trigger profile Publications refresh", "      - name: Trigger profile Publications refresh\n        continue-on-error: true"), false, 'profile operation additional execution field'],
+    [manualName, manual.replace('PROFILE_REPO_DISPATCH_TOKEN: ', 'UNREVIEWED_PROFILE_TOKEN: '), false, 'profile credential binding drift'],
+    [manualName, manual.replace("if: inputs.operation == 'publish'", "if: always()"), false, 'profile operation guard drift'],
+    [manualName, manual.replace("echo '::notice::Profile Publications refresh dispatch accepted.'", "echo 'inert changed command'"), false, 'profile exact command drift'],
+    ['other.yml', 'jobs:\n  fixture:\n    steps:\n      - env:\n          FIXTURE: ' + '$' + '{{ secrets.fixture }}\n        run: echo inert\n', false, 'secret context outside reviewed workflows'],
+    ['other.yml', 'jobs:\n  fixture:\n    steps:\n      - env:\n          VALUE: &ref ' + '$' + '{{ toJSON(secrets) }}\n      - env:\n          VALUE: *ref\n', false, 'secret context through alias'],
     [autoName, auto.replace('GHOST_ADMIN_API_KEY: ', 'OTHER_FIXTURE_KEY: '), false, 'credential shape drift'],
     [autoName, auto.replace('          set -eu\n          merged_match=', '          set -u\n          merged_match='), false, 'reviewed proof executable body drift'],
     [autoName, auto.replace('node scripts/main-push-article.mjs "$manifest" plan-publish', 'node scripts/main-push-article.mjs "$manifest" unrelated'), false, 'reviewed execution step drift'],
