@@ -83,6 +83,16 @@ This is not a controlled benchmark, and I did not adjudicate every thread for un
 | PR Lens | Low-medium | Medium | High | Minor | Medium | — |
 | Greptile | Insufficient evidence — 4 PRs, one P1 catch | Unknown | Unknown | P1/P2 | Unknown | Short trial only |
 
+Compressed into a tier list, my judgment is — I rank Kilo high for raw reporting volume (373 threads, unverified and duplicate-heavy) despite its noise — that is my preference, not verified coverage; Qodo covered more PRs (209 vs 164) and cubic is cleaner but lower-volume:
+
+| Tier | Bots |
+|---|---|
+| S | CodeRabbit |
+| A | HeyDeer, Kilo |
+| B | cubic, Qodo |
+| C | Gitar, PR Lens |
+| ? | Greptile — insufficient evidence |
+
 Exact full-window counts are in the scope table above: 332 PRs, 1,839 threads, adoption to 2026-12-27. These are activity and noise counts, not unique-valid quality; resolution is not validity.
 
 ## Costs
