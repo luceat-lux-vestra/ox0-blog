@@ -24,7 +24,7 @@
 | cubic | 43 | 139 | 136 | 64 |
 | Greptile | 4 | 4 | 3 | 2 |
 
-![봇별 리뷰 스레드 막대 차트: CodeRabbit 563, HeyDeer 461, Kilo 373, Gitar 160, cubic 139, Qodo 102, PR Lens 32, Greptile 4. 막대 색은 티어를 나타낸다: S 진한 금색, A 청록, B 파랑, C 회색, 미확인 보라.](../../assets/articles/review-bots-adversarial-readers/threads-by-bot.svg)
+![봇별 리뷰 스레드 막대 차트: CodeRabbit 563, HeyDeer 461, Kilo 373, Gitar 160, cubic 139, Qodo 102, PR Lens 32, Greptile 4. 막대 합계는 귀속된 스레드 1,834개이고, 미귀속 5개를 더하면 전체 1,839개다. 막대 색은 티어를 나타낸다: S 진한 금색, A 청록, B 파랑, C 회색, 미확인 보라.](../../assets/articles/review-bots-adversarial-readers/threads-by-bot.svg)
 
 ![저장소별 리뷰 스레드 막대 차트: zMyBatis 419, ox0-uk 259, MarkFlow 246, oxide-batch 218, erdMaid 149, ox0-blog 141, engineering-knowledge 107, 비공개 저장소 두 개 합산 87, oxide-batch-workloads 63, arkst 60, crossinput 35, zed-spring-tools 30, payment-reference 24, ox0-press 1.](../../assets/articles/review-bots-adversarial-readers/threads-by-repo.svg)
 

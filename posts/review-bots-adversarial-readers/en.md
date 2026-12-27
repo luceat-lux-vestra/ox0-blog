@@ -26,7 +26,7 @@ I adopted them in stages, which matters for any comparison. I started with CodeR
 | cubic | 43 | 139 | 136 | 64 |
 | Greptile | 4 | 4 | 3 | 2 |
 
-![Bar chart of review threads by bot: CodeRabbit 563, HeyDeer 461, Kilo 373, Gitar 160, cubic 139, Qodo 102, PR Lens 32, Greptile 4. Bar color shows tier: S deep gold, A teal, B blue, C gray, unknown purple.](../../assets/articles/review-bots-adversarial-readers/threads-by-bot.svg)
+![Bar chart of review threads by bot: CodeRabbit 563, HeyDeer 461, Kilo 373, Gitar 160, cubic 139, Qodo 102, PR Lens 32, Greptile 4; bars total 1,834 attributed threads, plus 5 unattributed for 1,839 total. Bar color shows tier: S deep gold, A teal, B blue, C gray, unknown purple.](../../assets/articles/review-bots-adversarial-readers/threads-by-bot.svg)
 
 ![Bar chart of review threads by repository: zMyBatis 419, ox0-uk 259, MarkFlow 246, oxide-batch 218, erdMaid 149, ox0-blog 141, engineering-knowledge 107, two private repositories aggregated 87, oxide-batch-workloads 63, arkst 60, crossinput 35, zed-spring-tools 30, payment-reference 24, ox0-press 1.](../../assets/articles/review-bots-adversarial-readers/threads-by-repo.svg)
 
