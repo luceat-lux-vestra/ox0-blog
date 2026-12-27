@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:0c7ae1859d620b8c4804b6a59e71251ad32df28308b5397c4cf068c32b444833",
-    "en": "sha256:4a28ac43987b34f9b3d4946cdb13ae98556257b63fcf69d617428c08e002e1a3"
+    "ko-KR": "sha256:437ccf688214f8f805ce3fa55caa23d0cc623e7036a060484702206b611f3918",
+    "en": "sha256:71d5abcb1fb5345ba0405f573db18511910a5dc6b5a5cb3a4761a7444fead262"
   },
   "claims": [
     {
@@ -28,12 +28,12 @@
         {
           "role": "repository_evidence",
           "url": "https://github.com/search?q=owner%3Aluceat-lux-vestra+is%3Apr+commenter%3Acoderabbitai%5Bbot%5D&type=pullrequests",
-          "relevance": "Public reproducible commenter search used as the recount entry point for CodeRabbit across managed repositories; per-bot searches for the other seven bots follow the same form, filtered to the 18 managed repositories, then review threads fetched per PR."
+          "relevance": "Public commenter search used as the recount entry point for CodeRabbit across managed repositories, run for the 2026-11-19 to 2026-12-27 window; per-bot searches for the other seven bots follow the same form, filtered to the 18 managed repositories, then review threads fetched per PR. The search itself carries no date bound, so rerunning it after 2026-12-27 returns a different PR set and does not reproduce the historical totals; the dated record is the per-repository breakdown in the article as of 2026-12-27."
         }
       ],
       "counterEvidence": [],
       "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
-      "counterEvidenceReview": "Recount method is public and reproducible for the public part: per-bot commenter search across the owner, filtered to the 16 public managed repositories, union of PRs, then review threads per PR with a 100-thread cap. The article separates that public result (298 PRs, 1,752 threads, with per-repository PR and thread breakdowns) from the combined private aggregate (34 PRs, 87 threads) that cannot be linked. No contradictory totals found.",
+      "counterEvidenceReview": "Recount method for the public part: per-bot commenter search across the owner, filtered to the 16 public managed repositories, union of PRs, then review threads per PR with a 100-thread cap, collected for the window ending 2026-12-27. The searches carry no date bound and later reruns will differ, so reproducibility is narrowed accordingly: the article's dated per-repository PR and thread breakdowns as of 2026-12-27 are the historical record, separating the public result (298 PRs, 1,752 threads) from the combined private aggregate (34 PRs, 87 threads) that cannot be linked. No contradictory totals found.",
       "recommendationBasis": null,
       "verdict": "PASS"
     },
@@ -60,12 +60,12 @@
         {
           "role": "repository_evidence",
           "url": "https://github.com/search?q=owner%3Aluceat-lux-vestra+is%3Apr+commenter%3Agreptile-apps%5Bbot%5D&type=pullrequests",
-          "relevance": "Public commenter search showing Greptile activity is limited to the short trial PRs named in the article within managed scope."
+          "relevance": "Public commenter search, checked 2026-12-27, showing Greptile activity limited to the short trial PRs named in the article within managed scope; the search has no date bound, so later activity would change its result."
         }
       ],
       "counterEvidence": [],
       "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
-      "counterEvidenceReview": "Checked the full-window recount record and the cited pull requests for contradictory evidence; none found within the stated scope.",
+      "counterEvidenceReview": "Checked the dated per-repository breakdown in the article (as of 2026-12-27) and the cited pull requests for contradictory evidence; none found within the stated scope. No separate recount record exists in this repository, and the undated commenter searches will not reproduce the historical totals if rerun later.",
       "recommendationBasis": null,
       "verdict": "PASS"
     },
@@ -117,7 +117,7 @@
       ],
       "counterEvidence": [],
       "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
-      "counterEvidenceReview": "Checked the full-window recount record and the cited pull requests for contradictory evidence; none found within the stated scope.",
+      "counterEvidenceReview": "Checked the dated per-repository breakdown in the article (as of 2026-12-27) and the cited pull requests for contradictory evidence; none found within the stated scope. No separate recount record exists in this repository, and the undated commenter searches will not reproduce the historical totals if rerun later.",
       "recommendationBasis": null,
       "verdict": "PASS"
     },
@@ -167,7 +167,7 @@
       ],
       "counterEvidence": [],
       "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
-      "counterEvidenceReview": "Checked the full-window recount record and the cited pull requests for contradictory evidence; none found within the stated scope.",
+      "counterEvidenceReview": "Checked the dated per-repository breakdown in the article (as of 2026-12-27) and the cited pull requests for contradictory evidence; none found within the stated scope. No separate recount record exists in this repository, and the undated commenter searches will not reproduce the historical totals if rerun later.",
       "recommendationBasis": null,
       "verdict": "PASS"
     },
@@ -194,7 +194,7 @@
       ],
       "counterEvidence": [],
       "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
-      "counterEvidenceReview": "Checked the full-window recount record and the cited pull requests for contradictory evidence; none found within the stated scope.",
+      "counterEvidenceReview": "Checked the dated per-repository breakdown in the article (as of 2026-12-27) and the cited pull requests for contradictory evidence; none found within the stated scope. No separate recount record exists in this repository, and the undated commenter searches will not reproduce the historical totals if rerun later.",
       "recommendationBasis": {
         "kind": "bounded_judgment",
         "conditions": [
@@ -228,7 +228,7 @@
       ],
       "counterEvidence": [],
       "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
-      "counterEvidenceReview": "Checked the full-window recount record and the cited pull requests for contradictory evidence; none found within the stated scope.",
+      "counterEvidenceReview": "Checked the dated per-repository breakdown in the article (as of 2026-12-27) and the cited pull requests for contradictory evidence; none found within the stated scope. No separate recount record exists in this repository, and the undated commenter searches will not reproduce the historical totals if rerun later.",
       "recommendationBasis": {
         "kind": "bounded_judgment",
         "conditions": [
@@ -260,7 +260,7 @@
       ],
       "counterEvidence": [],
       "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
-      "counterEvidenceReview": "Checked the full-window recount record and the cited pull requests for contradictory evidence; none found within the stated scope.",
+      "counterEvidenceReview": "Checked the dated per-repository breakdown in the article (as of 2026-12-27) and the cited pull requests for contradictory evidence; none found within the stated scope. No separate recount record exists in this repository, and the undated commenter searches will not reproduce the historical totals if rerun later.",
       "recommendationBasis": null,
       "verdict": "PASS"
     },
@@ -307,6 +307,80 @@
         ]
       },
       "verdict": "PASS"
+    },
+    {
+      "id": "per-bot-activity-severity",
+      "kind": "fact",
+      "statement": "Per-bot activity in the dated window (PRs present / threads / resolved / owner replies): CodeRabbit 328/563/543/293, PR Lens 252/32/30/16, Qodo 209/102/94/27, HeyDeer 186/461/442/174, Kilo 164/373/350/209, Gitar 113/160/157/73, cubic 43/139/136/64, Greptile 4/4/3/2. Bot-assigned severity labels: CodeRabbit 121 Major/432 Minor/10 unlabeled; HeyDeer 72 High/284 Medium/105 Low; Kilo 16 Critical/169 Warning/184 Suggestion/4 unlabeled; Qodo 102 High; cubic 10 P1/99 P2/30 P3; Greptile 1 P1/3 P2. Labels are not comparable across bots.",
+      "evidence": [
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/search?q=owner%3Aluceat-lux-vestra+is%3Apr+commenter%3Acoldtea-pr-lens%5Bbot%5D&type=pullrequests",
+          "relevance": "PR Lens commenter search entry point for its 252 managed-scope PRs; its 32 threads are the smallest thread volume despite wide PR presence, which bounds its activity figures."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/search?q=owner%3Aluceat-lux-vestra+is%3Apr+commenter%3Aheydeer%5Bbot%5D&type=pullrequests",
+          "relevance": "HeyDeer commenter search entry point for its 186 managed-scope PRs and 461 threads with High/Medium/Low severity labels."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/search?q=owner%3Aluceat-lux-vestra+is%3Apr+commenter%3Akilo-code-bot%5Bbot%5D&type=pullrequests",
+          "relevance": "Kilo commenter search entry point for its 164 managed-scope PRs and 373 threads with Critical/Warning/Suggestion labels."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/search?q=owner%3Aluceat-lux-vestra+is%3Apr+commenter%3Aqodo-code-review%5Bbot%5D&type=pullrequests",
+          "relevance": "Qodo commenter search entry point for its 209 managed-scope PRs and 102 threads, all labeled High by Qodo itself."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/search?q=owner%3Aluceat-lux-vestra+is%3Apr+commenter%3Acubic-dev-ai%5Bbot%5D&type=pullrequests",
+          "relevance": "cubic commenter search entry point for its 43 managed-scope PRs and 139 threads with P1/P2/P3 labels."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/search?q=owner%3Aluceat-lux-vestra+is%3Apr+commenter%3Agitar-bot%5Bbot%5D&type=pullrequests",
+          "relevance": "Gitar commenter search entry point for its 113 managed-scope PRs and 160 threads; absence from some managed repositories reflects inconsistent activation."
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Per-bot rows sum to the attributed totals in recount-scope-counts (1,834 threads) and severity rows sum to each bot's thread count where labels exist. Searches are undated entry points checked 2026-12-27; the dated article breakdown is the historical record. Activity and resolution are not presented as quality or validity.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "comparative-ratings-judgment",
+      "kind": "classification",
+      "statement": "The comparative table (unique valid / false positives / duplicates / severity / noise / quota per bot, including PR Lens low-medium unique valid, medium false positives, high duplicates) is the maintainer's bounded judgment from triaging the dated window, not measured rates: no thread-level adjudication, staggered adoption, one maintainer. Greptile is rated insufficient evidence on four PRs.",
+      "evidence": [
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/MarkFlow/pull/707",
+          "relevance": "PR Lens thread example in the window: a medium correctness finding among only 32 PR Lens threads across 252 PRs, consistent with low-medium unique-valid and summary-heavy presence rather than a measured rate."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/engineering-knowledge/pull/46",
+          "relevance": "Kilo redundant line-length warnings support its medium false-positive / high duplicate judgment cell."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/pull/128",
+          "relevance": "CodeRabbit final-review majors support its high unique-valid, low duplicate judgment cells; quota cost is recorded as counter-evidence in coderabbit-final-gate-value."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/zMyBatis/pull/602",
+          "relevance": "Greptile's single P1 catch in four PRs supports insufficient-evidence rather than a comparative rating."
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Ratings are explicitly labeled judgment in both locales with no invented measured rates; activity figures backing presence/noise impressions are covered by per-bot-activity-severity. No contradictory adjudication exists because none was performed, which the article states.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
     }
   ],
   "claimCoverage": {
@@ -329,7 +403,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Scanned both final locale sources end-to-end for material counts, adoption dates, serious-case claims, recommendation language, responsibility classifications, and example implications. Extracted claims cover recount scope, timeline, catches, noise, gate order, triage rules, judgment limits, and verdict."
+    "summary": "Scanned both final locale sources end-to-end for material counts, per-bot activity and severity figures, comparative ratings, adoption dates, serious-case claims, recommendation language, responsibility classifications, and example implications. Extracted claims cover recount scope, per-bot activity/severity, comparative ratings as bounded judgment, timeline, catches, noise, gate order, triage rules, judgment limits, and verdict."
   },
   "crossClaimConsistency": {
     "verdict": "PASS",

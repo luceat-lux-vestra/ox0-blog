@@ -24,7 +24,7 @@
 | cubic | 43 | 139 | 136 | 64 |
 | Greptile | 4 | 4 | 3 | 2 |
 
-위 여덟 봇에 귀속되는 스레드는 1,834개이고, 작성자를 귀속하지 못한 스레드가 5개 더 있어 전체는 1,839개다. 저장소별 스레드는 zMyBatis 419, ox0-uk 259, MarkFlow 246, oxide-batch 218, erdMaid 149, ox0-blog 141, engineering-knowledge 107이다. 나머지 저장소가 300개다: oxide-batch-workloads 63, arkst 60, crossinput 35, zed-spring-tools 30, payment-reference 24, ox0-press 1, 비공개 두 저장소 합산 87, ox0-research·프로필·.github는 0이다. 저장소별 고유 PR은 MarkFlow 62, zMyBatis 42, oxide-batch-workloads 31, oxide-batch 28, erdMaid 27, ox0-blog 27, engineering-knowledge 26, arkst 14, zed-spring-tools 12, ox0-uk 10, crossinput 9, payment-reference 5, 프로필 2, ox0-research 1, ox0-press 1, .github 1, 비공개 두 저장소 합산 34다. 즉 독자가 검증할 수 있는 공개 부분은 PR 298개·스레드 1,752개이고, 링크 없이 집계로만 보고하는 비공개 부분은 PR 34개·스레드 87개다. 존재는 활동이지 품질이 아니고, 해결은 유효성이 아니다. 방법의 한계: 봇 코멘트 작성자 검색으로 PR을 찾았으므로 설명만 편집하거나 코멘트 없이 검사만 실행한 봇은 놓친다. 스레드 수집은 PR당 100개로 제한됐고, 도입 날짜는 이 범위에서 처음 관찰된 시점으로 내가 활성화한 시점의 대리 지표다.
+위 여덟 봇에 귀속되는 스레드는 1,834개이고, 작성자를 귀속하지 못한 스레드가 5개 더 있어 전체는 1,839개다. 저장소별 스레드는 zMyBatis 419, ox0-uk 259, MarkFlow 246, oxide-batch 218, erdMaid 149, ox0-blog 141, engineering-knowledge 107이다. 나머지 저장소가 300개다: oxide-batch-workloads 63, arkst 60, crossinput 35, zed-spring-tools 30, payment-reference 24, ox0-press 1, 비공개 두 저장소 합산 87, ox0-research·프로필·.github는 0이다. 저장소별 고유 PR은 MarkFlow 62, zMyBatis 42, oxide-batch-workloads 31, oxide-batch 28, erdMaid 27, ox0-blog 27, engineering-knowledge 26, arkst 14, zed-spring-tools 12, ox0-uk 10, crossinput 9, payment-reference 5, 프로필 2, ox0-research 1, ox0-press 1, .github 1, 비공개 두 저장소 합산 34다. 즉 독자가 검증할 수 있는 공개 부분은 PR 298개·스레드 1,752개이고, 링크 없이 집계로만 보고하는 비공개 부분은 PR 34개·스레드 87개다. 존재는 활동이지 품질이 아니고, 해결은 유효성이 아니다. 방법의 한계: 봇 코멘트 작성자 검색으로 PR을 찾았으므로 설명만 편집하거나 코멘트 없이 검사만 실행한 봇은 놓친다. 스레드 수집은 PR당 100개로 제한됐고, 도입 날짜는 이 범위에서 처음 관찰된 시점으로 내가 활성화한 시점의 대리 지표다. 이 수치는 2026-12-27 기준의 날짜가 박힌 스냅샷이다. PR을 찾은 코멘트 작성자 검색에는 날짜 제한이 없어서, 나중에 다시 실행하면 더 큰 다른 집합이 나오고 이 역사적 수치를 재현하지 못한다. 위의 저장소별 breakdown이 날짜가 박힌 기록이다.
 
 봇이 스스로 붙인 심각도 라벨: CodeRabbit Major 121·Minor 432·무라벨 10, HeyDeer High 72·Medium 284·Low 105, Kilo Critical 16·Warning 169·Suggestion 184·무라벨 4, Qodo High 102(전부), cubic P1 10·P2 99·P3 30, Greptile P1 1·P2 3. 라벨은 봇 간 비교할 수 없다. Qodo가 전부 High라고 부르는 것 자체가 보정에 대한 신호다.
 
@@ -32,14 +32,14 @@
 
 주요 저장소의 심각한 사례:
 
-- **MarkFlow #635**: Kilo가 다른 컨트롤러의 자기 fold를 foreign으로 세는 critical 검사를, HeyDeer가 같은 문서의 두 번째 에디터에서 보고된 save/reopen 증거를 잡았다. **MarkFlow #703**: HeyDeer가 PR이 제어하는 패키지 생산에 워크플로 토큰이 넘어가는 문제를, Kilo와 Qodo가 PR이 넓혔다고 주장한 helper에 여전히 거부되는 push/dispatch 경로를 잡았다.
-- **oxide-batch #749/#760**: HeyDeer High — 재시작 보장 문제. 버퍼링된 PeekReader 항목이 reopen 너머로 약속된 것, 리스너·인터셉터도 실패할 때 `UnknownCommit` 같은 불확실한 쓰기 결과가 단순 실패로 덮이는 문제. 배치 프레임워크가 흐리면 안 되는 의미론이다.
-- **zMyBatis #601/#602**: Qodo가 첫 저장 실패를 가리는 후속 오류와 probe를 빠져나가는 승인 저장을, Greptile P1과 CodeRabbit Major가 성공한 CI 실행에서 API 인벤토리가 숨겨지는 문제를 잡았다. **zMyBatis #581**: CodeRabbit가 네이티브 결과 셀 값이 로그에 남는 문제를 지적했다.
-- **ox0-blog #112/#113**: Gitar가 자산을 쓸 수 있는 고정 체크아웃 코드와 함께 도는 Ghost 시크릿을, cubic P1이 단계 라벨만 남아도 초록으로 남는 보안 불변식을 잡았다. 이후 페이지 퍼블리셔(#128)에서는 문서화되지 않은 Ghost 페이로드 필드, 정확한 소스 SHA에 묶이지 않은 확인, null을 반환하지 않는 404 경로를 봇들이 찾았다.
-- **ox0-uk #1**: HeyDeer High 보안 — 비공개가 된 저장소 참조 보존, 동명 crate의 잘못된 귀속.
-- **erdMaid #281**: HeyDeer·Qodo가 actionlint가 거부한 Qodana 워크플로 참조와, 불완전한 SARIF가 clean 판정으로 받아들여지는 문제를 잡았다.
-- **engineering-knowledge #21/#25/#28**: CodeRabbit Major가 롤백 시 기존 작업을 버리는 트랜잭션 예제를, Kilo Critical이 Quartz와 어긋나는 수제 YAML frontmatter 파서를 지적했다.
-- **arkst #860, crossinput #308, zed-spring-tools #241**: 여러 줄 인용 명령을 통한 셸·설정 가드 우회, 독자가 믿을 오래된 감사 주장, Node 대신 Java 설정을 건드리는 freshness fixture.
+- **[MarkFlow #635](https://github.com/luceat-lux-vestra/MarkFlow/pull/635)**: Kilo가 다른 컨트롤러의 자기 fold를 foreign으로 세는 critical 검사를, HeyDeer가 같은 문서의 두 번째 에디터에서 보고된 save/reopen 증거를 잡았다. **[MarkFlow #703](https://github.com/luceat-lux-vestra/MarkFlow/pull/703)**: HeyDeer가 PR이 제어하는 패키지 생산에 워크플로 토큰이 넘어가는 문제를, Kilo와 Qodo가 PR이 넓혔다고 주장한 helper에 여전히 거부되는 push/dispatch 경로를 잡았다.
+- **[oxide-batch #749](https://github.com/luceat-lux-vestra/oxide-batch/pull/749)/[#760](https://github.com/luceat-lux-vestra/oxide-batch/pull/760)**: HeyDeer High — 재시작 보장 문제. 버퍼링된 PeekReader 항목이 reopen 너머로 약속된 것, 리스너·인터셉터도 실패할 때 `UnknownCommit` 같은 불확실한 쓰기 결과가 단순 실패로 덮이는 문제. 배치 프레임워크가 흐리면 안 되는 의미론이다.
+- **[zMyBatis #601](https://github.com/luceat-lux-vestra/zMyBatis/pull/601)/[#602](https://github.com/luceat-lux-vestra/zMyBatis/pull/602)**: Qodo가 첫 저장 실패를 가리는 후속 오류와 probe를 빠져나가는 승인 저장을, Greptile P1과 CodeRabbit Major가 성공한 CI 실행에서 API 인벤토리가 숨겨지는 문제를 잡았다. **[zMyBatis #581](https://github.com/luceat-lux-vestra/zMyBatis/pull/581)**: CodeRabbit가 네이티브 결과 셀 값이 로그에 남는 문제를 지적했다.
+- **[ox0-blog #112](https://github.com/luceat-lux-vestra/ox0-blog/pull/112)/[#113](https://github.com/luceat-lux-vestra/ox0-blog/pull/113)**: Gitar가 자산을 쓸 수 있는 고정 체크아웃 코드와 함께 도는 Ghost 시크릿을, cubic P1이 단계 라벨만 남아도 초록으로 남는 보안 불변식을 잡았다. 이후 페이지 퍼블리셔([ox0-blog #128](https://github.com/luceat-lux-vestra/ox0-blog/pull/128))에서는 문서화되지 않은 Ghost 페이로드 필드, 정확한 소스 SHA에 묶이지 않은 확인, null을 반환하지 않는 404 경로를 봇들이 찾았다.
+- **[ox0-uk #1](https://github.com/luceat-lux-vestra/ox0-uk/pull/1)**: HeyDeer High 보안 — 비공개가 된 저장소 참조 보존, 동명 crate의 잘못된 귀속.
+- **[erdMaid #281](https://github.com/luceat-lux-vestra/erdMaid/pull/281)**: HeyDeer·Qodo가 actionlint가 거부한 Qodana 워크플로 참조와, 불완전한 SARIF가 clean 판정으로 받아들여지는 문제를 잡았다.
+- **[engineering-knowledge #21](https://github.com/luceat-lux-vestra/engineering-knowledge/pull/21)/[#25](https://github.com/luceat-lux-vestra/engineering-knowledge/pull/25)/[#28](https://github.com/luceat-lux-vestra/engineering-knowledge/pull/28)**: CodeRabbit Major가 롤백 시 기존 작업을 버리는 트랜잭션 예제를, Kilo Critical이 Quartz와 어긋나는 수제 YAML frontmatter 파서를 지적했다.
+- **[arkst #860](https://github.com/luceat-lux-vestra/arkst/pull/860), [crossinput #308](https://github.com/luceat-lux-vestra/crossinput/pull/308), [zed-spring-tools #241](https://github.com/luceat-lux-vestra/zed-spring-tools/pull/241)**: 여러 줄 인용 명령을 통한 셸·설정 가드 우회, 독자가 믿을 오래된 감사 주장, Node 대신 Java 설정을 건드리는 freshness fixture.
 
 CodeRabbit 전체 리뷰는 점진적 봇들이 놓친 메이저를 반복해서 찾았다. ox0-blog의 도입 재검증과 추적 경로 인용이 최근 예다. 그래서 내 게이트에서는 마지막에 둔다.
 
