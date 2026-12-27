@@ -14,7 +14,8 @@ test('target Article Ghost workflow remains manual-only, exact-main-bound and gl
   assert.doesNotMatch(source, /^  pull_request:$/m);
 
   assert.match(source, /^  group: ox0-blog-ghost-control$/m);
-  assert.match(source, /^    if: github\.ref == 'refs\/heads\/main'$/m);
+  assert.match(source, /github\.event_name == 'workflow_dispatch' &&\n      github\.ref == 'refs\/heads\/main' &&\n      \(inputs\.operation == 'plan-publish' \|\| inputs\.operation == 'publish'\)/);
+  assert.doesNotMatch(source, /^  schedule:$/m);
   assert.match(source, /^          persist-credentials: false$/m);
   assert.match(source, /source_sha must equal the exact workflow_dispatch main SHA/);
   assert.match(source, /ref: \$\{\{ inputs\.source_sha \}\}/);
@@ -33,13 +34,15 @@ test('target Article workflow fresh-reads canonical main before checkout and imm
   assert.match(source, /GITHUB_TOKEN: \$\{\{ github\.token \}\}/);
 });
 
-test('target Article workflow exposes staged plan, draft and publish operations with explicit publish confirmation', async () => {
+test('target Article workflow exposes only plan and known published revision operations with explicit publish confirmation', async () => {
   const source = await readFile(WORKFLOW, 'utf8');
 
-  for (const operation of ['plan-draft', 'draft', 'plan-publish', 'publish']) {
+  for (const operation of ['plan-publish', 'publish']) {
     assert.match(source, new RegExp(`^          - ${operation}$`, 'm'));
   }
+  assert.doesNotMatch(source, /^          - (?:draft|plan-draft)$/m);
+  assert.match(source, /^      previous_source_sha:$/m);
   assert.match(source, /^      publish_confirmation:$/m);
-  assert.match(source, /publish:<manifest_path>@<source_sha>/);
+  assert.match(source, /publish:<manifest_path>@<source_sha>:before:<previous_source_sha>/);
   assert.match(source, /OX0_ARTICLE_PUBLISH_CONFIRMATION: \$\{\{ inputs\.publish_confirmation \}\}/);
 });

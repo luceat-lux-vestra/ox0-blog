@@ -67,15 +67,29 @@ test('removed one-file runtime and source files stay absent', async () => {
   }
 });
 
-test('package scripts expose only Article validation/planning/synchronization surfaces', async () => {
+test('package scripts expose validation and credential-free preview, not retired publication commands', async () => {
   const pkg = JSON.parse(await source('../package.json'));
-  for (const scriptName of ['validate:legacy', 'dry-run:legacy', 'verify:ghost-live:legacy']) {
-    assert.equal(Object.hasOwn(pkg.scripts, scriptName), false, `${scriptName} must remain removed`);
+  assert.deepEqual(pkg.scripts, {
+    test: 'node --test',
+    validate: 'node scripts/validate-repository.mjs',
+    'validate:articles': 'node scripts/validate-articles.mjs',
+    'preview:articles': 'node scripts/build-article-preview.mjs'
+  });
+});
+
+test('retired direct Ghost entrypoints remain inert compatibility notices', async () => {
+  const notices = {
+    'plan-article': 'Legacy Ghost tag planning retired; use the existing protected plan-publish workflow or PR HTML preview.',
+    'sync-article': 'Direct Ghost mutation retired; use the existing exact-main publication workflow.',
+    'verify-article-live-draft': 'Ghost draft verifier retired; PR HTML preview is the review surface.'
+  };
+  for (const [script, notice] of Object.entries(notices)) {
+    // The exact three-line stub precludes imports, external calls, and hidden
+    // side effects even if a subprocess would catch an error before exiting.
+    const expected = "#!/usr/bin/env node\nprocess.stderr.write('" + notice +
+      "\\n');\nprocess.exitCode = 1;\n";
+    assert.equal(await source('../scripts/' + script + '.mjs'), expected);
   }
-  assert.equal(pkg.scripts.validate, 'node scripts/validate-repository.mjs');
-  assert.equal(pkg.scripts['dry-run'], 'node scripts/plan-article.mjs');
-  assert.equal(pkg.scripts['sync:article'], 'node scripts/sync-article.mjs');
-  assert.equal(pkg.scripts['verify:article-live-draft'], 'node scripts/verify-article-live-draft.mjs');
 });
 
 test('target manual workflow invokes only Article control surfaces', async () => {
