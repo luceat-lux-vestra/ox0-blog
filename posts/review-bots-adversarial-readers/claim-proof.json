@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:dd655914f3a298835c996e976c37097b91e783aff867e51660ebfe244cf7a21f",
-    "en": "sha256:4ff83cc2e6e4660d41b1359e3cad3e2940f1e8fff7e3da34cfb3c9b8de8168f9"
+    "ko-KR": "sha256:2950f0cbb51cc1ec1325bb7acd71a8fc9d034cda06ea1c43241b1546c71dc0da",
+    "en": "sha256:9ff196d8dd7769d04b5e452a913d9315f97073733aea288852251854680adc71"
   },
   "claims": [
     {
@@ -24,11 +24,16 @@
           "role": "repository_evidence",
           "url": "https://github.com/luceat-lux-vestra/engineering-knowledge/pull/40",
           "relevance": "Managed-repository PR in the recount window; CodeRabbit full review was the final gate."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/search?q=owner%3Aluceat-lux-vestra+is%3Apr+commenter%3Acoderabbitai%5Bbot%5D&type=pullrequests",
+          "relevance": "Public reproducible commenter search used as the recount entry point for CodeRabbit across managed repositories; per-bot searches for the other seven bots follow the same form, filtered to the 18 managed repositories, then review threads fetched per PR."
         }
       ],
       "counterEvidence": [],
       "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
-      "counterEvidenceReview": "Checked the full-window recount record and the cited pull requests for contradictory evidence; none found within the stated scope.",
+      "counterEvidenceReview": "Recount method is public and reproducible: per-bot commenter search across the owner, filtered to the 18 managed repositories, union of PRs, then review threads per PR with a 100-thread cap; aggregate per-bot and per-repository tables are in the article, private repositories aggregate only. No contradictory totals found.",
       "recommendationBasis": null,
       "verdict": "PASS"
     },
@@ -51,6 +56,11 @@
           "role": "repository_evidence",
           "url": "https://github.com/luceat-lux-vestra/MarkFlow/pull/635",
           "relevance": "Early MarkFlow adoption-window PR with Kilo and HeyDeer serious findings."
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/search?q=owner%3Aluceat-lux-vestra+is%3Apr+commenter%3Agreptile-apps%5Bbot%5D&type=pullrequests",
+          "relevance": "Public commenter search showing Greptile activity is limited to the short trial PRs named in the article within managed scope."
         }
       ],
       "counterEvidence": [],
@@ -127,7 +137,7 @@
     {
       "id": "noise-and-duplicates",
       "kind": "fact",
-      "statement": "Duplicate findings, summary comment floods, diff restatement, and at least one regex false positive are recurring costs; minimizing hundreds of comments on one zMyBatis PR collapsed them without reducing the visible count.",
+      "statement": "Duplicate findings, summary comment floods, diff restatement, and redundant config warnings are recurring costs; minimizing hundreds of comments on one zMyBatis PR collapsed them without reducing the visible count.",
       "evidence": [
         {
           "role": "repository_evidence",
@@ -136,8 +146,8 @@
         },
         {
           "role": "repository_evidence",
-          "url": "https://github.com/luceat-lux-vestra/ox0-blog/pull/129",
-          "relevance": "A bot flagged the root-relative regex as wrong; it was correct for root-relative paths."
+          "url": "https://github.com/luceat-lux-vestra/engineering-knowledge/pull/46",
+          "relevance": "Redundant line-length warnings on a Markdown lint config that deliberately enabled only structural rules."
         }
       ],
       "counterEvidence": [],

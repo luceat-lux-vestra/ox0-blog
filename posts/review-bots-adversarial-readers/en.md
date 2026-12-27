@@ -49,7 +49,7 @@ CodeRabbit's full review repeatedly found majors the incremental bots missed —
 
 Also repeatedly:
 
-- A bot flagged a regex `^/[^/]` as wrong; it was correct for root-relative paths. The bot misread the intent.
+- A bot repeatedly flagged a line-length rule as missing from a Markdown lint config that deliberately disabled every rule except a structural few. The warning was redundant with the config's stated intent.
 - Duplicate findings are common: three bots flag the same line, and only one adds information.
 - Comment floods are real. One long-lived zMyBatis PR accumulated hundreds of comments and reviews; minimizing collapsed them but did not reduce the count. Noise has a cost even when each comment is individually harmless.
 - Bots confidently restate the diff back to you. When I read those, I learn nothing I did not already write.
@@ -76,7 +76,7 @@ This is not a controlled benchmark, and I did not adjudicate every thread for un
 |---|---|---|---|---|---|---|
 | CodeRabbit (full) | High — majors others missed | Low | Low | Major/minor | Low when manual | Quota per account+repo; final gate only |
 | HeyDeer | Medium-high — precise, actionable | Low | Medium | Minor/major | Medium | Free tier in my use |
-| Kilo | Medium | Medium — regex misread | High | Minor | High | — |
+| Kilo | Medium | Medium — redundant config warnings | High | Minor | High | — |
 | Qodo | Medium — payload/API shape | Low-medium | Medium | Minor/major | Medium | — |
 | cubic | Medium — P1 invariant catches, many neutral checks | Low | Medium | P1/P2 | Low | — |
 | Gitar | Medium — real catches where I enabled it; I did not activate it consistently (absent from engineering-knowledge) | Low-medium | Medium | Minor/major | Medium | OSS program |
