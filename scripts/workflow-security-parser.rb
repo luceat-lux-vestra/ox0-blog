@@ -64,7 +64,13 @@
         scalar_list = ->(node) { sequence.call(node).map { |child| scalar.call(child) } }
         auto = name == "article-publication-lifecycle.yml"
         page = name == "page-ghost.yml"
-        event, job_id = auto ? ["push", "main-publish"] : ["workflow_dispatch", page ? "page" : "article"]
+        event, job_id = if auto
+          ["push", "main-publish"]
+        elsif page
+          ["workflow_dispatch", "page"]
+        else
+          ["workflow_dispatch", "article"]
+        end
         events = mapping.call(workflow.fetch("on"))
         if events.keys != [event]
           violations << "#{name} must declare exactly the #{event} event"
@@ -118,10 +124,16 @@
             "OX0_PAGE_ADOPT_LOCALE" => expression.call("inputs.adopt_locale")
           })
         end
-        credential_steps = auto ? {
-          "Preflight every selected production transition" => "plan-publish",
-          "Publish exact merged Articles" => "publish"
-        } : { (page ? "Execute guarded Page operation" : "Execute guarded Article operation") => nil }
+        credential_steps = if auto
+          {
+            "Preflight every selected production transition" => "plan-publish",
+            "Publish exact merged Articles" => "publish"
+          }
+        elsif page
+          {"Execute guarded Page operation" => nil}
+        else
+          {"Execute guarded Article operation" => nil}
+        end
         # No named Ghost credentials at workflow/job scope or any unexpected
         # step (including nested aliases). Only the two reviewed env bindings
         # in these exact operations may carry Ghost authority.
@@ -135,8 +147,11 @@
         # A changed operation requires an explicit policy update.
         profile_label = "Trigger profile Publications refresh"
         profile_indexes = []
-        profile_digest = auto ? "c6a34993c854387bbe654a19bf9021165338daa5cdf1229f0f623f18cfb91427" :
-                               "13bac38d45e7d3804786159d85b1c8830d225f16bf2a062bd6025dd797c46127"
+        profile_digest = if auto
+          "c6a34993c854387bbe654a19bf9021165338daa5cdf1229f0f623f18cfb91427"
+        else
+          "13bac38d45e7d3804786159d85b1c8830d225f16bf2a062bd6025dd797c46127"
+        end
         profile_guard = auto ? "steps.discover.outputs.has_articles == 'true'" : "inputs.operation == 'publish'"
         profile_env = {"PROFILE_REPO_DISPATCH_TOKEN" => expression.call("secrets.PROFILE_REPO_DISPATCH_TOKEN")}
         profile_valid = lambda do |step|
@@ -259,7 +274,7 @@
       end
 
       allowed_job = {"codeql.yml" => "analyze", "validate.yml" => "codeql-runtime"}[name]
-      jobs.each do |job_id, job_node|
+      jobs.each do |codeql_job_id, job_node|
         job = mapping.call(job_node)
         next unless job.key?("steps")
         steps = resolve.call(job.fetch("steps"))
@@ -269,8 +284,8 @@
           next unless step.key?("uses")
           ref = scalar.call(step.fetch("uses"))
           next unless ref.match?(%r{\Agithub/codeql-action/}i)
-          unless job_id == allowed_job
-            violations << "#{name} introduces CodeQL outside its reviewed job: #{job_id}"
+          unless codeql_job_id == allowed_job
+            violations << "#{name} introduces CodeQL outside its reviewed job: #{codeql_job_id}"
           end
         end
       end
