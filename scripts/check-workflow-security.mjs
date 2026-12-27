@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile, readdir, mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
@@ -432,7 +433,11 @@ function structuredWorkflowViolations(sources) {
     end
     puts JSON.generate(violations)
   `;
-  const result = spawnSync('ruby', ['-ryaml', '-rjson', '-rdigest', '-e', parser], {
+  const result = spawnSync('/usr/bin/ruby', ['-ryaml', '-rjson', '-rdigest', '-e', parser], {
+    // The supported system Ruby is preinstalled on the hosted Ubuntu image
+    // and macOS. Do not resolve a checkout-controlled PATH/Gem loader or
+    // pass inherited workflow credentials into this data-only parser.
+    env: {PATH: '/usr/bin:/bin', LC_ALL: process.platform === 'darwin' ? 'en_US.UTF-8' : 'C.UTF-8'},
     input: JSON.stringify(sources),
     encoding: 'utf8',
     timeout: 10000,
@@ -571,11 +576,35 @@ async function publicationBoundarySelfTest() {
   console.log('Publication boundary controls: PASS');
 }
 
+async function systemRubyBoundarySelfTest() {
+  const fixture = await mkdtemp(path.join(tmpdir(), 'ox0-ruby-boundary-'));
+  const originalPath = process.env.PATH;
+  const originalRubyOpt = process.env.RUBYOPT;
+  const restore = (name, value) => { if (value === undefined) delete process.env[name]; else process.env[name] = value; };
+  const harmlessWorkflow = {'other.yml': 'jobs:\n  fixture:\n    steps:\n      - run: echo inert\n'};
+  try {
+    await writeFile(path.join(fixture, 'ruby'), '#!/bin/sh\nexit 91\n', {mode: 0o700});
+    const loader = path.join(fixture, 'fixture.rb');
+    await writeFile(loader, 'exit 92\n', {mode: 0o600});
+    process.env.PATH = fixture + ':' + (originalPath ?? '');
+    if (structuredWorkflowViolations(harmlessWorkflow).length) throw new Error('Fixed system Ruby PATH control failed');
+    restore('PATH', originalPath);
+    process.env.RUBYOPT = '-r' + loader;
+    if (structuredWorkflowViolations(harmlessWorkflow).length) throw new Error('Fixed system Ruby loader control failed');
+  } finally {
+    restore('PATH', originalPath);
+    restore('RUBYOPT', originalRubyOpt);
+    await rm(fixture, {recursive: true, force: true});
+  }
+  console.log('System Ruby PATH and loader controls: PASS');
+}
+
 if (process.argv.includes('--self-test')) {
   permissionSelfTest();
   armRunnerOwnershipSelfTest();
   codeqlBoundarySelfTest();
   await publicationBoundarySelfTest();
+  await systemRubyBoundarySelfTest();
   process.exit(0);
 }
 

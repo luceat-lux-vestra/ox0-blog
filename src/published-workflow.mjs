@@ -19,7 +19,16 @@ const GIT_MAX_BUFFER=64*1024*1024;
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const encRef=r=>r.split('/').map(encodeURIComponent).join('/');
 function git(repoRoot,args, encoding) {
- return execFileSync('git',args,{cwd:repoRoot,encoding,maxBuffer:GIT_MAX_BUFFER,stdio:['ignore','pipe','pipe']});
+ // Only local, read-only Git object operations are used here. The
+ // supported Ubuntu/macOS system executable and fixed child environment
+ // avoid PATH shadowing, external Git config/loader variables and accidental
+ // inheritance of the Ghost/GitHub publication credentials. The checkout's
+ // local config is retained; no network operation or write needs a user
+ // global config or credential helper.
+ return execFileSync('/usr/bin/git',args,{
+  cwd:repoRoot,encoding,maxBuffer:GIT_MAX_BUFFER,stdio:['ignore','pipe','pipe'],
+  env:{PATH:'/usr/bin:/bin',LC_ALL:'C',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_OPTIONAL_LOCKS:'0'}
+ });
 }
 function requireSha(v,n){if(!SHA.test(v??'')||/^0+$/.test(v))throw Error(n+' must be a full nonzero Git SHA');return v}
 function assertAncestor(repoRoot, older, newer) { git(repoRoot,['merge-base','--is-ancestor',older,newer]); }

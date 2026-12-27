@@ -68,7 +68,23 @@ test('real prior Git tree and compiler feed one active first/public revision eng
  }}};
  const ghost=fixtureGhost();const common={repoRoot:root,repository:'fixture/ox0',client:ghost.client,hostRuntime,
     planningOnly:false,assertFreshAuthority:async()=>{}};
-  const r=await runPublishedWorkflow({...common,context:{sourceSha:first,manifestRef:ref},priorSha:genesis,authorizedFirst:true});
+  // An inert executable earlier on PATH must not be used by the read-only
+  // source verifier. The fixture's Git setup above uses the normal test PATH;
+  // only the actual publication function is exercised under the changed env.
+  const shim=await mkdtemp(path.join(tmpdir(),'ox0-git-path-fixture-'));
+  let r;
+  const oldPath=process.env.PATH,oldGlobal=process.env.GIT_CONFIG_GLOBAL;
+  try {
+   await writeFile(path.join(shim,'git'),'#!/bin/sh\nexit 91\n',{mode:0o700});
+   process.env.PATH=shim+':'+(oldPath??'');
+   process.env.GIT_CONFIG_GLOBAL=path.join(shim,'not-a-valid-config');
+   await writeFile(process.env.GIT_CONFIG_GLOBAL,'invalid config syntax\n');
+   r=await runPublishedWorkflow({...common,context:{sourceSha:first,manifestRef:ref},priorSha:genesis,authorizedFirst:true});
+  }finally{
+   if(oldPath===undefined)delete process.env.PATH;else process.env.PATH=oldPath;
+   if(oldGlobal===undefined)delete process.env.GIT_CONFIG_GLOBAL;else process.env.GIT_CONFIG_GLOBAL=oldGlobal;
+   await rm(shim,{recursive:true,force:true});
+  }
   assert.equal(r.status,'VERIFIED');assert.equal(r.variants.length,2);
   assert.deepEqual(ghost.calls,['post:draft','put:published','post:draft','put:published']);
   assert.equal(ghost.client.siteReads,2,'first desired and prewrite recheck bind managed links');

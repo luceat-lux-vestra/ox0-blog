@@ -7,11 +7,11 @@ const STATUS = new Set(['draft','published']);
 const PUBLIC_TIMESTAMP = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,3}))?(?:Z|[+-]\d{2}:\d{2})$/;
 function publishedInstant(value) {
   const fields = typeof value === 'string' ? PUBLIC_TIMESTAMP.exec(value) : null;
-  if (!fields) return NaN;
+  if (!fields) return Number.NaN;
   // Reject a silently normalized calendar date, while supporting Ghost's Z or offset notation.
   const wall = fields[1] + '.' + (fields[2] ?? '').padEnd(3, '0') + 'Z';
   const parsedWall = new Date(wall);
-  if (!Number.isFinite(parsedWall.getTime()) || parsedWall.toISOString() !== wall) return NaN;
+  if (!Number.isFinite(parsedWall.getTime()) || parsedWall.toISOString() !== wall) return Number.NaN;
   return Date.parse(value);
 }
 export function validPublishedIdentity(binding) {
