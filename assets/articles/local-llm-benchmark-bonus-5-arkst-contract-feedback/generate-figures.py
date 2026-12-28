@@ -1,18 +1,17 @@
-"""Verify the reviewed Bonus 5 figures against the public aggregate.
+"""Reproduce the SVG source of one reviewed Bonus 5 figure.
 
-Requires Python 3 and rsvg-convert from librsvg on the operator's PATH.
-Run with python3; --output-dir can copy the verified reproductions to a new
-directory. The reviewed PNGs beside this script are never overwritten.
+Requires Python 3.8+; emit a selected figure's validated SVG to standard output.
+For PNG reproduction, the operator needs librsvg's rsvg-convert. For example:
+    python3 generate-figures.py cover | rsvg-convert --format=png
+Redirect the PNG stream to a new file and compare it with the reviewed PNG.
+This script never runs another process or writes any file.
 """
 
 import argparse
 import html
 import json
 import math
-import os
-import shutil
-import subprocess
-import tempfile
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -24,7 +23,7 @@ ORANGE = "#C45018"
 LINE = "#E6EDF5"
 WHITE = "#FFFFFF"
 BACKGROUND = "#F7F9FC"
-FIGURES = ("heldout-comparison.png", "public-progression.png", "cover.png")
+
 
 
 def text(x, y, value, size=25, fill=NAVY, weight=400, anchor="start"):
@@ -45,36 +44,15 @@ def rect(x, y, width, height, color, radius=0, stroke=None):
     )
 
 
-def renderer_path():
-    """Resolve the locally installed, operator-selected PATH executable."""
-    command = shutil.which("rsvg-convert")
-    if command is None:
-        raise SystemExit("Figure reproduction requires rsvg-convert (librsvg).")
-    renderer = Path(command).resolve(strict=True)
-    if not renderer.is_file() or not os.access(renderer, os.X_OK):
-        raise SystemExit("The resolved rsvg-convert is not an executable file.")
-    return renderer
-
-
-def render(renderer, output, name, height, parts):
-    """Render a fixed SVG using the validated local renderer in temporary storage."""
-    doc = (
+def render(height, parts):
+    """Create an SVG document without performing filesystem or process writes."""
+    return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="{height}" '
         f'viewBox="0 0 1200 {height}">'
         + rect(0, 0, 1200, height, WHITE)
         + "".join(parts)
         + "</svg>"
     )
-    svg = output / f"{name}.svg"
-    svg.write_text(doc, encoding="utf-8")
-    # Only a resolved local renderer and fixed options are executed; aggregate
-    # text is escaped into an SVG in a newly created temporary directory.
-    subprocess.run(
-        [str(renderer), "--format=png", "--output", str(output / name), str(svg)],
-        check=True,
-        shell=False,
-    )
-    svg.unlink()
 
 
 def verified_rows(data):
@@ -83,23 +61,26 @@ def verified_rows(data):
         ("Glimmer GGUF", data["glimmer"]["primary"], TEAL),
         ("Sol High", data["sol_high"]["primary"], BLUE),
     ]
+    expected = data["scoring"]
+    if expected["features"] != 24 or expected["controls_excluded_from_score"] != 14:
+        raise ValueError("Held-out scoring does not match the frozen Bonus 5 contract.")
     for _, result, _ in rows:
-        total = result["total"]
-        passed = result["passed"]
-        if (
-            total != data["scoring"]["features"]
-            or total != 24
-            or result["controls_passed"] != result["controls_total"]
-            or result["controls_total"] != data["scoring"]["controls_excluded_from_score"]
-            or result["controls_total"] != 14
-            or not 0 <= passed <= total
-            or not math.isclose(result["score"], 100 * passed / total)
-        ):
-            raise ValueError("Held-out score or control counts disagree with the frozen contract.")
+        verify_feature_score(result, expected["features"], expected["controls_excluded_from_score"])
     return rows
 
 
-def comparison(renderer, output, data):
+def verify_feature_score(result, total, controls):
+    """Check one feature-count total, the control count, and score arithmetic."""
+    if result["total"] != total or result["controls_total"] != controls:
+        raise ValueError("Held-out feature or control total disagrees with the frozen contract.")
+    if result["controls_passed"] != controls:
+        raise ValueError("The required control cases did not all pass.")
+    passed = result["passed"]
+    if not 0 <= passed <= total or not math.isclose(result["score"], 100 * passed / total):
+        raise ValueError("Held-out score does not match the feature cases passed.")
+
+
+def comparison(data):
     """Render the two independently evaluated feature-score bars."""
     rows = verified_rows(data)
     total = data["scoring"]["features"]
@@ -145,7 +126,7 @@ def comparison(renderer, output, data):
             24, NAVY, 700,
         ),
     ]
-    render(renderer, output, FIGURES[0], 635, parts)
+    return render(635, parts)
 
 
 def verified_progression(data):
@@ -153,28 +134,29 @@ def verified_progression(data):
     glimmer = data["glimmer"]
     stages = ("S4 attempt1", "S4 attempt2", "S4 qualified")
     rows = [row for row in glimmer["progression"] if row["stage"] in stages]
-    if (
-        [row["stage"] for row in rows] != list(stages)
-        or [row["passed"] for row in rows] != [22, 24, 25]
-        or any(row["executed"] != 25 or row["total"] != 25 for row in rows)
-        or glimmer["public"]["passed"] != glimmer["public"]["total"]
-        or glimmer["public"]["total"] != 25
-    ):
+    if [row["stage"] for row in rows] != list(stages):
+        raise ValueError("The frozen Bonus 5 stage sequence is missing or reordered.")
+    if [row["passed"] for row in rows] != [22, 24, 25]:
         raise ValueError("Public progression disagrees with the frozen Bonus 5 stage results.")
-    regression = glimmer["regression"]
-    if (
-        regression["passed"] != regression["executed"]
-        or regression["executed"] != (
-            regression["baseline_floor"] + regression["model_authored_additional"]
-        )
-        or regression["failed"] != 0
-        or regression["ignored"] != 0
-    ):
-        raise ValueError("The final regression totals do not reconcile.")
+    if any(row["executed"] != 25 or row["total"] != 25 for row in rows):
+        raise ValueError("The cumulative public gate must execute all 25 cases.")
+    if glimmer["public"] != {"passed": 25, "total": 25}:
+        raise ValueError("The final public acceptance gate must pass all 25 cases.")
     return rows
 
 
-def progress(renderer, output, data):
+def verified_regression(data):
+    """Validate the final observed regression count and failure-free execution."""
+    regression = data["glimmer"]["regression"]
+    expected = regression["baseline_floor"] + regression["model_authored_additional"]
+    if regression["passed"] != regression["executed"] or regression["executed"] != expected:
+        raise ValueError("The final regression totals do not reconcile.")
+    if regression["failed"] != 0 or regression["ignored"] != 0:
+        raise ValueError("The final regression must have no failures or ignored tests.")
+    return regression
+
+
+def progress(data):
     """Render the measured improvements in cumulative public acceptance."""
     rows = verified_progression(data)
     total = data["glimmer"]["public"]["total"]
@@ -187,7 +169,7 @@ def progress(renderer, output, data):
         ),
     ]
     labels = ["Initial S4", "After feedback", "After S3 regression repair"]
-    for index, (row, name) in enumerate(zip(rows, labels, strict=True)):
+    for index, (row, name) in enumerate(zip(rows, labels)):
         y = 166 + index * 110
         x0 = 400
         width = 592
@@ -217,10 +199,10 @@ def progress(renderer, output, data):
             26, NAVY, 700,
         ),
     ]
-    render(renderer, output, FIGURES[1], 620, parts)
+    return render(620, parts)
 
 
-def cover(renderer, output, data):
+def cover(data):
     """Render the shared editorial cover with the observed score and regression counts."""
     glimmer = data["glimmer"]["primary"]
     sol = data["sol_high"]["primary"]
@@ -256,34 +238,24 @@ def cover(renderer, output, data):
         600, 716, "Same task · different agent workflows · task-specific scores",
         25, MUTED, 700, "middle",
     ))
-    render(renderer, output, FIGURES[2], 800, parts)
+    return render(800, parts)
 
 
 def main():
-    """Verify the reviewed images and optionally copy verified new files."""
+    """Validate the published aggregate and emit only the selected SVG text."""
+    figures = {
+        "heldout-comparison": comparison,
+        "public-progression": progress,
+        "cover": cover,
+    }
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--output-dir", type=Path,
-        help="Optional new directory for verified reproductions; never overwrite existing files."
-    )
+    parser.add_argument("figure", choices=sorted(figures))
     args = parser.parse_args()
     data = json.loads((ROOT / "aggregate-metrics.json").read_text(encoding="utf-8"))
     verified_rows(data)
     verified_progression(data)
-    renderer = renderer_path()
-    with tempfile.TemporaryDirectory() as tmp:
-        output = Path(tmp)
-        comparison(renderer, output, data)
-        progress(renderer, output, data)
-        cover(renderer, output, data)
-        for name in FIGURES:
-            if (output / name).read_bytes() != (ROOT / name).read_bytes():
-                raise ValueError(f"Reproduction differs from the reviewed figure: {name}")
-        if args.output_dir is not None:
-            args.output_dir.mkdir(parents=True, exist_ok=False)
-            for name in FIGURES:
-                shutil.copyfile(output / name, args.output_dir / name)
-    print("Verified three byte-identical Bonus 5 figures.")
+    verified_regression(data)
+    sys.stdout.buffer.write(figures[args.figure](data).encode("utf-8"))
 
 
 if __name__ == "__main__":
