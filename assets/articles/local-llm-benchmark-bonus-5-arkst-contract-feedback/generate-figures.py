@@ -55,6 +55,13 @@ def render(height, parts):
     )
 
 
+def verify_counts(*values):
+    """Reject fractional, boolean, negative or non-numeric case counters."""
+    if any(isinstance(value, bool) or not isinstance(value, int) or value < 0
+           for value in values):
+        raise ValueError("Case counts must be nonnegative integers.")
+
+
 def verified_rows(data):
     """Validate the held-out feature totals, controls and score formula."""
     rows = [
@@ -62,6 +69,7 @@ def verified_rows(data):
         ("Sol High", data["sol_high"]["primary"], BLUE),
     ]
     expected = data["scoring"]
+    verify_counts(expected["features"], expected["controls_excluded_from_score"])
     if expected["features"] != 24 or expected["controls_excluded_from_score"] != 14:
         raise ValueError("Held-out scoring does not match the frozen Bonus 5 contract.")
     for _, result, _ in rows:
@@ -71,12 +79,17 @@ def verified_rows(data):
 
 def verify_feature_score(result, total, controls):
     """Check one feature-count total, the control count, and score arithmetic."""
+    verify_counts(total, controls, result["total"], result["controls_total"],
+                  result["controls_passed"], result["passed"])
     if result["total"] != total or result["controls_total"] != controls:
         raise ValueError("Held-out feature or control total disagrees with the frozen contract.")
     if result["controls_passed"] != controls:
         raise ValueError("The required control cases did not all pass.")
     passed = result["passed"]
-    if not 0 <= passed <= total or not math.isclose(result["score"], 100 * passed / total):
+    score = result["score"]
+    if isinstance(score, bool) or not isinstance(score, (int, float)):
+        raise ValueError("The held-out score must be numeric.")
+    if not 0 <= passed <= total or not math.isclose(score, 100 * passed / total):
         raise ValueError("Held-out score does not match the feature cases passed.")
 
 
@@ -129,12 +142,23 @@ def comparison(data):
     return render(635, parts)
 
 
+def verify_stage_counts(rows):
+    """Check all observed public-stage count types and their bounds."""
+    for row in rows:
+        verify_counts(row["passed"], row["executed"], row["total"])
+        if not row["passed"] <= row["executed"] <= row["total"]:
+            raise ValueError("Public stage counts are out of order.")
+
+
 def verify_qualified_stages(data):
     """Reconcile every qualified public stage with the frozen cumulative contract."""
     totals = data["public_cumulative_stage_totals"]
+    verify_counts(*totals)
     if totals != [7, 13, 19, 25, 25]:
         raise ValueError("Public cumulative stage totals disagree with the frozen contract.")
-    qualified = [row for row in data["glimmer"]["progression"]
+    progression = data["glimmer"]["progression"]
+    verify_stage_counts(progression)
+    qualified = [row for row in progression
                  if row["stage"].endswith((" qualified", " requalified"))]
     stages = ("S1 qualified", "S2 qualified", "S3 qualified", "S3 requalified",
               "S4 qualified", "S5 qualified")
@@ -144,10 +168,13 @@ def verify_qualified_stages(data):
     for row, total in zip(qualified, expected):
         if (row["passed"], row["executed"], row["total"]) != (total, total, total):
             raise ValueError("The qualified public stage totals do not reconcile.")
+    verify_counts(qualified[-1]["regression_passed"])
     if qualified[-1]["regression_passed"] != data["glimmer"]["regression"]["passed"]:
         raise ValueError("The S5 regression summary disagrees with the final regression totals.")
     for model in ("glimmer", "sol_high"):
-        if data[model]["public"] != {"passed": totals[-1], "total": totals[-1]}:
+        public = data[model]["public"]
+        verify_counts(public["passed"], public["total"])
+        if public != {"passed": totals[-1], "total": totals[-1]}:
             raise ValueError("Both final public acceptance gates must pass all 25 cases.")
 
 
@@ -156,6 +183,7 @@ def verified_progression(data):
     glimmer = data["glimmer"]
     stages = ("S4 attempt1", "S4 attempt2", "S4 qualified")
     rows = [row for row in glimmer["progression"] if row["stage"] in stages]
+    verify_stage_counts(rows)
     if [row["stage"] for row in rows] != list(stages):
         raise ValueError("The frozen Bonus 5 stage sequence is missing or reordered.")
     if [row["passed"] for row in rows] != [22, 24, 25]:
@@ -169,7 +197,10 @@ def verified_progression(data):
 
 def verified_regression(regression, baseline):
     """Validate one model's final regression count and failure-free execution."""
-    if regression["baseline_floor"] != baseline:
+    verify_counts(baseline, regression["baseline_floor"], regression["model_authored_additional"],
+                  regression["passed"], regression["executed"], regression["failed"],
+                  regression["ignored"])
+    if baseline != 1992 or regression["baseline_floor"] != baseline:
         raise ValueError("The regression baseline disagrees with the shared frozen contract.")
     expected = regression["baseline_floor"] + regression["model_authored_additional"]
     if regression["passed"] != regression["executed"] or regression["executed"] != expected:
