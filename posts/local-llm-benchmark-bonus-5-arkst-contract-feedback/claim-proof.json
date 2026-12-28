@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:6a8bd1c28d891296b00c1b8d4b03ddcefebd212df975b0bb26439d1cf355046b",
-    "en": "sha256:e6b483859740a00f6a684571c6310af1f46419c1456520f65ac6a9733f2fbdd1"
+    "ko-KR": "sha256:624be51f487a12201f6fb43a821e4a5d1f3c042dd3f518391891556b2f8b0152",
+    "en": "sha256:2d5fa30592b0477eff4ed0e4eac8539fa74e5832a6ae3572d9823de99bd31735"
   },
   "claims": [
     {
@@ -141,7 +141,7 @@
     {
       "id": "formal-heldout-results",
       "kind": "fact",
-      "statement": "Glimmer 22/24 = 91.666.../100, Sol 24/24 = 100/100, observed 8.33-point task gap; both controls 14/14 and public 25/25. Formal scorer elapsed 41.09 s versus 39.95 s, both exact full inventories and unchanged candidate, cache and fixture. No held-out details or failure feedback entered the solver. The raw independent evaluation is deliberately withheld from the public aggregate.",
+      "statement": "Glimmer 22/24 = 91.666.../100, Sol 24/24 = 100/100, observed 8.33-point task gap; both controls 14/14 and public 25/25. Formal scorer elapsed 41.09 s versus 39.95 s, both exact full inventories and unchanged candidate, cache and fixture. No held-out details or failure feedback entered the solver. The raw independent evaluation is deliberately withheld from the public aggregate. Both locales link directly to the immutable public aggregate and evidence-scope note and explicitly disclose limits on independent reproduction.",
       "evidence": [
         {
           "role": "experiment",
@@ -269,7 +269,7 @@
         {
           "role": "experiment",
           "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/6d50cdde3fa9cbcee5278215818d9d437bad59e5/assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/aggregate-metrics.json",
-          "relevance": "Two actual held-out failures and materially longer local workflow"
+          "relevance": "Two actual held-out failures and substantial measured local effort; comparative implementation time and cost are unavailable"
         }
       ],
       "counterEvidenceStatus": "PRESENT",
@@ -310,7 +310,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Extracted task, shared criteria, actual tool and scope settings, cumulative progression, regression and authored tests, exact held-out scores/controls and timing, historical diagnostic and published task comparisons, limits and conditional workflow recommendation from both exact locale bodies; images and metadata carry the same measured claims."
+    "summary": "Extracted task, shared criteria, actual tool and scope settings, cumulative progression, regression and authored tests, exact held-out scores/controls and timing, historical diagnostic and published task comparisons (including Java Glimmer M1 FAIL), limits and conditional workflow recommendation from both exact locale bodies; images and metadata carry the same measured claims."
   },
   "crossClaimConsistency": {
     "verdict": "PASS",
@@ -362,6 +362,6 @@
         "result": "PASS"
       }
     ],
-    "summary": "Independent factual and editorial review compared the final locale drafts, aggregate and figures against actual B8 records and published predecessor results. It challenged the strongest score comparison, actual tool-use/availability distinction, reviewer boundary, test-integrity correction, earlier diagnostic qualification, timing scope, recommendations, privacy and limitations; minor reviewer-sequence and elapsed-time wording corrections were applied and checked against the retained evidence. No causal equivalence, raw hidden-case reproducibility, production certification or generalized IQ is claimed."
+    "summary": "Independent factual and editorial review compared the final locale drafts, aggregate and figures against actual B8 records and published predecessor results. It challenged the strongest score comparison, actual tool-use/availability distinction, reviewer boundary, test-integrity correction, earlier diagnostic qualification, timing scope, recommendations, privacy and limitations; minor reviewer-sequence and elapsed-time wording corrections were applied and checked against the retained evidence. No causal equivalence, raw hidden-case reproducibility, production certification or generalized IQ is claimed. Independent follow-up reviewed disclosed reproduction limits with direct public evidence links, and removed comparative cost/duration implications for which matched Sol measurements are unavailable."
   }
 }

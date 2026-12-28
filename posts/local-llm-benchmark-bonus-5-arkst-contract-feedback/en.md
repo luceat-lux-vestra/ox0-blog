@@ -55,7 +55,7 @@ Passing every public test does not establish that the same candidate handles uns
 | Independent scored features | **22/24** | **24/24** |
 | Task score (equal weighting) | **91.67/100** | **100/100** |
 
-The score is 100 × passed feature cases / 24. All controls passed, all cases were executed, and source, dependency cache, and fixture identity were preserved. The observed gap on this task is 8.33 points. No held-out case identities or failure results were fed back to either model.
+The score is 100 × passed feature cases / 24. All controls passed, all cases were executed, and source, dependency cache, and fixture identity were preserved. The observed gap on this task is 8.33 points. No held-out case identities or failure results were fed back to either model. Readers can examine the [public aggregate measurements](https://github.com/luceat-lux-vestra/ox0-blog/blob/6d50cdde3fa9cbcee5278215818d9d437bad59e5/assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/aggregate-metrics.json) and [evidence scope](https://github.com/luceat-lux-vestra/ox0-blog/blob/6d50cdde3fa9cbcee5278215818d9d437bad59e5/assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/EVIDENCE-SCOPE.md). The held-out case identities, failure details, candidate implementations, and raw records are withheld to preserve future test independence, so the public aggregate is not a fully reproducible copy of the hidden evaluator.
 
 An earlier Glimmer candidate under a different evaluation condition passed 32/32 public cases but did not pass the comprehensive regression gate, and a separate held-out diagnostic returned 17/24. That result was a diagnostic of an ineligible candidate, not a formal score comparable to the new 22/24.
 
@@ -73,15 +73,15 @@ To apply the same approach in an ordinary OMP session:
 
 This is not a claim that OMP automatically provides this complete evaluation harness. In the experiment, an external verification controller managed stages and delivered actual results. The same workflow can be applied manually or connected through project-specific verification scripts. Preauthorizing carefully scoped source reads, edits and tests reduces repetitive interruptions without granting blanket approval for out-of-scope access.
 
-## 5. Similar quality does not mean similar cost
+## 5. Measured local effort and timing limits
 
 The 15 normally completed local model-work windows added up to approximately **2 hours 35 minutes 21 seconds**. Across all 18 dispatched windows, including unsettled runs, dispatch-to-end time totaled about 3 hours 15 minutes 4 seconds. The calendar elapsed time from the first dispatch to the completed formal held-out evaluation was about 8 hours 40 minutes, including verification, review and waiting. The normally completed windows reported 116,697 output tokens. These windows include tool activity and context processing, so they are not measurements of pure token-generation speed.
 
 Sol's execution interface and feedback trajectory differed, so equivalent pure model latency is not available. The independent evaluator itself took 41.09 seconds for Glimmer and 39.95 seconds for Sol. That measures validation of the completed candidates, not how long each model spent implementing them.
 
-In the earlier [Rust batch one-shot experiment](/local-llm-benchmark-bonus-2-rust-batch-design-en/), all three Glimmer trials failed to compile, while Sol passed with 97 points. In the [Java batch task](/local-llm-benchmark-bonus-3-java-batch-design-en/), Glimmer scored 85 and Sol 98. In the [Rust feedback experiment](/local-llm-benchmark-bonus-4-rust-feedback-context7-en/), Glimmer improved to 89 with documentation and feedback, compared with the earlier Sol reference of 97. These tasks use different rubrics; their scores should not be combined.
+In the earlier [Rust batch one-shot experiment](/local-llm-benchmark-bonus-2-rust-batch-design-en/), all three Glimmer trials failed to compile, while Sol passed with 97 points. In the [Java batch task](/local-llm-benchmark-bonus-3-java-batch-design-en/), Glimmer scored 85 and Sol 98; Glimmer failed one of its own tests (M1 FAIL), while Sol passed. In the [Rust feedback experiment](/local-llm-benchmark-bonus-4-rust-feedback-context7-en/), Glimmer improved to 89 with documentation and feedback, compared with the earlier Sol reference of 97. These tasks use different rubrics; their scores should not be combined.
 
-Together, the results show that a local model can read an existing project and perform substantial design, implementation, and debugging work with structured verification. Sol showed stronger observed completion and independent generalization across these experiments, and complex local-model work may require much more sustained feedback and time.
+Together, the results show that a local model can read an existing project and perform substantial design, implementation, and debugging work with structured verification. Sol showed stronger completion across these observed tasks and passed more independent held-out cases on this task. The local run required sustained feedback and time; relative implementation time and cost were not measured.
 
 ## Conclusion
 
