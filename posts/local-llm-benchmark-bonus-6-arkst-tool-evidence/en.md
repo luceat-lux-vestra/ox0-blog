@@ -48,6 +48,6 @@ On this Rust feature task, under a workflow with stronger stage-specific verific
 
 B9 was, however, an informed repeat of the same task under a stronger workflow. It was not independent generalization to a new task or a controlled experiment isolating the causal effect of tools. Its 95.83 score measures feature completion on this particular frozen task, not universal coding intelligence or equivalence to a frontier model.
 
-The practical lesson is that merely connecting tools is not enough. Verify the relevance of actual returned evidence, use small testable stages, turn failures into feedback, and retain an independent final evaluation.
+For similar local coding tasks with objective, independently testable acceptance criteria, merely connecting tools is not enough. Verify the relevance of actual returned evidence, use small testable stages, turn failures into feedback, and retain a separate independent final evaluation.
 
 Public evidence: [B9 aggregate results](https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json) · [Evidence scope and evaluation limits](https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/EVIDENCE-SCOPE.md). Hidden case details, candidate implementations, and raw execution records remain withheld to preserve future independent trials.

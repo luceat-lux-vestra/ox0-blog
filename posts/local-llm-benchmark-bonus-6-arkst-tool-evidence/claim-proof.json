@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:8134e0aa967d39ca936d9a41796144eb54772a03dc05e19182becefc79c916ba",
-    "en": "sha256:147d6f54ff3e7471625eceb3c2fde7f6dcee63efbea6563d5d88b4316d3f7fba"
+    "ko-KR": "sha256:38abd178c017aee8966ac0086b7a460da74f113d372d85c15b1bf66c2c9772f2",
+    "en": "sha256:4b3699046e218e505861206b37d28d8b3dc290748d2a402af2f108bb606dffce"
   },
   "claims": [
     {
@@ -278,7 +278,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Extracted exact task, environment, held-out comparison, cumulative stages/regression, actual tool relevance, scope/permissions, timing, and bounded recommendation from both locales and both figures/metadata. The same prior B8/Sol reference is preserved without new Sol or causal claim."
+    "summary": "Extracted exact task, environment, held-out comparison, cumulative stages/regression, actual tool relevance, scope/permissions, timing, and bounded recommendation from both locales and both figures/metadata. The same prior B8/Sol reference is preserved without new Sol or causal claim. The R2 conclusion in both locales now explicitly limits the practical recommendation to similar local coding tasks with objective, independently testable acceptance criteria and a separate independent final evaluation; existing claim scope, evidence and outcome facts are unchanged."
   },
   "crossClaimConsistency": {
     "verdict": "PASS",
@@ -330,6 +330,6 @@
         "result": "PASS"
       }
     ],
-    "summary": "Independent factual/translation review compared the two draft locales to exact final B9 public-safe aggregate; challenged the conclusion's causal wording and applied the suggested qualified formulation. Independent asset review accepted the exact aggregate, scope note and visual figures, and checked all counts, tool relevance, timing and withheld evidence boundaries. Final source and proof are scoped to the same reviewed facts and direct immutable evidence without generalized IQ, hidden source or unmeasured causal/efficiency claims."
+    "summary": "Independent factual/translation review compared the two draft locales to exact final B9 public-safe aggregate; challenged the conclusion's causal wording and applied the suggested qualified formulation. Independent asset review accepted the exact aggregate, scope note and visual figures, and checked all counts, tool relevance, timing and withheld evidence boundaries. Final source and proof are scoped to the same reviewed facts and direct immutable evidence without generalized IQ, hidden source or unmeasured causal/efficiency claims. CodeRabbit's exact V1 final review 6530413594 flagged one minor locale recommendation-scope issue. R2 independently rechecked both exact locale bytes against V1 and the existing recommendation claim; only the final practical paragraph changed, explicitly bounding the recommendation to similar objective independently testable local coding tasks. All numbers, evidence, prior findings and scope limits are preserved."
   }
 }

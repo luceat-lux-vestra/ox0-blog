@@ -48,6 +48,6 @@ B9의 Context7 두 호출은 라이브러리 확인과 문서 조회 한 쌍이�
 
 다만 B9은 개선된 작업 조건으로 같은 과제를 다시 실행한 실험이다. 새 과제에서의 독립적인 일반화 평가가 아니며, 도구의 효과만 분리한 인과 실험도 아니다. 이 95.83점은 같은 고정 과제의 기능 달성률이지, 프론티어 모델과 동등한 지능이나 모든 코딩 과제에서의 점수를 의미하지 않는다.
 
-실사용 관점에서는 도구를 연결하는 것만큼이나 실제 관련 근거의 확인, 작은 검증 가능한 단계, 오류 피드백, 마지막 독립 검증이 중요하다. 로컬 모델을 활용할 때 가장 유용한 교훈은 여기에 있다.
+객관적인 합격 기준으로 독립 검증할 수 있는 유사한 로컬 코딩 과제에서는 도구를 연결하는 것만으로 충분하지 않다. 실제 반환된 근거의 관련성을 확인하고, 작게 나눈 검증 가능한 단계와 오류 피드백, 별도의 마지막 독립 검증을 활용하자.
 
 공개 근거: [B9 집계 결과](https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json) · [근거 범위와 평가 한계](https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/EVIDENCE-SCOPE.md). 비공개 사례의 상세 내용, 후보 코드 및 원본 실행 기록은 후속 독립 실험을 위해 공개하지 않는다.

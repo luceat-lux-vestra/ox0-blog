@@ -57,8 +57,8 @@
     "version": 1,
     "fingerprintVersion": 1,
     "accepted": {
-      "ko-KR": "sha256:8134e0aa967d39ca936d9a41796144eb54772a03dc05e19182becefc79c916ba",
-      "en": "sha256:147d6f54ff3e7471625eceb3c2fde7f6dcee63efbea6563d5d88b4316d3f7fba"
+      "ko-KR": "sha256:38abd178c017aee8966ac0086b7a460da74f113d372d85c15b1bf66c2c9772f2",
+      "en": "sha256:4b3699046e218e505861206b37d28d8b3dc290748d2a402af2f108bb606dffce"
     },
     "review": {
       "kind": "agent",
@@ -70,14 +70,12 @@
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:82970ef60922b3f1fa7ea7a8c2fdd99b0e792bf28f36e216a21f2fb547ae8b83",
+      "sourceFingerprint": "sha256:9c7e4ec5f6e154dd56532a3bdbc5e6194fabc929c329097121747edf3822c297",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:b3411d766e6ba4beffec53e96f10aee4025a02158ca83e1fa95af11ee3722a9a",
-      "priorReviewedEpoch": 0,
+      "claimProofFingerprint": "sha256:90f337951e28c017e366a6f3c33c49b1d4f77cb1fe431e7557cf78977d39c29e",
+      "priorReviewedEpoch": 1,
       "reviewedEpoch": 1,
-      "resolvedInvalidationIds": [
-        "0a7007ff-2434-4883-9559-512a3dcd8c55"
-      ],
+      "resolvedInvalidationIds": [],
       "review": {
         "kind": "agent",
         "contractVersion": 1
