@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "articleId": "local-llm-benchmark-bonus-5-arkst-contract-feedback",
+  "requiredLocales": [
+    "ko-KR",
+    "en"
+  ],
+  "variants": [
+    {
+      "variantId": "local-llm-benchmark-bonus-5-arkst-contract-feedback-ko",
+      "locale": "ko-KR",
+      "source": "ko-KR.md",
+      "title": "로컬 LLM 벤치마크 번외편 5: 실제 Rust 프로젝트에서 프론티어 모델에 얼마나 근접할 수 있을까?",
+      "excerpt": "Glimmer GGUF는 Arkst #198의 공개 25/25와 회귀 2,011/2,011을 통과하고, 독립 22/24(91.67점)를 기록했다. Sol High는 24/24(100점)였다. 실제 피드백을 통한 모델 개선과 한계를 살펴본다.",
+      "slug": "local-llm-benchmark-bonus-5-arkst-contract-feedback",
+      "publication": {
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Benchmark",
+          "Engineering",
+          "Rust",
+          "Context7"
+        ],
+        "featureImage": "assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/cover.png",
+        "featureImageAlt": "밝은 배경에 Glimmer 91.67, Sol High 100, 로컬 회귀 2,011/2,011을 표시한 표지.",
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    },
+    {
+      "variantId": "local-llm-benchmark-bonus-5-arkst-contract-feedback-en",
+      "locale": "en",
+      "source": "en.md",
+      "title": "Local LLM benchmark bonus 5: how close can a local model get to frontier coding on a real Rust project?",
+      "excerpt": "Glimmer GGUF passed 25/25 public and 2,011/2,011 regression tests on Arkst #198, then scored 22/24 (91.67) on frozen held-out cases versus Sol High’s 24/24 (100). We examine the feedback workflow and its limits.",
+      "slug": "local-llm-benchmark-bonus-5-arkst-contract-feedback-en",
+      "publication": {
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Benchmark",
+          "Engineering",
+          "Rust",
+          "Context7"
+        ],
+        "featureImage": "assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/cover.png",
+        "featureImageAlt": "Bright cover showing Glimmer 91.67, Sol High 100, and 2,011/2,011 local regression tests.",
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    }
+  ],
+  "translationCheckpoint": {
+    "version": 1,
+    "fingerprintVersion": 1,
+    "accepted": {
+      "ko-KR": "sha256:6a8bd1c28d891296b00c1b8d4b03ddcefebd212df975b0bb26439d1cf355046b",
+      "en": "sha256:e6b483859740a00f6a684571c6310af1f46419c1456520f65ac6a9733f2fbdd1"
+    },
+    "review": {
+      "kind": "agent",
+      "contractVersion": 1
+    }
+  },
+  "readiness": {
+    "epoch": 1,
+    "checkpoint": {
+      "version": 2,
+      "sourceFingerprintVersion": 1,
+      "sourceFingerprint": "sha256:7b50d20c1b842a83db0e5e6ca2f6adccfee15dd9aebcd67d169f7539421f7785",
+      "claimProofFingerprintVersion": 1,
+      "claimProofFingerprint": "sha256:cf1547a360117e80c78e3478a8ea85112a752d6bc3ac0fbce92781983180297b",
+      "priorReviewedEpoch": 0,
+      "reviewedEpoch": 1,
+      "resolvedInvalidationIds": [
+        "14b37248-76ac-4401-99a2-12586d68d684"
+      ],
+      "review": {
+        "kind": "agent",
+        "contractVersion": 1
+      }
+    },
+    "invalidations": []
+  }
+}
