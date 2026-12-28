@@ -129,8 +129,30 @@ def comparison(data):
     return render(635, parts)
 
 
+def verify_qualified_stages(data):
+    """Reconcile every qualified public stage with the frozen cumulative contract."""
+    totals = data["public_cumulative_stage_totals"]
+    if totals != [7, 13, 19, 25, 25]:
+        raise ValueError("Public cumulative stage totals disagree with the frozen contract.")
+    qualified = [row for row in data["glimmer"]["progression"]
+                 if row["stage"].endswith((" qualified", " requalified"))]
+    stages = ("S1 qualified", "S2 qualified", "S3 qualified", "S3 requalified",
+              "S4 qualified", "S5 qualified")
+    if [row["stage"] for row in qualified] != list(stages):
+        raise ValueError("The qualified public stage sequence is missing or reordered.")
+    expected = totals[:3] + [totals[2]] + totals[3:]
+    for row, total in zip(qualified, expected):
+        if (row["passed"], row["executed"], row["total"]) != (total, total, total):
+            raise ValueError("The qualified public stage totals do not reconcile.")
+    if qualified[-1]["regression_passed"] != data["glimmer"]["regression"]["passed"]:
+        raise ValueError("The S5 regression summary disagrees with the final regression totals.")
+    for model in ("glimmer", "sol_high"):
+        if data[model]["public"] != {"passed": totals[-1], "total": totals[-1]}:
+            raise ValueError("Both final public acceptance gates must pass all 25 cases.")
+
+
 def verified_progression(data):
-    """Check the frozen public-stage and final regression invariants."""
+    """Validate the three displayed S4 measurements and their final public total."""
     glimmer = data["glimmer"]
     stages = ("S4 attempt1", "S4 attempt2", "S4 qualified")
     rows = [row for row in glimmer["progression"] if row["stage"] in stages]
@@ -145,9 +167,10 @@ def verified_progression(data):
     return rows
 
 
-def verified_regression(data):
-    """Validate the final observed regression count and failure-free execution."""
-    regression = data["glimmer"]["regression"]
+def verified_regression(regression, baseline):
+    """Validate one model's final regression count and failure-free execution."""
+    if regression["baseline_floor"] != baseline:
+        raise ValueError("The regression baseline disagrees with the shared frozen contract.")
     expected = regression["baseline_floor"] + regression["model_authored_additional"]
     if regression["passed"] != regression["executed"] or regression["executed"] != expected:
         raise ValueError("The final regression totals do not reconcile.")
@@ -242,7 +265,7 @@ def cover(data):
 
 
 def main():
-    """Validate the published aggregate and emit only the selected SVG text."""
+    """Validate chart inputs and public/regression gate counts; emit selected SVG text."""
     figures = {
         "heldout-comparison": comparison,
         "public-progression": progress,
@@ -254,7 +277,10 @@ def main():
     data = json.loads((ROOT / "aggregate-metrics.json").read_text(encoding="utf-8"))
     verified_rows(data)
     verified_progression(data)
-    verified_regression(data)
+    verify_qualified_stages(data)
+    baseline = data["regression_baseline_floor"]
+    for model in ("glimmer", "sol_high"):
+        verified_regression(data[model]["regression"], baseline)
     sys.stdout.buffer.write(figures[args.figure](data).encode("utf-8"))
 
 
