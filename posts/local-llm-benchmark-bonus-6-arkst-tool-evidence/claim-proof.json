@@ -1,0 +1,335 @@
+{
+  "version": 1,
+  "coveredTranslationFingerprints": {
+    "ko-KR": "sha256:8134e0aa967d39ca936d9a41796144eb54772a03dc05e19182becefc79c916ba",
+    "en": "sha256:147d6f54ff3e7471625eceb3c2fde7f6dcee63efbea6563d5d88b4316d3f7fba"
+  },
+  "claims": [
+    {
+      "id": "fixed-task-and-evaluator",
+      "kind": "fact",
+      "statement": "B9 repeated Arkst #198's regular-expression transformation at the same 627-file baseline, cumulative public acceptance of 25, existing regression floor 1,992, 24 independent scored feature cases and 14 unscored controls.",
+      "evidence": [
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/arkst/issues/198",
+          "relevance": "Public task and feature contract"
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/arkst/tree/d4f04ad0272d77424d249b7b124a6693a1c698b7",
+          "relevance": "Exact pinned source tree"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Exact B9 fixed baseline/evaluator and acceptance counts"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/6d50cdde3fa9cbcee5278215818d9d437bad59e5/assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/aggregate-metrics.json",
+          "relevance": "The original B8 fixed task/evaluation reference"
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Compared the immutable B9 and B8 summaries and the previous separately reviewed baseline. The word public denotes model-visible cases, not publication of all fixtures.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "fresh-informing-condition",
+      "kind": "fact",
+      "statement": "B9 used the same local Muse Glimmer 30B GGUF configuration, hardware, OMP/Rust/Cargo versions and context/output limits; the fresh session added stronger stage-specific relevant native tool requirements and retained ordinary compiler/test/tool feedback without receiving previous candidate or hidden evaluation cases.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Actual recorded B9 configuration, condition, tool events and evaluation limits"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/EVIDENCE-SCOPE.md",
+          "relevance": "Bounded workflow and held-out evidence boundary"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/6d50cdde3fa9cbcee5278215818d9d437bad59e5/assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/EVIDENCE-SCOPE.md",
+          "relevance": "Earlier configuration and distinct prior workflow"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Explicit informed same-task repeat and different prospectively recorded agent condition"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Reviewed both actual aggregate conditions and source-safe scope. Same model/config and evaluator do not imply identical agent conditions or isolated causal treatment.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "task-specific-score-comparison",
+      "kind": "fact",
+      "statement": "Glimmer B8 passed 22/24 (91.67), Glimmer B9 23/24 (95.83), and the prior Sol High B8 24/24 (100); all three passed 14/14 controls. B9 passed one additional scored feature case and remained one case (4.17 percentage points) below the previous Sol reference.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Exact frozen B9 one-time primary and verified comparative aggregates"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/6d50cdde3fa9cbcee5278215818d9d437bad59e5/assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/aggregate-metrics.json",
+          "relevance": "Original already published B8 Glimmer and Sol outcomes"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "One failed B9 case and explicit same-task/generalization limits"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Recomputed 100*22/24, 100*23/24, 100*24/24 and the unrounded one-case difference before display rounding. B9 has one actual remaining failure; no new Sol run or universal score.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "public-regression-and-progress",
+      "kind": "fact",
+      "statement": "B9 passed cargo check, 25/25 public acceptance and 1,997/1,997 regression tests (1,992 existing plus five authored); B8 Glimmer passed 2,011 and Sol B8 1,995 on the same existing floor. S1 took 11 native windows to qualify; S2 13/13, S3 19/19, S4/S5 25/25. Authored test counts are not independently equivalent coverage.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Exact public/test/regression, authored counts and qualifying stage results"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/6d50cdde3fa9cbcee5278215818d9d437bad59e5/assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/aggregate-metrics.json",
+          "relevance": "Original B8/Sol regression measurements"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/EVIDENCE-SCOPE.md",
+          "relevance": "Distinguishes authored regression tests and fixed hidden evaluator"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Reconciled all test totals, stage cumulative counts and attempts. Model-authored counts differ; independent hidden evaluation is separate.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "actual-tools-and-relevance",
+      "kind": "fact",
+      "statement": "Actual B9 native Rust Analyzer attempts/successes were 12/11, with nine independently accepted related navigation results; Context7 had two actual calls constituting one relevant resolve/query pair at S2 for fancy-regex 0.16.2 lookahead/backtracking, requested byte-offset API detail unavailable. B8 Glimmer used two successful RA of three attempts/no C7; prior Sol had five successful RA and two C7 attempts, response after S2.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Exact native counters, independent stage evidence and C7 relevance/limits"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/EVIDENCE-SCOPE.md",
+          "relevance": "Definitions of actual use and byte-offset detail not established"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/6d50cdde3fa9cbcee5278215818d9d437bad59e5/assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/aggregate-metrics.json",
+          "relevance": "Prior comparative actual tool use and delayed response"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "C7 response only pertinent to lookahead/backtracking; byte offsets not established"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Compared accepted relevant navigation evidence separately from raw successful tool counts; delayed Sol material is not credited before its submission. No claim of causality or successful unavailable byte-offset documentation.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "timing-output-and-authorization",
+      "kind": "fact",
+      "statement": "Nineteen normally settled B9 native execution windows totalled 6,385.93 seconds (1h46m26s), first dispatch to formal score 10,133.85 seconds (2h48m54s), 93,615 reported output tokens, zero manual approval requests. Native work includes tool/context activity; full elapsed includes verification, review and control; no blanket permissions or matched cost comparison.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Exact native, calendar, output and approval metrics"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/EVIDENCE-SCOPE.md",
+          "relevance": "Bounded permission and timing definitions"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Limits: native windows include non-generation work, Sol model time unavailable"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Recomputed rounded durations from exact seconds, checked counts and output; no matched Sol work time, pure decoding speed, monetary or causal efficiency conclusion.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "independent-score-and-limits",
+      "kind": "fact",
+      "statement": "The final unchanged B9 candidate was evaluated once on the pre-frozen independent cases and no private result supplied to the solver. The B9 95.83 is one-task feature completion, not general coding intelligence or equivalence/causal tool benefit. Public aggregates and receipt digests are not a full reproduction of withheld cases.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Exact one-time primary, unchanged candidate and no private feedback flags, evaluation limits"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/EVIDENCE-SCOPE.md",
+          "relevance": "Public evidence boundary and intentionally withheld materials"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/6d50cdde3fa9cbcee5278215818d9d437bad59e5/assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/EVIDENCE-SCOPE.md",
+          "relevance": "Original distinct-workflow comparison limits"
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Challenged same-task informed repeat, one remaining failed case, different workflow, no raw hidden-case inspection and no unseen-task generalization; scope explicitly limits public evidence.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "practical-bounded-workflow",
+      "kind": "recommendation",
+      "statement": "For similar independently testable local coding tasks, verify the relevance of actual returned tool evidence, use small testable stages, feed ordinary failures back to later revisions, and retain a separate independent final evaluation rather than inferring quality from mere tool availability.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Observed B9 workflow, actual accepted tool results and one-time final score"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/6d50cdde3fa9cbcee5278215818d9d437bad59e5/assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/aggregate-metrics.json",
+          "relevance": "Earlier bounded workflow and actual comparison outcome"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/EVIDENCE-SCOPE.md",
+          "relevance": "Scope, available vs actual evidence, and limits"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Same-task informed repeat with one remaining held-out failure, no causal separation or generalization"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Considered less-prescriptive tool use, manual verification, stronger-model implementations, unavailable documentation and unmeasured efficiency. Recommendations remain bounded by similar tasks with objective feedback and independent evaluation.",
+      "recommendationBasis": {
+        "kind": "bounded_judgment",
+        "conditions": [
+          "Tasks with objective acceptance and meaningful source/documentation evidence; relevant actual tools and authorized, bounded workspace access.",
+          "Scope remains ordinary test/tool/compiler feedback, not disclosure of hidden evaluation cases."
+        ],
+        "alternatives": [
+          "Use ordinary source navigation and independent manual checks where tools cannot provide relevant evidence.",
+          "Use a stronger model or a simpler one-shot implementation followed by independent verification; no matched cost or universal superiority claim."
+        ]
+      },
+      "verdict": "PASS"
+    }
+  ],
+  "claimCoverage": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "material_claims_extracted",
+        "result": "PASS"
+      },
+      {
+        "id": "recommendation_language_scanned",
+        "result": "PASS"
+      },
+      {
+        "id": "responsibility_classifications_scanned",
+        "result": "PASS"
+      },
+      {
+        "id": "examples_and_tutorials_scanned",
+        "result": "PASS"
+      }
+    ],
+    "summary": "Extracted exact task, environment, held-out comparison, cumulative stages/regression, actual tool relevance, scope/permissions, timing, and bounded recommendation from both locales and both figures/metadata. The same prior B8/Sol reference is preserved without new Sol or causal claim."
+  },
+  "crossClaimConsistency": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "examples_follow_rules",
+        "result": "PASS"
+      },
+      {
+        "id": "descriptive_normative_separation",
+        "result": "PASS"
+      },
+      {
+        "id": "responsibility_consistency",
+        "result": "PASS"
+      },
+      {
+        "id": "dedicated_abstraction_boundary",
+        "result": "PASS"
+      },
+      {
+        "id": "exceptions_not_defaults",
+        "result": "PASS"
+      }
+    ],
+    "summary": "Exact same evaluation contract and generally different conditions are distinguished; 23/24 and scores reconcile, different authored tests are not independent coverage, actual usage is not availability, B9's native work is not pure generation; withheld-case evaluation and task-limited conclusions are consistent."
+  },
+  "adversarialReview": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "strongest_claim_challenged",
+        "result": "PASS"
+      },
+      {
+        "id": "recommendation_source_role_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "source_overreach_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "alternatives_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "expert_challenge_checked",
+        "result": "PASS"
+      }
+    ],
+    "summary": "Independent factual/translation review compared the two draft locales to exact final B9 public-safe aggregate; challenged the conclusion's causal wording and applied the suggested qualified formulation. Independent asset review accepted the exact aggregate, scope note and visual figures, and checked all counts, tool relevance, timing and withheld evidence boundaries. Final source and proof are scoped to the same reviewed facts and direct immutable evidence without generalized IQ, hidden source or unmeasured causal/efficiency claims."
+  }
+}
