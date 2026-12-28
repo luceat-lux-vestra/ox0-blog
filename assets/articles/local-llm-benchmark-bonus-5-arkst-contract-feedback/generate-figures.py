@@ -57,9 +57,10 @@ def render(height, parts):
 
 def verify_counts(*values):
     """Reject fractional, boolean, negative or non-numeric case counters."""
-    if any(isinstance(value, bool) or not isinstance(value, int) or value < 0
-           for value in values):
-        raise ValueError("Case counts must be nonnegative integers.")
+    if any(isinstance(value, bool) or not isinstance(value, int) for value in values):
+        raise TypeError("Case counts must be integers.")
+    if any(value < 0 for value in values):
+        raise ValueError("Case counts must be nonnegative.")
 
 
 def verified_rows(data):
@@ -88,7 +89,7 @@ def verify_feature_score(result, total, controls):
     passed = result["passed"]
     score = result["score"]
     if isinstance(score, bool) or not isinstance(score, (int, float)):
-        raise ValueError("The held-out score must be numeric.")
+        raise TypeError("The held-out score must be numeric.")
     if not 0 <= passed <= total or not math.isclose(score, 100 * passed / total):
         raise ValueError("Held-out score does not match the feature cases passed.")
 
