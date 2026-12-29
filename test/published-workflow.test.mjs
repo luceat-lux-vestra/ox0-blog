@@ -115,6 +115,48 @@ test('real prior Git tree and compiler feed one active first/public revision eng
  }finally{await rm(root,{recursive:true,force:true});}
 });
 
+// A normal repository-relative Unicode/space directory is not a traversal
+// or alias. Unrelated prior directories that contain no manifest are not
+// Article identities and must not prevent publication of a selected Article.
+for (const [label,manifestRef,priorNotes] of [
+ ['ASCII Article with unrelated prior notes','posts/fixture-name/article.json',true],
+ ['Unicode and space Article directory','posts/한글 공간/article.json',false],
+ ['nested Article grouping with Unicode name','posts/카테고리/한글 공간/article.json',false]
+]) test(label+' preserves exact first and known-public plan',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'ox0-manifest-path-'));
+ try {
+  git(root,'init','-q','-b','main');
+  for(const dir of ['posts','assets']){await mkdir(path.join(root,dir));await writeFile(path.join(root,dir,'.gitkeep'),'');}
+  if(priorNotes){await mkdir(path.join(root,'posts','other notes'));await writeFile(path.join(root,'posts','other notes','note.txt'),'not an Article');}
+  git(root,'add','.');git(root,'commit','-qm','prior without selected Article');
+  const genesis=git(root,'rev-parse','HEAD');
+  await cp(source,path.join(root,path.dirname(manifestRef)),{recursive:true});
+  const manifestPath=path.join(root,manifestRef),manifest=JSON.parse(await readFile(manifestPath,'utf8'));
+  const proof=await writePassingClaimProof({repoRoot:root,manifestPath});
+  manifest.translationCheckpoint.accepted=proof.translationFingerprints;
+  manifest.readiness.checkpoint.sourceFingerprint=proof.articleSourceFingerprint;
+  manifest.readiness.checkpoint.claimProofFingerprint=proof.fingerprint;
+  await writeFile(manifestPath,JSON.stringify(manifest)+'\n');
+  git(root,'add','.');git(root,'commit','-qm','selected reviewed Article');
+  const first=git(root,'rev-parse','HEAD'),ghost=fixtureGhost();
+  const common={repoRoot:root,repository:'fixture/ox0',client:ghost.client,hostRuntime:{},planningOnly:false,assertFreshAuthority:async()=>{}};
+  // Direct calls to the publication engine must still reject non-normalized
+  // refs even though the workflow entrypoint normally validates them first.
+  for(const invalid of ['../article.json','/posts/fixture-name/article.json','posts/fixture-name/../other/article.json','posts//fixture-name/article.json','posts\\fixture-name\\article.json','posts/fixture-name/other.json','posts/article.json','posts/bad\u0000name/article.json','posts/bad\nname/article.json']){
+   await assert.rejects(()=>runPublishedWorkflow({...common,context:{sourceSha:first,manifestRef:invalid},priorSha:genesis,authorizedFirst:true}),/invalid Article manifest ref/i);
+  }
+  assert.deepEqual(ghost.calls,[]);
+  const created=await runPublishedWorkflow({...common,context:{sourceSha:first,manifestRef},priorSha:genesis,authorizedFirst:true});
+  assert.equal(created.status,'VERIFIED');assert.deepEqual(ghost.calls,['post:draft','put:published','post:draft','put:published']);
+  await writeFile(path.join(root,'published-bindings.json'),JSON.stringify({version:1,entries:manifest.variants.map(v=>fixturePublicBinding(ghost,manifest,v))})+'\n');
+  git(root,'add','.');git(root,'commit','-qm','reviewed public binding');
+  const current=git(root,'rev-parse','HEAD');
+  const planned=await runPublishedWorkflow({...common,planningOnly:true,context:{sourceSha:current,manifestRef},priorSha:first,authorizedFirst:false});
+  assert.equal(planned.status,'PLANNED');assert(planned.variants.every(v=>v.operation==='noop'));
+  assert.equal(ghost.calls.length,4);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
 test('known Article preserves exact committed images despite export exclusions and safely changes or adds GitHub Raw assets',async()=>{
  const root=await mkdtemp(path.join(tmpdir(),'ox0-pub-image-proof-'));
  const repo=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');

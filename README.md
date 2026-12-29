@@ -89,7 +89,7 @@ For an Article absent at the previous source, attempt 1 stages each new Ghost po
 
 ## Manual GitHub Actions control surface
 
-`.github/workflows/article-ghost.yml` accepts the manifest, exact current `source_sha`, explicit already-reviewed `previous_source_sha` and `plan-publish` or `publish`. Publish requires confirmation `publish:<manifest_path>@<source_sha>:before:<previous_source_sha>`. Manual dispatch can plan or update known public posts; it never reattempts an unresolved first create.
+`.github/workflows/article-ghost.yml` accepts the manifest, exact current `source_sha`, explicit already-reviewed `previous_source_sha` and `plan-publish` or `publish`. Publish requires confirmation `publish:<manifest_path>@<source_sha>:before:<previous_source_sha>`. Manual dispatch can plan or update known public posts; it never reattempts an unresolved first create. The existing `inspect-prior` operation is a separate bounded read-only diagnostic for the approved prior inventory; it neither publishes nor authorizes activation.
 
 ## Compiler and resource boundary
 
@@ -102,7 +102,7 @@ DocumentCompiler.compile(LocaleVariant, ProjectContext)
 
 `MarkedCompiler` is the current backend. Arkst remains a later backend after semantic/resource parity gates are available.
 
-Local body assets are source evidence. A host-owned `AssetPublisher` supplies stable HTTPS delivery. External HTTPS images require explicit current host trust approval for production publication. The active published-only lifecycle blocks every local Ghost feature image until a separately reviewed public-URL binding is implemented; the existing public remote-image approval policy still applies.
+Local body assets are source evidence. A host-owned `AssetPublisher` supplies stable HTTPS delivery. External HTTPS images require explicit current host trust approval for production publication. A known, unchanged local Ghost feature image is preserved only when an owner-reviewed public binding and exact prior/source and delivery provenance pass verification; it is not reuploaded. First, changed, removed, or unverified local covers remain blocked pending separately reviewed provenance. The existing public remote-image approval policy still applies.
 
 Optional deployment-specific dependencies are loaded from an operator-controlled repository module:
 

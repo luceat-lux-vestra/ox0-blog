@@ -18,7 +18,7 @@ function requireString(value, name) {
   return value.trim();
 }
 
-function normalizeManifestRef(value) {
+export function normalizeManifestRef(value) {
   const ref = requireString(value, 'workflow manifest path');
   if (ref.includes('\\')) throw new Error('workflow manifest path must use forward slashes');
   if (path.posix.isAbsolute(ref) || path.win32.isAbsolute(ref)) {

@@ -1,10 +1,12 @@
 import {execFileSync} from 'node:child_process';
-import {mkdtemp, lstat, readFile, readdir, rm, mkdir, writeFile} from 'node:fs/promises';
+import {mkdtemp, lstat, readFile, rm, mkdir, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {prepareArticlePublicationSource} from './article-planning.mjs';
 import {loadArticleManifest} from './article-manifest.mjs';
+import {collectArticleManifestPaths} from './article-validation.mjs';
+import {normalizeManifestRef} from './workflow-dispatch-control.mjs';
 import {desiredPublishedPayload,publishPreparedLocales,validPublishedIdentity} from './published-lifecycle.mjs';
 import {publishPlannedMaterialAssets} from './material-resource-delivery.mjs';
 import {planAssetDelivery} from './asset-publisher.mjs';
@@ -14,7 +16,6 @@ import {normalizeKnownCoverBinding,verifyUnchangedKnownCover} from './published-
 const SHA=/^[a-f0-9]{40}$/;
 const ID=/^[a-f0-9]{24}$/;
 const SAFE_REPO=/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/;
-const REF=/^posts\/[a-zA-Z0-9_.-]+\/article\.json$/;
 const REGISTRY='published-bindings.json';
 const GIT_MAX_BUFFER=64*1024*1024;
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
@@ -34,7 +35,14 @@ function git(repoRoot,args, encoding) {
 function requireSha(v,n){if(!SHA.test(v??'')||/^0+$/.test(v))throw Error(n+' must be a full nonzero Git SHA');return v}
 function assertAncestor(repoRoot, older, newer) { git(repoRoot,['merge-base','--is-ancestor',older,newer]); }
 function contentDigest(b){return 'sha256:'+createHash('sha256').update(b).digest('hex')}
-function requireSafeRef(ref){if(!REF.test(ref)||ref.split('/').some(x=>x==='.'||x==='..'))throw Error('invalid Article manifest ref');}
+function requireSafeRef(ref){
+ // Use the same normalized, traversal-free path contract as the dispatch
+ // surface. Preserve Unicode, spaces and repository grouping directories;
+ // reject control characters that cannot safely enter line-based inventory.
+ try{
+  if(typeof ref!=='string'||ref==='posts/article.json'||/[\x00-\x1f\x7f]/.test(ref)||normalizeManifestRef(ref)!==ref)throw Error('invalid ref');
+ }catch{throw Error('invalid Article manifest ref');}
+}
 
 export function validatePublicBindings(data){
  if(!data||data.version!==1||!Array.isArray(data.entries)||Object.keys(data).some(k=>!['version','entries'].includes(k)))throw Error('invalid published bindings registry');
@@ -62,16 +70,15 @@ function assertExactInputs(repoRoot,sourceSha){
 }
 async function priorManifestByIdentity(root, articleId){
  const refs=[];
- for(const entry of await readdir(path.join(root,'posts'),{withFileTypes:true})){
-  if(!entry.isDirectory()) continue;
-  const ref='posts/'+entry.name+'/article.json';
+ // Reuse the existing manifest inventory (exact regular article.json files,
+ // no symlinks or nested Article bundles). Unrelated directory names are not
+ // manifest refs and must not be validated as if they were Articles.
+ for(const ref of await collectArticleManifestPaths(root)){
   requireSafeRef(ref);
   const candidate=path.join(root,ref);
-  let parsed;try {
-   const stat=await lstat(candidate);
-   if(!stat.isFile()||stat.isSymbolicLink())throw Error('prior manifest is not a regular source file');
-   parsed=parseStrictJson(await readFile(candidate,'utf8'));
-  }catch(err){if(err.code==='ENOENT')continue;throw err;}
+  const stat=await lstat(candidate);
+  if(!stat.isFile()||stat.isSymbolicLink())throw Error('prior manifest is not a regular source file');
+  const parsed=parseStrictJson(await readFile(candidate,'utf8'));
   if(parsed?.articleId===articleId)refs.push(ref);
  }
  if(refs.length>1)throw Error('prior article identity is ambiguous');

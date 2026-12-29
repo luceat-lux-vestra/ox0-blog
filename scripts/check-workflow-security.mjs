@@ -260,7 +260,27 @@ async function publicationBoundarySelfTest() {
   const aliasAuto = anchoredAuto.replace('      - name: Publish exact merged Articles\n',
     '      - name: Inert unauthorized alias fixture\n        env: *reviewed_ghost_env\n        run: echo inert\n\n      - name: Publish exact merged Articles\n');
   if (anchoredAuto === auto || aliasAuto === anchoredAuto) throw new Error('Credential alias fixture did not change');
+  const addJobEnvironment = (source, job, key, value) => {
+    const start = source.indexOf('\n  ' + job + ':\n');
+    if (start === -1) throw new Error('Missing publication job fixture: ' + job);
+    const tail = source.slice(start);
+    const replacement = tail.replace(/^    env:[ \t]*$/m, (line) => line + '\n      ' + key + ': ' + value);
+    if (replacement === tail) throw new Error('Publication job env fixture did not change');
+    return source.slice(0, start) + replacement;
+  };
+  const jobEnvironmentFixtures = [
+    [autoName, auto, 'main-publish'], [manualName, manual, 'article'], [pageName, page, 'page']
+  ].flatMap(([name, source, job]) => ['BASH_ENV', 'NODE_OPTIONS'].map(key =>
+    [name, addJobEnvironment(source, job, key, 'inert-fixture-value'), false,
+      job + ' inherited ' + key, name + ': publication job must retain its exact reviewed environment']));
   const cases = [
+    ...jobEnvironmentFixtures,
+    [autoName, auto.replace('      SOURCE_SHA: ' + '$' + '{{ github.sha }}\n', '      SOURCE_SHA: inert-fixture\n'), false,
+      'automatic approved source binding changed', autoName + ': publication job must retain its exact reviewed environment'],
+    [manualName, manual.replace('      OX0_ARTICLE_PREVIOUS_SHA: ' + '$' + '{{ inputs.previous_source_sha }}\n', ''), false,
+      'manual previous source binding missing', manualName + ': publication job must retain its exact reviewed environment'],
+    [pageName, page.replace('      OX0_PAGE_OPERATION: ' + '$' + '{{ inputs.operation }}\n', '      OX0_PAGE_OPERATION: inert-fixture\n'), false,
+      'page approved operation binding changed', pageName + ': publication job must retain its exact reviewed environment'],
     [autoName, auto, true, 'automatic workflow'],
     [manualName, manual, true, 'manual workflow'],
     [pageName, page, true, 'existing independent Page workflow'],

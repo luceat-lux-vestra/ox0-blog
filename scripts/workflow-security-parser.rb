@@ -123,6 +123,40 @@
             violations << "#{name}: publication #{scope} must not declare inherited defaults"
           end
         end
+        # The approved job-level env is itself an execution boundary. Permit
+        # only the exact reviewed scalar bindings, not startup/preload/loader
+        # overrides or missing/replaced inputs. The read-only inspection job
+        # already has an exact AST attestation above.
+        expression = ->(text) { '$' + '{{ ' + text + ' }}' }
+        expected_job_env = if auto
+          {
+            "BEFORE_SHA" => expression.call("github.event.before"),
+            "SOURCE_SHA" => expression.call("github.sha"),
+            "OX0_ARTICLE_PREVIOUS_SHA" => expression.call("github.event.before"),
+            "OX0_ARTICLE_SOURCE_SHA" => expression.call("github.sha"),
+            "OX0_HOST_RUNTIME_MODULE" => expression.call("vars.OX0_HOST_RUNTIME_MODULE")
+          }
+        elsif page
+          {
+            "MANIFEST_PATH" => expression.call("inputs.manifest_path"),
+            "OX0_PAGE_SOURCE_SHA" => expression.call("inputs.source_sha"),
+            "OX0_PAGE_OPERATION" => expression.call("inputs.operation"),
+            "OX0_PAGE_CONFIRMATION" => expression.call("inputs.publish_confirmation")
+          }
+        else
+          {
+            "MANIFEST_PATH" => expression.call("inputs.manifest_path"),
+            "OX0_ARTICLE_SOURCE_SHA" => expression.call("inputs.source_sha"),
+            "OX0_ARTICLE_PREVIOUS_SHA" => expression.call("inputs.previous_source_sha"),
+            "OX0_ARTICLE_OPERATION" => expression.call("inputs.operation"),
+            "OX0_ARTICLE_PUBLISH_CONFIRMATION" => expression.call("inputs.publish_confirmation"),
+            "OX0_HOST_RUNTIME_MODULE" => expression.call("vars.OX0_HOST_RUNTIME_MODULE")
+          }
+        end
+        unless job.key?("env") && mapping.call(job["env"]).transform_values { |value| scalar.call(value) } == expected_job_env
+          violations << "#{name}: publication job must retain its exact reviewed environment"
+        end
+
         actual_guard = scalar.call(job.fetch("if")).split.join(" ")
         expected_guard = if auto
           "github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.forced == false && github.event.deleted == false && github.event.before != '0000000000000000000000000000000000000000'"
@@ -147,7 +181,6 @@
 
         steps = sequence.call(job.fetch("steps")).map { |step| mapping.call(step) }
         step_name = ->(step) { step.key?("name") ? scalar.call(step["name"]) : "" }
-        expression = ->(text) { '$' + '{{ ' + text + ' }}' }
         credential_env = {
           "GITHUB_TOKEN" => expression.call("github.token"),
           "GHOST_ADMIN_URL" => expression.call("vars.GHOST_ADMIN_URL || secrets.GHOST_ADMIN_URL"),
