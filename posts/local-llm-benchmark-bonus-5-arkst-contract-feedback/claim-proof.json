@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:624be51f487a12201f6fb43a821e4a5d1f3c042dd3f518391891556b2f8b0152",
-    "en": "sha256:2d5fa30592b0477eff4ed0e4eac8539fa74e5832a6ae3572d9823de99bd31735"
+    "ko-KR": "sha256:5475478cc0c4e16e5eb8eb23fae91fd524e90881308a99afdd65e94e0cf66f85",
+    "en": "sha256:a495eb341a523d0aa96cc23aa79b4a164a610c235fa5936e71c2989c9b045589"
   },
   "claims": [
     {
@@ -288,6 +288,93 @@
         ]
       },
       "verdict": "PASS"
+    },
+    {
+      "id": "localized-navigation-experiment-summaries",
+      "kind": "fact",
+      "statement": "Hard10 deathmatch: ten hard coding tasks: On the original strict checker, Glimmer GGUF passed 6/10 tasks and Sol passed 7/10. Bonus 2: Rust batch framework design and M1 implementation: All three completed Glimmer GGUF submissions failed compilation; Sol passed M1 on its first submission. Bonus 3: Java 25 batch framework design and M1 implementation: Both Java submissions compiled and passed all nine independent shared cases; Glimmer GGUF failed one of its own tests, so its M1 verdict remained FAIL. Bonus 4: compiler/test feedback and Context7: Feedback-only arm A scored 84; feedback-plus-Context7 arm B scored 89. Both passed M1 and all nine independent checks, with one observation per arm. Bonus 6: stronger tool use on the same Arkst task: In the informed repeat with stronger tool-use requirements, Glimmer GGUF passed 23/24 (95.83); the prior Sol High reference was 24/24. This does not isolate the causal effect of tools. The tasks and evaluation conditions are not identical; the results are not combined into an overall model ranking.",
+      "evidence": [
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Hard10 deathmatch: ten hard coding tasks"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/muse-glimmer-1-5-sol-hard-coding-deathmatch-en/",
+          "relevance": "Verified public English linked result: Hard10 deathmatch: ten hard coding tasks"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/muse-glimmer-1-5-sol-hard-coding-deathmatch/",
+          "relevance": "Verified public Korean linked result: Hard10 deathmatch: ten hard coding tasks"
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/local-llm-benchmark-bonus-2-rust-batch-design/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Bonus 2: Rust batch framework design and M1 implementation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-2-rust-batch-design-en/",
+          "relevance": "Verified public English linked result: Bonus 2: Rust batch framework design and M1 implementation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-2-rust-batch-design/",
+          "relevance": "Verified public Korean linked result: Bonus 2: Rust batch framework design and M1 implementation"
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/local-llm-benchmark-bonus-3-java-batch-design/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Bonus 3: Java 25 batch framework design and M1 implementation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-3-java-batch-design-en/",
+          "relevance": "Verified public English linked result: Bonus 3: Java 25 batch framework design and M1 implementation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-3-java-batch-design/",
+          "relevance": "Verified public Korean linked result: Bonus 3: Java 25 batch framework design and M1 implementation"
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/local-llm-benchmark-bonus-4-rust-feedback-context7/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Bonus 4: compiler/test feedback and Context7"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-4-rust-feedback-context7-en/",
+          "relevance": "Verified public English linked result: Bonus 4: compiler/test feedback and Context7"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-4-rust-feedback-context7/",
+          "relevance": "Verified public Korean linked result: Bonus 4: compiler/test feedback and Context7"
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/local-llm-benchmark-bonus-6-arkst-tool-evidence/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Bonus 6: stronger tool use on the same Arkst task"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-6-arkst-tool-evidence-en/",
+          "relevance": "Verified public English linked result: Bonus 6: stronger tool use on the same Arkst task"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-6-arkst-tool-evidence/",
+          "relevance": "Verified public Korean linked result: Bonus 6: stronger tool use on the same Arkst task"
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Compared each localized summary to its exact prior reviewed claim proof and both current public canonical Article targets; retained checker, compile failure, M1, authored-test, single-observation, workflow-condition and noncausal distinctions as applicable. No contradictory evidence in this bounded navigation scope; different evaluations explicitly remain non-comparable as an aggregate.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
     }
   ],
   "claimCoverage": {
@@ -310,7 +397,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Extracted task, shared criteria, actual tool and scope settings, cumulative progression, regression and authored tests, exact held-out scores/controls and timing, historical diagnostic and published task comparisons (including Java Glimmer M1 FAIL), limits and conditional workflow recommendation from both exact locale bodies; images and metadata carry the same measured claims."
+    "summary": "Extracted task, shared criteria, actual tool and scope settings, cumulative progression, regression and authored tests, exact held-out scores/controls and timing, historical diagnostic and published task comparisons (including Java Glimmer M1 FAIL), limits and conditional workflow recommendation from both exact locale bodies; images and metadata carry the same measured claims. 2026-12-29 navigation-only revision: extracted the five related-experiment summaries as a separate claim; all original claims, evidence and counterevidence retained."
   },
   "crossClaimConsistency": {
     "verdict": "PASS",
@@ -336,7 +423,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "The exact locale review preserves numeric totals, roles and timing boundaries; public model-visible tests differ from withheld independent feature cases; authored tests are not independent; same frozen task does not mean same workflow or universal intelligence, and neither available-but-unused documentation nor a delayed response is credited as a cause."
+    "summary": "The exact locale review preserves numeric totals, roles and timing boundaries; public model-visible tests differ from withheld independent feature cases; authored tests are not independent; same frozen task does not mean same workflow or universal intelligence, and neither available-but-unused documentation nor a delayed response is credited as a cause. Navigation summaries preserve each distinct test contract, workflow, and prior result; no aggregate model ranking or causal assertion added."
   },
   "adversarialReview": {
     "verdict": "PASS",
@@ -362,6 +449,6 @@
         "result": "PASS"
       }
     ],
-    "summary": "Independent factual and editorial review compared the final locale drafts, aggregate and figures against actual B8 records and published predecessor results. It challenged the strongest score comparison, actual tool-use/availability distinction, reviewer boundary, test-integrity correction, earlier diagnostic qualification, timing scope, recommendations, privacy and limitations; minor reviewer-sequence and elapsed-time wording corrections were applied and checked against the retained evidence. No causal equivalence, raw hidden-case reproducibility, production certification or generalized IQ is claimed. Independent follow-up reviewed disclosed reproduction limits with direct public evidence links, and removed comparative cost/duration implications for which matched Sol measurements are unavailable."
+    "summary": "Independent factual and editorial review compared the final locale drafts, aggregate and figures against actual B8 records and published predecessor results. It challenged the strongest score comparison, actual tool-use/availability distinction, reviewer boundary, test-integrity correction, earlier diagnostic qualification, timing scope, recommendations, privacy and limitations; minor reviewer-sequence and elapsed-time wording corrections were applied and checked against the retained evidence. No causal equivalence, raw hidden-case reproducibility, production certification or generalized IQ is claimed. Independent follow-up reviewed disclosed reproduction limits with direct public evidence links, and removed comparative cost/duration implications for which matched Sol measurements are unavailable. Independent exact-main body-stage review (2026-12-29) proved all 12 original localized bodies byte-identical outside the five-link navigation blocks, 60/60 correct non-self same-locale links, all 12 actual canonical public targets HTTP200, and all six benchmark result summaries against their prior reviewed claims. B6 public body/figure/claim parity verified. No new experiment or broader authority claim."
   }
 }

@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:ba614a103f5faee5614f82dcd3a16bc679256c3924dfd85c22c2b723708c34f5",
-    "en": "sha256:496d754fe4c2949feb2b0d3ea656681a82203df34f45918e996562ba239b2634"
+    "ko-KR": "sha256:8539e1bf2e1be7ad7403a0d5d70e46156a4d3be41cdf9033335e1e503a66626a",
+    "en": "sha256:461bd293464bfe842a1daf3cc65de1d8503d594d3e05bc2ff4cec456ae3e0d64"
   },
   "claims": [
     {
@@ -362,11 +362,98 @@
         ]
       },
       "verdict": "PASS"
+    },
+    {
+      "id": "localized-navigation-experiment-summaries",
+      "kind": "fact",
+      "statement": "Hard10 deathmatch: ten hard coding tasks: On the original strict checker, Glimmer GGUF passed 6/10 tasks and Sol passed 7/10. Bonus 2: Rust batch framework design and M1 implementation: All three completed Glimmer GGUF submissions failed compilation; Sol passed M1 on its first submission. Bonus 3: Java 25 batch framework design and M1 implementation: Both Java submissions compiled and passed all nine independent shared cases; Glimmer GGUF failed one of its own tests, so its M1 verdict remained FAIL. Bonus 5: a real Arkst feature and independent evaluation: On the same Arkst task, Glimmer GGUF passed 22/24 (91.67) and Sol High 24/24 (100), under different workflows. Bonus 6: stronger tool use on the same Arkst task: In the informed repeat with stronger tool-use requirements, Glimmer GGUF passed 23/24 (95.83); the prior Sol High reference was 24/24. This does not isolate the causal effect of tools. The tasks and evaluation conditions are not identical; the results are not combined into an overall model ranking.",
+      "evidence": [
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Hard10 deathmatch: ten hard coding tasks"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/muse-glimmer-1-5-sol-hard-coding-deathmatch-en/",
+          "relevance": "Verified public English linked result: Hard10 deathmatch: ten hard coding tasks"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/muse-glimmer-1-5-sol-hard-coding-deathmatch/",
+          "relevance": "Verified public Korean linked result: Hard10 deathmatch: ten hard coding tasks"
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/local-llm-benchmark-bonus-2-rust-batch-design/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Bonus 2: Rust batch framework design and M1 implementation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-2-rust-batch-design-en/",
+          "relevance": "Verified public English linked result: Bonus 2: Rust batch framework design and M1 implementation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-2-rust-batch-design/",
+          "relevance": "Verified public Korean linked result: Bonus 2: Rust batch framework design and M1 implementation"
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/local-llm-benchmark-bonus-3-java-batch-design/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Bonus 3: Java 25 batch framework design and M1 implementation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-3-java-batch-design-en/",
+          "relevance": "Verified public English linked result: Bonus 3: Java 25 batch framework design and M1 implementation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-3-java-batch-design/",
+          "relevance": "Verified public Korean linked result: Bonus 3: Java 25 batch framework design and M1 implementation"
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/local-llm-benchmark-bonus-5-arkst-contract-feedback/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Bonus 5: a real Arkst feature and independent evaluation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-5-arkst-contract-feedback-en/",
+          "relevance": "Verified public English linked result: Bonus 5: a real Arkst feature and independent evaluation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-5-arkst-contract-feedback/",
+          "relevance": "Verified public Korean linked result: Bonus 5: a real Arkst feature and independent evaluation"
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/local-llm-benchmark-bonus-6-arkst-tool-evidence/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Bonus 6: stronger tool use on the same Arkst task"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-6-arkst-tool-evidence-en/",
+          "relevance": "Verified public English linked result: Bonus 6: stronger tool use on the same Arkst task"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-6-arkst-tool-evidence/",
+          "relevance": "Verified public Korean linked result: Bonus 6: stronger tool use on the same Arkst task"
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Compared each localized summary to its exact prior reviewed claim proof and both current public canonical Article targets; retained checker, compile failure, M1, authored-test, single-observation, workflow-condition and noncausal distinctions as applicable. No contradictory evidence in this bounded navigation scope; different evaluations explicitly remain non-comparable as an aggregate.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
     }
   ],
   "claimCoverage": {
     "verdict": "PASS",
-    "summary": "Extracted all major historical trials, actual treatment/progression, retrieval receipt, M1 tests, scores, timing/token observations, scoped design limits, privacy and rights, and conditional workflow recommendation from both locale sources. Historical Sol S1 final-artifact comparison now includes every rubric category, authored and shared execution counts, and measured size; native generation telemetry is explicitly unavailable.",
+    "summary": "Extracted all major historical trials, actual treatment/progression, retrieval receipt, M1 tests, scores, timing/token observations, scoped design limits, privacy and rights, and conditional workflow recommendation from both locale sources. Historical Sol S1 final-artifact comparison now includes every rubric category, authored and shared execution counts, and measured size; native generation telemetry is explicitly unavailable. 2026-12-29 navigation-only revision: extracted the five related-experiment summaries as a separate claim; all original claims, evidence and counterevidence retained.",
     "checks": [
       {
         "id": "material_claims_extracted",
@@ -388,7 +475,7 @@
   },
   "crossClaimConsistency": {
     "verdict": "PASS",
-    "summary": "Both new sessions and historical one-shot samples stay separate; actual tool calls rather than permission, own tests versus independent cases, runtime boundaries and evidence rights kept explicit. The historical S1 reference remains distinct from A and B; same common cases and different own suites are not equivalent coverage.",
+    "summary": "Both new sessions and historical one-shot samples stay separate; actual tool calls rather than permission, own tests versus independent cases, runtime boundaries and evidence rights kept explicit. The historical S1 reference remains distinct from A and B; same common cases and different own suites are not equivalent coverage. Navigation summaries preserve each distinct test contract, workflow, and prior result; no aggregate model ranking or causal assertion added.",
     "checks": [
       {
         "id": "examples_follow_rules",
@@ -414,7 +501,7 @@
   },
   "adversarialReview": {
     "verdict": "PASS",
-    "summary": "Independent adversarial verification of locale parity, exact public evidence and source bytes checked strongest observations and limitations; one session per arm, differing initial architecture/diagnostics/test count, cache/load and sequential execution rule out causal estimates. Separate final evaluator, A without retrieval and successful prior Sol one-shot remain alternatives; publication is reader assessment, not a new license.",
+    "summary": "Independent adversarial verification of locale parity, exact public evidence and source bytes checked strongest observations and limitations; one session per arm, differing initial architecture/diagnostics/test count, cache/load and sequential execution rule out causal estimates. Separate final evaluator, A without retrieval and successful prior Sol one-shot remain alternatives; publication is reader assessment, not a new license. Independent exact-main body-stage review (2026-12-29) proved all 12 original localized bodies byte-identical outside the five-link navigation blocks, 60/60 correct non-self same-locale links, all 12 actual canonical public targets HTTP200, and all six benchmark result summaries against their prior reviewed claims. B6 public body/figure/claim parity verified. No new experiment or broader authority claim.",
     "checks": [
       {
         "id": "strongest_claim_challenged",

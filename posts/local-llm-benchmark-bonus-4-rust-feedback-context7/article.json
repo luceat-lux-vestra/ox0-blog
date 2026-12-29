@@ -57,8 +57,8 @@
     "version": 1,
     "fingerprintVersion": 1,
     "accepted": {
-      "ko-KR": "sha256:ba614a103f5faee5614f82dcd3a16bc679256c3924dfd85c22c2b723708c34f5",
-      "en": "sha256:496d754fe4c2949feb2b0d3ea656681a82203df34f45918e996562ba239b2634"
+      "ko-KR": "sha256:8539e1bf2e1be7ad7403a0d5d70e46156a4d3be41cdf9033335e1e503a66626a",
+      "en": "sha256:461bd293464bfe842a1daf3cc65de1d8503d594d3e05bc2ff4cec456ae3e0d64"
     },
     "review": {
       "kind": "agent",
@@ -70,9 +70,9 @@
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:7f7124a1d4f567a4743c20fbf6a90f874385fc85a8d93a82160780ce55e321ad",
+      "sourceFingerprint": "sha256:9d99906d324cd85f2f7ec282e6e6f02934bb1760c470adf2e8a0f93d7acb9754",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:7b6b53606a330946af747d1508cd681cd076ef879803e4aa081beec1aac71d0b",
+      "claimProofFingerprint": "sha256:e7d3f23978ea466088f0bb71b88db31033a05c6bdf3aed54e23bd5b613c14a21",
       "priorReviewedEpoch": 2,
       "reviewedEpoch": 2,
       "resolvedInvalidationIds": [],

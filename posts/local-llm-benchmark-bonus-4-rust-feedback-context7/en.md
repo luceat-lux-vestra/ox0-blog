@@ -1,5 +1,15 @@
 # Local LLM benchmark bonus 4: reading documentation versus actually building software
 
+**Related benchmarks**
+
+- [Hard10 deathmatch: ten hard coding tasks](/muse-glimmer-1-5-sol-hard-coding-deathmatch-en/): On the original strict checker, Glimmer GGUF passed 6/10 tasks and Sol passed 7/10.
+- [Bonus 2: Rust batch framework design and M1 implementation](/local-llm-benchmark-bonus-2-rust-batch-design-en/): All three completed Glimmer GGUF submissions failed compilation; Sol passed M1 on its first submission.
+- [Bonus 3: Java 25 batch framework design and M1 implementation](/local-llm-benchmark-bonus-3-java-batch-design-en/): Both Java submissions compiled and passed all nine independent shared cases; Glimmer GGUF failed one of its own tests, so its M1 verdict remained FAIL.
+- [Bonus 5: a real Arkst feature and independent evaluation](/local-llm-benchmark-bonus-5-arkst-contract-feedback-en/): On the same Arkst task, Glimmer GGUF passed 22/24 (91.67) and Sol High 24/24 (100), under different workflows.
+- [Bonus 6: stronger tool use on the same Arkst task](/local-llm-benchmark-bonus-6-arkst-tool-evidence-en/): In the informed repeat with stronger tool-use requirements, Glimmer GGUF passed 23/24 (95.83); the prior Sol High reference was 24/24. This does not isolate the causal effect of tools.
+
+These experiments do not share identical tasks and evaluation conditions, so they are not combined into an overall model ranking.
+
 
 In the [earlier Rust batch-framework design and implementation benchmark](/local-llm-benchmark-bonus-2-rust-batch-design-en/), the local 30B model produced substantial design documents and plausible-looking code, but did not pass compilation. This time, I tried something closer to practical software development: **could the model complete the task itself when given actual compiler and test feedback, rather than merely access to documentation?**
 

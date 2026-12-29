@@ -1,5 +1,15 @@
 # Local LLM benchmark bonus 5: how close can a local model get to frontier coding on a real Rust project?
 
+**Related benchmarks**
+
+- [Hard10 deathmatch: ten hard coding tasks](/muse-glimmer-1-5-sol-hard-coding-deathmatch-en/): On the original strict checker, Glimmer GGUF passed 6/10 tasks and Sol passed 7/10.
+- [Bonus 2: Rust batch framework design and M1 implementation](/local-llm-benchmark-bonus-2-rust-batch-design-en/): All three completed Glimmer GGUF submissions failed compilation; Sol passed M1 on its first submission.
+- [Bonus 3: Java 25 batch framework design and M1 implementation](/local-llm-benchmark-bonus-3-java-batch-design-en/): Both Java submissions compiled and passed all nine independent shared cases; Glimmer GGUF failed one of its own tests, so its M1 verdict remained FAIL.
+- [Bonus 4: compiler/test feedback and Context7](/local-llm-benchmark-bonus-4-rust-feedback-context7-en/): Feedback-only arm A scored 84; feedback-plus-Context7 arm B scored 89. Both passed M1 and all nine independent checks, with one observation per arm.
+- [Bonus 6: stronger tool use on the same Arkst task](/local-llm-benchmark-bonus-6-arkst-tool-evidence-en/): In the informed repeat with stronger tool-use requirements, Glimmer GGUF passed 23/24 (95.83); the prior Sol High reference was 24/24. This does not isolate the causal effect of tools.
+
+These experiments do not share identical tasks and evaluation conditions, so they are not combined into an overall model ranking.
+
 Can a local 30B model approach a frontier model's results on a real software project when it receives enough actionable feedback? Our earlier [Rust experiment](/local-llm-benchmark-bonus-4-rust-feedback-context7-en/) showed that compiler and test feedback improved Glimmer's results. This time, the task was to implement a feature in an existing codebase.
 
 **The result: Glimmer scored 91.67 (22/24), while Sol High scored 100 (24/24).** Both candidates passed all 25 public acceptance tests and the required Rust regression gate. Glimmer missed two independent held-out feature cases. The local 30B model came remarkably close on this particular task, although this does not establish equal unaided intelligence, efficiency, or coding ability across tasks.

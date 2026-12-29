@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:a2f85e000e126e29416b3808520736a4674402d25001f72a05d4e1689fcf3a6a",
-    "en": "sha256:3d4c239ea17e27f210c78bccc64d99ec5531e70bd49861314962cf9f35691fc4"
+    "ko-KR": "sha256:5d5d4cbb38851c4b242ee0a50ffc68d1d7ff5263a32618e85951df816ff2ee67",
+    "en": "sha256:c5409d8646450f46732ba90a1742faef4d90d246ac9b857fa61ecad59722b86c"
   },
   "claims": [
     {
@@ -401,35 +401,89 @@
       "verdict": "PASS"
     },
     {
-      "id": "related-benchmark-series-navigation",
+      "id": "localized-navigation-experiment-summaries",
       "kind": "fact",
-      "statement": "The separate ten-hard-problem experiment has original strict PASS counts of Glimmer GGUF 6/10 and Sol 7/10. All three completed Glimmer GGUF Rust submissions failed compilation; the first Sol submission passed M1. These are distinct task- and protocol-specific observations and are not aggregated into an overall model ranking.",
+      "statement": "Hard10 deathmatch: ten hard coding tasks: On the original strict checker, Glimmer GGUF passed 6/10 tasks and Sol passed 7/10. Bonus 2: Rust batch framework design and M1 implementation: All three completed Glimmer GGUF submissions failed compilation; Sol passed M1 on its first submission. Bonus 4: compiler/test feedback and Context7: Feedback-only arm A scored 84; feedback-plus-Context7 arm B scored 89. Both passed M1 and all nine independent checks, with one observation per arm. Bonus 5: a real Arkst feature and independent evaluation: On the same Arkst task, Glimmer GGUF passed 22/24 (91.67) and Sol High 24/24 (100), under different workflows. Bonus 6: stronger tool use on the same Arkst task: In the informed repeat with stronger tool-use requirements, Glimmer GGUF passed 23/24 (95.83); the prior Sol High reference was 24/24. This does not isolate the causal effect of tools. The tasks and evaluation conditions are not identical; the results are not combined into an overall model ranking.",
       "evidence": [
         {
-          "role": "experiment",
-          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-summary.json",
-          "relevance": "Exact original strict PASS counts, separately recorded diagnostic and restricted-evaluator outcomes."
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Hard10 deathmatch: ten hard coding tasks"
         },
         {
           "role": "experiment",
-          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/aggregate-metrics.json",
-          "relevance": "Exact three GGUF compile FAIL/M1 FAIL rows and observed Sol S1 PASS."
-        }
-      ],
-      "counterEvidence": [
-        {
-          "role": "experiment",
-          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/en.md",
-          "relevance": "Experimental-design and strict/diagnostic distinctions, manually transcribed prompt and disclosed tool-assisted case."
+          "url": "https://blog.ox0.uk/muse-glimmer-1-5-sol-hard-coding-deathmatch-en/",
+          "relevance": "Verified public English linked result: Hard10 deathmatch: ten hard coding tasks"
         },
         {
           "role": "experiment",
-          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/posts/local-llm-benchmark-bonus-2-rust-batch-design/en.md",
-          "relevance": "Different sample sizes and compile-blocked tests; no general success probability or model ranking."
+          "url": "https://blog.ox0.uk/muse-glimmer-1-5-sol-hard-coding-deathmatch/",
+          "relevance": "Verified public Korean linked result: Hard10 deathmatch: ten hard coding tasks"
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/local-llm-benchmark-bonus-2-rust-batch-design/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Bonus 2: Rust batch framework design and M1 implementation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-2-rust-batch-design-en/",
+          "relevance": "Verified public English linked result: Bonus 2: Rust batch framework design and M1 implementation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-2-rust-batch-design/",
+          "relevance": "Verified public Korean linked result: Bonus 2: Rust batch framework design and M1 implementation"
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/local-llm-benchmark-bonus-4-rust-feedback-context7/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Bonus 4: compiler/test feedback and Context7"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-4-rust-feedback-context7-en/",
+          "relevance": "Verified public English linked result: Bonus 4: compiler/test feedback and Context7"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-4-rust-feedback-context7/",
+          "relevance": "Verified public Korean linked result: Bonus 4: compiler/test feedback and Context7"
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/local-llm-benchmark-bonus-5-arkst-contract-feedback/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Bonus 5: a real Arkst feature and independent evaluation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-5-arkst-contract-feedback-en/",
+          "relevance": "Verified public English linked result: Bonus 5: a real Arkst feature and independent evaluation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-5-arkst-contract-feedback/",
+          "relevance": "Verified public Korean linked result: Bonus 5: a real Arkst feature and independent evaluation"
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/local-llm-benchmark-bonus-6-arkst-tool-evidence/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Bonus 6: stronger tool use on the same Arkst task"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-6-arkst-tool-evidence-en/",
+          "relevance": "Verified public English linked result: Bonus 6: stronger tool use on the same Arkst task"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-6-arkst-tool-evidence/",
+          "relevance": "Verified public Korean linked result: Bonus 6: stronger tool use on the same Arkst task"
         }
       ],
-      "counterEvidenceStatus": "PRESENT",
-      "counterEvidenceReview": "Checked the navigation against exact immutable metric files and original article execution/protocol limitations. Related links point only to the other two same-locale experiments. All six published target URLs returned HTTP 200 with matching titles and canonical URLs at 2026-12-24 19:15 UTC (2026-12-25 04:15 KST). No new experiment, normalization, causal language effect or general ranking is inferred. On 2026-12-27, the independent current-main review reconfirmed all six exact public titles/canonical URLs (HTTP 200), all twelve pinned evidence/counter-evidence links, and the original metric byte parity.",
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Compared each localized summary to its exact prior reviewed claim proof and both current public canonical Article targets; retained checker, compile failure, M1, authored-test, single-observation, workflow-condition and noncausal distinctions as applicable. No contradictory evidence in this bounded navigation scope; different evaluations explicitly remain non-comparable as an aggregate.",
       "recommendationBasis": null,
       "verdict": "PASS"
     }
@@ -454,7 +508,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Both locale bodies, three charts, source/metric counts, actual compiler/test/demo outcomes, design and static scope, prior Rust repeat sample, telemetry and display-only rights caveat included. Public evidence derivative retains exact submitted artifacts and reviewed fixtures. Current-main navigation revision: one localized related-experiment block per body; all prior material claims and experiment evidence retained."
+    "summary": "Both locale bodies, three charts, source/metric counts, actual compiler/test/demo outcomes, design and static scope, prior Rust repeat sample, telemetry and display-only rights caveat included. Public evidence derivative retains exact submitted artifacts and reviewed fixtures. 2026-12-29 navigation-only revision: extracted the five related-experiment summaries as a separate claim; all original claims, evidence and counterevidence retained."
   },
   "crossClaimConsistency": {
     "verdict": "PASS",
@@ -480,7 +534,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "All six trial scores reconciled; M1 and partial score separate; blocked tests not executed failures; group counts not compared to independent case counts; stage/commit and future durability separate; no general language or timing inference. Public reports and aggregate telemetry preserve actual measurements. The all-or-nothing writer obligation is distinguished from engine-guaranteed publication. Sol context annotations preserve original receipt values and explicitly avoid inferred directory listings. Current-main navigation revision preserves the strict checker, compile-blocked and independent shared-test distinctions, and explicitly rejects an aggregate model ranking."
+    "summary": "All six trial scores reconciled; M1 and partial score separate; blocked tests not executed failures; group counts not compared to independent case counts; stage/commit and future durability separate; no general language or timing inference. Public reports and aggregate telemetry preserve actual measurements. The all-or-nothing writer obligation is distinguished from engine-guaranteed publication. Sol context annotations preserve original receipt values and explicitly avoid inferred directory listings. Navigation summaries preserve each distinct test contract, workflow, and prior result; no aggregate model ranking or causal assertion added."
   },
   "adversarialReview": {
     "verdict": "PASS",
@@ -506,6 +560,6 @@
         "result": "PASS"
       }
     ],
-    "summary": "Independent safety and rubric review confirmed exact source hashes, actual receipts, nine behavioral scenario contracts with documented API-specific adapter differences and per-subcriterion scores. Independent public evidence review verified 61 archive entries and 60 payload hashes, unchanged 25 submission artifacts, unchanged two fixtures, original measured receipts and charts, and the separate Sol logical compile-context annotation; public summaries contain no identifying user data or private operational records. Publication of submitted source for reader assessment does not create a reuse license. Independent current-main review (2026-12-27) verified the six original body bytes outside exact navigation insertions, same-locale link destinations, all six public HTTP 200 canonical/title readbacks, and pinned metric/evidence parity. No new experiment or authority claim."
+    "summary": "Independent safety and rubric review confirmed exact source hashes, actual receipts, nine behavioral scenario contracts with documented API-specific adapter differences and per-subcriterion scores. Independent public evidence review verified 61 archive entries and 60 payload hashes, unchanged 25 submission artifacts, unchanged two fixtures, original measured receipts and charts, and the separate Sol logical compile-context annotation; public summaries contain no identifying user data or private operational records. Publication of submitted source for reader assessment does not create a reuse license. Independent exact-main body-stage review (2026-12-29) proved all 12 original localized bodies byte-identical outside the five-link navigation blocks, 60/60 correct non-self same-locale links, all 12 actual canonical public targets HTTP200, and all six benchmark result summaries against their prior reviewed claims. B6 public body/figure/claim parity verified. No new experiment or broader authority claim."
   }
 }

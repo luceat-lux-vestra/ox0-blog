@@ -1,5 +1,15 @@
 # 로컬 LLM 벤치마크 번외편 6: 도구 활용을 강화하니 30B 모델은 얼마나 더 개선됐을까?
 
+**관련 벤치마크**
+
+- [Hard10 데스매치: 어려운 코딩 문제 10개](/muse-glimmer-1-5-sol-hard-coding-deathmatch/): 이 실험의 원본 엄격 채점에서 Glimmer GGUF는 6/10, Sol은 7/10을 기록했다.
+- [번외편 2: Rust 배치 프레임워크 설계·M1 구현](/local-llm-benchmark-bonus-2-rust-batch-design/): Glimmer GGUF의 완결 답안 3개 모두 컴파일에 실패했고, Sol의 첫 답안은 M1을 통과했다.
+- [번외편 3: Java 25 배치 프레임워크 설계·M1 구현](/local-llm-benchmark-bonus-3-java-batch-design/): 두 모델의 Java 제출물은 모두 컴파일과 독립 공통 검증 9/9를 통과했다. 단, Glimmer GGUF는 자체 테스트 하나가 실패해 M1을 통과하지 못했다.
+- [번외편 4: 실제 컴파일·테스트 피드백과 Context7](/local-llm-benchmark-bonus-4-rust-feedback-context7/): 피드백 조건 A는 84점, 피드백과 Context7 조건 B는 89점을 기록했고, 모두 M1과 독립 공통 검증 9/9를 통과했다. 조건별 한 번의 관측이다.
+- [번외편 5: 실제 Arkst 기능 구현과 독립 검증](/local-llm-benchmark-bonus-5-arkst-contract-feedback/): 같은 Arkst 과제에서 Glimmer GGUF는 22/24(91.67점), Sol High는 24/24(100점)를 기록했다. 각 모델의 작업 조건은 동일하지 않다.
+
+과제 및 실행·평가 조건이 모두 동일한 비교가 아니므로 하나의 종합 순위로 합치지 않는다.
+
 앞선 [번외편 5 실험](/local-llm-benchmark-bonus-5-arkst-contract-feedback/)에서 Muse Glimmer 1.5 30B GGUF는 실제 Rust 프로젝트의 기능 구현 과제에서 91.67점(22/24)을 기록했다. GPT-6.2 Sol High의 100점(24/24)에 꽤 근접한 결과였지만, 로컬 모델은 제공된 Rust Analyzer를 제한적으로 사용했고 Context7은 호출하지 않았다.
 
 이번에는 같은 모델로 도구 활용을 강화해 다시 도전했다. **결과는 95.83점(23/24). 이전보다 한 사례를 더 통과했으며, Sol High의 기존 기준점까지 한 사례가 남았다.**
