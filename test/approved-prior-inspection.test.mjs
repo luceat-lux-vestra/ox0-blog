@@ -5,8 +5,9 @@ import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {projectionIdentityTags} from '../src/projection-identity.mjs';
+import {GhostAdminClient} from '../src/ghost-client.mjs';
 import {projectionLookupTag} from '../src/projection-managed-state.mjs';
-import {requireInspectionContext,ghostGetOnly,PRIOR,SITE} from '../src/approved-prior-inspection.mjs';
+import {requireInspectionContext,ghostGetOnly,createApprovedInspectionReader,PRIOR,SITE} from '../src/approved-prior-inspection.mjs';
 
 const root=process.cwd();
 const evidence=JSON.parse(await readFile(path.join(root,'scripts/approved-prior-inspection-evidence.json'),'utf8'));
@@ -29,46 +30,69 @@ test('approved inspection workflow context and GET-only transport refuse broader
  assert.equal(calls,1);
 });
 
-test('transport grants one exact tag, uniquely published subject, stable slug then ID transition and rejects drift',async()=>{
+test('metadata-only transport grants exact public content read, denying draft/ambiguous/drift/replay and broader requests',async()=>{
  const articleId='local-llm-benchmark-bonus-6-arkst-tool-evidence',slug=articleId,id='1'.repeat(24),tagSlug='hash-ox0-source-fixture';
  const identityTags=projectionIdentityTags({articleId,variantId:articleId+'-ko',locale:'ko-KR'});
  const sourceTag=projectionLookupTag(identityTags);
- const base=SITE+'/ghost/api/admin/',opts={method:'GET'},query='formats=lexical&include=tags';
- const tagUrl=base+'tags/?filter='+encodeURIComponent("name:'"+sourceTag+"'")+'&limit=2';
- const listUrl=base+'posts/?filter=tag:'+tagSlug+'&limit=2&'+query;
- const slugUrl=base+'posts/slug/'+slug+'/?'+query,idUrl=base+'posts/'+id+'/?'+query;
- const post={id,slug,url:SITE+'/'+slug+'/',status:'published',visibility:'public',
-  lexical:'{"root":{}}',tags:identityTags,published_at:'2026-12-29T12:00:00Z',updated_at:'2026-12-29T12:00:00Z'};
- const tag={name:sourceTag,slug:tagSlug};let calls=0;
- let tagPayload=[tag],listPayload=[post],slugPayload=[post];
- const transport=ghostGetOnly(async(url,options)=>{
-  calls++;assert.equal(options.redirect,'error');
-  if(url===tagUrl)return Response.json({tags:tagPayload});
-  if(url===listUrl)return Response.json({posts:listPayload});
-  if(url===slugUrl)return Response.json({posts:slugPayload});
-  if(url===idUrl)return Response.json({posts:[post]});
+ const base=SITE+'/ghost/api/admin/',opts={method:'GET'};
+ const metaFields='id,slug,status,visibility,url,published_at,updated_at';
+ const contentFields=metaFields+',title,lexical,custom_excerpt,feature_image,feature_image_alt,featured,canonical_url';
+ const url=(resource,params)=>base+resource+'?'+new URLSearchParams(params);
+ const tagUrl=url('tags/',{filter:"name:'"+sourceTag+"'",limit:'2',fields:'name,slug'});
+ const listUrl=url('posts/',{filter:'tag:'+tagSlug,limit:'2',fields:metaFields,include:'tags'});
+ const slugUrl=url('posts/slug/'+slug+'/',{fields:metaFields,include:'tags'});
+ const filter="id:'"+id+"'+status:published+visibility:public+tag:"+tagSlug;
+ const contentUrl=url('posts/',{filter,limit:'2',fields:contentFields,formats:'lexical',include:'tags'});
+ const unconstrainedUrl=url('posts/'+id+'/',{formats:'lexical',include:'tags'});
+ const metadata={id,slug,url:SITE+'/'+slug+'/',status:'published',visibility:'public',
+  tags:identityTags,published_at:'2026-12-29T12:00:00Z',updated_at:'2026-12-29T12:00:00Z'};
+ const post={...metadata,lexical:'{"root":{}}'};
+ const tag={name:sourceTag,slug:tagSlug};let calls=0,contentCalls=0;
+ let tagPayload=[tag],listPayload=[metadata],slugPayload=[metadata],contentPayload=[post];
+ const transport=ghostGetOnly(async(raw,options)=>{
+  calls++;assert.equal(options.redirect,'error');const request=new URL(raw).href;
+  if(request===tagUrl)return Response.json({tags:tagPayload});
+  if(request===listUrl)return Response.json({posts:listPayload});
+  if(request===slugUrl)return Response.json({posts:slugPayload});
+  if(request===contentUrl){contentCalls++;return Response.json({posts:contentPayload})}
   assert.fail('unexpected underlying transport read');
  });
- const denied=async url=>{const before=calls;await assert.rejects(()=>transport(url,opts),/READ_ONLY/);assert.equal(calls,before)};
- await denied(listUrl);await denied(slugUrl);await denied(idUrl);
- await transport(tagUrl,opts);await denied(slugUrl);await denied(idUrl);
- await transport(listUrl,opts);await denied(listUrl);await denied(idUrl);
- await transport(slugUrl,opts);await denied(slugUrl);await denied(base+'posts/'+('f'.repeat(24))+'/?'+query);
- await transport(idUrl,opts);await denied(idUrl);assert.equal(calls,4);
- // Duplicate or unrelated tag responses cannot authorize any list.
+ const denied=async request=>{const before=calls;await assert.rejects(()=>transport(request,opts),/READ_ONLY/);assert.equal(calls,before)};
+ await denied(listUrl);await denied(slugUrl);await denied(contentUrl);await denied(unconstrainedUrl);
+ await transport(tagUrl,opts);await denied(slugUrl);await denied(contentUrl);
+ await transport(listUrl,opts);await denied(listUrl);await denied(contentUrl);
+ await transport(slugUrl,opts);await denied(slugUrl);await denied(unconstrainedUrl);
+ await denied(url('posts/',{filter:"id:'"+id+"'+status:draft+visibility:public+tag:"+tagSlug,limit:'2',fields:contentFields,formats:'lexical',include:'tags'}));
+ await denied(url('posts/',{filter:"id:'"+'f'.repeat(24)+"'+status:published+visibility:public+tag:"+tagSlug,limit:'2',fields:contentFields,formats:'lexical',include:'tags'}));
+ await transport(contentUrl,opts);await denied(contentUrl);assert.equal(calls,4);assert.equal(contentCalls,1);
+ // Duplicate/unrelated source tag responses cannot authorize a list.
  for(const tags of [[tag,tag],[{...tag,name:'#ox0-source-'+'f'.repeat(64)}]]){
   tagPayload=tags;await transport(tagUrl,opts);await denied(listUrl);
  }
  tagPayload=[tag];
- // Ambiguous, draft, private and wrong-identity lists never authorize slug or ID.
- for(const posts of [[post,post],[{...post,status:'draft'}],[{...post,visibility:'members'}],[{...post,tags:['#ox0-source-'+'f'.repeat(64)]}]]){
-  listPayload=posts;await transport(tagUrl,opts);await transport(listUrl,opts);await denied(slugUrl);await denied(idUrl);
+ // Ambiguous, draft, private, wrong-identity or ignored fields parameter
+ // never authorize a content read (even if a malicious response included body).
+ for(const posts of [[metadata,metadata],[{...metadata,status:'draft'}],[{...metadata,visibility:'members'}],[{...metadata,tags:['#ox0-source-'+'f'.repeat(64)]}],[post]]){
+  listPayload=posts;await transport(tagUrl,opts);await transport(listUrl,opts);await denied(slugUrl);await denied(contentUrl);
  }
- listPayload=[post];slugPayload=[{...post,title:'changed during read'}];
- await transport(tagUrl,opts);await transport(listUrl,opts);await transport(slugUrl,opts);await denied(idUrl);
- // A fresh source scan invalidates a previously selected ID even if that new scan stops.
- slugPayload=[post];await transport(tagUrl,opts);await transport(listUrl,opts);await transport(slugUrl,opts);
- tagPayload=[];await transport(tagUrl,opts);await denied(idUrl);
+ listPayload=[metadata];slugPayload=[{...metadata,updated_at:'2026-12-29T12:01:00Z'}];
+ await transport(tagUrl,opts);await transport(listUrl,opts);await transport(slugUrl,opts);await denied(contentUrl);
+ // A fresh source scan invalidates a previously selected content read.
+ slugPayload=[metadata];await transport(tagUrl,opts);await transport(listUrl,opts);await transport(slugUrl,opts);
+ tagPayload=[];await transport(tagUrl,opts);await denied(contentUrl);
+ assert.equal(contentCalls,1);
+ // The actual client facade emits exactly the metadata-only pair, then a
+ // server-filtered authorized public content query, and rejects response drift.
+ tagPayload=[tag];const api=createApprovedInspectionReader(new GhostAdminClient({url:SITE,key:'fixture:aa',fetchImpl:transport}));
+ assert.deepEqual(await api.getPostsBySourceTag(sourceTag),[metadata]);
+ assert.deepEqual(await api.getPostBySlug(slug),metadata);
+ contentPayload=[];assert.equal(await api.getPostById(id),null); // now private, server filter returns none
+ assert.equal(contentCalls,2);
+ assert.deepEqual(await api.getPostsBySourceTag(sourceTag),[metadata]);await api.getPostBySlug(slug);
+ contentPayload=[{...post,status:'draft'}];await assert.rejects(()=>api.getPostById(id),/READ_ONLY/);
+ assert.equal(contentCalls,3);
+ assert.deepEqual(await api.getPostsBySourceTag(sourceTag),[metadata]);await api.getPostBySlug(slug);
+ contentPayload=[post];assert.deepEqual(await api.getPostById(id),post);assert.equal(contentCalls,4);
 });
 
 test('existing workflow inspection job is segregated, fixed-scope, read-only and has no outputs/artifacts',async()=>{

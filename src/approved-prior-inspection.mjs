@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {readFile} from 'node:fs/promises';
+import {readFile,mkdtemp,mkdir,writeFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {prepareArticlePublicationSource} from './article-planning.mjs';
 import {createHtmlCardLexical} from './lexical.mjs';
@@ -12,6 +13,12 @@ export const PRIOR='e3932e2b5e3068c772fe80b994117280dc1dcf2a';
 const TREE='8665db6ef71afa461112e2527e0807b2b80b7417';
 const EVIDENCE_SHA='ff6510d1a46e7982fedc7bf6d976acc7cd33144f262c19b56b01d7d4301c3c79';
 export const SITE='https://blog.ox0.uk';
+const TAG_FIELDS='name,slug';
+const IDENTITY_FIELDS='id,slug,status,visibility,url,published_at,updated_at';
+const CONTENT_FIELDS=IDENTITY_FIELDS+',title,lexical,custom_excerpt,feature_image,feature_image_alt,featured,canonical_url';
+const SOURCE_TAG_SLUG=/^hash-ox0-source-[a-z0-9-]+$/;
+const POST_ID=/^[a-f0-9]{24}$/;
+const BODY_FIELDS=['lexical','html','mobiledoc','plaintext'];
 const ARTICLES=['muse-glimmer-1-5-sol-hard-coding-deathmatch','local-llm-benchmark-bonus-2-rust-batch-design','local-llm-benchmark-bonus-3-java-batch-design','local-llm-benchmark-bonus-4-rust-feedback-context7','local-llm-benchmark-bonus-5-arkst-contract-feedback','local-llm-benchmark-bonus-6-arkst-tool-evidence'];
 const SHA=/^[a-f0-9]{40}$/;
 const digest=b=>createHash('sha256').update(b).digest('hex');
@@ -46,16 +53,20 @@ function isAllowedRead(url,options){
  return url.origin===SITE&&!url.username&&!url.password&&!url.hash
   &&url.pathname.startsWith('/ghost/api/admin/')&&options?.method==='GET'&&options.body==null;
 }
-function isExactPostQuery(query){
- return exactQuery(query,['formats','include'])&&query.get('formats')==='lexical'&&query.get('include')==='tags';
+function isMetadataQuery(query,keys){
+ return exactQuery(query,[...keys,'fields','include'])&&query.get('fields')===IDENTITY_FIELDS&&query.get('include')==='tags';
 }
 function isTagQuery(resource,query){
- return resource==='tags/'&&exactQuery(query,['filter','limit'])&&query.get('limit')==='2';
+ return resource==='tags/'&&exactQuery(query,['filter','limit','fields'])&&query.get('limit')==='2'&&query.get('fields')===TAG_FIELDS;
 }
 function isTagListQuery(resource,query){
- return resource==='posts/'&&exactQuery(query,['filter','limit','formats','include'])&&query.get('limit')==='2'
-  &&query.get('formats')==='lexical'&&query.get('include')==='tags';
+ return resource==='posts/'&&isMetadataQuery(query,['filter','limit'])&&query.get('limit')==='2';
 }
+function isContentQuery(resource,query){
+ return resource==='posts/'&&exactQuery(query,['filter','limit','fields','formats','include'])&&query.get('limit')==='2'
+  &&query.get('fields')===CONTENT_FIELDS&&query.get('formats')==='lexical'&&query.get('include')==='tags';
+}
+function contentFilter(id,tagSlug){return "id:'"+id+"'+status:published+visibility:public+tag:"+tagSlug}
 function denyRead(){throw Error('INSPECTION_READ_ONLY_TRANSPORT')}
 
 function createInspectionReadScope(){
@@ -63,7 +74,7 @@ function createInspectionReadScope(){
  function clearTarget(target){
   for(const [tagSlug,t] of sourceSlugs)if(t===target)sourceSlugs.delete(tagSlug);
   candidates.delete(target.slug);
-  for(const [id,t] of authorizedIds)if(t===target)authorizedIds.delete(id);
+  for(const [id,t] of authorizedIds)if(t.target===target)authorizedIds.delete(id);
  }
  async function tagLookup(query,get){
   const tag=/^name:'(#ox0-source-[a-f0-9]{64})'$/.exec(query.get('filter')??'')?.[1],target=targetBySource.get(tag);
@@ -73,7 +84,7 @@ function createInspectionReadScope(){
   if(!response.ok)return response;
   const tags=(await response.clone().json()).tags;
   if(Array.isArray(tags)&&tags.length===1&&tags[0]?.name===target.source
-   &&/^hash-ox0-source-[a-z0-9-]+$/.test(tags[0]?.slug??'')){
+   &&SOURCE_TAG_SLUG.test(tags[0]?.slug??'')){
    if(sourceSlugs.has(tags[0].slug))denyRead(); // Never authorize a collided tag slug.
    sourceSlugs.set(tags[0].slug,target);
   }
@@ -86,8 +97,8 @@ function createInspectionReadScope(){
   const response=await get();
   if(!response.ok)return response;
   const posts=(await response.clone().json()).posts;
-  if(Array.isArray(posts)&&posts.length===1&&eligible(posts[0],target)){
-   candidates.set(target.slug,{id:posts[0].id,hash:digest(JSON.stringify(state(posts[0])))});
+  if(Array.isArray(posts)&&posts.length===1&&eligibleMetadata(posts[0],target)){
+   candidates.set(target.slug,{id:posts[0].id,tagSlug,hash:identityDigest(posts[0])});
   }
   return response;
  }
@@ -98,19 +109,27 @@ function createInspectionReadScope(){
   const response=await get();
   if(!response.ok)return response;
   const posts=(await response.clone().json()).posts;
-  if(Array.isArray(posts)&&posts.length===1&&eligible(posts[0],target)
-   &&candidate.hash===digest(JSON.stringify(state(posts[0])))){
+  if(Array.isArray(posts)&&posts.length===1&&eligibleMetadata(posts[0],target)&&candidate.hash===identityDigest(posts[0])){
    if(authorizedIds.has(candidate.id))denyRead();
-   authorizedIds.set(candidate.id,target);
+   authorizedIds.set(candidate.id,{target,tagSlug:candidate.tagSlug,hash:candidate.hash});
   }
   return response;
  }
- function readVerifiedId(id,get){
-  if(!authorizedIds.has(id))denyRead();
-  authorizedIds.delete(id); // One exact, previously verified ID read.
-  return get();
+ // Content is not fetched by an unconstrained by-ID endpoint. The server
+ // must still find this exact ID with a public/published status and source tag.
+ async function readVerifiedContent(query,get){
+  const filter=query.get('filter')??'';
+  const id=/^id:'([a-f0-9]{24})'\+/.exec(filter)?.[1],approved=authorizedIds.get(id);
+  if(!approved||filter!==contentFilter(id,approved.tagSlug))denyRead();
+  authorizedIds.delete(id);
+  const response=await get();
+  if(!response.ok)return response;
+  const posts=(await response.clone().json()).posts;
+  if(!Array.isArray(posts)||posts.length>1)denyRead();
+  if(posts.length===1&&(!eligibleContent(posts[0],approved.target)||identityDigest(posts[0])!==approved.hash))denyRead();
+  return response;
  }
- return {tagLookup,listByTag,readStableSlug,readVerifiedId};
+ return {tagLookup,listByTag,readStableSlug,readVerifiedContent};
 }
 
 export function ghostGetOnly(fetchImpl=globalThis.fetch){
@@ -122,15 +141,46 @@ export function ghostGetOnly(fetchImpl=globalThis.fetch){
   if(resource==='site/'&&exactQuery(query,[]))return get();
   if(isTagQuery(resource,query))return scope.tagLookup(query,get);
   if(isTagListQuery(resource,query))return scope.listByTag(query,get);
-  if(!isExactPostQuery(query))denyRead();
-  if(resource.startsWith('posts/slug/')&&resource.endsWith('/')){
+  if(isMetadataQuery(query,[])&&resource.startsWith('posts/slug/')&&resource.endsWith('/')){
    return scope.readStableSlug(resource.slice('posts/slug/'.length,-1),get);
   }
-  if(/^posts\/[a-f0-9]{24}\/$/.test(resource)){
-   return scope.readVerifiedId(resource.slice('posts/'.length,-1),get);
-  }
+  if(isContentQuery(resource,query))return scope.readVerifiedContent(query,get);
   denyRead();
  };
+}
+// The general publisher client stays unchanged. This facade requests only
+// identity fields until the transport has independently established the exact
+// published subject. No body format is requested on either metadata lookup.
+export function createApprovedInspectionReader(client){
+ const tagsForId=new Map();
+ return Object.freeze({
+  getPublicationSiteOrigin:client.getPublicationSiteOrigin.bind(client),
+  async getPostsBySourceTag(source){
+   const target=targetBySource.get(source);if(!target)denyRead();
+   for(const [id,entry] of tagsForId)if(entry.source===source)tagsForId.delete(id);
+   const result=await client.request('tags/',{query:{filter:"name:'"+source+"'",limit:2,fields:TAG_FIELDS}});
+   const tags=result?.tags;
+   if(!Array.isArray(tags))denyRead();
+   if(tags.length===0)return [];
+   if(tags.length!==1||tags[0]?.name!==source||!SOURCE_TAG_SLUG.test(tags[0]?.slug??''))denyRead();
+   const tagSlug=tags[0].slug;
+   const list=await client.request('posts/',{query:{filter:'tag:'+tagSlug,limit:2,fields:IDENTITY_FIELDS,include:'tags'}});
+   const posts=list?.posts;if(!Array.isArray(posts))denyRead();
+   if(posts.length===1&&eligibleMetadata(posts[0],target))tagsForId.set(posts[0].id,{source,tagSlug});
+   return posts;
+  },
+  async getPostBySlug(slug){
+   if(!targetBySlug.has(slug))denyRead();
+   const result=await client.request('posts/slug/'+encodeURIComponent(slug)+'/',{query:{fields:IDENTITY_FIELDS,include:'tags'}});
+   return Array.isArray(result?.posts)&&result.posts.length===1?result.posts[0]:null;
+  },
+  async getPostById(id){
+   const entry=tagsForId.get(id);if(!entry||!POST_ID.test(id))denyRead();
+   tagsForId.delete(id);
+   const result=await client.request('posts/',{query:{filter:contentFilter(id,entry.tagSlug),limit:2,fields:CONTENT_FIELDS,formats:'lexical',include:'tags'}});
+   return Array.isArray(result?.posts)&&result.posts.length===1?result.posts[0]:null;
+  }
+ });
 }
 function reader(client){return Object.freeze(Object.fromEntries(['getPublicationSiteOrigin','getPostsBySourceTag','getPostBySlug','getPostById'].map(k=>[k,client[k].bind(client)])))}
 function validDate(value){
@@ -139,14 +189,17 @@ function validDate(value){
  return Number.isFinite(parsed.getTime())&&parsed.toISOString()===wall&&Number.isFinite(Date.parse(value));
 }
 function tagNames(p){return p.tags.map(t=>typeof t==='string'?t:t?.name)}
-function eligible(p,d){
- if(!p||p.status!=='published'||p.visibility!=='public'||typeof p.id!=='string'||!/^[a-f0-9]{24}$/.test(p.id)
+function eligibleIdentity(p,d){
+ if(!p||p.status!=='published'||p.visibility!=='public'||typeof p.id!=='string'||!POST_ID.test(p.id)
   ||p.slug!==d.slug||p.url!==SITE+'/'+d.slug+'/'||!validDate(p.published_at)||!validDate(p.updated_at)
-  ||typeof p.lexical!=='string'||!Array.isArray(p.tags))return false;
+  ||!Array.isArray(p.tags))return false;
  const tags=tagNames(p);if(!tags.every(t=>typeof t==='string'))return false;
  const identity=tags.filter(t=>/^#ox0-(article|page|locale|source)-/i.test(t));
  return sameStrings(identity,d.identityTags);
 }
+function eligibleMetadata(p,d){return eligibleIdentity(p,d)&&!BODY_FIELDS.some(k=>Object.hasOwn(p,k))}
+function eligibleContent(p,d){return eligibleIdentity(p,d)&&typeof p.lexical==='string'}
+function identityDigest(p){return digest(JSON.stringify({id:p.id,url:p.url,publishedAt:p.published_at,version:p.updated_at,tags:tagNames(p)}))}
 function state(p){return {id:p.id,url:p.url,publishedAt:p.published_at,version:p.updated_at,tags:tagNames(p),managed:projectionManagedSnapshot(p)}}
 
 export async function inspectPreparedPrior({prepared,cover,client:raw}){
@@ -155,11 +208,12 @@ export async function inspectPreparedPrior({prepared,cover,client:raw}){
  try{
   matches=await client.getPostsBySourceTag(projectionLookupTag(d.identityTags));
   if(matches.length!==1)return {locale,status:'IDENTITY_NOT_UNIQUE'};
-  p=matches[0];if(!eligible(p,d))return {locale,status:'PUBLIC_IDENTITY_NOT_VERIFIED'};
-  bySlug=await client.getPostBySlug(d.slug);byId=await client.getPostById(p.id);
-  if(!eligible(bySlug,d)||!eligible(byId,d)||bySlug.id!==p.id||byId.id!==p.id)return {locale,status:'PUBLIC_IDENTITY_NOT_STABLE'};
-  actual=state(p);
-  if(JSON.stringify(actual)!==JSON.stringify(state(bySlug))||JSON.stringify(actual)!==JSON.stringify(state(byId)))return {locale,status:'PUBLIC_PROJECTION_CHANGED_DURING_READ'};
+  p=matches[0];if(!eligibleMetadata(p,d))return {locale,status:'PUBLIC_IDENTITY_NOT_VERIFIED'};
+  bySlug=await client.getPostBySlug(d.slug);
+  if(!eligibleMetadata(bySlug,d)||identityDigest(bySlug)!==identityDigest(p))return {locale,status:'PUBLIC_IDENTITY_NOT_STABLE'};
+  byId=await client.getPostById(p.id);
+  if(!eligibleContent(byId,d)||identityDigest(byId)!==identityDigest(p))return {locale,status:'PUBLIC_PROJECTION_CHANGED_DURING_READ'};
+  p=byId;actual=state(p);
  }catch{return {locale,status:'READ_OR_MANAGED_TAG_VALIDATION_STOPPED'};}
  const expected={title:d.title,slug:d.slug,lexical:createHtmlCardLexical(prepared.compiledDocument.htmlFragment),custom_excerpt:d.excerpt??null,
   feature_image:cover.publicImageUrl,feature_image_alt:d.featureImageAlt??null,featured:d.featured,visibility:d.visibility,status:'published',canonical_url:d.canonicalUrl??null,tags:d.tags};
@@ -180,28 +234,85 @@ export async function inspectPreparedPrior({prepared,cover,client:raw}){
   publicationInstantMatches,fieldEquality,managedState,storedSyncHashMatches,sourceRevisionMatches,activationAuthorized:false};
 }
 
+const MAX_PRIOR_BYTES=8*1024*1024;
+function safeSourcePath(ref){
+ const parts=ref.split('/');
+ return ['posts','assets'].includes(parts[0])&&parts.length>=2
+  &&parts.every(part=>part&&part!=='.'&&part!=='..'&&!part.includes('\\'));
+}
+function priorAssetDigest(root,ref){
+ assert(ref.startsWith('assets/')&&safeSourcePath(ref));
+ return 'sha256:'+digest(git(root,['show',PRIOR+':'+ref]));
+}
+function approvedSourcePaths(root,evidence){
+ const refs=new Set(ARTICLES.map(a=>'posts/'+a));
+ for(const articleId of ARTICLES){
+  const manifest=JSON.parse(git(root,['show',PRIOR+':posts/'+articleId+'/article.json']).toString('utf8'));
+  assert.equal(manifest.articleId,articleId);assert.equal(manifest.variants.length,2);
+  for(const variant of manifest.variants){
+   const target=targetBySlug.get(variant.slug);
+   assert(target&&projectionLookupTag(projectionIdentityTags({articleId,variantId:variant.variantId,locale:variant.locale}))===target.source);
+   const cover=evidence.covers.find(c=>c.slug===variant.slug&&c.locale===variant.locale);
+   const ref=variant.publication?.featureImage;
+   assert(cover&&typeof ref==='string'&&priorAssetDigest(root,ref)===cover.sourceDigest);
+   refs.add(ref);
+  }
+ }
+ for(const asset of evidence.bodyAssets)refs.add(asset.ref);
+ return [...refs].map(ref=>':(literal)'+ref);
+}
+
+// Recreate only immutable, regular content blobs as data. Compilation never
+// loads historical executable code and is independent of unrelated current
+// source changes, including the metadata of managed-link targets.
+async function materializePriorSource(root,destination){
+ const listing=new TextDecoder('utf-8',{fatal:true}).decode(git(root,['ls-tree','-r','-l','-z',PRIOR,'--','posts','assets']));
+ assert(listing.endsWith('\0'));
+ let total=0;
+ for(const line of listing.slice(0,-1).split('\0')){
+  const match=/^100644 blob ([a-f0-9]{40}) +(\d+)\t([\s\S]+)$/.exec(line);
+  assert(match&&safeSourcePath(match[3]));
+  const [,blob,sizeText,ref]=match,size=Number(sizeText);
+  assert(Number.isSafeInteger(size)&&size>=0&&size<=MAX_PRIOR_BYTES-total);
+  total+=size;
+  const target=path.resolve(destination,...ref.split('/'));
+  assert.equal(path.relative(destination,target),ref.split('/').join(path.sep));
+  const bytes=git(root,['cat-file','blob',blob]);assert.equal(bytes.length,size);
+  await mkdir(path.dirname(target),{recursive:true});
+  await writeFile(target,bytes,{flag:'wx'});
+ }
+}
+
 export async function validateApprovedPriorSource({repoRoot,sourceSha}){
  assert(SHA.test(sourceSha));assert.equal(gitText(repoRoot,['rev-parse','HEAD']),sourceSha);
  assert.equal(gitText(repoRoot,['rev-parse',PRIOR+'^{tree}']),TREE);
- git(repoRoot,['merge-base','--is-ancestor',PRIOR,sourceSha]);git(repoRoot,['diff','--quiet',PRIOR,'--','posts','assets']);
- assert.equal(gitText(repoRoot,['status','--porcelain','--untracked-files=all','--','posts','assets']),'');
+ git(repoRoot,['merge-base','--is-ancestor',PRIOR,sourceSha]);
  const bytes=await readFile(path.join(repoRoot,'scripts/approved-prior-inspection-evidence.json'));
  assert.equal(digest(bytes),EVIDENCE_SHA);const evidence=JSON.parse(bytes);
  assert.equal(evidence.priorMain,PRIOR);assert.equal(evidence.tree,TREE);assert.equal(evidence.covers.length,12);assert.equal(evidence.bodyAssets.length,15);
  const assets=new Map(evidence.bodyAssets.map(a=>[a.ref,a]));assert.equal(assets.size,15);
  for(const a of assets.values()){
-  assert(SHA.test(a.pin)&&a.ref.startsWith('assets/')&&!a.ref.includes('..'));
+  assert(SHA.test(a.pin)&&a.ref.startsWith('assets/')&&safeSourcePath(a.ref));
   assert.equal(a.url,'https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/'+a.pin+'/'+a.ref);
   git(repoRoot,['merge-base','--is-ancestor',a.pin,PRIOR]);
   assert.equal('sha256:'+digest(git(repoRoot,['show',a.pin+':'+a.ref])),a.sourceDigest);
-  assert.equal('sha256:'+digest(git(repoRoot,['show',PRIOR+':'+a.ref])),a.sourceDigest);
+  assert.equal(priorAssetDigest(repoRoot,a.ref),a.sourceDigest);
  }
+ const refs=approvedSourcePaths(repoRoot,evidence);
+ // Current selected Article inputs must still equal prior; unrelated paths
+ // cannot change the historical compilation because it uses reconstructed blobs.
+ git(repoRoot,['diff','--quiet',PRIOR,'--',...refs]);
+ assert.equal(gitText(repoRoot,['status','--porcelain','--untracked-files=all','--',...refs]),'');
  return evidence;
 }
 
 export async function inspectApprovedPrior({repoRoot,sourceSha,client:raw}){
  const evidence=await validateApprovedPriorSource({repoRoot,sourceSha});
- return inspectPriorProjections({repoRoot,sourceSha,client:raw,evidence});
+ const priorRoot=await mkdtemp(path.join(tmpdir(),'ox0-prior-data-'));
+ try{
+  await materializePriorSource(repoRoot,priorRoot);
+  return await inspectPriorProjections({repoRoot:priorRoot,sourceSha,client:raw,evidence});
+ }finally{await rm(priorRoot,{recursive:true,force:true})}
 }
 
 // The real entrypoint always verifies immutable source first.

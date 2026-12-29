@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import {readFile} from 'node:fs/promises';
 import {GhostAdminClient} from '../src/ghost-client.mjs';
-import {ghostGetOnly,inspectApprovedPrior,requireInspectionContext,validateApprovedPriorSource,SITE} from '../src/approved-prior-inspection.mjs';
+import {createApprovedInspectionReader,ghostGetOnly,inspectApprovedPrior,requireInspectionContext,validateApprovedPriorSource,SITE} from '../src/approved-prior-inspection.mjs';
 
 try {
  const env=process.env, event=JSON.parse(await readFile(env.GITHUB_EVENT_PATH,'utf8'));
@@ -14,7 +14,7 @@ try {
  if(new URL(env.GHOST_ADMIN_URL).origin!==SITE||!env.GHOST_ADMIN_API_KEY)throw Error('INSPECTION_ENVIRONMENT_NOT_APPROVED');
  // No mutator is exposed to inspection code; the transport also independently
  // refuses non-GET, cross-origin and unrelated Ghost resource paths.
- const client=new GhostAdminClient({url:env.GHOST_ADMIN_URL,key:env.GHOST_ADMIN_API_KEY,fetchImpl:ghostGetOnly()});
+ const client=createApprovedInspectionReader(new GhostAdminClient({url:env.GHOST_ADMIN_URL,key:env.GHOST_ADMIN_API_KEY,fetchImpl:ghostGetOnly()}));
  const report=await inspectApprovedPrior({repoRoot:process.cwd(),sourceSha,client});
  process.stdout.write(JSON.stringify(report)+'\n');
  if(report.counts.blocked||report.counts.drift)process.exitCode=1;
