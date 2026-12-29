@@ -340,7 +340,8 @@ test('prior generic stable asset delivery is reconstructed read-only against the
   const first=git(root,'rev-parse','HEAD');
   const ghost=fixtureGhost();
   let missing=false,changedUrl=false,badFingerprint=false,uploads=0;
-  let lateChange=null,authorityChecks=0;
+  let lateChange=null,authorityChecks=0,afterWriteChange=null,writeBaseline=0;
+  const postWriteRefs=new Set();
   const urls=new Map();
   const hostPublisher={
    async planAsset(asset){
@@ -349,7 +350,13 @@ test('prior generic stable asset delivery is reconstructed read-only against the
     assert.equal(this,hostPublisher);
     const original='https://assets.example.invalid/'+asset.fingerprint.slice(7)+'/'+asset.filename;
     urls.set(asset.fingerprint,original);
-    const late=authorityChecks>=3?lateChange:null;
+    let late=authorityChecks>=3?lateChange:null;
+    if(afterWriteChange&&ghost.calls.length>writeBaseline){
+     if(afterWriteChange==='before-sibling'){
+      if(postWriteRefs.has(asset.ref))late='missing';
+      postWriteRefs.add(asset.ref);
+     }else late=afterWriteChange;
+    }
     if(late==='unavailable')throw Error('fixture provider unavailable');
     return {action:missing||late==='missing'?'publish':'reuse',
      url:changedUrl||late==='url'?original.replace('assets.example.invalid','different.example.invalid'):original,
@@ -404,6 +411,24 @@ test('prior generic stable asset delivery is reconstructed read-only against the
    assert.match(failure?.message??'',expected[condition]);
   }
   lateChange=null;authorityChecks=0;
+  // Even after all current-source preparations, generic body evidence can
+  // drift during the first known publication. Confirm read-only rechecks
+  // after the first write and immediately before a later sibling write.
+  for(const condition of ['missing','url','fingerprint','unavailable','before-sibling']){
+   authorityChecks=0;writeBaseline=ghost.calls.length;afterWriteChange=condition;postWriteRefs.clear();
+   const result=await runPublishedWorkflow(current);
+   assert.equal(ghost.calls.length,before+1,'generic post-write '+condition+' must stop the sibling write');
+   assert.equal(result.status,'RECONCILIATION_REQUIRED');
+   assert.equal(result.variants[0].state,'RECONCILIATION_REQUIRED');
+   assert.equal(result.variants[0].reason,'FINAL_ASSET_READBACK_NOT_VERIFIED');
+   assert.equal(result.variants[1].state,'NOT_ATTEMPTED');
+   if(condition==='before-sibling')assert.equal(result.variants[1].reason,'PRE_WRITE_ASSET_READBACK_NOT_VERIFIED');
+   assert.deepEqual([...ghost.posts][1],beforePosts[1]);
+   assert.equal(uploads,0);
+   ghost.posts.clear();for(const [id,post] of beforePosts)ghost.posts.set(id,structuredClone(post));
+   ghost.calls.length=before;
+  }
+  afterWriteChange=null;authorityChecks=0;
   const plan=await runPublishedWorkflow({...current,planningOnly:true});
   assert.equal(plan.variants.filter(v=>v.operation==='revision').length,2);
   assert.equal(ghost.calls.length,before);
@@ -513,13 +538,13 @@ test('known published revision preserves reviewed unchanged local covers and ver
   }
   await rebind();git(root,'add','.');git(root,'commit','-qm','reviewed body-only revision with identical cover');
   const second=git(root,'rev-parse','HEAD');
-  const reads=[];let delivered=cover,flipAfter=null;
+  const reads=[];let delivered=cover,flipAfter=null,failSiblingCover=false;
   const oldUpdate=ghost.client.updatePost;
   ghost.client.updatePost=async(id,payload)=>{assert(!Object.hasOwn(payload,'feature_image'));return oldUpdate(id,payload);};
   const fetchImpl=async (url,options)=>{
    assert(entries.some(e=>e.featureImage.publicUrl===url));assert.equal(options.redirect,'error');
    assert.equal(options.credentials,'omit');assert(!('Authorization' in (options.headers??{})));
-   reads.push(url);const current=flipAfter!=null&&reads.length>flipAfter?Buffer.from('changed after preflight'):delivered;
+   reads.push(url);const current=(flipAfter!=null&&reads.length>flipAfter)||(failSiblingCover&&ghost.calls.length>0&&url===entries[1].featureImage.publicUrl)?Buffer.from('changed after preflight'):delivered;
    const response=new Response(current,{headers:{'Content-Type':'image/png'}});
    Object.defineProperty(response,'url',{value:url});return response;
   };
@@ -536,7 +561,7 @@ test('known published revision preserves reviewed unchanged local covers and ver
   assert.equal(ghost.calls.length,0);flipAfter=null;
   const original=[...ghost.posts.values()].map(p=>({id:p.id,url:p.url,published_at:p.published_at,feature_image:p.feature_image}));
   const beforeWrites=structuredClone([...ghost.posts]);
-  reads.length=0;flipAfter=4;
+  reads.length=0;flipAfter=5;
   const partial=await runPublishedWorkflow({...common,planningOnly:false});
   assert.deepEqual(ghost.calls,['put:published'],'first cover failure must prevent the sibling mutation');
   assert.deepEqual(partial.variants.map(v=>[v.state,v.reason??null]),[
@@ -545,14 +570,23 @@ test('known published revision preserves reviewed unchanged local covers and ver
   assert.equal(ghost.posts.get(entries[1].ghostPostId).lexical,beforeWrites[1][1].lexical);
   // Reset the isolated mock only, to exercise a separate successful revision.
   ghost.posts.clear();for(const [id,post] of beforeWrites)ghost.posts.set(id,post);
-  ghost.calls.length=0;reads.length=0;flipAfter=null;
+  ghost.calls.length=0;reads.length=0;flipAfter=null;failSiblingCover=true;
+  const stopped=await runPublishedWorkflow({...common,planningOnly:false});
+  assert.deepEqual(ghost.calls,['put:published'],'unavailable sibling cover must stop before sibling write');
+  assert.deepEqual(stopped.variants.map(v=>[v.state,v.reason??null]),[
+   ['PUBLISHED_REVISION',null],['NOT_ATTEMPTED','PRE_WRITE_ASSET_READBACK_NOT_VERIFIED']
+  ]);
+  assert.equal(stopped.status,'STOPPED');
+  assert.equal(ghost.posts.get(entries[1].ghostPostId).lexical,beforeWrites[1][1].lexical);
+  ghost.posts.clear();for(const [id,post] of beforeWrites)ghost.posts.set(id,post);
+  ghost.calls.length=0;reads.length=0;failSiblingCover=false;
   const result=await runPublishedWorkflow({...common,planningOnly:false});
   assert.equal(result.status,'VERIFIED');assert(result.variants.every(v=>v.state==='PUBLISHED_REVISION'));
   assert.deepEqual([...ghost.posts.values()].map(p=>({id:p.id,url:p.url,published_at:p.published_at,feature_image:p.feature_image})),original);
   assert.deepEqual(ghost.calls,['put:published','put:published']);
   // A later no-op planning/publish is still bound to the exact prior approved
   // source; changed delivery during the final readback never causes a replay.
-  reads.length=0;flipAfter=6;
+  reads.length=0;flipAfter=8;
   const after=await runPublishedWorkflow({...common,planningOnly:false});
   assert.equal(after.status,'RECONCILIATION_REQUIRED');
   assert(after.variants.every(v=>v.state==='RECONCILIATION_REQUIRED'&&v.reason==='FINAL_ASSET_READBACK_NOT_VERIFIED'));
@@ -582,16 +616,19 @@ test('first publication rejects a reused asset becoming unavailable during final
    ['publish','reuse',false,false],
    ['publish','publish',false,false],
    ['publish','reuse',true,true],
-   ['publish','mixed',false,true]
+   ['publish','mixed',false,true],
+   ['publish','late-regression',false,false]
   ]) {
-   const ghost=fixtureGhost(),planned=new Set(),uploaded=new Set(),rechecked=new Set();
+   const ghost=fixtureGhost(),planned=new Set(),uploaded=new Set(),rechecked=new Set(),readCounts=new Map();
    let authorityChecks=0;
    const hostPublisher={
     async planAsset(asset){
      const revalidation=authorityChecks>=3;
      planned.add(asset.ref);
      const url='https://assets.example.invalid/'+asset.fingerprint.slice(7)+'/'+asset.filename;
-     const resultAction=finalAction==='mixed'?(rechecked.has(asset.ref)?'publish':'reuse'):finalAction;
+     if(revalidation)readCounts.set(asset.ref,(readCounts.get(asset.ref)??0)+1);
+     const resultAction=finalAction==='mixed'?(rechecked.has(asset.ref)?'publish':'reuse'):
+      finalAction==='late-regression'?((readCounts.get(asset.ref)??0)>2?'publish':'reuse'):finalAction;
      if(revalidation)rechecked.add(asset.ref);
      return {action:revalidation?resultAction:initialAction,
       url:revalidation&&changeUrl?url.replace('assets.example.invalid','changed.example.invalid'):url,
@@ -616,6 +653,13 @@ test('first publication rejects a reused asset becoming unavailable during final
     try { await runPublishedWorkflow(input); } catch(error) { rejected=error; }
     assert.deepEqual(ghost.calls,[],initialAction+' -> '+finalAction+' must never write Ghost');
     assert.match(rejected?.message??'',/authorized source\/output or asset target changed after preflight|asset action changed after preflight|conflicting article asset plan/);
+   }else if(finalAction==='late-regression'){
+    // The uploaded asset converged to reuse during repeated source
+    // preparation and then regressed before the first locale write.
+    const result=await runPublishedWorkflow(input);
+    assert.equal(result.status,'STOPPED');
+    assert.equal(result.variants[0].reason,'PRE_WRITE_ASSET_READBACK_NOT_VERIFIED');
+    assert.deepEqual(ghost.calls,[]);
    }else{
     const result=await runPublishedWorkflow(input);
     assert.equal(result.status,'VERIFIED',initialAction+' -> '+finalAction);

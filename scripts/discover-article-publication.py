@@ -35,7 +35,7 @@ def validate_manifest_ref(ref):
 
 def current_manifest_refs(source):
     refs = []
-    for row in nul_records(git("ls-tree", "-r", "-z", source, "--", "posts/")):
+    for row in nul_records(git("ls-tree", "-r", "-z", "--end-of-options", source, "--", "posts/")):
         header, ref = row.split(b"\t", 1)
         parts = ref.split(b"/")
         # Reject a noncanonical manifest filename or directory rather than
@@ -65,8 +65,22 @@ def require_exact_checkout(base, source):
     for ref in (base, source):
         if not SHA.fullmatch(ref) or ref == "0" * 40:
             raise ValueError("Article discovery requires exact source commits")
-    if git("rev-parse", "HEAD").decode("ascii").strip() != source:
+    checked_out = git("rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
+    if checked_out != source:
         raise ValueError("Article discovery source is not the exact checkout")
+    # Use the actual Git-derived commit in downstream revision arguments,
+    # never the caller's original string.
+    return checked_out
+
+
+def resolve_exact_base(base):
+    # The caller already required a complete lowercase SHA. The option
+    # terminator adds defense in depth; ^{commit} proves object type, and
+    # equality rejects an annotated tag object that merely peels to a commit.
+    commit = git("rev-parse", "--verify", "--end-of-options", base + "^{commit}").decode("ascii").strip()
+    if commit != base:
+        raise ValueError("Article discovery base is not an exact commit")
+    return commit
 
 
 def affected_manifests(refs, changed):
@@ -83,12 +97,13 @@ def affected_manifests(refs, changed):
 
 
 def discover(before, source):
-    require_exact_checkout(before, source)
+    source = require_exact_checkout(before, source)
+    before = resolve_exact_base(before)
     if before == source:
         raise ValueError("publication discovery requires distinct source commits")
-    git("merge-base", "--is-ancestor", before, source)
+    git("merge-base", "--is-ancestor", "--end-of-options", before, source)
     refs = current_manifest_refs(source)
-    changed = nul_records(git("diff", "--name-only", "--no-renames", "-z", before, source, "--", "posts/", "host/"))
+    changed = nul_records(git("diff", "--name-only", "--no-renames", "-z", "--end-of-options", before, source, "--", "posts/", "host/"))
     if any(ref.startswith(b"host/") for ref in changed):
         return refs
     return affected_manifests(refs, changed)
@@ -99,10 +114,13 @@ def discover_preview(base, source):
     # Compare exact HEAD to the actual merge base, not to the divergent base
     # tip. Preview has no publication authority and uses its own shared-change
     # triggers (the HTML compiler does not load the production host runtime).
-    require_exact_checkout(base, source)
-    merge_base = git("merge-base", base, source).decode("ascii").strip()
+    source = require_exact_checkout(base, source)
+    base = resolve_exact_base(base)
+    merge_base = git("merge-base", "--end-of-options", base, source).decode("ascii").strip()
+    if not SHA.fullmatch(merge_base) or merge_base == "0" * 40:
+        raise ValueError("Article discovery merge base is not an exact commit")
     refs = current_manifest_refs(source)
-    changed = nul_records(git("diff", "--name-only", "--no-renames", "-z", merge_base, source, "--"))
+    changed = nul_records(git("diff", "--name-only", "--no-renames", "-z", "--end-of-options", merge_base, source, "--"))
     shared = {
         b"scripts/build-article-preview.mjs", b"scripts/discover-article-publication.py",
         b"package.json", b"package-lock.json", b".github/workflows/validate.yml",

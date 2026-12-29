@@ -254,14 +254,27 @@ export async function runPublishedWorkflow({
   return locales;
  }
  const locales=await prepareLocales(fresh.prepared);
- return publishPreparedLocales({client,locales,planningOnly,assertFreshAuthority,
-  async verifyFinalAssets(index){
-   const v=fresh.prepared[index],bound=bindings.get(v.variant.variantId)??null;
-   if(bound?.featureImage){
-    await verifyUnchangedKnownCover({prior:prior.byVariant.get(v.variant.variantId),priorRoot:prior.priorRoot,
-     desired:v,repoRoot,binding:bound,client,fetchImpl});
+ const latestBodyPlans=new Map();
+ async function verifyLocaleAssets(index){
+  const v=fresh.prepared[index],bound=bindings.get(v.variant.variantId)??null;
+  for(const asset of v.assetPlans??[]){
+   const expected=latestBodyPlans.get(asset.ref);
+   if(!expected)throw Error('missing preflight body asset evidence');
+   // Read-only exact replanning: no upload here, no projection rewrite.
+   // Once independently observed reusable, an asset may not regress.
+   const {plan}=await planAssetDelivery(assetPublisher,asset);
+   if(plan.url!==expected.url||(expected.action==='reuse'&&plan.action!=='reuse')){
+    throw Error('body asset delivery evidence changed during locale verification');
    }
-  },
+   latestBodyPlans.set(asset.ref,plan);
+  }
+  if(bound?.featureImage){
+   await verifyUnchangedKnownCover({prior:prior.byVariant.get(v.variant.variantId),priorRoot:prior.priorRoot,
+    desired:v,repoRoot,binding:bound,client,fetchImpl});
+  }
+ }
+ return publishPreparedLocales({client,locales,planningOnly,assertFreshAuthority,
+  verifyBeforeLocaleAssets:verifyLocaleAssets,verifyFinalAssets:verifyLocaleAssets,
   async prepareAssets(){
    const initialAssets=desiredAssets(fresh.prepared);
    await publishPlannedMaterialAssets({plans:initialAssets,repoRoot,assetPublisher});
@@ -276,9 +289,11 @@ export async function runPublishedWorkflow({
    // no upload, however: needing publication now must stop before Ghost.
    // Recheck the deduplicated plans too, rejecting conflicting locale actions.
    const initialActions=new Map(initialAssets.map(asset=>[asset.ref,asset.action]));
-   if(desiredAssets(again.prepared).some(asset=>initialActions.get(asset.ref)==='reuse'&&asset.action==='publish')){
+   const revalidatedAssets=desiredAssets(again.prepared);
+   if(revalidatedAssets.some(asset=>initialActions.get(asset.ref)==='reuse'&&asset.action==='publish')){
     throw Error('asset action changed after preflight');
    }
+   for(const asset of revalidatedAssets)latestBodyPlans.set(asset.ref,asset);
   }
  });
 }

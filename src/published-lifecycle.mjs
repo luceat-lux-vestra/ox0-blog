@@ -113,9 +113,9 @@ async function requireCurrentAuthority(assertFreshAuthority) {
   try { await assertFreshAuthority(); }
   catch { refuse('PROTECTED_MAIN_NOT_VERIFIED'); }
 }
-async function requireAssetReadback(verifyFinalAssets,index) {
-  try { await verifyFinalAssets(index); }
-  catch { refuse('FINAL_ASSET_READBACK_NOT_VERIFIED'); }
+async function requireAssetReadback(verifyAssets,index,reason='FINAL_ASSET_READBACK_NOT_VERIFIED') {
+  try { await verifyAssets(index); }
+  catch { refuse(reason); }
 }
 async function publishFirst(client, plan, assertFreshAuthority, markWriteAttempted) {
   await requireSlug(client, plan.desired.slug, null);
@@ -162,7 +162,8 @@ async function publishKnown(client, plan, assertFreshAuthority, markWriteAttempt
 }
 
 export async function publishPreparedLocales({
- client, locales, planningOnly, assertFreshAuthority, prepareAssets = async () => {}, verifyFinalAssets = async () => {}
+ client, locales, planningOnly, assertFreshAuthority, prepareAssets = async () => {},
+ verifyBeforeLocaleAssets = async () => {}, verifyFinalAssets = async () => {}
 }) {
   if (!Array.isArray(locales)||locales.length===0||new Set(locales.map(v=>v.locale)).size!==locales.length) refuse('LOCALE_SET_INVALID');
   if (new Set(locales.map(v=>v.desired.slug)).size!==locales.length) refuse('DUPLICATE_SLUG');
@@ -183,6 +184,9 @@ export async function publishPreparedLocales({
     let publicationObserved=false;
     const markWriteAttempted=()=>{writeAttempted=true;};
     try {
+      // Shared preparation can become stale between locales. Confirm this
+      // locale's delivery again before its own protected publication path.
+      await requireAssetReadback(verifyBeforeLocaleAssets,i,'PRE_WRITE_ASSET_READBACK_NOT_VERIFIED');
       const publish=p.operation==='first' ? publishFirst : publishKnown;
       const {state,observed}=await publish(client,p,assertFreshAuthority,markWriteAttempted);
       publicationObserved=true;

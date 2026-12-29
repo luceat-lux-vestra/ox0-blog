@@ -180,3 +180,34 @@ test('selected real moved Articles pass through the actual manifest-list HTML pr
     } finally { await rm(scratch, { recursive: true, force: true }); }
   });
 });
+
+test('Article discovery accepts exact commit SHA inputs only and rejects option-like arguments', async () => {
+  await fixture(async ({ root, start, put, commit }) => {
+    await put(grouped + '/body.md', 'candidate change');
+    const head = commit();
+    // An annotated tag has its own 40-hex object ID, but the supplied base
+    // must be the exact commit ID, not an alias that peels to a commit.
+    git(root, 'tag', '-a', '--no-sign', '-m', 'fixture', 'historical-tag', start);
+    const tagObject = git(root, 'rev-parse', 'refs/tags/historical-tag');
+    assert.notEqual(tagObject, start);
+    const run = (...args) => spawnSync('/usr/bin/python3', ['-I', 'scripts/discover-article-publication.py', ...args], {
+      cwd: root, encoding: 'utf8'
+    });
+    const aliases = [];
+    for (const mode of [[], ['--preview']]) {
+      const valid = run(...mode, start, head);
+      assert.equal(valid.status, 0, valid.stderr);
+      assert.equal(valid.stdout, grouped + '/article.json\n');
+      for (const invalid of ['--help', '--no-index', '--output=fixture', 'HEAD', '0'.repeat(40), start + '\n']) {
+        for (const args of [[invalid, head], [start, invalid]]) {
+          const result = run(...mode, ...args);
+          assert.notEqual(result.status, 0, invalid);
+          assert.equal(result.stdout, '');
+        }
+      }
+      aliases.push(run(...mode, tagObject, head));
+    }
+    assert(aliases.every(alias => alias.status !== 0 && alias.stdout === ''),
+      'an annotated tag object is not the exact base commit: ' + JSON.stringify(aliases.map(alias => alias.status)));
+  });
+});
