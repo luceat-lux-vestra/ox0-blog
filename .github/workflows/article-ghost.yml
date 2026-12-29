@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       manifest_path:
-        description: Repository-relative Article manifest under posts/.../article.json
+        description: Repository-relative Article manifest; approved-prior-inventory only for the bounded read-only inspection
         required: true
         type: string
       source_sha:
@@ -12,7 +12,7 @@ on:
         required: true
         type: string
       operation:
-        description: Read-only plan, managed draft synchronization, or production publish
+        description: Read-only plan or inspection, managed draft synchronization, or production publish
         required: true
         default: plan-draft
         type: choice
@@ -21,6 +21,7 @@ on:
           - draft
           - plan-publish
           - publish
+          - inspect-prior
       publish_confirmation:
         description: 'For publish only: publish:<manifest_path>@<source_sha>; leave empty otherwise'
         required: false
@@ -39,7 +40,7 @@ jobs:
     name: Guarded Article Ghost operation
     permissions:
       contents: write
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && inputs.operation != 'inspect-prior'
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 20
     environment: ox0-blog
@@ -176,3 +177,100 @@ jobs:
           fi
           echo '::notice::Profile Publications refresh dispatch accepted.'
           echo 'Profile Publications refresh: repository dispatch accepted.' >> "$GITHUB_STEP_SUMMARY"
+
+  inspect-prior:
+    name: Read-only approved prior Article inspection
+    if: github.ref == 'refs/heads/main' && inputs.operation == 'inspect-prior'
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 10
+    environment: ox0-blog
+    env:
+      OX0_ARTICLE_SOURCE_SHA: ${{ inputs.source_sha }}
+    steps:
+      - name: Verify exact approved inspection inputs
+        env:
+          MANIFEST_SCOPE: ${{ inputs.manifest_path }}
+          CONFIRMATION: ${{ inputs.publish_confirmation }}
+        run: |
+          set -eu
+          test "$GITHUB_REF" = refs/heads/main
+          test "$OX0_ARTICLE_SOURCE_SHA" = "$GITHUB_SHA"
+          test "$MANIFEST_SCOPE" = approved-prior-inventory
+          test -z "$CONFIRMATION"
+
+      - name: Verify inspection dispatch is still current main
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = luceat-lux-vestra/ox0-blog
+          CURRENT_MAIN_JSON="$(curl --fail --silent --show-error --proto '=https' --max-time 20 \
+            --header "Authorization: Bearer $GITHUB_TOKEN" \
+            --header 'Accept: application/vnd.github+json' \
+            --header 'X-GitHub-Api-Version: 2022-11-28' \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/heads/main")"
+          # Parse data only, and require a successful download of the exact commit ref.
+          CURRENT_MAIN_SHA="$(python3 -c '
+          import json, re, sys
+          payload = json.load(sys.stdin)
+          obj = payload["object"]
+          sha = obj["sha"]
+          if payload["ref"] != "refs/heads/main" or obj["type"] != "commit" or not isinstance(sha, str) or not re.fullmatch(r"[a-f0-9]{40}", sha):
+              raise SystemExit("invalid exact main commit ref")
+          print(sha)
+          ' <<< "$CURRENT_MAIN_JSON")"
+          test "$CURRENT_MAIN_SHA" = "$OX0_ARTICLE_SOURCE_SHA"
+
+      - name: Check out exact authorized current main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ inputs.source_sha }}
+
+      - name: Set up current Node.js LTS
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 'lts/*'
+          cache: npm
+
+      - name: Install locked dependencies without credentials
+        run: npm ci --ignore-scripts
+
+      - name: Test read-only inspection boundary without credentials
+        run: node --test test/approved-prior-inspection.test.mjs scripts/check-prior-inspection-fixture.mjs
+
+      - name: Verify immutable prior source without credentials
+        run: node scripts/inspect-approved-prior.mjs --validate-source
+
+      - name: Reverify exact current main before read-only inspection
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$OX0_ARTICLE_SOURCE_SHA"
+          test "$GITHUB_REPOSITORY" = luceat-lux-vestra/ox0-blog
+          CURRENT_MAIN_JSON="$(curl --fail --silent --show-error --proto '=https' --max-time 20 \
+            --header "Authorization: Bearer $GITHUB_TOKEN" \
+            --header 'Accept: application/vnd.github+json' \
+            --header 'X-GitHub-Api-Version: 2022-11-28' \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/heads/main")"
+          # Parse data only, and require a successful download of the exact commit ref.
+          CURRENT_MAIN_SHA="$(python3 -c '
+          import json, re, sys
+          payload = json.load(sys.stdin)
+          obj = payload["object"]
+          sha = obj["sha"]
+          if payload["ref"] != "refs/heads/main" or obj["type"] != "commit" or not isinstance(sha, str) or not re.fullmatch(r"[a-f0-9]{40}", sha):
+              raise SystemExit("invalid exact main commit ref")
+          print(sha)
+          ' <<< "$CURRENT_MAIN_JSON")"
+          test "$CURRENT_MAIN_SHA" = "$OX0_ARTICLE_SOURCE_SHA"
+
+      - name: Inspect approved published prior identities (sanitized)
+        env:
+          GHOST_ADMIN_URL: ${{ vars.GHOST_ADMIN_URL || secrets.GHOST_ADMIN_URL }}
+          GHOST_ADMIN_API_KEY: ${{ secrets.GHOST_ADMIN_API_KEY }}
+        run: node scripts/inspect-approved-prior.mjs
