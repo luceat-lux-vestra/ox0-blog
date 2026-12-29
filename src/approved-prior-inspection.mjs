@@ -1,0 +1,203 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import path from 'node:path';
+import {prepareArticlePublicationSource} from './article-planning.mjs';
+import {createHtmlCardLexical} from './lexical.mjs';
+import {projectionIdentityTags} from './projection-identity.mjs';
+import {projectionLookupTag,projectionManagedSnapshot,projectionSnapshotHash,getProjectionSyncHash,getProjectionSourceFingerprint,assertProjectionManagedAndUnchanged} from './projection-managed-state.mjs';
+
+export const PRIOR='e3932e2b5e3068c772fe80b994117280dc1dcf2a';
+const TREE='8665db6ef71afa461112e2527e0807b2b80b7417';
+const EVIDENCE_SHA='ff6510d1a46e7982fedc7bf6d976acc7cd33144f262c19b56b01d7d4301c3c79';
+export const SITE='https://blog.ox0.uk';
+const ARTICLES=['muse-glimmer-1-5-sol-hard-coding-deathmatch','local-llm-benchmark-bonus-2-rust-batch-design','local-llm-benchmark-bonus-3-java-batch-design','local-llm-benchmark-bonus-4-rust-feedback-context7','local-llm-benchmark-bonus-5-arkst-contract-feedback','local-llm-benchmark-bonus-6-arkst-tool-evidence'];
+const SHA=/^[a-f0-9]{40}$/;
+const digest=b=>createHash('sha256').update(b).digest('hex');
+const git=(root,args)=>execFileSync('/usr/bin/git',['-C',root,...args],{env:{PATH:'/usr/bin:/bin',LANG:'C',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null'},stdio:['ignore','pipe','pipe']});
+const gitText=(root,args)=>git(root,args).toString('utf8').trim();
+
+export function requireInspectionContext(env,event){
+ const input=event?.inputs;
+ if(env.GITHUB_ACTIONS!=='true'||env.GITHUB_EVENT_NAME!=='workflow_dispatch'||env.GITHUB_REF!=='refs/heads/main'
+   ||env.GITHUB_REPOSITORY!=='luceat-lux-vestra/ox0-blog'||!SHA.test(env.GITHUB_SHA??'')
+   ||env.OX0_ARTICLE_SOURCE_SHA!==env.GITHUB_SHA||input?.source_sha!==env.GITHUB_SHA
+   ||input.operation!=='inspect-prior'||input.manifest_path!=='approved-prior-inventory'||(input.publish_confirmation??'')!==''){
+  throw Error('INSPECTION_CONTEXT_NOT_APPROVED');
+ }
+ return env.GITHUB_SHA;
+}
+
+// Exactly six source Article identities, both locales. Their source variants
+// are rechecked against the immutable prior Git tree before any inventory read.
+const TARGETS=ARTICLES.flatMap(articleId=>['ko-KR','en'].map(locale=>{
+ const ko=locale==='ko-KR',slug=ko?articleId:articleId+'-en';
+ const identityTags=projectionIdentityTags({articleId,variantId:articleId+(ko?'-ko':'-en'),locale});
+ return {slug,identityTags,source:projectionLookupTag(identityTags)};
+}));
+const targetBySource=new Map(TARGETS.map(t=>[t.source,t]));
+const targetBySlug=new Map(TARGETS.map(t=>[t.slug,t]));
+
+export function ghostGetOnly(fetchImpl=globalThis.fetch){
+ const sourceSlugs=new Map(), candidates=new Map(), authorizedIds=new Map();
+ const reject=()=>{throw Error('INSPECTION_READ_ONLY_TRANSPORT')};
+ const clearTarget=target=>{
+  for(const [tagSlug,t] of sourceSlugs)if(t===target)sourceSlugs.delete(tagSlug);
+  candidates.delete(target.slug);
+  for(const [id,t] of authorizedIds)if(t===target)authorizedIds.delete(id);
+ };
+ return async(raw,options)=>{
+  const url=new URL(raw), resource=url.pathname.replace(/^\/ghost\/api\/admin\//,'');
+  if(url.origin!==SITE||url.username||url.password||url.hash||!url.pathname.startsWith('/ghost/api/admin/')
+   ||options?.method!=='GET'||options.body!=null)reject();
+  const q=url.searchParams,exactQuery=keys=>JSON.stringify([...q.keys()].sort())===JSON.stringify([...keys].sort());
+  const exactPostQuery=exactQuery(['formats','include'])&&q.get('formats')==='lexical'&&q.get('include')==='tags';
+  const get=()=>fetchImpl(raw,{...options,redirect:'error'});
+  if(resource==='site/'&&exactQuery([]))return get();
+  if(resource==='tags/'&&exactQuery(['filter','limit'])&&q.get('limit')==='2'){
+   const tag=/^name:'(#ox0-source-[a-f0-9]{64})'$/.exec(q.get('filter')??'')?.[1],target=targetBySource.get(tag);
+   if(!target)reject();
+   clearTarget(target);
+   const response=await get();
+   if(response.ok){
+    const tags=(await response.clone().json()).tags;
+    if(Array.isArray(tags)&&tags.length===1&&tags[0]?.name===target.source
+     &&/^hash-ox0-source-[a-z0-9-]+$/.test(tags[0]?.slug??'')){
+     if(sourceSlugs.has(tags[0].slug))reject(); // Never authorize a collided tag slug.
+     sourceSlugs.set(tags[0].slug,target);
+    }
+   }
+   return response;
+  }
+  if(resource==='posts/'&&exactQuery(['filter','limit','formats','include'])&&q.get('limit')==='2'
+   &&q.get('formats')==='lexical'&&q.get('include')==='tags'){
+   const tagSlug=/^tag:(hash-ox0-source-[a-z0-9-]+)$/.exec(q.get('filter')??'')?.[1],target=sourceSlugs.get(tagSlug);
+   if(!target)reject();
+   sourceSlugs.delete(tagSlug); // One exact tag→list transition.
+   const response=await get();
+   if(response.ok){
+    const posts=(await response.clone().json()).posts;
+    if(Array.isArray(posts)&&posts.length===1&&eligible(posts[0],target))candidates.set(target.slug,{id:posts[0].id,hash:digest(JSON.stringify(state(posts[0])))});
+   }
+   return response;
+  }
+  if(exactPostQuery&&resource.startsWith('posts/slug/')&&resource.endsWith('/')){
+   const slug=resource.slice('posts/slug/'.length,-1),target=targetBySlug.get(slug),candidate=candidates.get(slug);
+   if(!target||!candidate)reject();
+   candidates.delete(slug);
+   const response=await get();
+   if(response.ok){
+    const posts=(await response.clone().json()).posts;
+    if(Array.isArray(posts)&&posts.length===1&&eligible(posts[0],target)
+     &&candidate.hash===digest(JSON.stringify(state(posts[0])))){
+     if(authorizedIds.has(candidate.id))reject();
+     authorizedIds.set(candidate.id,target);
+    }
+   }
+   return response;
+  }
+  if(exactPostQuery&&/^posts\/[a-f0-9]{24}\/$/.test(resource)){
+   const id=resource.slice('posts/'.length,-1);
+   if(!authorizedIds.has(id))reject();
+   authorizedIds.delete(id); // One exact, previously verified ID read.
+   return get();
+  }
+  reject();
+ };
+}
+function reader(client){return Object.freeze(Object.fromEntries(['getPublicationSiteOrigin','getPostsBySourceTag','getPostBySlug','getPostById'].map(k=>[k,client[k].bind(client)])))}
+function validDate(value){
+ const m=typeof value==='string'?/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,3}))?(?:Z|[+-]\d{2}:\d{2})$/.exec(value):null;
+ if(!m)return false;const wall=m[1]+'.'+(m[2]??'').padEnd(3,'0')+'Z';const parsed=new Date(wall);
+ return Number.isFinite(parsed.getTime())&&parsed.toISOString()===wall&&Number.isFinite(Date.parse(value));
+}
+function tagNames(p){return p.tags.map(t=>typeof t==='string'?t:t?.name)}
+function eligible(p,d){
+ if(!p||p.status!=='published'||p.visibility!=='public'||typeof p.id!=='string'||!/^[a-f0-9]{24}$/.test(p.id)
+  ||p.slug!==d.slug||p.url!==SITE+'/'+d.slug+'/'||!validDate(p.published_at)||!validDate(p.updated_at)
+  ||typeof p.lexical!=='string'||!Array.isArray(p.tags))return false;
+ const tags=tagNames(p);if(!tags.every(t=>typeof t==='string'))return false;
+ const identity=tags.filter(t=>/^#ox0-(article|page|locale|source)-/i.test(t)).sort();
+ return JSON.stringify(identity)===JSON.stringify([...d.identityTags].sort());
+}
+function state(p){return {id:p.id,url:p.url,publishedAt:p.published_at,version:p.updated_at,tags:tagNames(p),managed:projectionManagedSnapshot(p)}}
+
+export async function inspectPreparedPrior({prepared,cover,client:raw}){
+ const client=reader(raw),locale=prepared.variant.locale,d=prepared.projection;
+ let matches,p,bySlug,byId,actual;
+ try{
+  matches=await client.getPostsBySourceTag(projectionLookupTag(d.identityTags));
+  if(matches.length!==1)return {locale,status:'IDENTITY_NOT_UNIQUE'};
+  p=matches[0];if(!eligible(p,d))return {locale,status:'PUBLIC_IDENTITY_NOT_VERIFIED'};
+  bySlug=await client.getPostBySlug(d.slug);byId=await client.getPostById(p.id);
+  if(!eligible(bySlug,d)||!eligible(byId,d)||bySlug.id!==p.id||byId.id!==p.id)return {locale,status:'PUBLIC_IDENTITY_NOT_STABLE'};
+  actual=state(p);
+  if(JSON.stringify(actual)!==JSON.stringify(state(bySlug))||JSON.stringify(actual)!==JSON.stringify(state(byId)))return {locale,status:'PUBLIC_PROJECTION_CHANGED_DURING_READ'};
+ }catch{return {locale,status:'READ_OR_MANAGED_TAG_VALIDATION_STOPPED'};}
+ const expected={title:d.title,slug:d.slug,lexical:createHtmlCardLexical(prepared.compiledDocument.htmlFragment),custom_excerpt:d.excerpt??null,
+  feature_image:cover.publicImageUrl,feature_image_alt:d.featureImageAlt??null,featured:d.featured,visibility:d.visibility,status:'published',canonical_url:d.canonicalUrl??null,tags:d.tags};
+ const fieldEquality=Object.fromEntries(Object.keys(expected).map(k=>[k,JSON.stringify(expected[k])===JSON.stringify(actual.managed[k])]));
+ let managedState='LEGACY_MANAGED_MISMATCH',storedSyncHashMatches=false,sourceRevisionMatches=false;
+ try{
+  storedSyncHashMatches=getProjectionSyncHash(p)===projectionSnapshotHash(p);
+  sourceRevisionMatches=getProjectionSourceFingerprint(p)===prepared.sourceFingerprint;
+  assertProjectionManagedAndUnchanged(p,d.identityTags,{requireSourceFingerprint:true});
+  managedState=sourceRevisionMatches?'MANAGED_EXACT':'LEGACY_MANAGED_STALE_SOURCE';
+ }catch{/* Keep mismatch classification, never output raw error or metadata. */}
+ const publicationInstantMatches=validDate(cover.publicPublishedAt)&&Date.parse(cover.publicPublishedAt)===Date.parse(actual.publishedAt);
+ const exact=Object.values(fieldEquality).every(Boolean)&&storedSyncHashMatches&&sourceRevisionMatches&&publicationInstantMatches&&managedState==='MANAGED_EXACT';
+ // Do not retain/serialize actual public post IDs, raw Lexical, private tags,
+ // metadata values or API errors. Only equality and domain-scoped ID digest
+ // are returned for reconciliation correlation.
+ return {locale,status:exact?'MATCH':'DRIFT_DETECTED',identityDigest:digest('ox0-prior-inspection-v1\0'+actual.id),
+  publicationInstantMatches,fieldEquality,managedState,storedSyncHashMatches,sourceRevisionMatches,activationAuthorized:false};
+}
+
+export async function validateApprovedPriorSource({repoRoot,sourceSha}){
+ assert(SHA.test(sourceSha));assert.equal(gitText(repoRoot,['rev-parse','HEAD']),sourceSha);
+ assert.equal(gitText(repoRoot,['rev-parse',PRIOR+'^{tree}']),TREE);
+ git(repoRoot,['merge-base','--is-ancestor',PRIOR,sourceSha]);git(repoRoot,['diff','--quiet',PRIOR,'--','posts','assets']);
+ assert.equal(gitText(repoRoot,['status','--porcelain','--untracked-files=all','--','posts','assets']),'');
+ const bytes=await readFile(path.join(repoRoot,'scripts/approved-prior-inspection-evidence.json'));
+ assert.equal(digest(bytes),EVIDENCE_SHA);const evidence=JSON.parse(bytes);
+ assert.equal(evidence.priorMain,PRIOR);assert.equal(evidence.tree,TREE);assert.equal(evidence.covers.length,12);assert.equal(evidence.bodyAssets.length,15);
+ const assets=new Map(evidence.bodyAssets.map(a=>[a.ref,a]));assert.equal(assets.size,15);
+ for(const a of assets.values()){
+  assert(SHA.test(a.pin)&&a.ref.startsWith('assets/')&&!a.ref.includes('..'));
+  assert.equal(a.url,'https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/'+a.pin+'/'+a.ref);
+  git(repoRoot,['merge-base','--is-ancestor',a.pin,PRIOR]);
+  assert.equal('sha256:'+digest(git(repoRoot,['show',a.pin+':'+a.ref])),a.sourceDigest);
+  assert.equal('sha256:'+digest(git(repoRoot,['show',PRIOR+':'+a.ref])),a.sourceDigest);
+ }
+ return evidence;
+}
+
+export async function inspectApprovedPrior({repoRoot,sourceSha,client:raw}){
+ const evidence=await validateApprovedPriorSource({repoRoot,sourceSha});
+ return inspectPriorProjections({repoRoot,sourceSha,client:raw,evidence});
+}
+
+// The real entrypoint always verifies immutable source first.
+async function inspectPriorProjections({repoRoot,sourceSha,client:raw,evidence}){
+ const assets=new Map(evidence.bodyAssets.map(a=>[a.ref,a]));
+ const client=reader(raw);assert.equal(new URL(await client.getPublicationSiteOrigin()).origin,SITE);
+ const inventory=[];
+ for(const articleId of ARTICLES){
+  const source=await prepareArticlePublicationSource({repoRoot,manifestPath:path.join(repoRoot,'posts',articleId,'article.json'),action:'draft',client,
+   assetPublisher:{async planAsset(a){const p=assets.get(a.ref);assert(p&&p.sourceDigest===a.fingerprint);return {action:'reuse',ref:a.ref,fingerprint:a.fingerprint,url:p.url}}}});
+  assert.equal(source.context.loaded.bundle.article.articleId,articleId);assert.equal(source.prepared.length,2);
+  const variants=[];
+  for(const p of source.prepared){
+   const target=targetBySlug.get(p.projection.slug);
+   assert(target&&projectionLookupTag(p.projection.identityTags)===target.source
+    &&JSON.stringify(p.projection.identityTags)===JSON.stringify(target.identityTags));
+   const cover=evidence.covers.find(c=>c.slug===p.projection.slug&&c.locale===p.variant.locale);
+   assert(cover&&cover.sourceDigest===p.projection.featureImageFingerprint&&cover.canonical===SITE+'/'+p.projection.slug+'/');
+   variants.push(await inspectPreparedPrior({prepared:p,cover,client}));
+  }
+  inventory.push({articleId,variants});
+ }
+ const all=inventory.flatMap(x=>x.variants);assert.equal(all.length,12);
+ return {prior:PRIOR,source:sourceSha,counts:{articles:6,variants:12,match:all.filter(x=>x.status==='MATCH').length,drift:all.filter(x=>x.status==='DRIFT_DETECTED').length,blocked:all.filter(x=>!['MATCH','DRIFT_DETECTED'].includes(x.status)).length},inventory,activationAuthorized:false};
+}

@@ -1,0 +1,195 @@
+{
+  "priorMain": "e3932e2b5e3068c772fe80b994117280dc1dcf2a",
+  "tree": "8665db6ef71afa461112e2527e0807b2b80b7417",
+  "scope": "Approved six previously published benchmark articles; only publicly observed cover URL/date and immutable source carriers, no Ghost binding IDs or private content",
+  "covers": [
+    {
+      "slug": "local-llm-benchmark-bonus-2-rust-batch-design",
+      "locale": "ko-KR",
+      "canonical": "https://blog.ox0.uk/local-llm-benchmark-bonus-2-rust-batch-design/",
+      "sourceDigest": "sha256:0f3136999d835fc33f6a13aaac9e659661aa57e877db4444e60fd52d2d839f2c",
+      "publicImageUrl": "https://blog.ox0.uk/content/images/2026/12/rust-cover.png",
+      "publicPublishedAt": "2026-12-24T13:59:55.000Z"
+    },
+    {
+      "slug": "local-llm-benchmark-bonus-2-rust-batch-design-en",
+      "locale": "en",
+      "canonical": "https://blog.ox0.uk/local-llm-benchmark-bonus-2-rust-batch-design-en/",
+      "sourceDigest": "sha256:0f3136999d835fc33f6a13aaac9e659661aa57e877db4444e60fd52d2d839f2c",
+      "publicImageUrl": "https://blog.ox0.uk/content/images/2026/12/rust-cover-1.png",
+      "publicPublishedAt": "2026-12-24T13:59:59.000Z"
+    },
+    {
+      "slug": "local-llm-benchmark-bonus-3-java-batch-design",
+      "locale": "ko-KR",
+      "canonical": "https://blog.ox0.uk/local-llm-benchmark-bonus-3-java-batch-design/",
+      "sourceDigest": "sha256:de7673133020d18ac70341c1d336aac2da447ff65f96e1395449378106aabab4",
+      "publicImageUrl": "https://blog.ox0.uk/content/images/2026/12/java-cover.png",
+      "publicPublishedAt": "2026-12-24T18:24:16.000Z"
+    },
+    {
+      "slug": "local-llm-benchmark-bonus-3-java-batch-design-en",
+      "locale": "en",
+      "canonical": "https://blog.ox0.uk/local-llm-benchmark-bonus-3-java-batch-design-en/",
+      "sourceDigest": "sha256:de7673133020d18ac70341c1d336aac2da447ff65f96e1395449378106aabab4",
+      "publicImageUrl": "https://blog.ox0.uk/content/images/2026/12/java-cover-1.png",
+      "publicPublishedAt": "2026-12-24T18:24:20.000Z"
+    },
+    {
+      "slug": "local-llm-benchmark-bonus-4-rust-feedback-context7",
+      "locale": "ko-KR",
+      "canonical": "https://blog.ox0.uk/local-llm-benchmark-bonus-4-rust-feedback-context7/",
+      "sourceDigest": "sha256:d239fdfb4ad11ef1403837fc120c2f7acf439673d6d5915127b20a20ef613729",
+      "publicImageUrl": "https://blog.ox0.uk/content/images/2026/12/cover-9.png",
+      "publicPublishedAt": "2026-12-25T17:20:12.000Z"
+    },
+    {
+      "slug": "local-llm-benchmark-bonus-4-rust-feedback-context7-en",
+      "locale": "en",
+      "canonical": "https://blog.ox0.uk/local-llm-benchmark-bonus-4-rust-feedback-context7-en/",
+      "sourceDigest": "sha256:d239fdfb4ad11ef1403837fc120c2f7acf439673d6d5915127b20a20ef613729",
+      "publicImageUrl": "https://blog.ox0.uk/content/images/2026/12/cover-10.png",
+      "publicPublishedAt": "2026-12-25T17:20:16.000Z"
+    },
+    {
+      "slug": "local-llm-benchmark-bonus-5-arkst-contract-feedback",
+      "locale": "ko-KR",
+      "canonical": "https://blog.ox0.uk/local-llm-benchmark-bonus-5-arkst-contract-feedback/",
+      "sourceDigest": "sha256:7a17dd001bb9fd43a042b6536df9796fdac3d702a28b9ed902a712f06221f3e1",
+      "publicImageUrl": "https://blog.ox0.uk/content/images/2026/12/cover-27.png",
+      "publicPublishedAt": "2026-12-28T04:10:56.000Z"
+    },
+    {
+      "slug": "local-llm-benchmark-bonus-5-arkst-contract-feedback-en",
+      "locale": "en",
+      "canonical": "https://blog.ox0.uk/local-llm-benchmark-bonus-5-arkst-contract-feedback-en/",
+      "sourceDigest": "sha256:7a17dd001bb9fd43a042b6536df9796fdac3d702a28b9ed902a712f06221f3e1",
+      "publicImageUrl": "https://blog.ox0.uk/content/images/2026/12/cover-28.png",
+      "publicPublishedAt": "2026-12-28T04:11:00.000Z"
+    },
+    {
+      "slug": "local-llm-benchmark-bonus-6-arkst-tool-evidence",
+      "locale": "ko-KR",
+      "canonical": "https://blog.ox0.uk/local-llm-benchmark-bonus-6-arkst-tool-evidence/",
+      "sourceDigest": "sha256:daa442bb9aab56b603404c02ae823b13503476d0987e90320a569d8fa3e0f3b3",
+      "publicImageUrl": "https://blog.ox0.uk/content/images/2026/12/cover-35.png",
+      "publicPublishedAt": "2026-12-29T14:10:51.000Z"
+    },
+    {
+      "slug": "local-llm-benchmark-bonus-6-arkst-tool-evidence-en",
+      "locale": "en",
+      "canonical": "https://blog.ox0.uk/local-llm-benchmark-bonus-6-arkst-tool-evidence-en/",
+      "sourceDigest": "sha256:daa442bb9aab56b603404c02ae823b13503476d0987e90320a569d8fa3e0f3b3",
+      "publicImageUrl": "https://blog.ox0.uk/content/images/2026/12/cover-36.png",
+      "publicPublishedAt": "2026-12-29T14:10:55.000Z"
+    },
+    {
+      "slug": "muse-glimmer-1-5-sol-hard-coding-deathmatch",
+      "locale": "ko-KR",
+      "canonical": "https://blog.ox0.uk/muse-glimmer-1-5-sol-hard-coding-deathmatch/",
+      "sourceDigest": "sha256:0476be532f408291f4a1fecdfe22fb8968b1890ac4ca7973179ea93b38730cb1",
+      "publicImageUrl": "https://blog.ox0.uk/content/images/2026/12/cover-13.png",
+      "publicPublishedAt": "2026-12-23T17:54:57.000Z"
+    },
+    {
+      "slug": "muse-glimmer-1-5-sol-hard-coding-deathmatch-en",
+      "locale": "en",
+      "canonical": "https://blog.ox0.uk/muse-glimmer-1-5-sol-hard-coding-deathmatch-en/",
+      "sourceDigest": "sha256:0476be532f408291f4a1fecdfe22fb8968b1890ac4ca7973179ea93b38730cb1",
+      "publicImageUrl": "https://blog.ox0.uk/content/images/2026/12/cover-14.png",
+      "publicPublishedAt": "2026-12-23T17:55:02.000Z"
+    }
+  ],
+  "bodyAssets": [
+    {
+      "ref": "assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/heldout-comparison.png",
+      "pin": "3866917ead93000437437d30c834720967c23e26",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/3866917ead93000437437d30c834720967c23e26/assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/heldout-comparison.png",
+      "sourceDigest": "sha256:2eb211ebf8159a6207a6713abbd10b5f37b26eddd2ecbbaec29305626b3f5ef3"
+    },
+    {
+      "ref": "assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/public-progression.png",
+      "pin": "3866917ead93000437437d30c834720967c23e26",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/3866917ead93000437437d30c834720967c23e26/assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/public-progression.png",
+      "sourceDigest": "sha256:af01376f90aa143a98a8d7d2fdc2bf79de858ff41a8886c7f39c24ad4aef2ee3"
+    },
+    {
+      "ref": "assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/goal-progression.png",
+      "pin": "623db78f116fe32e930434db4495fe56470263ed",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/623db78f116fe32e930434db4495fe56470263ed/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/goal-progression.png",
+      "sourceDigest": "sha256:e99d2717cdfdcb62fb200af7139a57b8f586fa28133793b99f0ab6f6b9102328"
+    },
+    {
+      "ref": "assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/goal-work.png",
+      "pin": "623db78f116fe32e930434db4495fe56470263ed",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/623db78f116fe32e930434db4495fe56470263ed/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/goal-work.png",
+      "sourceDigest": "sha256:93eb5c8ee5d2eb86c7e5b78f4e0887a32961b1a0b59c575358b3a8ad0ea924ed"
+    },
+    {
+      "ref": "assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/historical-scores.png",
+      "pin": "623db78f116fe32e930434db4495fe56470263ed",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/623db78f116fe32e930434db4495fe56470263ed/assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/historical-scores.png",
+      "sourceDigest": "sha256:35d9c45c1375950b8340a566cdf4bc18496f101c788d44e7de69ef78615bee39"
+    },
+    {
+      "ref": "assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-code-quality.svg",
+      "pin": "c04183993334883d7174614fba5f0e8983333e72",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-code-quality.svg",
+      "sourceDigest": "sha256:5f3386173542e0c80335dcc68205fe065a398e83c3bb50461dd484b5009ed7a5"
+    },
+    {
+      "ref": "assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-outcomes.svg",
+      "pin": "c04183993334883d7174614fba5f0e8983333e72",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-outcomes.svg",
+      "sourceDigest": "sha256:ba260515c4578378ace6639229b45e1548677d38b3c1299adb0b753ec84b8545"
+    },
+    {
+      "ref": "assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-wall-time.svg",
+      "pin": "c04183993334883d7174614fba5f0e8983333e72",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-wall-time.svg",
+      "sourceDigest": "sha256:8f6ac9824177dd6f34501b3b01144c0a59478bb5385c189d3ce242649d024df3"
+    },
+    {
+      "ref": "assets/articles/local-llm-benchmark-bonus-3-java-batch-design/cross-language-scores.png",
+      "pin": "c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/cross-language-scores.png",
+      "sourceDigest": "sha256:09f9809e48ea2543dd7b8871dc94adb0f32058273de2fedefa110527151ef9fe"
+    },
+    {
+      "ref": "assets/articles/local-llm-benchmark-bonus-3-java-batch-design/execution-evidence.png",
+      "pin": "c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/execution-evidence.png",
+      "sourceDigest": "sha256:3304ca7071ac3cc8a8da8c99847ed8ebc7192bcffc7952048e579efff8bbceeb"
+    },
+    {
+      "ref": "assets/articles/local-llm-benchmark-bonus-3-java-batch-design/java-rubric-breakdown.png",
+      "pin": "c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41/assets/articles/local-llm-benchmark-bonus-3-java-batch-design/java-rubric-breakdown.png",
+      "sourceDigest": "sha256:dace96cbf891c5b26f92be5f9272070b1c7d8174d55366bfc4f3021c2f524958"
+    },
+    {
+      "ref": "assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/heldout-comparison.png",
+      "pin": "e3932e2b5e3068c772fe80b994117280dc1dcf2a",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/e3932e2b5e3068c772fe80b994117280dc1dcf2a/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/heldout-comparison.png",
+      "sourceDigest": "sha256:04d278363ef3ccb752c9bb7470abe857c05df8c0cfcb294f4fbc2872066d6a7d"
+    },
+    {
+      "ref": "assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/execution-evidence.png",
+      "pin": "f9fc310447b0c040edcfb63ddfb1b0bb3e22e4c3",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/f9fc310447b0c040edcfb63ddfb1b0bb3e22e4c3/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/execution-evidence.png",
+      "sourceDigest": "sha256:1eed3aac4343672db5f06e525d57f2ba624d7ddb7d771607d2223503f12f40ea"
+    },
+    {
+      "ref": "assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/gguf-request-timeline.png",
+      "pin": "f9fc310447b0c040edcfb63ddfb1b0bb3e22e4c3",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/f9fc310447b0c040edcfb63ddfb1b0bb3e22e4c3/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/gguf-request-timeline.png",
+      "sourceDigest": "sha256:1813bc92e3894a343711cdc8b70cb5f65917a0e9c1d537f162929c6f6265d388"
+    },
+    {
+      "ref": "assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/rubric-scores.png",
+      "pin": "f9fc310447b0c040edcfb63ddfb1b0bb3e22e4c3",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/f9fc310447b0c040edcfb63ddfb1b0bb3e22e4c3/assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/rubric-scores.png",
+      "sourceDigest": "sha256:924fed6fe5ab45921d3d626773c56e1f6c3f950770696c7ee79bf47d31f43932"
+    }
+  ]
+}

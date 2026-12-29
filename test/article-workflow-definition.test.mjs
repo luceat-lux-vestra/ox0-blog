@@ -14,7 +14,8 @@ test('target Article Ghost workflow remains manual-only, exact-main-bound and gl
   assert.doesNotMatch(source, /^  pull_request:$/m);
 
   assert.match(source, /^  group: ox0-blog-ghost-control$/m);
-  assert.match(source, /^    if: github\.ref == 'refs\/heads\/main'$/m);
+  assert.match(source, /^    if: github\.ref == 'refs\/heads\/main' && inputs\.operation != 'inspect-prior'$/m);
+  assert.match(source, /^    if: github\.ref == 'refs\/heads\/main' && inputs\.operation == 'inspect-prior'$/m);
   assert.match(source, /^          persist-credentials: false$/m);
   assert.match(source, /source_sha must equal the exact workflow_dispatch main SHA/);
   assert.match(source, /ref: \$\{\{ inputs\.source_sha \}\}/);
@@ -23,9 +24,10 @@ test('target Article Ghost workflow remains manual-only, exact-main-bound and gl
 
 test('target Article workflow fresh-reads canonical main before checkout and immediately before operation', async () => {
   const source = await readFile(WORKFLOW, 'utf8');
-  const mainRefCalls = source.match(/\/git\/ref\/heads\/main/g) ?? [];
-
-  assert.equal(mainRefCalls.length, 2);
+  const [article, inspection] = source.split('\n  inspect-prior:\n');
+  assert.equal((article.match(/\/git\/ref\/heads\/main/g) ?? []).length, 2);
+  assert.equal((inspection.match(/\/git\/ref\/heads\/main/g) ?? []).length, 1);
+  assert.match(inspection, /^      - name: Reverify exact current main before read-only inspection$/m);
   assert.match(source, /^      - name: Verify dispatch source is still current main$/m);
   assert.match(source, /^      - name: Reverify current main immediately before operation$/m);
   assert.match(source, /source_sha is no longer current main; dispatch a fresh operation/);
