@@ -234,6 +234,32 @@ async function publicationBoundarySelfTest() {
     if (changed === recheckStep) throw new Error('Manual recheck fixture did not change');
     return manual.slice(0, recheckStart) + changed + manual.slice(recheckEnd);
   };
+  // Mutate just the reviewed inspection job, reject no-op fixture edits and
+  // keep the generated YAML structurally valid so the negative controls
+  // exercise the credential/AST boundary rather than duplicate-key parsing.
+  const inspectionStart = manual.indexOf('\n  inspect-prior:\n');
+  if (inspectionStart === -1) throw new Error('Missing inspection fixture');
+  const changeInspection = (change) => {
+    const inspected = manual.slice(inspectionStart);
+    const changed = change(inspected);
+    if (changed === inspected) throw new Error('Inspection fixture did not change');
+    return manual.slice(0, inspectionStart) + changed;
+  };
+  const inspectionSecret = changeInspection((section) => section.replace(/^    env:[ \t]*$/m,
+    (line) => line + '\n      FIXTURE: ' + '$' + '{{ toJSON(secrets) }}'));
+  const inspectionTimeout = changeInspection((section) => section.replace(/^    timeout-minutes:[ \t]*10[ \t]*$/m,
+    '    timeout-minutes: 11'));
+  const inspectionFormatting = changeInspection((section) => section.replace(/^    timeout-minutes:[ \t]*10[ \t]*$/m,
+    '    # Inert formatting fixture\n    timeout-minutes:    10'));
+  // Anchor an already-reviewed credential mapping. The anchor alone is
+  // accepted, while an unauthorized step reusing its alias must fail. This
+  // proves resolution of authority at the alias use, not just discovery of
+  // the secret at a declaration already outside a reviewed operation.
+  const preflightEnv = /(      - name: Preflight every selected production transition\n        if:[^\n]+\n        env:)[ \t]*\n/;
+  const anchoredAuto = auto.replace(preflightEnv, '$1 &reviewed_ghost_env\n');
+  const aliasAuto = anchoredAuto.replace('      - name: Publish exact merged Articles\n',
+    '      - name: Inert unauthorized alias fixture\n        env: *reviewed_ghost_env\n        run: echo inert\n\n      - name: Publish exact merged Articles\n');
+  if (anchoredAuto === auto || aliasAuto === anchoredAuto) throw new Error('Credential alias fixture did not change');
   const cases = [
     [autoName, auto, true, 'automatic workflow'],
     [manualName, manual, true, 'manual workflow'],
@@ -263,13 +289,15 @@ async function publicationBoundarySelfTest() {
     [manualName, manual.replace('name: Reverify exact current main before read-only inspection', 'name: omitted late verification'), false, 'inspection late guard changes'],
     [manualName, manual.replace('run: node scripts/inspect-approved-prior.mjs\n', 'run: node scripts/workflow-dispatch-article.mjs\n'), false, 'inspection credential operation substitution'],
     [manualName, manual.replace('  inspect-prior:\n', '  inspect-prior: &inspection\n'), false, 'inspection anchor forbidden'],
-    [manualName, manual.replace('name: Read-only approved prior Article inspection\n', 'name: Read-only approved prior Article inspection\n    env:\n      FIXTURE: ' + '$' + '{{ toJSON(secrets) }}\n'), false, 'inspection job-level secret authority'],
-    [manualName, manual.replace('    timeout-minutes: 10\n', '    timeout-minutes: 11\n'), false, 'inspection exact reviewed timeout drift'],
+    [manualName, inspectionSecret, false, 'inspection job-level secret authority', manualName + ': read-only prior inspection must retain its exact reviewed job structure'],
+    [manualName, inspectionTimeout, false, 'inspection exact reviewed timeout drift', manualName + ': read-only prior inspection must retain its exact reviewed job structure'],
+    [manualName, inspectionFormatting, true, 'inspection harmless formatting'],
     [manualName, manual.replace('PROFILE_REPO_DISPATCH_TOKEN: ', 'UNREVIEWED_PROFILE_TOKEN: '), false, 'profile credential binding drift'],
     [manualName, manual.replace("if: inputs.operation == 'publish'", "if: always()"), false, 'profile operation guard drift'],
     [manualName, manual.replace("echo '::notice::Profile Publications refresh dispatch accepted.'", "echo 'inert changed command'"), false, 'profile exact command drift'],
     ['other.yml', 'jobs:\n  fixture:\n    steps:\n      - env:\n          FIXTURE: ' + '$' + '{{ secrets.fixture }}\n        run: echo inert\n', false, 'secret context outside reviewed workflows'],
-    ['other.yml', 'jobs:\n  fixture:\n    steps:\n      - env:\n          VALUE: &ref ' + '$' + '{{ toJSON(secrets) }}\n      - env:\n          VALUE: *ref\n', false, 'secret context through alias'],
+    [autoName, anchoredAuto, true, 'reviewed credential anchor alone'],
+    [autoName, aliasAuto, false, 'secret context through alias', autoName + ': Credential authority outside a reviewed operation'],
     [autoName, auto.replace('GHOST_ADMIN_API_KEY: ', 'OTHER_FIXTURE_KEY: '), false, 'credential shape drift'],
     [autoName, auto.replace('          set -eu\n          merged_match=', '          set -u\n          merged_match='), false, 'reviewed proof executable body drift'],
     [autoName, auto.replace('node scripts/main-push-article.mjs "$manifest" plan-publish', 'node scripts/main-push-article.mjs "$manifest" unrelated'), false, 'reviewed execution step drift'],
@@ -282,9 +310,9 @@ async function publicationBoundarySelfTest() {
     [manualName, changeRecheck((step) => step + step), false, 'manual recheck must be unique'],
     ['other.yml', 'jobs:\n  fixture:\n    steps:\n      - run: GHOST_ADMIN_API_KEY\n', false, 'Ghost authority outside reviewed workflows'],
   ];
-  for (const [file, source, pass, label] of cases) {
+  for (const [file, source, pass, label, requiredViolation] of cases) {
     const violations = structuredWorkflowViolations({[file]: source});
-    if ((violations.length === 0) !== pass) {
+    if ((violations.length === 0) !== pass || (requiredViolation && !violations.includes(requiredViolation))) {
       throw new Error('Publication boundary self-test failed: ' + label + ': ' + violations.join('; '));
     }
   }
