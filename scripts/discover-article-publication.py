@@ -1,9 +1,7 @@
-#!/usr/bin/env python3
 """Select publication manifests from an exact merged local Git tree, without credentials."""
 import re
 import subprocess
 import sys
-from pathlib import Path
 
 SHA = re.compile(r"[a-f0-9]{40}")
 
@@ -87,13 +85,15 @@ def discover(before, source):
 
 
 def main():
-    if len(sys.argv) != 4:
-        raise ValueError("publication discovery requires before, source and output")
-    before, source, output = sys.argv[1:]
+    if len(sys.argv) != 3:
+        raise ValueError("publication discovery requires before and source")
+    before, source = sys.argv[1:]
     refs = discover(before, source)
     # Each ref is UTF-8 and control-free, safe for the workflow's line-based
-    # loops. Do not publish a partial inventory on validation failure.
-    Path(output).write_bytes(b"".join(ref + b"\n" for ref in refs))
+    # loops. Construct the complete inventory before emitting any bytes.
+    # The workflow owns the fixed runner-temporary output path; this helper
+    # cannot write to a caller-selected filesystem destination.
+    sys.stdout.buffer.write(b"".join(ref + b"\n" for ref in refs))
 
 
 if __name__ == "__main__":

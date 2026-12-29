@@ -27,7 +27,7 @@ test('main publication requires a reviewed PR merge, selects affected Articles o
   assert.ok(source.includes('Prove source is a reviewed PR merge to main'));
   assert.ok(source.includes('commits/$SOURCE_SHA/pulls'));
   assert.ok(source.includes('pr.get("merge_commit_sha") == sha'));
-  assert.ok(source.includes('/usr/bin/python3 -I scripts/discover-article-publication.py "$BEFORE_SHA" "$SOURCE_SHA" "$output"'));
+  assert.ok(source.includes('/usr/bin/python3 -I scripts/discover-article-publication.py "$BEFORE_SHA" "$SOURCE_SHA" > "$output"'));
   assert.ok(source.indexOf('- name: Verify exact merged source') < source.indexOf('- name: Discover Articles affected by this main push'));
   assert.ok(source.indexOf('- name: Discover Articles affected by this main push') < source.indexOf('- name: Preflight every selected production transition'));
   assert.ok(source.includes('git merge-base --is-ancestor "$SOURCE_SHA" "$CURRENT_MAIN_SHA"'));
@@ -115,7 +115,29 @@ test('actual discovery fails closed on nonregular, control-character or overlapp
   if(unsafe==='symlink'){await mkdir(path.join(root,'posts','alias'));await symlink('../safe/article.json',path.join(root,'posts','alias','article.json'));}
   if(unsafe==='overlap')await put('posts/safe/child/article.json','{}');
   if(unsafe==='uppercase')await put('posts/other/ARTICLE.JSON','{}');
-  const after=commit();const result=await discover(before,after);assert.notEqual(result.status,0,unsafe);assert.equal(result.output,null);
+  const after=commit();const result=await discover(before,after);assert.notEqual(result.status,0,unsafe);assert.equal(result.output,null);assert.equal(result.manifests,'');
  });
  await discoveryFixture(async({put,commit,discover})=>{await put('posts/safe/article.json','{}');const before=commit();const result=await discover(before,'0'.repeat(40));assert.notEqual(result.status,0);assert.equal(result.output,null);});
+});
+
+test('discovery helper has a stdout-only interface and refuses a caller-selected output path', async () => {
+  await discoveryFixture(async ({ root, put, commit }) => {
+    await put('posts/safe/article.json', '{}');
+    const before = commit();
+    await put('posts/safe/body.md', 'changed');
+    const after = commit();
+    const marker = path.join(root, 'unrelated.txt');
+    await writeFile(marker, 'unchanged');
+    const args = ['-I', 'scripts/discover-article-publication.py', before, after];
+    const rejected = spawnSync('/usr/bin/python3', [...args, marker], { cwd: root, encoding: 'utf8' });
+    assert.notEqual(rejected.status, 0);
+    assert.equal(rejected.stdout, '');
+    assert.equal(await readFile(marker, 'utf8'), 'unchanged');
+    const accepted = spawnSync('/usr/bin/python3', args, { cwd: root, encoding: 'utf8' });
+    assert.equal(accepted.status, 0, accepted.stderr);
+    assert.equal(accepted.stdout, 'posts/safe/article.json\n');
+    const invalid = spawnSync('/usr/bin/python3', [...args.slice(0, 2), '--help', after], { cwd: root, encoding: 'utf8' });
+    assert.notEqual(invalid.status, 0);
+    assert.equal(invalid.stdout, '');
+  });
 });

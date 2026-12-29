@@ -316,7 +316,7 @@
           expected_discovery = <<~'DISCOVERY'
             set -eu
             output="$RUNNER_TEMP/publish-article-manifests.txt"
-            /usr/bin/python3 -I scripts/discover-article-publication.py "$BEFORE_SHA" "$SOURCE_SHA" "$output"
+            /usr/bin/python3 -I scripts/discover-article-publication.py "$BEFORE_SHA" "$SOURCE_SHA" > "$output"
             if [ -s "$output" ]; then
               echo 'has_articles=true' >> "$GITHUB_OUTPUT"
               cat "$output"
