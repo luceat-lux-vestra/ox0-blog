@@ -11,19 +11,22 @@ on:
         description: Exact lowercase 40-hex SHA of current main to operate on
         required: true
         type: string
+      previous_source_sha:
+        description: Explicit previous approved source commit for publication; leave empty for bounded prior inspection
+        required: false
+        default: ''
+        type: string
       operation:
-        description: Read-only plan or inspection, managed draft synchronization, or production publish
+        description: Read-only publication plan, revision of a known public post, or bounded approved prior inspection
         required: true
-        default: plan-draft
+        default: plan-publish
         type: choice
         options:
-          - plan-draft
-          - draft
           - plan-publish
           - publish
           - inspect-prior
       publish_confirmation:
-        description: 'For publish only: publish:<manifest_path>@<source_sha>; leave empty otherwise'
+        description: 'For publish only: publish:<manifest_path>@<source_sha>:before:<previous_source_sha>; leave empty otherwise'
         required: false
         default: ''
         type: string
@@ -39,14 +42,18 @@ jobs:
   article:
     name: Guarded Article Ghost operation
     permissions:
-      contents: write
-    if: github.ref == 'refs/heads/main' && inputs.operation != 'inspect-prior'
+      contents: read
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      (inputs.operation == 'plan-publish' || inputs.operation == 'publish')
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 20
     environment: ox0-blog
     env:
       MANIFEST_PATH: ${{ inputs.manifest_path }}
       OX0_ARTICLE_SOURCE_SHA: ${{ inputs.source_sha }}
+      OX0_ARTICLE_PREVIOUS_SHA: ${{ inputs.previous_source_sha }}
       OX0_ARTICLE_OPERATION: ${{ inputs.operation }}
       OX0_ARTICLE_PUBLISH_CONFIRMATION: ${{ inputs.publish_confirmation }}
       OX0_HOST_RUNTIME_MODULE: ${{ vars.OX0_HOST_RUNTIME_MODULE }}
@@ -87,6 +94,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
           ref: ${{ inputs.source_sha }}
 
       - name: Verify exact checkout
@@ -119,11 +127,7 @@ jobs:
         run: |
           set -eu
           npm run validate
-          if [ "$OX0_ARTICLE_OPERATION" = 'plan-publish' ] || [ "$OX0_ARTICLE_OPERATION" = 'publish' ]; then
-            npm run validate:articles -- --ready "$MANIFEST_PATH"
-          else
-            npm run validate:articles -- "$MANIFEST_PATH"
-          fi
+          npm run validate:articles -- --ready "$MANIFEST_PATH"
 
       - name: Reverify current main immediately before operation
         env:

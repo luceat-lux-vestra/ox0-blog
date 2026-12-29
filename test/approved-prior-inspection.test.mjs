@@ -18,6 +18,7 @@ test('approved inspection workflow context and GET-only transport refuse broader
  assert.equal(requireInspectionContext(env,event),PRIOR);
  for(const bad of [{...env,GITHUB_REF:'refs/heads/test'},{...env,OX0_ARTICLE_SOURCE_SHA:'bad'},{...env,GITHUB_REPOSITORY:'other/repo'}])assert.throws(()=>requireInspectionContext(bad,event),/NOT_APPROVED/);
  assert.throws(()=>requireInspectionContext(env,{inputs:{...event.inputs,operation:'publish'}}));
+ assert.throws(()=>requireInspectionContext(env,{inputs:{...event.inputs,previous_source_sha:PRIOR}}));
  const base=SITE+'/ghost/api/admin/',opts={method:'GET'};
  let calls=0;const transport=ghostGetOnly(async(url,options)=>{calls++;assert.equal(options.redirect,'error');return Response.json({})});
  await transport(base+'site/',opts);
@@ -135,11 +136,41 @@ test('inspection reports independent sync and source revision evidence without e
  await detect(bothBad,false,false,'LEGACY_MANAGED_MISMATCH');
 });
 
+test('four-variant repair planning rejects private, changed, malformed and reordered evidence without writes',async()=>{
+ const articleId='local-llm-benchmark-bonus-2-rust-batch-design',locale='ko-KR',slug=articleId;
+ const identityTags=projectionIdentityTags({articleId,variantId:articleId+'-ko',locale});
+ const sourceFingerprint='sha256:'+'a'.repeat(64),htmlFragment='<p>Exact fixture</p>';
+ const projection={title:'Exact fixture',slug,excerpt:'Fixture',tags:['Benchmark','Rust'],featureImageAlt:'Fixture cover',featured:false,visibility:'public',canonicalUrl:null,identityTags};
+ const prepared={variant:{locale},projection,compiledDocument:{htmlFragment},sourceFingerprint};
+ const cover={publicImageUrl:SITE+'/content/images/fixture.png',publicPublishedAt:'2026-12-29T12:00:00Z'};
+ const original={id:'1'.repeat(24),slug,url:SITE+'/'+slug+'/',status:'published',visibility:'public',published_at:cover.publicPublishedAt,updated_at:cover.publicPublishedAt,
+  title:projection.title,lexical:createHtmlCardLexical(htmlFragment),custom_excerpt:projection.excerpt,feature_image:cover.publicImageUrl,
+  feature_image_alt:projection.featureImageAlt,featured:false,canonical_url:null,tags:projection.tags};
+ const exactTags=replaceProjectionPublisherTags(original.tags,identityTags,projectionSnapshotHash({...original,tags:[...original.tags,...identityTags]}),{sourceFingerprint});
+ const stale=exactTags.map(tag=>tag.startsWith(REVISION_TAG_PREFIX)?REVISION_TAG_PREFIX+'d'.repeat(64):tag.startsWith(SYNC_TAG_PREFIX)?SYNC_TAG_PREFIX+'e'.repeat(64):tag);
+ const inspect=async(post)=>{
+  const before=JSON.stringify(post),metadata=Object.fromEntries(['id','slug','status','visibility','url','published_at','updated_at','tags'].map(k=>[k,post[k]]));
+  const client={async getPublicationSiteOrigin(){return SITE},async getPostsBySourceTag(){return [metadata]},async getPostBySlug(){return metadata},async getPostById(){return post},async updatePost(){assert.fail('read-only plan must never write')}};
+  const result=await inspectPreparedPrior({prepared,cover,client});assert.equal(JSON.stringify(post),before);return result;
+ };
+ const plan=await inspect({...original,tags:stale});
+ assert.equal(plan.status,'DRIFT_DETECTED');assert.deepEqual(plan.metadataReconciliation,{status:'METADATA_ONLY_PLAN_VERIFIED',activationAuthorized:false,changedInternalEvidence:['sourceRevision','syncHash']});
+ assert(!JSON.stringify(plan).includes(stale.at(-1))&&!JSON.stringify(plan).includes(original.id));
+ assert.equal((await inspect({...original,tags:exactTags})).metadataReconciliation.status,'ALREADY_MATCHING');
+ const blocked=async(post,state)=>assert.equal((await inspect(post)).metadataReconciliation?.status,state);
+ for(const patch of [{title:'Other title'},{lexical:'Other body'},{feature_image:SITE+'/different.png'},{published_at:'2026-12-29T12:01:00Z'}])
+  await blocked({...original,tags:stale,...patch},'BLOCKED_PUBLIC_DRIFT');
+ for(const tags of [stale.slice(0,-1),[...stale,stale.at(-1)],stale.map(t=>t.startsWith(SYNC_TAG_PREFIX)?SYNC_TAG_PREFIX+'bad':t),[...stale.slice(0,-2),stale.at(-1),stale.at(-2)]])
+  await blocked({...original,tags},'BLOCKED_INTERNAL_TAG_SHAPE');
+ await blocked({...original,tags:[...stale.slice(0,-1),exactTags.at(-1)]},'BLOCKED_UNAPPROVED_EVIDENCE_PATTERN');
+ const privatePost=await inspect({...original,status:'draft',tags:stale});assert.equal(privatePost.status,'PUBLIC_IDENTITY_NOT_VERIFIED');assert(!privatePost.metadataReconciliation);
+});
+
 test('existing workflow inspection job is segregated, fixed-scope, read-only and has no outputs/artifacts',async()=>{
  const workflow=await readFile(path.join(root,'.github/workflows/article-ghost.yml'),'utf8');
  const i=workflow.indexOf('\n  inspect-prior:\n');assert(i>0);
  const ordinary=workflow.slice(0,i),inspection=workflow.slice(i);
- assert(ordinary.includes("if: github.ref == 'refs/heads/main' && inputs.operation != 'inspect-prior'"));
+ assert(ordinary.includes("(inputs.operation == 'plan-publish' || inputs.operation == 'publish')"));
  assert(inspection.includes("if: github.ref == 'refs/heads/main' && inputs.operation == 'inspect-prior'"));
  assert(inspection.includes('permissions:\n      contents: read\n')&&!inspection.includes('contents: write')&&!inspection.includes('pull-requests: write'));
  assert(inspection.includes('environment: ox0-blog')&&inspection.includes('persist-credentials: false')&&inspection.includes('fetch-depth: 0'));

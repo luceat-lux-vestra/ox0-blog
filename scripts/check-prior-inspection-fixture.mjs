@@ -34,6 +34,29 @@ test('six exact prior Articles inventory sanitizes all post data, distinguishes 
  assert.deepEqual(report.counts,{articles:6,variants:12,match:8,drift:4,blocked:0});
  const serialized=JSON.stringify(report);assert(!serialized.includes('PRIVATE_FIXTURE_DRIFT')&&!serialized.includes('#ox0-')&&!serialized.includes('<p>'));
  assert(ids.every(id=>!serialized.includes(id)));assert.equal(report.activationAuthorized,false);
+ const drifted=[...byId.values()].filter(p=>p.slug.includes('bonus-2')||p.slug.includes('bonus-3'));
+ assert.equal(drifted.length,4);
+ for(const article of report.inventory.filter(a=>a.articleId.includes('bonus-2')||a.articleId.includes('bonus-3')))
+  for(const v of article.variants)assert.equal(v.metadataReconciliation.status,'BLOCKED_PUBLIC_DRIFT');
+ // Model the actual protected diagnostic: 12 exact public projections,
+ // four variants with stale revision+sync evidence only. This fixture does
+ // not assert the live tag shape, which the later read-only plan must check.
+ for(const post of drifted){
+  post.custom_excerpt=post.custom_excerpt.replace(' PRIVATE_FIXTURE_DRIFT','');
+  post.tags=post.tags.map(tag=>tag.startsWith('#ox0-revision-')?'#ox0-revision-'+'d'.repeat(64):tag.startsWith('#ox0-sync:')?'#ox0-sync:'+'e'.repeat(64):tag);
+ }
+ const before=JSON.stringify([...byId.values()]);
+ const repairReport=await inspectApprovedPrior({repoRoot:root,sourceSha,client:reader});
+ assert.deepEqual(repairReport.counts,{articles:6,variants:12,match:8,drift:4,blocked:0});
+ const repair=repairReport.inventory.flatMap(a=>a.variants);
+ assert.equal(repair.filter(v=>v.metadataReconciliation?.status==='METADATA_ONLY_PLAN_VERIFIED').length,4);
+ assert.equal(repair.filter(v=>v.metadataReconciliation).length,4);
+ for(const v of repair){
+  assert(Object.values(v.fieldEquality).every(Boolean));assert(v.publicationInstantMatches);
+  if(v.metadataReconciliation)assert.deepEqual(v.metadataReconciliation,{status:'METADATA_ONLY_PLAN_VERIFIED',activationAuthorized:false,changedInternalEvidence:['sourceRevision','syncHash']});
+ }
+ assert.equal(JSON.stringify([...byId.values()]),before);
+ assert(ids.every(id=>!JSON.stringify(repairReport).includes(id))&&!JSON.stringify(repairReport).includes('#ox0-'));
  const first=[...byId.values()][0];first.status='draft';first.title='PRIVATE_DRAFT';
  const blocked=await inspectApprovedPrior({repoRoot:root,sourceSha,client:reader});
  assert.equal(blocked.counts.blocked,1);assert(!JSON.stringify(blocked).includes('PRIVATE_DRAFT')&&!JSON.stringify(blocked).includes(first.id));

@@ -75,12 +75,49 @@
         if events.keys != [event]
           violations << "#{name} must declare exactly the #{event} event"
         end
-        if jobs.keys != [job_id]
-          violations << "#{name} must declare only its #{job_id} publication job"
+        expected_jobs = auto || page ? [job_id] : [job_id, "inspect-prior"]
+        if jobs.keys != expected_jobs
+          violations << "#{name} must declare only its reviewed jobs"
+        end
+        unless auto || page
+          # #143 is an independently reviewed, already executed read-only
+          # protected operation. Pin its entire executable YAML structure,
+          # not a label-based exemption from credential-boundary validation.
+          # Mapping order is immaterial; sequence order and scalar typing are
+          # part of the attestation. No aliases, anchors or custom tags may
+          # smuggle inherited credential/execution fields into this job.
+          canonical = lambda do |node|
+            raise "#{name}: unsupported inspection anchor or alias" if node.is_a?(Psych::Nodes::Alias) || (node.respond_to?(:anchor) && node.anchor)
+            case node
+            when Psych::Nodes::Scalar
+              ["scalar", node.value, node.tag, node.plain, node.quoted]
+            when Psych::Nodes::Sequence
+              ["sequence", node.tag, node.children.map { |child| canonical.call(child) }]
+            when Psych::Nodes::Mapping
+              pairs = node.children.each_slice(2).map do |key, value|
+                raise "#{name}: unsupported inspection key" unless key.is_a?(Psych::Nodes::Scalar) && key.value != "<<"
+                [key.value, canonical.call(key), canonical.call(value)]
+              end
+              raise "#{name}: duplicate inspection key" unless pairs.map(&:first).uniq.size == pairs.size
+              ["mapping", node.tag, pairs.sort_by(&:first)]
+            else
+              raise "#{name}: unsupported inspection YAML node"
+            end
+          end
+          approved_inspection_digest = "7c7b60e0b08f582a3fa98482055b620bca68b05d4fa88346295b6c72f01ca846"
+          if !jobs.key?("inspect-prior") || Digest::SHA256.hexdigest(JSON.generate(canonical.call(jobs.fetch("inspect-prior")))) != approved_inspection_digest
+            violations << "#{name}: read-only prior inspection must retain its exact reviewed job structure"
+          end
         end
         job = mapping.call(jobs.fetch(job_id))
         # Reviewed publication steps have no inherited execution overrides.
         # A future workflow or job default requires separate policy review.
+        # Credential-bearing steps must not inherit a startup/preload
+        # environment from workflow scope (e.g. BASH_ENV or NODE_OPTIONS).
+        # All three reviewed workflows have no workflow-level env.
+        if workflow.key?("env")
+          violations << "#{name}: publication workflow must not declare inherited environment"
+        end
         {"workflow" => workflow, "job" => job}.each do |scope, fields|
           if fields.key?("defaults")
             violations << "#{name}: publication #{scope} must not declare inherited defaults"
