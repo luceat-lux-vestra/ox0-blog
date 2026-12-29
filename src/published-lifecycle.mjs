@@ -1,4 +1,5 @@
 import { createHtmlCardLexical } from './lexical.mjs';
+import { verifiedKnownCoverUrl } from './published-cover-provenance.mjs';
 import { assertDesiredSlugAvailable, assertMutationApplied } from './publish-guards.mjs';
 
 const LANGUAGE_TAGS = new Map([['ko-KR', '#blog-list-ko'], ['en', '#blog-list-en']]);
@@ -33,17 +34,21 @@ class ProjectionStop extends Error {
 const refuse = (reason) => { throw new ProjectionStop(reason); };
 function tagNames(tags) { return (tags ?? []).map(t => typeof t === 'string' ? t : t?.name); }
 
-export function desiredPublishedPayload(prepared) {
+export function desiredPublishedPayload(prepared, coverProof = null) {
   const p = prepared.projection;
   const language = LANGUAGE_TAGS.get(prepared.variant.locale);
   if (!language || p.visibility !== 'public') refuse('PUBLIC_LOCALE_REQUIRED');
-  // Local Ghost feature-image uploads must bind the old public URL to exact
-  // source bytes in a future approved binding; do not accept arbitrary live data.
-  if (p.featureImage && !/^https:\/\//.test(p.featureImage)) refuse('LOCAL_FEATURE_IMAGE_REQUIRES_PROVENANCE');
+  // Local covers are never uploaded by this path. A known unchanged source
+  // may use only the verified prior public cover URL.
+  let featureImage = p.featureImage ?? null;
+  if (featureImage && !/^https:\/\//.test(featureImage)) {
+    try { featureImage = verifiedKnownCoverUrl(prepared, coverProof); }
+    catch { refuse('LOCAL_FEATURE_IMAGE_REQUIRES_PROVENANCE'); }
+  }
   if (p.tags.some(t => typeof t !== 'string' || t.startsWith('#'))) refuse('SUBJECT_TAGS_MUST_BE_PUBLIC');
   return {
     title: p.title, slug: p.slug, lexical: createHtmlCardLexical(prepared.compiledDocument.htmlFragment),
-    custom_excerpt: p.excerpt ?? null, tags: [...p.tags, language], feature_image: p.featureImage ?? null,
+    custom_excerpt: p.excerpt ?? null, tags: [...p.tags, language], feature_image: featureImage,
     feature_image_alt: p.featureImageAlt ?? null, featured: p.featured, visibility: 'public',
     canonical_url: p.canonicalUrl ?? null, status: 'published'
   };
@@ -86,7 +91,8 @@ export async function inspectPublishedLocale({ client, desired, prior, binding, 
   await requireSlug(client, desired.slug, observed);
   if (exact(observed, desired)) return { operation:'noop', desired, prior, observed };
   if (!exact(observed, prior)) refuse('MANUAL_DRIFT_OR_BASELINE_MISMATCH');
-  return { operation:'revision', desired, prior, observed };
+  const preserveFeatureImage = Boolean(binding.featureImage) && prior.feature_image === desired.feature_image;
+  return { operation:'revision', desired, prior, observed, preserveFeatureImage };
 }
 
 async function verifyPublishedReadback(client, expected, desired, mismatchReason) {
@@ -140,14 +146,19 @@ async function publishKnown(client, plan, assertFreshAuthority, markWriteAttempt
   if (!exact(fresh,plan.prior)) refuse('MANUAL_DRIFT_OR_BASELINE_MISMATCH');
   let changed;
   markWriteAttempted();
-  try { changed = await client.updatePost(fresh.id, { ...plan.desired, updated_at:fresh.updated_at }); }
+  const payload = { ...plan.desired, updated_at:fresh.updated_at };
+  // Known verified local covers stay exactly where they are: do not even
+  // submit the unchanged image URL in the revision mutation. Readback still
+  // verifies the complete desired projection, including the cover.
+  if (plan.preserveFeatureImage) delete payload.feature_image;
+  try { changed = await client.updatePost(fresh.id, payload); }
   catch { refuse('REVISION_OUTCOME_OR_CONFLICT'); }
   const observed = await verifyPublished(client, changed, plan.desired, plan.observed);
   return { state:'PUBLISHED_REVISION', observed };
 }
 
 export async function publishPreparedLocales({
- client, locales, planningOnly, assertFreshAuthority, prepareAssets = async () => {}
+ client, locales, planningOnly, assertFreshAuthority, prepareAssets = async () => {}, verifyFinalAssets = async () => {}
 }) {
   if (!Array.isArray(locales)||locales.length===0||new Set(locales.map(v=>v.locale)).size!==locales.length) refuse('LOCALE_SET_INVALID');
   if (new Set(locales.map(v=>v.desired.slug)).size!==locales.length) refuse('DUPLICATE_SLUG');
@@ -187,6 +198,8 @@ export async function publishPreparedLocales({
   for (const {index,observed,desired} of successful) {
     try {
       await verifyPublishedReadback(client, observed, desired, 'FINAL_READBACK_MISMATCH');
+      try { await verifyFinalAssets(index); }
+      catch { refuse('FINAL_ASSET_READBACK_NOT_VERIFIED'); }
     } catch (error) {
       const reason=error instanceof ProjectionStop ? error.reason : 'FINAL_READBACK_NOT_VERIFIED';
       variants[index]={locale:locales[index].locale,state:'RECONCILIATION_REQUIRED',reason};

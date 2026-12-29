@@ -107,7 +107,7 @@ External HTTPS images remain authored URLs. Production use requires current expl
 
 ## Feature images
 
-Feature image metadata is stored per locale. A local feature image must resolve inside repository `assets/` and is fingerprinted by exact bytes. The active published-only workflow rejects every local feature image, even if source bytes are available; support requires a separately reviewed implementation of a verified public-URL binding. An external HTTPS feature image still requires current host approval.
+Feature image metadata is stored per locale. A local feature image must resolve inside repository `assets/` and is fingerprinted by exact bytes. The published-only workflow accepts an unchanged local feature image only for a known public revision with an owner-reviewed source and actual public-delivery fingerprint binding; it does not upload or replace that existing cover. First, changed, or unverified local feature images remain rejected. An external HTTPS feature image still requires current host approval.
 
 ## Authoring flow
 

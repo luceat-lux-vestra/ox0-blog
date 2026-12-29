@@ -9,6 +9,7 @@ import {desiredPublishedPayload,publishPreparedLocales,validPublishedIdentity} f
 import {publishPlannedMaterialAssets} from './material-resource-delivery.mjs';
 import {planAssetDelivery} from './asset-publisher.mjs';
 import {parseStrictJson} from './strict-json.mjs';
+import {normalizeKnownCoverBinding,verifyUnchangedKnownCover} from './published-cover-provenance.mjs';
 
 const SHA=/^[a-f0-9]{40}$/;
 const ID=/^[a-f0-9]{24}$/;
@@ -39,12 +40,13 @@ export function validatePublicBindings(data){
  if(!data||data.version!==1||!Array.isArray(data.entries)||Object.keys(data).some(k=>!['version','entries'].includes(k)))throw Error('invalid published bindings registry');
  const byVariant=new Map(), ids=new Set();
  for(const e of data.entries) {
-  if(!e||Object.keys(e).some(k=>!['articleId','variantId','locale','ghostPostId','publicUrl','publishedAt','priorAssetCarrier'].includes(k)) ||
+  if(!e||Object.keys(e).some(k=>!['articleId','variantId','locale','ghostPostId','publicUrl','publishedAt','priorAssetCarrier','featureImage'].includes(k)) ||
    ['articleId','variantId','locale'].some(k=>typeof e[k]!=='string'||!e[k].trim()||e[k].trim()!==e[k])||
    !['ko-KR','en'].includes(e.locale)||!ID.test(e.ghostPostId??'')||!validPublishedIdentity(e)||
    (own(e,'priorAssetCarrier')&&!SHA.test(e.priorAssetCarrier??'')))throw Error('invalid public binding entry');
   if(byVariant.has(e.variantId)||ids.has(e.ghostPostId))throw Error('duplicate public binding ownership');
-  byVariant.set(e.variantId,Object.freeze({...e}));ids.add(e.ghostPostId);
+  const cover=own(e,'featureImage')?normalizeKnownCoverBinding(e.featureImage,e.publicUrl):null;
+  byVariant.set(e.variantId,Object.freeze({...e,...(cover?{featureImage:cover}:{})}));ids.add(e.ghostPostId);
  }
  return byVariant;
 }
@@ -159,7 +161,7 @@ async function preparePrior({repoRoot,priorSha,repository,articleId,variants,bin
    compiler:hostRuntime.compiler,projectContext:hostRuntime.projectContext,
    assetPublisher:readOnlyPriorAssets({repoRoot,repository,sourceSha:priorSha,legacyCarrier:carrier},hostRuntime.assetPublisher)
   });
-  return {exists:true,legacyCarrier:carrier,byVariant:new Map(previous.prepared.map(v=>[v.variant.variantId,v]))};
+  return {exists:true,legacyCarrier:carrier,priorRoot:r,byVariant:new Map(previous.prepared.map(v=>[v.variant.variantId,v]))};
  }finally{await rm(r,{recursive:true,force:true});}
 }
 function desiredAssets(prepared){
@@ -193,7 +195,7 @@ export function verifiedAssetDelivery({priorPlans,hostPublisher,known,carrierCon
 }
 
 export async function runPublishedWorkflow({
- context,repoRoot,priorSha,repository,client,hostRuntime,planningOnly,authorizedFirst,assertFreshAuthority
+ context,repoRoot,priorSha,repository,client,hostRuntime,planningOnly,authorizedFirst,assertFreshAuthority,fetchImpl=globalThis.fetch
 }){
  requireSafeRef(context.manifestRef);
  requireSha(context.sourceSha,'source');requireSha(priorSha,'previous source');
@@ -216,24 +218,38 @@ export async function runPublishedWorkflow({
  });
  const renderer={...hostRuntime,assetPublisher};
  const fresh=await prepareArticlePublicationSource({repoRoot,manifestPath,action:'publish',...renderer,client});
- const locales=fresh.prepared.map(v=>{
-  const {variantId,locale}=v.variant;
-  const bound=bindings.get(variantId)??null;
-  if(bound&&(bound.articleId!==articleId||bound.locale!==locale))throw Error('source identity differs from approved public binding');
-  const old=prior.byVariant.get(variantId)??null;
-  if(old&&old.variant.locale!==locale)throw Error('previous locale ownership differs');
-  return {locale, binding:bound, prior:old?desiredPublishedPayload(old):null, desired:desiredPublishedPayload(v),
-   authorizedFirst:authorizedFirst&&!prior.exists&&!bound};
- });
+ async function prepareLocales(prepared) {
+  const locales=[];
+  for(const v of prepared){
+   const {variantId,locale}=v.variant;
+   const bound=bindings.get(variantId)??null;
+   if(bound&&(bound.articleId!==articleId||bound.locale!==locale))throw Error('source identity differs from approved public binding');
+   const old=prior.byVariant.get(variantId)??null;
+   if(old&&old.variant.locale!==locale)throw Error('previous locale ownership differs');
+   const cover=await verifyUnchangedKnownCover({prior:old,priorRoot:prior.priorRoot,desired:v,repoRoot,binding:bound,client,fetchImpl});
+   locales.push({locale,binding:bound,prior:old?desiredPublishedPayload(old,cover):null,desired:desiredPublishedPayload(v,cover),
+    authorizedFirst:authorizedFirst&&!prior.exists&&!bound});
+  }
+  return locales;
+ }
+ const locales=await prepareLocales(fresh.prepared);
  return publishPreparedLocales({client,locales,planningOnly,assertFreshAuthority,
+  async verifyFinalAssets(index){
+   const v=fresh.prepared[index],bound=bindings.get(v.variant.variantId)??null;
+   if(bound?.featureImage){
+    await verifyUnchangedKnownCover({prior:prior.byVariant.get(v.variant.variantId),priorRoot:prior.priorRoot,
+     desired:v,repoRoot,binding:bound,client,fetchImpl});
+   }
+  },
   async prepareAssets(){
    await publishPlannedMaterialAssets({plans:desiredAssets(fresh.prepared),repoRoot,assetPublisher});
    await assertFreshAuthority();
    assertExactInputs(repoRoot,context.sourceSha);
    const again=await prepareArticlePublicationSource({repoRoot,manifestPath,action:'publish',...renderer,client});
-   const snapshot=prepared=>JSON.stringify(prepared.map(x=>({source:x.sourceFingerprint,payload:desiredPublishedPayload(x),remote:x.remoteResourceApprovals,
+   const againLocales=await prepareLocales(again.prepared);
+   const snapshot=(prepared,targets)=>JSON.stringify(prepared.map((x,i)=>({source:x.sourceFingerprint,payload:targets[i].desired,remote:x.remoteResourceApprovals,
     assets:(x.assetPlans??[]).map(({action,...asset})=>asset)})));
-   if(snapshot(again.prepared)!==snapshot(fresh.prepared))throw Error('authorized source/output or asset target changed after preflight');
+   if(snapshot(again.prepared,againLocales)!==snapshot(fresh.prepared,locales))throw Error('authorized source/output or asset target changed after preflight');
   }
  });
 }

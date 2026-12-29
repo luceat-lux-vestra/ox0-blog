@@ -358,3 +358,84 @@ test('first publication dispatches the approved new asset to the original generi
   assert.equal(host.writes,1);
  }finally{await rm(root,{recursive:true,force:true});}
 });
+
+test('known published revision preserves reviewed unchanged local covers and verifies delivery before any write',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'ox0-pub-cover-proof-'));
+ try {
+  git(root,'init','-q','-b','main');
+  await mkdir(path.join(root,'posts'));await mkdir(path.join(root,'assets'));
+  await cp(source,path.join(root,path.dirname(ref)),{recursive:true});
+  const coverRef='assets/cover.png';
+  const cover=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/uioAAAAASUVORK5CYII=','base64');
+  await writeFile(path.join(root,coverRef),cover);
+  const fingerprint='sha256:'+createHash('sha256').update(cover).digest('hex');
+  const manifestPath=path.join(root,ref);
+  const manifest=JSON.parse(await readFile(manifestPath,'utf8'));
+  async function rebind(){
+   await writeFile(manifestPath,JSON.stringify(manifest)+'\n');
+   const proof=await writePassingClaimProof({repoRoot:root,manifestPath});
+   manifest.translationCheckpoint.accepted=proof.translationFingerprints;
+   manifest.readiness.checkpoint.sourceFingerprint=proof.articleSourceFingerprint;
+   manifest.readiness.checkpoint.claimProofFingerprint=proof.fingerprint;
+   await writeFile(manifestPath,JSON.stringify(manifest)+'\n');
+  }
+  for(const v of manifest.variants){v.publication.featureImage=coverRef;v.publication.featureImageAlt='Reviewed local cover';}
+  await rebind();git(root,'add','.');git(root,'commit','-qm','reviewed prior Article with local cover');
+  const first=git(root,'rev-parse','HEAD'),ghost=fixtureGhost();
+  const {prepareArticlePublicationSource}=await import('../src/article-planning.mjs');
+  const {desiredPublishedPayload}=await import('../src/published-lifecycle.mjs');
+  const prepared=await prepareArticlePublicationSource({repoRoot:root,manifestPath,action:'draft',client:ghost.client});
+  // Seed a known, previously reviewed public post. This is not a migration or
+  // first-create implementation; the test's prior URL and source digest are bound.
+  const entries=[];
+  for(const [i,v] of prepared.prepared.entries()){
+   const publicUrl='https://fixture.invalid/'+v.projection.slug+'/';
+   const url='https://fixture.invalid/content/images/2026/12/cover-'+i+'.png';
+   const ghostPostId=(200+i).toString(16).padStart(24,'0');
+   const payload=desiredPublishedPayload({...v,projection:{...v.projection,featureImage:url}});
+   ghost.posts.set(ghostPostId,{...payload,id:ghostPostId,url:publicUrl,published_at:'2026-12-21T13:45:00.000Z',updated_at:'prior-'+i});
+   entries.push({articleId:manifest.articleId,variantId:v.variant.variantId,locale:v.variant.locale,ghostPostId,publicUrl,publishedAt:'2026-12-21T13:45:00.000Z',
+     featureImage:{ref:coverRef,sourceFingerprint:fingerprint,publicUrl:url,deliveryFingerprint:fingerprint}});
+  }
+  await writeFile(path.join(root,'published-bindings.json'),JSON.stringify({version:1,entries})+'\n');
+  for(const v of manifest.variants){
+   const file=path.join(root,path.dirname(ref),v.source);
+   await writeFile(file,(await readFile(file,'utf8'))+'\nRelated reading.\n');
+  }
+  await rebind();git(root,'add','.');git(root,'commit','-qm','reviewed body-only revision with identical cover');
+  const second=git(root,'rev-parse','HEAD');
+  const reads=[];let delivered=cover,flipAfter=null;
+  const oldUpdate=ghost.client.updatePost;
+  ghost.client.updatePost=async(id,payload)=>{assert(!Object.hasOwn(payload,'feature_image'));return oldUpdate(id,payload);};
+  const fetchImpl=async (url,options)=>{
+   assert(entries.some(e=>e.featureImage.publicUrl===url));assert.equal(options.redirect,'error');
+   assert.equal(options.credentials,'omit');assert(!('Authorization' in (options.headers??{})));
+   reads.push(url);const current=flipAfter!=null&&reads.length>flipAfter?Buffer.from('changed after preflight'):delivered;
+   const response=new Response(current,{headers:{'Content-Type':'image/png'}});
+   Object.defineProperty(response,'url',{value:url});return response;
+  };
+  const common={repoRoot:root,repository:'fixture/ox0',client:ghost.client,hostRuntime:{},planningOnly:true,assertFreshAuthority:async()=>{},fetchImpl,
+   context:{sourceSha:second,manifestRef:ref},priorSha:first,authorizedFirst:false};
+  const plan=await runPublishedWorkflow(common);
+  assert.equal(plan.status,'PLANNED');assert(plan.variants.every(v=>v.operation==='revision'));
+  assert.equal(ghost.calls.length,0);assert.equal(reads.length,2);
+  delivered=Buffer.from('changed delivery');
+  await assert.rejects(()=>runPublishedWorkflow(common),/cover delivery fingerprint mismatch/i);
+  assert.equal(ghost.calls.length,0);delivered=cover;
+  reads.length=0;flipAfter=2;
+  await assert.rejects(()=>runPublishedWorkflow({...common,planningOnly:false}),/cover delivery fingerprint mismatch/i);
+  assert.equal(ghost.calls.length,0);flipAfter=null;
+  const original=[...ghost.posts.values()].map(p=>({id:p.id,url:p.url,published_at:p.published_at,feature_image:p.feature_image}));
+  const result=await runPublishedWorkflow({...common,planningOnly:false});
+  assert.equal(result.status,'VERIFIED');assert(result.variants.every(v=>v.state==='PUBLISHED_REVISION'));
+  assert.deepEqual([...ghost.posts.values()].map(p=>({id:p.id,url:p.url,published_at:p.published_at,feature_image:p.feature_image})),original);
+  assert.deepEqual(ghost.calls,['put:published','put:published']);
+  // A later no-op planning/publish is still bound to the exact prior approved
+  // source; changed delivery during the final readback never causes a replay.
+  reads.length=0;flipAfter=4;
+  const after=await runPublishedWorkflow({...common,planningOnly:false});
+  assert.equal(after.status,'RECONCILIATION_REQUIRED');
+  assert(after.variants.every(v=>v.state==='RECONCILIATION_REQUIRED'&&v.reason==='FINAL_ASSET_READBACK_NOT_VERIFIED'));
+  assert.deepEqual(ghost.calls,['put:published','put:published']);
+ } finally { await rm(root,{recursive:true,force:true}); }
+});
