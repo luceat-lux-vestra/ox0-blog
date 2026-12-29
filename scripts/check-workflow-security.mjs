@@ -247,6 +247,8 @@ async function publicationBoundarySelfTest() {
   };
   const inspectionSecret = changeInspection((section) => section.replace(/^    env:[ \t]*$/m,
     (line) => line + '\n      FIXTURE: ' + '$' + '{{ toJSON(secrets) }}'));
+  const inspectionContainer = changeInspection((section) => section.replace('  inspect-prior:\n',
+    '  inspect-prior:\n    container:\n      image: fixture.invalid/review-only:inert\n      env:\n        NODE_OPTIONS: inert-fixture-value\n'));
   const inspectionTimeout = changeInspection((section) => section.replace(/^    timeout-minutes:[ \t]*10[ \t]*$/m,
     '    timeout-minutes: 11'));
   const inspectionFormatting = changeInspection((section) => section.replace(/^    timeout-minutes:[ \t]*10[ \t]*$/m,
@@ -273,8 +275,24 @@ async function publicationBoundarySelfTest() {
   ].flatMap(([name, source, job]) => ['BASH_ENV', 'NODE_OPTIONS'].map(key =>
     [name, addJobEnvironment(source, job, key, 'inert-fixture-value'), false,
       job + ' inherited ' + key, name + ': publication job must retain its exact reviewed environment']));
+  const addJobContainer = (source, job, container) => {
+    const header = '  ' + job + ':\n';
+    if (!source.includes(header)) throw new Error('Missing publication container fixture: ' + job);
+    return source.replace(header, header + container);
+  };
+  const containerFixtures = [
+    [autoName, auto, 'main-publish'], [manualName, manual, 'article'], [pageName, page, 'page']
+  ].flatMap(([name, source, job]) => [
+    ['image', '    container: fixture.invalid/review-only:inert\n'],
+    ...['NODE_OPTIONS', 'BASH_ENV'].map(key => [key,
+      '    container:\n      image: fixture.invalid/review-only:inert\n      env:\n        ' + key + ': inert-fixture-value\n'])
+  ].map(([label, container]) => [
+    name, addJobContainer(source, job, container), false, job + ' unreviewed container ' + label,
+    name + ': publication job must not declare an unreviewed container'
+  ]));
   const cases = [
     ...jobEnvironmentFixtures,
+    ...containerFixtures,
     [autoName, auto.replace('      SOURCE_SHA: ' + '$' + '{{ github.sha }}\n', '      SOURCE_SHA: inert-fixture\n'), false,
       'automatic approved source binding changed', autoName + ': publication job must retain its exact reviewed environment'],
     [manualName, manual.replace('      OX0_ARTICLE_PREVIOUS_SHA: ' + '$' + '{{ inputs.previous_source_sha }}\n', ''), false,
@@ -313,6 +331,7 @@ async function publicationBoundarySelfTest() {
     [manualName, manual.replace('run: node scripts/inspect-approved-prior.mjs\n', 'run: node scripts/workflow-dispatch-article.mjs\n'), false, 'inspection credential operation substitution'],
     [manualName, manual.replace('  inspect-prior:\n', '  inspect-prior: &inspection\n'), false, 'inspection anchor forbidden'],
     [manualName, inspectionSecret, false, 'inspection job-level secret authority', manualName + ': read-only prior inspection must retain its exact reviewed job structure'],
+    [manualName, inspectionContainer, false, 'inspection unreviewed container', manualName + ': read-only prior inspection must retain its exact reviewed job structure'],
     [manualName, inspectionTimeout, false, 'inspection exact reviewed timeout drift', manualName + ': read-only prior inspection must retain its exact reviewed job structure'],
     [manualName, inspectionFormatting, true, 'inspection harmless formatting'],
     [manualName, manual.replace('PROFILE_REPO_DISPATCH_TOKEN: ', 'UNREVIEWED_PROFILE_TOKEN: '), false, 'profile credential binding drift'],

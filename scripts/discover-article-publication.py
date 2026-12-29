@@ -1,4 +1,4 @@
-"""Select publication manifests from an exact merged local Git tree, without credentials."""
+"""Select Article manifests from an exact local Git tree, without credentials."""
 import re
 import subprocess
 import sys
@@ -61,20 +61,18 @@ def current_manifest_refs(source):
     return sorted(refs)
 
 
-def discover(before, source):
-    for ref in (before, source):
+def require_exact_checkout(base, source):
+    for ref in (base, source):
         if not SHA.fullmatch(ref) or ref == "0" * 40:
-            raise ValueError("publication discovery requires exact source commits")
-    if before == source or git("rev-parse", "HEAD").decode("ascii").strip() != source:
-        raise ValueError("publication discovery source is not the exact checkout")
-    git("merge-base", "--is-ancestor", before, source)
-    refs = current_manifest_refs(source)
+            raise ValueError("Article discovery requires exact source commits")
+    if git("rev-parse", "HEAD").decode("ascii").strip() != source:
+        raise ValueError("Article discovery source is not the exact checkout")
+
+
+def affected_manifests(refs, changed):
     # NUL records preserve Unicode and whitespace. No-renames exposes both
     # old and new paths; selecting only current bundle owners handles moves,
     # deletions and deduplication without considering a vanished manifest.
-    changed = nul_records(git("diff", "--name-only", "--no-renames", "-z", before, source, "--", "posts/", "host/"))
-    if any(ref.startswith(b"host/") for ref in changed):
-        return refs
     changed_dirs = set()
     for ref in changed:
         parent = ref
@@ -84,11 +82,43 @@ def discover(before, source):
     return [ref for ref in refs if ref.rsplit(b"/", 1)[0] in changed_dirs]
 
 
+def discover(before, source):
+    require_exact_checkout(before, source)
+    if before == source:
+        raise ValueError("publication discovery requires distinct source commits")
+    git("merge-base", "--is-ancestor", before, source)
+    refs = current_manifest_refs(source)
+    changed = nul_records(git("diff", "--name-only", "--no-renames", "-z", before, source, "--", "posts/", "host/"))
+    if any(ref.startswith(b"host/") for ref in changed):
+        return refs
+    return affected_manifests(refs, changed)
+
+
+def discover_preview(base, source):
+    # Unlike a protected-main push, a PR's base can advance independently.
+    # Compare exact HEAD to the actual merge base, not to the divergent base
+    # tip. Preview has no publication authority and uses its own shared-change
+    # triggers (the HTML compiler does not load the production host runtime).
+    require_exact_checkout(base, source)
+    merge_base = git("merge-base", base, source).decode("ascii").strip()
+    refs = current_manifest_refs(source)
+    changed = nul_records(git("diff", "--name-only", "--no-renames", "-z", merge_base, source, "--"))
+    shared = {
+        b"scripts/build-article-preview.mjs", b"scripts/discover-article-publication.py",
+        b"package.json", b"package-lock.json", b".github/workflows/validate.yml",
+    }
+    if any(ref.startswith((b"assets/", b"src/")) or ref in shared for ref in changed):
+        return refs
+    return affected_manifests(refs, changed)
+
+
 def main():
-    if len(sys.argv) != 3:
-        raise ValueError("publication discovery requires before and source")
-    before, source = sys.argv[1:]
-    refs = discover(before, source)
+    if len(sys.argv) == 4 and sys.argv[1] == "--preview":
+        refs = discover_preview(*sys.argv[2:])
+    elif len(sys.argv) == 3:
+        refs = discover(*sys.argv[1:])
+    else:
+        raise ValueError("Article discovery requires before and source, or --preview base and source")
     # Each ref is UTF-8 and control-free, safe for the workflow's line-based
     # loops. Construct the complete inventory before emitting any bytes.
     # The workflow owns the fixed runner-temporary output path; this helper

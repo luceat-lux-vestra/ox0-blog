@@ -113,6 +113,10 @@ async function requireCurrentAuthority(assertFreshAuthority) {
   try { await assertFreshAuthority(); }
   catch { refuse('PROTECTED_MAIN_NOT_VERIFIED'); }
 }
+async function requireAssetReadback(verifyFinalAssets,index) {
+  try { await verifyFinalAssets(index); }
+  catch { refuse('FINAL_ASSET_READBACK_NOT_VERIFIED'); }
+}
 async function publishFirst(client, plan, assertFreshAuthority, markWriteAttempted) {
   await requireSlug(client, plan.desired.slug, null);
   await requireCurrentAuthority(assertFreshAuthority);
@@ -176,19 +180,27 @@ export async function publishPreparedLocales({
     const locale=locales[i].locale;
     if (stopped) { variants.push({ locale,state:'NOT_ATTEMPTED' }); continue; }
     let writeAttempted=false;
+    let publicationObserved=false;
     const markWriteAttempted=()=>{writeAttempted=true;};
     try {
       const publish=p.operation==='first' ? publishFirst : publishKnown;
       const {state,observed}=await publish(client,p,assertFreshAuthority,markWriteAttempted);
+      publicationObserved=true;
+      // Finish this locale's resource evidence before any sibling proceeds.
+      // Recheck again after sibling operations to detect later drift.
+      await requireAssetReadback(verifyFinalAssets,i);
       variants.push({locale,state});
       successful.push({index:i,observed,desired:p.desired});
     } catch(error) {
       // A failed check before dispatch did not write to this locale in Ghost.
       // Once a mutation was sent, report reconciliation even if a later
       // authority check fails (e.g. an unpublished first draft now exists).
-      const reason=error instanceof ProjectionStop ? error.reason : (writeAttempted?'RESPONSE_NOT_VERIFIED':'PRE_WRITE_CHECK_FAILED');
-      variants.push({locale,state:writeAttempted?'RECONCILIATION_REQUIRED':'NOT_ATTEMPTED',reason});
-      requiresReconciliation=writeAttempted;
+      // An observed already-matching public record also needs reconciliation
+      // when its resource evidence fails, even though no mutation was sent.
+      const needsReconciliation=writeAttempted||publicationObserved;
+      const reason=error instanceof ProjectionStop ? error.reason : (needsReconciliation?'RESPONSE_NOT_VERIFIED':'PRE_WRITE_CHECK_FAILED');
+      variants.push({locale,state:needsReconciliation?'RECONCILIATION_REQUIRED':'NOT_ATTEMPTED',reason});
+      requiresReconciliation=needsReconciliation;
       stopped=true;
     }
   }
@@ -198,8 +210,7 @@ export async function publishPreparedLocales({
   for (const {index,observed,desired} of successful) {
     try {
       await verifyPublishedReadback(client, observed, desired, 'FINAL_READBACK_MISMATCH');
-      try { await verifyFinalAssets(index); }
-      catch { refuse('FINAL_ASSET_READBACK_NOT_VERIFIED'); }
+      await requireAssetReadback(verifyFinalAssets,index);
     } catch (error) {
       const reason=error instanceof ProjectionStop ? error.reason : 'FINAL_READBACK_NOT_VERIFIED';
       variants[index]={locale:locales[index].locale,state:'RECONCILIATION_REQUIRED',reason};

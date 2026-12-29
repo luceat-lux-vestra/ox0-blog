@@ -535,13 +535,24 @@ test('known published revision preserves reviewed unchanged local covers and ver
   await assert.rejects(()=>runPublishedWorkflow({...common,planningOnly:false}),/cover delivery fingerprint mismatch/i);
   assert.equal(ghost.calls.length,0);flipAfter=null;
   const original=[...ghost.posts.values()].map(p=>({id:p.id,url:p.url,published_at:p.published_at,feature_image:p.feature_image}));
+  const beforeWrites=structuredClone([...ghost.posts]);
+  reads.length=0;flipAfter=4;
+  const partial=await runPublishedWorkflow({...common,planningOnly:false});
+  assert.deepEqual(ghost.calls,['put:published'],'first cover failure must prevent the sibling mutation');
+  assert.deepEqual(partial.variants.map(v=>[v.state,v.reason??null]),[
+   ['RECONCILIATION_REQUIRED','FINAL_ASSET_READBACK_NOT_VERIFIED'],['NOT_ATTEMPTED',null]
+  ]);
+  assert.equal(ghost.posts.get(entries[1].ghostPostId).lexical,beforeWrites[1][1].lexical);
+  // Reset the isolated mock only, to exercise a separate successful revision.
+  ghost.posts.clear();for(const [id,post] of beforeWrites)ghost.posts.set(id,post);
+  ghost.calls.length=0;reads.length=0;flipAfter=null;
   const result=await runPublishedWorkflow({...common,planningOnly:false});
   assert.equal(result.status,'VERIFIED');assert(result.variants.every(v=>v.state==='PUBLISHED_REVISION'));
   assert.deepEqual([...ghost.posts.values()].map(p=>({id:p.id,url:p.url,published_at:p.published_at,feature_image:p.feature_image})),original);
   assert.deepEqual(ghost.calls,['put:published','put:published']);
   // A later no-op planning/publish is still bound to the exact prior approved
   // source; changed delivery during the final readback never causes a replay.
-  reads.length=0;flipAfter=4;
+  reads.length=0;flipAfter=6;
   const after=await runPublishedWorkflow({...common,planningOnly:false});
   assert.equal(after.status,'RECONCILIATION_REQUIRED');
   assert(after.variants.every(v=>v.state==='RECONCILIATION_REQUIRED'&&v.reason==='FINAL_ASSET_READBACK_NOT_VERIFIED'));

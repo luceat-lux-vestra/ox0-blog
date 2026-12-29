@@ -110,6 +110,12 @@
           end
         end
         job = mapping.call(jobs.fetch(job_id))
+        # Container-level environment and entrypoint can override reviewed
+        # execution before individual credential-bearing steps start. No
+        # publication job currently runs in a job container.
+        if job.key?("container")
+          violations << "#{name}: publication job must not declare an unreviewed container"
+        end
         # Reviewed publication steps have no inherited execution overrides.
         # A future workflow or job default requires separate policy review.
         # Credential-bearing steps must not inherit a startup/preload

@@ -323,3 +323,38 @@ test('a verified locale stays published if the next locale loses authority befor
  assert.equal(g.events.length,2);
  assert.equal([...g.posts.values()][0].status,'published');
 });
+
+test('locale asset readback stops later writes, including an already-matching first locale', async () => {
+ for (const alreadyMatching of [false,true]) {
+  const g=new Ghost();
+  g.addPost(alreadyMatching?{...publicPost,...E}:publicPost);
+  const checks=[];
+  const result=await run(g,[known,first('ko-KR',K)],{
+   verifyFinalAssets:async index=>{
+    checks.push([index,g.events.length]);
+    if(index===0)throw Error('fixture cover no longer available');
+   }
+  });
+  assert.deepEqual(g.events.map(e=>e[0]),alreadyMatching?[]:['put']);
+  assert.equal(g.getPostBySlug(K.slug),null);
+  assert.deepEqual(checks,[[0,alreadyMatching?0:1]]);
+  assert.deepEqual(result,{status:'RECONCILIATION_REQUIRED',variants:[
+   {locale:'en',state:'RECONCILIATION_REQUIRED',reason:'FINAL_ASSET_READBACK_NOT_VERIFIED'},
+   {locale:'ko-KR',state:'NOT_ATTEMPTED'}
+  ]});
+ }
+});
+
+test('locale asset readback precedes each sibling write and is repeated for post-sibling drift',async()=>{
+ const g=new Ghost(),checks=[];
+ const result=await run(g,[first('en',E),first('ko-KR',K)],{verifyFinalAssets:async index=>{
+  checks.push([index,g.events.length]);
+  if(index===0&&g.events.length===4)throw Error('fixture first cover drifted after sibling publication');
+ }});
+ assert.deepEqual(checks,[[0,2],[1,4],[0,4],[1,4]]);
+ assert.deepEqual(result,{status:'RECONCILIATION_REQUIRED',variants:[
+  {locale:'en',state:'RECONCILIATION_REQUIRED',reason:'FINAL_ASSET_READBACK_NOT_VERIFIED'},
+  {locale:'ko-KR',state:'PUBLISHED_FIRST'}
+ ]});
+ assert.equal(g.events.length,4);
+});
