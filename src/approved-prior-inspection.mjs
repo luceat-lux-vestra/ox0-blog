@@ -219,9 +219,13 @@ export async function inspectPreparedPrior({prepared,cover,client:raw}){
   feature_image:cover.publicImageUrl,feature_image_alt:d.featureImageAlt??null,featured:d.featured,visibility:d.visibility,status:'published',canonical_url:d.canonicalUrl??null,tags:d.tags};
  const fieldEquality=Object.fromEntries(Object.keys(expected).map(k=>[k,JSON.stringify(expected[k])===JSON.stringify(actual.managed[k])]));
  let managedState='LEGACY_MANAGED_MISMATCH',storedSyncHashMatches=false,sourceRevisionMatches=false;
+ // Independent diagnostics: one invalid publisher tag must not erase valid
+ // evidence from the other. Neither result independently authorizes MATCH.
+ try{storedSyncHashMatches=getProjectionSyncHash(p)===projectionSnapshotHash(p)}
+ catch{/* Invalid or missing sync evidence stays false. */}
+ try{sourceRevisionMatches=getProjectionSourceFingerprint(p)===prepared.sourceFingerprint}
+ catch{/* Invalid or missing revision evidence stays false. */}
  try{
-  storedSyncHashMatches=getProjectionSyncHash(p)===projectionSnapshotHash(p);
-  sourceRevisionMatches=getProjectionSourceFingerprint(p)===prepared.sourceFingerprint;
   assertProjectionManagedAndUnchanged(p,d.identityTags,{requireSourceFingerprint:true});
   managedState=sourceRevisionMatches?'MANAGED_EXACT':'LEGACY_MANAGED_STALE_SOURCE';
  }catch{/* Keep mismatch classification, never output raw error or metadata. */}

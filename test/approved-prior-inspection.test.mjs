@@ -6,8 +6,9 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {projectionIdentityTags} from '../src/projection-identity.mjs';
 import {GhostAdminClient} from '../src/ghost-client.mjs';
-import {projectionLookupTag} from '../src/projection-managed-state.mjs';
-import {requireInspectionContext,ghostGetOnly,createApprovedInspectionReader,PRIOR,SITE} from '../src/approved-prior-inspection.mjs';
+import {projectionLookupTag,projectionSnapshotHash,replaceProjectionPublisherTags,SYNC_TAG_PREFIX,REVISION_TAG_PREFIX} from '../src/projection-managed-state.mjs';
+import {createHtmlCardLexical} from '../src/lexical.mjs';
+import {requireInspectionContext,ghostGetOnly,createApprovedInspectionReader,inspectPreparedPrior,PRIOR,SITE} from '../src/approved-prior-inspection.mjs';
 
 const root=process.cwd();
 const evidence=JSON.parse(await readFile(path.join(root,'scripts/approved-prior-inspection-evidence.json'),'utf8'));
@@ -93,6 +94,45 @@ test('metadata-only transport grants exact public content read, denying draft/am
  assert.equal(contentCalls,3);
  assert.deepEqual(await api.getPostsBySourceTag(sourceTag),[metadata]);await api.getPostBySlug(slug);
  contentPayload=[post];assert.deepEqual(await api.getPostById(id),post);assert.equal(contentCalls,4);
+});
+
+test('inspection reports independent sync and source revision evidence without ever accepting malformed managed tags',async()=>{
+ const articleId='local-llm-benchmark-bonus-6-arkst-tool-evidence',locale='ko-KR',slug=articleId;
+ const identityTags=projectionIdentityTags({articleId,variantId:articleId+'-ko',locale});
+ const sourceFingerprint='sha256:'+'a'.repeat(64),htmlFragment='<p>Exact fixture</p>';
+ const projection={title:'Exact fixture',slug,excerpt:'Fixture',tags:['Benchmark'],featureImageAlt:'Fixture cover',featured:false,visibility:'public',canonicalUrl:null,identityTags};
+ const prepared={variant:{locale},projection,compiledDocument:{htmlFragment},sourceFingerprint};
+ const cover={publicImageUrl:SITE+'/content/images/fixture.png',publicPublishedAt:'2026-12-29T12:00:00Z'};
+ const post={id:'1'.repeat(24),slug,url:SITE+'/'+slug+'/',status:'published',visibility:'public',published_at:cover.publicPublishedAt,updated_at:cover.publicPublishedAt,
+  title:projection.title,lexical:createHtmlCardLexical(htmlFragment),custom_excerpt:projection.excerpt,feature_image:cover.publicImageUrl,
+  feature_image_alt:projection.featureImageAlt,featured:false,canonical_url:null,tags:projection.tags};
+ post.tags=replaceProjectionPublisherTags(post.tags,identityTags,projectionSnapshotHash({...post,tags:[...post.tags,...identityTags]}),{sourceFingerprint});
+ const withTag=(prefix,value)=>post.tags.map(tag=>tag.startsWith(prefix)?prefix+value:tag);
+ const run=async tags=>{
+  const actual={...post,tags};
+  const metadata=Object.fromEntries(['id','slug','status','visibility','url','published_at','updated_at','tags'].map(k=>[k,actual[k]]));
+  const client={async getPublicationSiteOrigin(){return SITE},async getPostsBySourceTag(){return [metadata]},async getPostBySlug(){return metadata},async getPostById(){return actual}};
+  return inspectPreparedPrior({prepared,cover,client});
+ };
+ const detect=async(tags,sync,revision,managedState)=>{
+  const result=await run(tags);
+  assert.equal(result.status,'DRIFT_DETECTED');
+  assert.equal(result.storedSyncHashMatches,sync);
+  assert.equal(result.sourceRevisionMatches,revision);
+  assert.equal(result.managedState,managedState);
+  assert.equal(result.activationAuthorized,false);
+  assert(Object.values(result.fieldEquality).every(Boolean));
+ };
+ const exact=await run(post.tags);
+ assert.equal(exact.status,'MATCH');assert(exact.storedSyncHashMatches&&exact.sourceRevisionMatches);
+ for(const tags of [withTag(SYNC_TAG_PREFIX,'bad'),[...post.tags,SYNC_TAG_PREFIX+'b'.repeat(64)]])
+  await detect(tags,false,true,'LEGACY_MANAGED_MISMATCH');
+ for(const tags of [withTag(REVISION_TAG_PREFIX,'bad'),[...post.tags,REVISION_TAG_PREFIX+'b'.repeat(64)]])
+  await detect(tags,true,false,'LEGACY_MANAGED_MISMATCH');
+ await detect(withTag(SYNC_TAG_PREFIX,'b'.repeat(64)),false,true,'LEGACY_MANAGED_MISMATCH');
+ await detect(withTag(REVISION_TAG_PREFIX,'b'.repeat(64)),true,false,'LEGACY_MANAGED_STALE_SOURCE');
+ const bothBad=withTag(SYNC_TAG_PREFIX,'bad').map(tag=>tag.startsWith(REVISION_TAG_PREFIX)?REVISION_TAG_PREFIX+'bad':tag);
+ await detect(bothBad,false,false,'LEGACY_MANAGED_MISMATCH');
 });
 
 test('existing workflow inspection job is segregated, fixed-scope, read-only and has no outputs/artifacts',async()=>{
