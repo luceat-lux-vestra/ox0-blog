@@ -15,6 +15,8 @@ export const SITE='https://blog.ox0.uk';
 const ARTICLES=['muse-glimmer-1-5-sol-hard-coding-deathmatch','local-llm-benchmark-bonus-2-rust-batch-design','local-llm-benchmark-bonus-3-java-batch-design','local-llm-benchmark-bonus-4-rust-feedback-context7','local-llm-benchmark-bonus-5-arkst-contract-feedback','local-llm-benchmark-bonus-6-arkst-tool-evidence'];
 const SHA=/^[a-f0-9]{40}$/;
 const digest=b=>createHash('sha256').update(b).digest('hex');
+const sortOrdinalStrings=values=>[...values].sort((left,right)=>left<right?-1:left>right?1:0);
+const sameStrings=(left,right)=>JSON.stringify(sortOrdinalStrings(left))===JSON.stringify(sortOrdinalStrings(right));
 const git=(root,args)=>execFileSync('/usr/bin/git',['-C',root,...args],{env:{PATH:'/usr/bin:/bin',LANG:'C',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null'},stdio:['ignore','pipe','pipe']});
 const gitText=(root,args)=>git(root,args).toString('utf8').trim();
 
@@ -39,71 +41,95 @@ const TARGETS=ARTICLES.flatMap(articleId=>['ko-KR','en'].map(locale=>{
 const targetBySource=new Map(TARGETS.map(t=>[t.source,t]));
 const targetBySlug=new Map(TARGETS.map(t=>[t.slug,t]));
 
-export function ghostGetOnly(fetchImpl=globalThis.fetch){
- const sourceSlugs=new Map(), candidates=new Map(), authorizedIds=new Map();
- const reject=()=>{throw Error('INSPECTION_READ_ONLY_TRANSPORT')};
- const clearTarget=target=>{
+function exactQuery(query,keys){return sameStrings(query.keys(),keys)}
+function isAllowedRead(url,options){
+ return url.origin===SITE&&!url.username&&!url.password&&!url.hash
+  &&url.pathname.startsWith('/ghost/api/admin/')&&options?.method==='GET'&&options.body==null;
+}
+function isExactPostQuery(query){
+ return exactQuery(query,['formats','include'])&&query.get('formats')==='lexical'&&query.get('include')==='tags';
+}
+function isTagQuery(resource,query){
+ return resource==='tags/'&&exactQuery(query,['filter','limit'])&&query.get('limit')==='2';
+}
+function isTagListQuery(resource,query){
+ return resource==='posts/'&&exactQuery(query,['filter','limit','formats','include'])&&query.get('limit')==='2'
+  &&query.get('formats')==='lexical'&&query.get('include')==='tags';
+}
+function denyRead(){throw Error('INSPECTION_READ_ONLY_TRANSPORT')}
+
+function createInspectionReadScope(){
+ const sourceSlugs=new Map(),candidates=new Map(),authorizedIds=new Map();
+ function clearTarget(target){
   for(const [tagSlug,t] of sourceSlugs)if(t===target)sourceSlugs.delete(tagSlug);
   candidates.delete(target.slug);
   for(const [id,t] of authorizedIds)if(t===target)authorizedIds.delete(id);
- };
+ }
+ async function tagLookup(query,get){
+  const tag=/^name:'(#ox0-source-[a-f0-9]{64})'$/.exec(query.get('filter')??'')?.[1],target=targetBySource.get(tag);
+  if(!target)denyRead();
+  clearTarget(target);
+  const response=await get();
+  if(!response.ok)return response;
+  const tags=(await response.clone().json()).tags;
+  if(Array.isArray(tags)&&tags.length===1&&tags[0]?.name===target.source
+   &&/^hash-ox0-source-[a-z0-9-]+$/.test(tags[0]?.slug??'')){
+   if(sourceSlugs.has(tags[0].slug))denyRead(); // Never authorize a collided tag slug.
+   sourceSlugs.set(tags[0].slug,target);
+  }
+  return response;
+ }
+ async function listByTag(query,get){
+  const tagSlug=/^tag:(hash-ox0-source-[a-z0-9-]+)$/.exec(query.get('filter')??'')?.[1],target=sourceSlugs.get(tagSlug);
+  if(!target)denyRead();
+  sourceSlugs.delete(tagSlug); // One exact tag→list transition.
+  const response=await get();
+  if(!response.ok)return response;
+  const posts=(await response.clone().json()).posts;
+  if(Array.isArray(posts)&&posts.length===1&&eligible(posts[0],target)){
+   candidates.set(target.slug,{id:posts[0].id,hash:digest(JSON.stringify(state(posts[0])))});
+  }
+  return response;
+ }
+ async function readStableSlug(slug,get){
+  const target=targetBySlug.get(slug),candidate=candidates.get(slug);
+  if(!target||!candidate)denyRead();
+  candidates.delete(slug);
+  const response=await get();
+  if(!response.ok)return response;
+  const posts=(await response.clone().json()).posts;
+  if(Array.isArray(posts)&&posts.length===1&&eligible(posts[0],target)
+   &&candidate.hash===digest(JSON.stringify(state(posts[0])))){
+   if(authorizedIds.has(candidate.id))denyRead();
+   authorizedIds.set(candidate.id,target);
+  }
+  return response;
+ }
+ function readVerifiedId(id,get){
+  if(!authorizedIds.has(id))denyRead();
+  authorizedIds.delete(id); // One exact, previously verified ID read.
+  return get();
+ }
+ return {tagLookup,listByTag,readStableSlug,readVerifiedId};
+}
+
+export function ghostGetOnly(fetchImpl=globalThis.fetch){
+ const scope=createInspectionReadScope();
  return async(raw,options)=>{
-  const url=new URL(raw), resource=url.pathname.replace(/^\/ghost\/api\/admin\//,'');
-  if(url.origin!==SITE||url.username||url.password||url.hash||!url.pathname.startsWith('/ghost/api/admin/')
-   ||options?.method!=='GET'||options.body!=null)reject();
-  const q=url.searchParams,exactQuery=keys=>JSON.stringify([...q.keys()].sort())===JSON.stringify([...keys].sort());
-  const exactPostQuery=exactQuery(['formats','include'])&&q.get('formats')==='lexical'&&q.get('include')==='tags';
-  const get=()=>fetchImpl(raw,{...options,redirect:'error'});
-  if(resource==='site/'&&exactQuery([]))return get();
-  if(resource==='tags/'&&exactQuery(['filter','limit'])&&q.get('limit')==='2'){
-   const tag=/^name:'(#ox0-source-[a-f0-9]{64})'$/.exec(q.get('filter')??'')?.[1],target=targetBySource.get(tag);
-   if(!target)reject();
-   clearTarget(target);
-   const response=await get();
-   if(response.ok){
-    const tags=(await response.clone().json()).tags;
-    if(Array.isArray(tags)&&tags.length===1&&tags[0]?.name===target.source
-     &&/^hash-ox0-source-[a-z0-9-]+$/.test(tags[0]?.slug??'')){
-     if(sourceSlugs.has(tags[0].slug))reject(); // Never authorize a collided tag slug.
-     sourceSlugs.set(tags[0].slug,target);
-    }
-   }
-   return response;
+  const url=new URL(raw),resource=url.pathname.replace(/^\/ghost\/api\/admin\//,'');
+  if(!isAllowedRead(url,options))denyRead();
+  const query=url.searchParams,get=()=>fetchImpl(raw,{...options,redirect:'error'});
+  if(resource==='site/'&&exactQuery(query,[]))return get();
+  if(isTagQuery(resource,query))return scope.tagLookup(query,get);
+  if(isTagListQuery(resource,query))return scope.listByTag(query,get);
+  if(!isExactPostQuery(query))denyRead();
+  if(resource.startsWith('posts/slug/')&&resource.endsWith('/')){
+   return scope.readStableSlug(resource.slice('posts/slug/'.length,-1),get);
   }
-  if(resource==='posts/'&&exactQuery(['filter','limit','formats','include'])&&q.get('limit')==='2'
-   &&q.get('formats')==='lexical'&&q.get('include')==='tags'){
-   const tagSlug=/^tag:(hash-ox0-source-[a-z0-9-]+)$/.exec(q.get('filter')??'')?.[1],target=sourceSlugs.get(tagSlug);
-   if(!target)reject();
-   sourceSlugs.delete(tagSlug); // One exact tag→list transition.
-   const response=await get();
-   if(response.ok){
-    const posts=(await response.clone().json()).posts;
-    if(Array.isArray(posts)&&posts.length===1&&eligible(posts[0],target))candidates.set(target.slug,{id:posts[0].id,hash:digest(JSON.stringify(state(posts[0])))});
-   }
-   return response;
+  if(/^posts\/[a-f0-9]{24}\/$/.test(resource)){
+   return scope.readVerifiedId(resource.slice('posts/'.length,-1),get);
   }
-  if(exactPostQuery&&resource.startsWith('posts/slug/')&&resource.endsWith('/')){
-   const slug=resource.slice('posts/slug/'.length,-1),target=targetBySlug.get(slug),candidate=candidates.get(slug);
-   if(!target||!candidate)reject();
-   candidates.delete(slug);
-   const response=await get();
-   if(response.ok){
-    const posts=(await response.clone().json()).posts;
-    if(Array.isArray(posts)&&posts.length===1&&eligible(posts[0],target)
-     &&candidate.hash===digest(JSON.stringify(state(posts[0])))){
-     if(authorizedIds.has(candidate.id))reject();
-     authorizedIds.set(candidate.id,target);
-    }
-   }
-   return response;
-  }
-  if(exactPostQuery&&/^posts\/[a-f0-9]{24}\/$/.test(resource)){
-   const id=resource.slice('posts/'.length,-1);
-   if(!authorizedIds.has(id))reject();
-   authorizedIds.delete(id); // One exact, previously verified ID read.
-   return get();
-  }
-  reject();
+  denyRead();
  };
 }
 function reader(client){return Object.freeze(Object.fromEntries(['getPublicationSiteOrigin','getPostsBySourceTag','getPostBySlug','getPostById'].map(k=>[k,client[k].bind(client)])))}
@@ -118,8 +144,8 @@ function eligible(p,d){
   ||p.slug!==d.slug||p.url!==SITE+'/'+d.slug+'/'||!validDate(p.published_at)||!validDate(p.updated_at)
   ||typeof p.lexical!=='string'||!Array.isArray(p.tags))return false;
  const tags=tagNames(p);if(!tags.every(t=>typeof t==='string'))return false;
- const identity=tags.filter(t=>/^#ox0-(article|page|locale|source)-/i.test(t)).sort();
- return JSON.stringify(identity)===JSON.stringify([...d.identityTags].sort());
+ const identity=tags.filter(t=>/^#ox0-(article|page|locale|source)-/i.test(t));
+ return sameStrings(identity,d.identityTags);
 }
 function state(p){return {id:p.id,url:p.url,publishedAt:p.published_at,version:p.updated_at,tags:tagNames(p),managed:projectionManagedSnapshot(p)}}
 

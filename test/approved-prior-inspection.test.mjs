@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile,mkdtemp,writeFile,rm} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {projectionIdentityTags} from '../src/projection-identity.mjs';
 import {projectionLookupTag} from '../src/projection-managed-state.mjs';
@@ -83,4 +85,23 @@ test('existing workflow inspection job is segregated, fixed-scope, read-only and
  assert(inspection.includes('node --test test/approved-prior-inspection.test.mjs scripts/check-prior-inspection-fixture.mjs'));
  assert(inspection.includes('node scripts/inspect-approved-prior.mjs --validate-source'));
  assert(inspection.endsWith('        run: node scripts/inspect-approved-prior.mjs\n'));
+});
+
+test('read-only main ref guard rejects a failed download even with valid-looking JSON and verifies exact ref/type/SHA',async()=>{
+ const workflow=await readFile(path.join(root,'.github/workflows/article-ghost.yml'),'utf8');
+ const section=workflow.split('      - name: Reverify exact current main before read-only inspection\n')[1].split('\n      - name: Inspect approved published prior identities')[0];
+ const shell=section.split('        run: |\n')[1].split('\n').map(line=>line.replace(/^ {10}/,'')).join('\n');
+ const fakeBin=await mkdtemp(path.join(tmpdir(),'inspection-ref-test-'));
+ try{
+  await writeFile(path.join(fakeBin,'curl'),'#!/bin/sh\nprintf "%s" "$INSPECTION_MOCK_MAIN_JSON"\nexit "$INSPECTION_MOCK_EXIT"\n',{mode:0o700});
+  const sha=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),valid={ref:'refs/heads/main',object:{type:'commit',sha}};
+  const run=(payload,exit='0')=>execFileSync('bash',['-c',shell],{cwd:root,env:{...process.env,PATH:fakeBin+':'+process.env.PATH,
+   GITHUB_TOKEN:'fixture-only',GITHUB_REPOSITORY:'luceat-lux-vestra/ox0-blog',OX0_ARTICLE_SOURCE_SHA:sha,INSPECTION_MOCK_MAIN_JSON:JSON.stringify(payload),INSPECTION_MOCK_EXIT:exit},stdio:['ignore','pipe','pipe']});
+  assert.doesNotThrow(()=>run(valid));
+  assert.throws(()=>run(valid,'22')); // A partial HTTP response cannot authenticate current main.
+  assert.throws(()=>run({...valid,ref:'refs/heads/other'}));
+  assert.throws(()=>run({...valid,object:{...valid.object,type:'tag'}}));
+  assert.throws(()=>run({...valid,object:{...valid.object,sha:'f'.repeat(40)}}));
+  assert.throws(()=>run({object:{sha}}));
+ }finally{await rm(fakeBin,{recursive:true,force:true})}
 });
