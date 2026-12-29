@@ -5,7 +5,6 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {prepareArticlePublicationSource} from './article-planning.mjs';
 import {loadArticleManifest} from './article-manifest.mjs';
-import {collectArticleManifestPaths} from './article-validation.mjs';
 import {normalizeManifestRef} from './workflow-dispatch-control.mjs';
 import {desiredPublishedPayload,publishPreparedLocales,validPublishedIdentity} from './published-lifecycle.mjs';
 import {publishPlannedMaterialAssets} from './material-resource-delivery.mjs';
@@ -68,18 +67,18 @@ function assertExactInputs(repoRoot,sourceSha){
  git(repoRoot,['diff','--quiet',sourceSha,'--','posts','assets','host',REGISTRY]);
  if(git(repoRoot,['ls-files','--others','--','posts','assets','host',REGISTRY],'utf8').trim())throw Error('untracked publication input');
 }
-async function priorManifestByIdentity(root, articleId){
+async function priorManifestByIdentity(root, articleId, manifestRefs){
  const refs=[];
- // Reuse the existing manifest inventory (exact regular article.json files,
- // no symlinks or nested Article bundles). Unrelated directory names are not
- // manifest refs and must not be validated as if they were Articles.
- for(const ref of await collectArticleManifestPaths(root)){
-  requireSafeRef(ref);
+ // The immutable prior tree already supplied exact regular article.json
+ // paths. Inspect their identity claims, not unrelated historical directory
+ // layout or wrong-case manifest-like files. A malformed actual manifest
+ // still fails closed, since its identity cannot be proven unrelated.
+ for(const ref of manifestRefs){
   const candidate=path.join(root,ref);
   const stat=await lstat(candidate);
   if(!stat.isFile()||stat.isSymbolicLink())throw Error('prior manifest is not a regular source file');
   const parsed=parseStrictJson(await readFile(candidate,'utf8'));
-  if(parsed?.articleId===articleId)refs.push(ref);
+  if(parsed?.articleId===articleId){requireSafeRef(ref);refs.push(ref);}
  }
  if(refs.length>1)throw Error('prior article identity is ambiguous');
  return refs[0]??null;
@@ -126,7 +125,7 @@ async function materializePriorSource(repoRoot, priorSha, destination) {
   git(repoRoot,['ls-tree','-r','-l','-z',priorSha,'--','posts','assets'])
  );
  if(tree && !tree.endsWith('\0'))throw Error('invalid prior source tree listing');
- const entries=[];
+ const entries=[],manifestRefs=[];
  let total=0;
  for(const line of tree ? tree.slice(0,-1).split('\0') : []){
   const match=/^100644 blob ([a-f0-9]{40}) +(\d+)\t([\s\S]+)$/.exec(line);
@@ -143,6 +142,9 @@ async function materializePriorSource(repoRoot, priorSha, destination) {
   if(!Number.isSafeInteger(size)||size>GIT_MAX_BUFFER-total)throw Error('prior source exceeds the size bound');
   total+=size;
   entries.push({blob,size,target});
+  // Include root-positioned historical claims too: a selected invalid root
+  // manifest must be denied, never silently mistaken for an absent Article.
+  if(parts[0]==='posts'&&parts.at(-1)==='article.json')manifestRefs.push(ref);
  }
  for(const {blob,size,target} of entries){
   const bytes=git(repoRoot,['cat-file','blob',blob]);
@@ -150,12 +152,13 @@ async function materializePriorSource(repoRoot, priorSha, destination) {
   await mkdir(path.dirname(target),{recursive:true});
   await writeFile(target,bytes,{flag:'wx'});
  }
+ return manifestRefs;
 }
 async function preparePrior({repoRoot,priorSha,repository,articleId,variants,bindings,hostRuntime,client}) {
  const r=await mkdtemp(path.join(tmpdir(),'ox0-pub-base-'));
  try {
-  await materializePriorSource(repoRoot,priorSha,r);
-  const ref=await priorManifestByIdentity(r,articleId);
+  const manifestRefs=await materializePriorSource(repoRoot,priorSha,r);
+  const ref=await priorManifestByIdentity(r,articleId,manifestRefs);
   if(!ref)return {exists:false,byVariant:new Map()};
   const carriers=new Set(variants.map(v=>bindings.get(v.variantId)?.priorAssetCarrier).filter(Boolean));
   if(carriers.size>1)throw Error('prior article has conflicting asset carriers');

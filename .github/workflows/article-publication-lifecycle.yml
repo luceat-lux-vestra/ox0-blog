@@ -70,16 +70,7 @@ jobs:
         run: |
           set -eu
           output="$RUNNER_TEMP/publish-article-manifests.txt"
-          if git diff --quiet "$BEFORE_SHA" "$SOURCE_SHA" -- host/; then
-            git diff --name-only --find-renames "$BEFORE_SHA" "$SOURCE_SHA" -- posts/ \
-              | awk -F/ '$1 == "posts" && NF >= 3 { print $1 "/" $2 "/article.json" }' \
-              | sort -u \
-              | while IFS= read -r manifest; do
-                  [ -f "$manifest" ] && printf '%s\n' "$manifest"
-                done > "$output"
-          else
-            find posts -mindepth 2 -maxdepth 2 -type f -name article.json -print | sort -u > "$output"
-          fi
+          /usr/bin/python3 -I scripts/discover-article-publication.py "$BEFORE_SHA" "$SOURCE_SHA" "$output"
           if [ -s "$output" ]; then
             echo 'has_articles=true' >> "$GITHUB_OUTPUT"
             cat "$output"

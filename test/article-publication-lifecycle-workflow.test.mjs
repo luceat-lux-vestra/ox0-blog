@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, mkdir, mkdtemp, rm, rename, writeFile, cp, symlink } from 'node:fs/promises';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const WORKFLOW = fileURLToPath(new URL('../.github/workflows/article-publication-lifecycle.yml', import.meta.url));
@@ -24,9 +27,9 @@ test('main publication requires a reviewed PR merge, selects affected Articles o
   assert.ok(source.includes('Prove source is a reviewed PR merge to main'));
   assert.ok(source.includes('commits/$SOURCE_SHA/pulls'));
   assert.ok(source.includes('pr.get("merge_commit_sha") == sha'));
-  assert.ok(source.includes('git diff --quiet "$BEFORE_SHA" "$SOURCE_SHA" -- host/'));
-  assert.ok(source.includes('git diff --name-only --find-renames "$BEFORE_SHA" "$SOURCE_SHA" -- posts/'));
-  assert.ok(source.includes('find posts -mindepth 2 -maxdepth 2 -type f -name article.json -print'));
+  assert.ok(source.includes('/usr/bin/python3 -I scripts/discover-article-publication.py "$BEFORE_SHA" "$SOURCE_SHA" "$output"'));
+  assert.ok(source.indexOf('- name: Verify exact merged source') < source.indexOf('- name: Discover Articles affected by this main push'));
+  assert.ok(source.indexOf('- name: Discover Articles affected by this main push') < source.indexOf('- name: Preflight every selected production transition'));
   assert.ok(source.includes('git merge-base --is-ancestor "$SOURCE_SHA" "$CURRENT_MAIN_SHA"'));
   assert.ok(source.includes('git diff --quiet "$SOURCE_SHA" "$CURRENT_MAIN_SHA" -- "$article_dir"'));
   assert.ok(source.includes('node scripts/main-push-article.mjs "$manifest" plan-publish'));
@@ -52,4 +55,67 @@ test('profile dispatch payload stays inside the YAML run block', async () => {
   assert.ok(source.includes("python3 -c 'import json, pathlib, sys;"));
   assert.ok(!source.includes("\nimport json, pathlib, sys\n"));
   assert.ok(!source.includes("\nPY\n"));
+});
+
+// Execute the actual workflow discovery shell in an isolated Git repository.
+// No Ghost credentials, runner dispatch, or production operation is involved.
+const DISCOVERY_HELPER = fileURLToPath(new URL('../scripts/discover-article-publication.py', import.meta.url));
+function fixtureGit(cwd,...args){return execFileSync('/usr/bin/git',['-c','user.name=Fixture','-c','user.email=fixture@example.invalid','-c','core.quotePath=true','-c','core.hooksPath=/dev/null',...args],{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim()}
+async function discoveryFixture(run){
+ const root=await mkdtemp(path.join(tmpdir(),'ox0-discovery-'));
+ try{
+  fixtureGit(root,'init','-q','-b','main');
+  await mkdir(path.join(root,'scripts'));try{await cp(DISCOVERY_HELPER,path.join(root,'scripts','discover-article-publication.py'))}catch(error){if(error.code!=='ENOENT')throw error;}
+  const put=async(ref,value='fixture')=>{const file=path.join(root,ref);await mkdir(path.dirname(file),{recursive:true});await writeFile(file,value)};
+  const commit=()=>{fixtureGit(root,'add','.');fixtureGit(root,'commit','-qm','fixture');return fixtureGit(root,'rev-parse','HEAD')};
+  const workflow=await readFile(WORKFLOW,'utf8');const section=workflow.split('      - name: Discover Articles affected by this main push\n')[1].split('\n      - name: Set up')[0].split('        run: |\n')[1];
+  const shell=section.split('\n').map(line=>line.slice(10)).join('\n');
+  async function discover(before,after){
+   const temp=await mkdtemp(path.join(tmpdir(),'ox0-discovery-output-'));
+   try{
+    const result=spawnSync('bash',['-c',shell],{cwd:root,env:{...process.env,BEFORE_SHA:before,SOURCE_SHA:after,RUNNER_TEMP:temp,GITHUB_OUTPUT:path.join(temp,'output')},encoding:'utf8'});
+    const file=async name=>{try{return await readFile(path.join(temp,name),'utf8')}catch(error){if(error.code==='ENOENT')return null;throw error}};
+    return {status:result.status,manifests:await file('publish-article-manifests.txt'),output:await file('output'),stderr:result.stderr};
+   }finally{await rm(temp,{recursive:true,force:true})}
+  }
+  await run({root,put,commit,discover});
+ }finally{await rm(root,{recursive:true,force:true})}
+}
+
+function assertDiscovery(result,expected){assert.equal(result.status,0,result.stderr);assert.deepEqual(result.manifests?.split('\n').filter(Boolean),expected);assert.equal(result.output,`has_articles=${expected.length>0}\n`)}
+test('actual posts-only discovery handles NUL-safe Unicode, nested grouping, renames, deletion and deduplication',async()=>{
+ await discoveryFixture(async({root,put,commit,discover})=>{
+  const direct='posts/한글 공간',grouped='posts/category/example',ascii='posts/safe';
+  for(const dir of [direct,grouped,ascii]){await put(dir+'/article.json','{}');await put(dir+'/body.md');}
+  await put('host/runtime.mjs');const before=commit();
+  await put(direct+'/body.md','changed');await put(direct+'/other.md');await put(grouped+'/body.md','changed');const after=commit();
+  assertDiscovery(await discover(before,after),[grouped+'/article.json',direct+'/article.json']);
+  await rename(path.join(root,direct,'other.md'),path.join(root,grouped,'moved.md'));const moved=commit();
+  assertDiscovery(await discover(after,moved),[grouped+'/article.json',direct+'/article.json']);
+  await rename(path.join(root,grouped),path.join(root,'posts','category','renamed'));
+  await rm(path.join(root,ascii),{recursive:true});const renamed=commit();
+  assertDiscovery(await discover(moved,renamed),['posts/category/renamed/article.json']);
+  await put('posts/unrelated notes/note.txt');const notes=commit();assertDiscovery(await discover(renamed,notes),[]);
+ });
+});
+
+test('actual host-wide discovery includes grouped and Unicode current manifests, excludes removed bundles',async()=>{
+ await discoveryFixture(async({root,put,commit,discover})=>{
+  const grouped='posts/category/example/article.json',unicode='posts/한글 공간/article.json';
+  for(const ref of [grouped,unicode,'posts/deleted/article.json'])await put(ref,'{}');
+  await put('host/runtime.mjs');const before=commit();await rm(path.join(root,'posts/deleted'),{recursive:true});await put('host/runtime.mjs','changed');const after=commit();
+  assertDiscovery(await discover(before,after),[grouped,unicode]);
+ });
+});
+
+test('actual discovery fails closed on nonregular, control-character or overlapping manifest identity and invalid source SHA',async()=>{
+ for(const unsafe of ['newline','symlink','overlap','uppercase']) await discoveryFixture(async({root,put,commit,discover})=>{
+  await put('posts/safe/article.json','{}');await put('host/runtime.mjs');const before=commit();
+  if(unsafe==='newline')await put('posts/bad\nname/article.json','{}');
+  if(unsafe==='symlink'){await mkdir(path.join(root,'posts','alias'));await symlink('../safe/article.json',path.join(root,'posts','alias','article.json'));}
+  if(unsafe==='overlap')await put('posts/safe/child/article.json','{}');
+  if(unsafe==='uppercase')await put('posts/other/ARTICLE.JSON','{}');
+  const after=commit();const result=await discover(before,after);assert.notEqual(result.status,0,unsafe);assert.equal(result.output,null);
+ });
+ await discoveryFixture(async({put,commit,discover})=>{await put('posts/safe/article.json','{}');const before=commit();const result=await discover(before,'0'.repeat(40));assert.notEqual(result.status,0);assert.equal(result.output,null);});
 });

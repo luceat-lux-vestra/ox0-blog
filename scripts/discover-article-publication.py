@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Select publication manifests from an exact merged local Git tree, without credentials."""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+SHA = re.compile(r"[a-f0-9]{40}")
+
+
+def git(*args):
+    # Local read-only Git operations; never inherit credential or Git loader
+    # configuration from the publication environment.
+    return subprocess.check_output(
+        ["/usr/bin/git", *args],
+        env={"PATH": "/usr/bin:/bin", "LC_ALL": "C", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null"},
+    )
+
+
+def nul_records(payload):
+    if not payload:
+        return []
+    if not payload.endswith(b"\0"):
+        raise ValueError("invalid NUL-delimited Git output")
+    return payload[:-1].split(b"\0")
+
+
+def validate_manifest_ref(ref):
+    text = ref.decode("utf-8", errors="strict")
+    parts = text.split("/")
+    if (len(parts) < 3 or parts[0] != "posts" or parts[-1] != "article.json"
+            or any(part in ("", ".", "..") for part in parts)
+            or "\\" in text or any(ord(char) < 32 or ord(char) == 127 for char in text)):
+        raise ValueError("invalid Article manifest path in current source")
+    return text
+
+
+def current_manifest_refs(source):
+    refs = []
+    for row in nul_records(git("ls-tree", "-r", "-z", source, "--", "posts/")):
+        header, ref = row.split(b"\t", 1)
+        parts = ref.split(b"/")
+        # Reject a noncanonical manifest filename or directory rather than
+        # silently omitting a malformed current Article from publication.
+        if not any(part.lower() == b"article.json" for part in parts):
+            continue
+        if parts[-1] != b"article.json" or any(part.lower() == b"article.json" for part in parts[:-1]):
+            raise ValueError("noncanonical Article manifest filename or directory")
+        mode, kind, _ = header.split(b" ")
+        if mode != b"100644" or kind != b"blob":
+            raise ValueError("Article manifest is not a regular source blob")
+        validate_manifest_ref(ref)
+        refs.append(ref)
+    owners = {ref.rsplit(b"/", 1)[0] for ref in refs}
+    if len(owners) != len(refs):
+        raise ValueError("duplicate Article manifest directory")
+    for owner in owners:
+        parent = owner
+        while b"/" in parent:
+            parent = parent.rsplit(b"/", 1)[0]
+            if parent in owners:
+                raise ValueError("nested Article bundles are not allowed")
+    return sorted(refs)
+
+
+def discover(before, source):
+    for ref in (before, source):
+        if not SHA.fullmatch(ref) or ref == "0" * 40:
+            raise ValueError("publication discovery requires exact source commits")
+    if before == source or git("rev-parse", "HEAD").decode("ascii").strip() != source:
+        raise ValueError("publication discovery source is not the exact checkout")
+    git("merge-base", "--is-ancestor", before, source)
+    refs = current_manifest_refs(source)
+    # NUL records preserve Unicode and whitespace. No-renames exposes both
+    # old and new paths; selecting only current bundle owners handles moves,
+    # deletions and deduplication without considering a vanished manifest.
+    changed = nul_records(git("diff", "--name-only", "--no-renames", "-z", before, source, "--", "posts/", "host/"))
+    if any(ref.startswith(b"host/") for ref in changed):
+        return refs
+    changed_dirs = set()
+    for ref in changed:
+        parent = ref
+        while b"/" in parent:
+            parent = parent.rsplit(b"/", 1)[0]
+            changed_dirs.add(parent)
+    return [ref for ref in refs if ref.rsplit(b"/", 1)[0] in changed_dirs]
+
+
+def main():
+    if len(sys.argv) != 4:
+        raise ValueError("publication discovery requires before, source and output")
+    before, source, output = sys.argv[1:]
+    refs = discover(before, source)
+    # Each ref is UTF-8 and control-free, safe for the workflow's line-based
+    # loops. Do not publish a partial inventory on validation failure.
+    Path(output).write_bytes(b"".join(ref + b"\n" for ref in refs))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        sys.exit(f"Article discovery stopped: {type(error).__name__}")

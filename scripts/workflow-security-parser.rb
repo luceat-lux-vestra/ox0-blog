@@ -307,6 +307,30 @@
              scalar.call(proof["run"]).strip != expected_proof.strip
             violations << "#{name}: exact reviewed-merge proof must run unconditionally before any Ghost authority"
           end
+          discovery_indexes = steps.each_index.select { |i| step_name.call(steps[i]) == "Discover Articles affected by this main push" }
+          discovery_index = discovery_indexes.first
+          discovery = discovery_index && steps[discovery_index]
+          # Preserve exact selection before any credential-bearing production
+          # operation. A failed, redirected or skipped discovery must not
+          # authorize a stale/partial manifest inventory.
+          expected_discovery = <<~'DISCOVERY'
+            set -eu
+            output="$RUNNER_TEMP/publish-article-manifests.txt"
+            /usr/bin/python3 -I scripts/discover-article-publication.py "$BEFORE_SHA" "$SOURCE_SHA" "$output"
+            if [ -s "$output" ]; then
+              echo 'has_articles=true' >> "$GITHUB_OUTPUT"
+              cat "$output"
+            else
+              echo 'has_articles=false' >> "$GITHUB_OUTPUT"
+              echo 'No current Article manifests require publication.'
+            fi
+          DISCOVERY
+          if discovery_indexes.length != 1 || proof_indexes.length != 1 ||
+             authority_indexes.empty? || discovery_index <= proof_index || discovery_index >= authority_indexes.first ||
+             discovery.keys.sort != %w[id name run] || scalar.call(discovery["id"]) != "discover" ||
+             scalar.call(discovery["run"]).strip != expected_discovery.strip
+            violations << "#{name}: exact unconditional Article discovery must precede Ghost authority"
+          end
         else
           recheck_indexes = steps.each_index.select { |i| step_name.call(steps[i]) == "Reverify current main immediately before operation" }
           recheck_index = recheck_indexes.first

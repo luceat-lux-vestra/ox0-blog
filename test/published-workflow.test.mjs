@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {planAssetDelivery} from '../src/asset-publisher.mjs';
 import {publishPlannedMaterialAssets} from '../src/material-resource-delivery.mjs';
-import {cp,mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
+import {cp,mkdir,mkdtemp,readFile,readdir,rename,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -153,6 +153,55 @@ for (const [label,manifestRef,priorNotes] of [
   const current=git(root,'rev-parse','HEAD');
   const planned=await runPublishedWorkflow({...common,planningOnly:true,context:{sourceSha:current,manifestRef},priorSha:first,authorizedFirst:false});
   assert.equal(planned.status,'PLANNED');assert(planned.variants.every(v=>v.operation==='noop'));
+  assert.equal(ghost.calls.length,4);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('historical selected Article at the posts root cannot be falsely classified as first after a directory move',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'ox0-prior-root-identity-'));
+ try{
+  git(root,'init','-q','-b','main');await mkdir(path.join(root,'posts'));await mkdir(path.join(root,'assets'));
+  await writeFile(path.join(root,'assets','.gitkeep'),'');await cp(source,path.join(root,'posts'),{recursive:true});
+  // This exact historical manifest claims the Article identity even though
+  // its root placement is not authorized by the current publication engine.
+  git(root,'add','.');git(root,'commit','-qm','prior root-positioned Article');const prior=git(root,'rev-parse','HEAD');
+  const files=await readdir(path.join(root,'posts'));await mkdir(path.join(root,'posts','fixed-dir'));
+  for(const name of files)await rename(path.join(root,'posts',name),path.join(root,'posts','fixed-dir',name));
+  const manifestRef='posts/fixed-dir/article.json',manifestPath=path.join(root,manifestRef);
+  const manifest=JSON.parse(await readFile(manifestPath,'utf8')),proof=await writePassingClaimProof({repoRoot:root,manifestPath});
+  manifest.translationCheckpoint.accepted=proof.translationFingerprints;manifest.readiness.checkpoint.sourceFingerprint=proof.articleSourceFingerprint;manifest.readiness.checkpoint.claimProofFingerprint=proof.fingerprint;
+  await writeFile(manifestPath,JSON.stringify(manifest)+'\n');git(root,'add','.');git(root,'commit','-qm','same Article moved to valid directory');const current=git(root,'rev-parse','HEAD');
+  const ghost=fixtureGhost();await assert.rejects(()=>runPublishedWorkflow({repoRoot:root,repository:'fixture/ox0',client:ghost.client,hostRuntime:{},planningOnly:true,assertFreshAuthority:async()=>{},context:{sourceSha:current,manifestRef},priorSha:prior,authorizedFirst:true}),/invalid Article manifest ref/);
+  assert.deepEqual(ghost.calls,[]);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('targeted prior lookup ignores unrelated historical manifest-like and nested-bundle shape but rejects duplicate selected identity',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'ox0-prior-target-shape-'));
+ try{
+  git(root,'init','-q','-b','main');
+  for(const dir of ['posts','assets']){await mkdir(path.join(root,dir));await writeFile(path.join(root,dir,'.gitkeep'),'');}
+  git(root,'add','.');git(root,'commit','-qm','genesis');const genesis=git(root,'rev-parse','HEAD');
+  await cp(source,path.join(root,path.dirname(ref)),{recursive:true});const manifestPath=path.join(root,ref);
+  const manifest=JSON.parse(await readFile(manifestPath,'utf8')),proof=await writePassingClaimProof({repoRoot:root,manifestPath});
+  manifest.translationCheckpoint.accepted=proof.translationFingerprints;manifest.readiness.checkpoint.sourceFingerprint=proof.articleSourceFingerprint;manifest.readiness.checkpoint.claimProofFingerprint=proof.fingerprint;
+  await writeFile(manifestPath,JSON.stringify(manifest)+'\n');git(root,'add','.');git(root,'commit','-qm','first reviewed Article');const first=git(root,'rev-parse','HEAD');
+  const ghost=fixtureGhost(),common={repoRoot:root,repository:'fixture/ox0',client:ghost.client,hostRuntime:{},planningOnly:false,assertFreshAuthority:async()=>{}};
+  assert.equal((await runPublishedWorkflow({...common,context:{sourceSha:first,manifestRef:ref},priorSha:genesis,authorizedFirst:true})).status,'VERIFIED');
+  await mkdir(path.join(root,'posts','unrelated case'));await writeFile(path.join(root,'posts','unrelated case','ARTICLE.JSON'),'not an Article manifest');
+  await mkdir(path.join(root,'posts','unrelated group','child'),{recursive:true});
+  await writeFile(path.join(root,'posts','unrelated group','article.json'),JSON.stringify({articleId:'other-outer'}));
+  await writeFile(path.join(root,'posts','unrelated group','child','article.json'),JSON.stringify({articleId:'other-inner'}));
+  git(root,'add','.');git(root,'commit','-qm','unrelated historical malformed inventory');const historical=git(root,'rev-parse','HEAD');
+  await rm(path.join(root,'posts','unrelated case'),{recursive:true,force:true});await rm(path.join(root,'posts','unrelated group'),{recursive:true,force:true});
+  await writeFile(path.join(root,'published-bindings.json'),JSON.stringify({version:1,entries:manifest.variants.map(v=>fixturePublicBinding(ghost,manifest,v))})+'\n');
+  git(root,'add','.');git(root,'commit','-qm','correct current inventory and public binding');const current=git(root,'rev-parse','HEAD');
+  const planned=await runPublishedWorkflow({...common,planningOnly:true,context:{sourceSha:current,manifestRef:ref},priorSha:historical,authorizedFirst:false});
+  assert.equal(planned.status,'PLANNED');assert(planned.variants.every(v=>v.operation==='noop'));assert.equal(ghost.calls.length,4);
+  await mkdir(path.join(root,'posts','duplicate prior'));await writeFile(path.join(root,'posts','duplicate prior','article.json'),JSON.stringify({articleId:manifest.articleId}));
+  git(root,'add','.');git(root,'commit','-qm','ambiguous historical selected identity');const duplicate=git(root,'rev-parse','HEAD');
+  await rm(path.join(root,'posts','duplicate prior'),{recursive:true,force:true});git(root,'add','.');git(root,'commit','-qm','remove duplicate current');const after=git(root,'rev-parse','HEAD');
+  await assert.rejects(()=>runPublishedWorkflow({...common,planningOnly:true,context:{sourceSha:after,manifestRef:ref},priorSha:duplicate,authorizedFirst:false}),/prior article identity is ambiguous/);
   assert.equal(ghost.calls.length,4);
  }finally{await rm(root,{recursive:true,force:true});}
 });
