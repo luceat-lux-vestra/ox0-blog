@@ -26,7 +26,12 @@ test('target Article workflow fresh-reads canonical main before checkout and imm
   const source = await readFile(WORKFLOW, 'utf8');
   const [article, inspection] = source.split('\n  inspect-prior:\n');
   assert.equal((article.match(/\/git\/ref\/heads\/main/g) ?? []).length, 2);
-  assert.equal((inspection.match(/\/git\/ref\/heads\/main/g) ?? []).length, 1);
+  assert.equal((inspection.match(/\/git\/ref\/heads\/main/g) ?? []).length, 2);
+  const early = inspection.indexOf('      - name: Verify inspection dispatch is still current main');
+  const checkout = inspection.indexOf('      - name: Check out exact authorized current main');
+  const late = inspection.indexOf('      - name: Reverify exact current main before read-only inspection');
+  const operation = inspection.indexOf('      - name: Inspect approved published prior identities');
+  assert(early >= 0 && early < checkout && checkout < late && late < operation);
   assert.match(inspection, /^      - name: Reverify exact current main before read-only inspection$/m);
   assert.match(source, /^      - name: Verify dispatch source is still current main$/m);
   assert.match(source, /^      - name: Reverify current main immediately before operation$/m);

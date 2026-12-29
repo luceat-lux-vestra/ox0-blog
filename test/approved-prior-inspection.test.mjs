@@ -111,21 +111,33 @@ test('existing workflow inspection job is segregated, fixed-scope, read-only and
  assert(inspection.endsWith('        run: node scripts/inspect-approved-prior.mjs\n'));
 });
 
-test('read-only main ref guard rejects a failed download even with valid-looking JSON and verifies exact ref/type/SHA',async()=>{
+test('both read-only main ref guards reject failed or stale requests, including a dispatch queued before checkout',async()=>{
  const workflow=await readFile(path.join(root,'.github/workflows/article-ghost.yml'),'utf8');
- const section=workflow.split('      - name: Reverify exact current main before read-only inspection\n')[1].split('\n      - name: Inspect approved published prior identities')[0];
- const shell=section.split('        run: |\n')[1].split('\n').map(line=>line.replace(/^ {10}/,'')).join('\n');
+ const extract=(name,next)=>{
+  const section=workflow.split('      - name: '+name+'\n')[1];
+  assert(section,'required main-ref guard missing: '+name);
+  return section.split('\n      - name: '+next)[0].split('        run: |\n')[1].split('\n').map(line=>line.replace(/^ {10}/,'')).join('\n');
+ };
+ const early=extract('Verify inspection dispatch is still current main','Check out exact authorized current main');
+ const late=extract('Reverify exact current main before read-only inspection','Inspect approved published prior identities');
  const fakeBin=await mkdtemp(path.join(tmpdir(),'inspection-ref-test-'));
  try{
   await writeFile(path.join(fakeBin,'curl'),'#!/bin/sh\nprintf "%s" "$INSPECTION_MOCK_MAIN_JSON"\nexit "$INSPECTION_MOCK_EXIT"\n',{mode:0o700});
   const sha=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),valid={ref:'refs/heads/main',object:{type:'commit',sha}};
-  const run=(payload,exit='0')=>execFileSync('bash',['-c',shell],{cwd:root,env:{...process.env,PATH:fakeBin+':'+process.env.PATH,
+  const run=(shell,cwd,payload,exit='0')=>execFileSync('bash',['-c',shell],{cwd,env:{...process.env,PATH:fakeBin+':'+process.env.PATH,
    GITHUB_TOKEN:'fixture-only',GITHUB_REPOSITORY:'luceat-lux-vestra/ox0-blog',OX0_ARTICLE_SOURCE_SHA:sha,INSPECTION_MOCK_MAIN_JSON:JSON.stringify(payload),INSPECTION_MOCK_EXIT:exit},stdio:['ignore','pipe','pipe']});
-  assert.doesNotThrow(()=>run(valid));
-  assert.throws(()=>run(valid,'22')); // A partial HTTP response cannot authenticate current main.
-  assert.throws(()=>run({...valid,ref:'refs/heads/other'}));
-  assert.throws(()=>run({...valid,object:{...valid.object,type:'tag'}}));
-  assert.throws(()=>run({...valid,object:{...valid.object,sha:'f'.repeat(40)}}));
-  assert.throws(()=>run({object:{sha}}));
+  // The early guard runs even when there is no repo checkout.
+  for(const [shell,cwd] of [[early,fakeBin],[late,root]]){
+   assert.doesNotThrow(()=>run(shell,cwd,valid));
+   assert.throws(()=>run(shell,cwd,valid,'22')); // A partial HTTP response cannot authenticate current main.
+   assert.throws(()=>run(shell,cwd,{...valid,ref:'refs/heads/other'}));
+   assert.throws(()=>run(shell,cwd,{...valid,object:{...valid.object,type:'tag'}}));
+   assert.throws(()=>run(shell,cwd,{...valid,object:{...valid.object,sha:'f'.repeat(40)}}));
+   assert.throws(()=>run(shell,cwd,{object:{sha}}));
+  }
+  // A valid event SHA does not authorize stale main before checkout; a
+  // successful early check is also not permission to skip the late check.
+  assert.throws(()=>run(early,fakeBin,{...valid,object:{type:'commit',sha:'f'.repeat(40)}}));
+  assert.throws(()=>run(late,fakeBin,valid));
  }finally{await rm(fakeBin,{recursive:true,force:true})}
 });
