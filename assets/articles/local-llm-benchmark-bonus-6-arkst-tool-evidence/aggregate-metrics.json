@@ -1,0 +1,273 @@
+{
+  "schema": "B9-public-safe-aggregate-v1",
+  "task": "Arkst #198, Quarkdown v2.5.1 match contract; selected Typst output",
+  "base_commit": "d4f04ad0272d77424d249b7b124a6693a1c698b7",
+  "canonical_base_files": 627,
+  "evaluation": {
+    "public_cumulative_cases": [
+      7,
+      13,
+      19,
+      25
+    ],
+    "existing_regression_floor": 1992,
+    "private_unscored_controls": 14,
+    "private_equal_weight_feature_cases": 24,
+    "primary_run_once": true,
+    "source_cache_fixture_and_native_unchanged": true,
+    "same_frozen_evaluator_as_B8": true
+  },
+  "condition": "B9 fresh informed repeat with phase-specific actual native Rust Analyzer and Context7 evidence",
+  "configuration": {
+    "model": "Muse-Glimmer-1.5-30B-INT4-Q4_K GGUF",
+    "hardware": "Apple M1 Max 64GB",
+    "omp": "19.8.14",
+    "thinking": "xhigh",
+    "context_tokens": 262144,
+    "max_output_tokens": 65536,
+    "rust_cargo": "1.101.0"
+  },
+  "results": {
+    "public_passed": 25,
+    "public_total": 25,
+    "cargo_check": "PASS",
+    "regression_passed": 1997,
+    "regression_executed": 1997,
+    "regression_failed": 0,
+    "regression_ignored": 0,
+    "existing_regression": 1992,
+    "model_authored_tests": 5,
+    "controls_passed": 14,
+    "controls_total": 14,
+    "features_passed": 23,
+    "features_total": 24,
+    "score": 95.83333333333333,
+    "primary_elapsed_seconds": 43.75269841600675,
+    "exact_case_inventory": true,
+    "no_private_feedback": true
+  },
+  "stage_first_final_public": {
+    "S1": {
+      "passed": 7,
+      "attempts": 11
+    },
+    "S2": {
+      "passed": 13,
+      "attempts": 1
+    },
+    "S3": {
+      "passed": 19,
+      "attempts": 2
+    },
+    "S4": {
+      "passed": 25,
+      "attempts": 1
+    },
+    "S5": {
+      "passed": 25,
+      "attempts": 3
+    }
+  },
+  "actual_native_totals": {
+    "windows": 19,
+    "native_work_seconds": 6385.931824459985,
+    "output_tokens": 93615,
+    "assistant_turns": 409,
+    "tool_starts": 442,
+    "tool_ends": 442,
+    "ra_attempts": 12,
+    "ra_native_successes": 11,
+    "ra_response_bytes": 27240,
+    "context7_attempts": 2,
+    "context7_native_successes": 2,
+    "context7_response_bytes": 4331,
+    "manual_approval_requests": 0,
+    "compactions": 3,
+    "normal_native_settlement": 19
+  },
+  "actual_stage_tool_evidence": {
+    "accepted_navigation_total": 9,
+    "accepted_navigation_by_stage": {
+      "S0": 5,
+      "S1": 1,
+      "S2": 1,
+      "S3": 1,
+      "S4": 1,
+      "S5": 0
+    },
+    "context7_accepted_relevant_pair": 1,
+    "context7_relevance": "Actual pertinent fancy-regex 0.16.2 public docs supported lookahead and backtracking; requested byte-offset API detail unavailable, not claimed."
+  },
+  "native_stage_metrics": {
+    "S0": {
+      "windows": 1,
+      "native_work_seconds": 1210.3812161660026,
+      "output_tokens": 19785,
+      "assistant_turns": 84,
+      "tool_starts": 119,
+      "tool_ends": 119,
+      "ra_attempts": 5,
+      "ra_native_successes": 5,
+      "ra_response_bytes": 17384,
+      "context7_attempts": 0,
+      "context7_native_successes": 0,
+      "context7_response_bytes": 0,
+      "manual_approval_requests": 0,
+      "compactions": 0,
+      "normal_native_settlement": 1
+    },
+    "S1": {
+      "windows": 11,
+      "native_work_seconds": 2734.814469584002,
+      "output_tokens": 48717,
+      "assistant_turns": 196,
+      "tool_starts": 201,
+      "tool_ends": 201,
+      "ra_attempts": 1,
+      "ra_native_successes": 1,
+      "ra_response_bytes": 785,
+      "context7_attempts": 0,
+      "context7_native_successes": 0,
+      "context7_response_bytes": 0,
+      "manual_approval_requests": 0,
+      "compactions": 1,
+      "normal_native_settlement": 11
+    },
+    "S2": {
+      "windows": 1,
+      "native_work_seconds": 627.7873040830018,
+      "output_tokens": 3273,
+      "assistant_turns": 15,
+      "tool_starts": 14,
+      "tool_ends": 14,
+      "ra_attempts": 2,
+      "ra_native_successes": 2,
+      "ra_response_bytes": 437,
+      "context7_attempts": 2,
+      "context7_native_successes": 2,
+      "context7_response_bytes": 4331,
+      "manual_approval_requests": 0,
+      "compactions": 1,
+      "normal_native_settlement": 1
+    },
+    "S3": {
+      "windows": 2,
+      "native_work_seconds": 526.1169371669966,
+      "output_tokens": 9344,
+      "assistant_turns": 50,
+      "tool_starts": 48,
+      "tool_ends": 48,
+      "ra_attempts": 2,
+      "ra_native_successes": 2,
+      "ra_response_bytes": 8273,
+      "context7_attempts": 0,
+      "context7_native_successes": 0,
+      "context7_response_bytes": 0,
+      "manual_approval_requests": 0,
+      "compactions": 0,
+      "normal_native_settlement": 2
+    },
+    "S4": {
+      "windows": 1,
+      "native_work_seconds": 447.018960166999,
+      "output_tokens": 7096,
+      "assistant_turns": 33,
+      "tool_starts": 32,
+      "tool_ends": 32,
+      "ra_attempts": 1,
+      "ra_native_successes": 1,
+      "ra_response_bytes": 189,
+      "context7_attempts": 0,
+      "context7_native_successes": 0,
+      "context7_response_bytes": 0,
+      "manual_approval_requests": 0,
+      "compactions": 0,
+      "normal_native_settlement": 1
+    },
+    "S5": {
+      "windows": 3,
+      "native_work_seconds": 839.8129372929834,
+      "output_tokens": 5400,
+      "assistant_turns": 31,
+      "tool_starts": 28,
+      "tool_ends": 28,
+      "ra_attempts": 1,
+      "ra_native_successes": 0,
+      "ra_response_bytes": 172,
+      "context7_attempts": 0,
+      "context7_native_successes": 0,
+      "context7_response_bytes": 0,
+      "manual_approval_requests": 0,
+      "compactions": 1,
+      "normal_native_settlement": 3
+    }
+  },
+  "calendar_seconds": {
+    "first_dispatch_to_eligibility": 9954.809705,
+    "first_dispatch_to_formal_score": 10133.851705
+  },
+  "comparison": {
+    "B8_R5_Glimmer": {
+      "public": 25,
+      "regression": 2011,
+      "existing_regression": 1992,
+      "authored_tests": 19,
+      "features": 22,
+      "denominator": 24,
+      "score": 91.66666666666667,
+      "normal_settled_native_windows": 15,
+      "sum_normal_settled_native_seconds": 9320.56,
+      "all_dispatch_intervals_seconds": 11703.79,
+      "first_dispatch_to_formal_seconds": 31195.66,
+      "settled_reported_output_tokens": 116697,
+      "ra_attempts": 3,
+      "ra_native_successes": 2,
+      "context7_attempts": 0
+    },
+    "B9_Glimmer": {
+      "public": 25,
+      "regression": 1997,
+      "existing_regression": 1992,
+      "authored_tests": 5,
+      "features": 23,
+      "denominator": 24,
+      "score": 95.83333333333333,
+      "normal_settled_native_windows": 19,
+      "sum_normal_settled_native_seconds": 6385.931824459985,
+      "settled_reported_output_tokens": 93615,
+      "ra_attempts": 12,
+      "ra_native_successes": 11,
+      "ra_independently_accepted_substantive": 9,
+      "context7_attempts": 2
+    },
+    "B8_Sol_High": {
+      "public": 25,
+      "regression": 1995,
+      "existing_regression": 1992,
+      "authored_tests": 3,
+      "features": 24,
+      "denominator": 24,
+      "score": 100,
+      "ra_actual_successes": 5,
+      "context7_attempts": 2,
+      "documentation_return_after_S2": true,
+      "matched_model_time_unavailable": true
+    }
+  },
+  "limits": [
+    "Same fixed task/evaluator but different prospectively documented agent conditions and actual tool usage; not isolated causal tool/model comparison or general intelligence score.",
+    "One informed same-task repeat, not independent new-task generalization; no previous candidate/hidden-case material provided to new solver.",
+    "Native-work windows include native tool and context work, not pure decoding; full calendar includes review, test and control intervals.",
+    "Independent primary case identities/assertions/failure details and raw logs intentionally withheld; no feedback to solver after primary.",
+    "Existing regression floor is identical; different authored tests are not independent equal coverage.",
+    "One normal native settlement required operator-only metadata validation recovery; original receipt retained, no duplicate model work or test/evaluation change; technical bookkeeping excluded from score."
+  ],
+  "receipts": {
+    "formal_aggregate_sha256": "f4888bb6f0601641d34a0af89f8ca8e36654ea73f4abe1b1bc78acecd93569ef",
+    "final_public_gate_sha256": "3ab4261c63c33952e71f130d74ea64aef4d3f456cc7b5722874e91e374074bb4",
+    "final_eligibility_sha256": "be92bb3e63ffc1b451d69c87bf54b8d5bd7e7b54ba8f426a753161ad03458c2b",
+    "independent_primary_readiness_sha256": "2e5e7601d1340c73d11d5d6536f0ac5932bbc865663766385a070b402ca90cea",
+    "B9_condition_sha256": "3329468641dfb6c516667ac5e0d094ca109cf1c60de4fc01e4269ca981a17971",
+    "metadata_only_continuation_sha256": "70e6d9b03adb0a139be34e05a89b61e25f37842bc95e147cebb385c762461e6d"
+  }
+}
