@@ -252,7 +252,8 @@ export async function runPublishedWorkflow({
    }
   },
   async prepareAssets(){
-   await publishPlannedMaterialAssets({plans:desiredAssets(fresh.prepared),repoRoot,assetPublisher});
+   const initialAssets=desiredAssets(fresh.prepared);
+   await publishPlannedMaterialAssets({plans:initialAssets,repoRoot,assetPublisher});
    await assertFreshAuthority();
    assertExactInputs(repoRoot,context.sourceSha);
    const again=await prepareArticlePublicationSource({repoRoot,manifestPath,action:'publish',...renderer,client});
@@ -260,6 +261,13 @@ export async function runPublishedWorkflow({
    const snapshot=(prepared,targets)=>JSON.stringify(prepared.map((x,i)=>({source:x.sourceFingerprint,payload:targets[i].desired,remote:x.remoteResourceApprovals,
     assets:(x.assetPlans??[]).map(({action,...asset})=>asset)})));
    if(snapshot(again.prepared,againLocales)!==snapshot(fresh.prepared,locales))throw Error('authorized source/output or asset target changed after preflight');
+   // A completed publish may become reusable. An initially reused asset had
+   // no upload, however: needing publication now must stop before Ghost.
+   // Recheck the deduplicated plans too, rejecting conflicting locale actions.
+   const initialActions=new Map(initialAssets.map(asset=>[asset.ref,asset.action]));
+   if(desiredAssets(again.prepared).some(asset=>initialActions.get(asset.ref)==='reuse'&&asset.action==='publish')){
+    throw Error('asset action changed after preflight');
+   }
   }
  });
 }

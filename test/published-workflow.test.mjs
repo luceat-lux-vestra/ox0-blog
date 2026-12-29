@@ -530,3 +530,70 @@ test('known published revision preserves reviewed unchanged local covers and ver
   assert.deepEqual(ghost.calls,['put:published','put:published']);
  } finally { await rm(root,{recursive:true,force:true}); }
 });
+
+test('first publication rejects a reused asset becoming unavailable during final asset revalidation', async () => {
+ const root=await mkdtemp(path.join(tmpdir(),'ox0-asset-transition-proof-'));
+ const repo=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
+ const manifestRef='posts/rust-custom-allocators-oxidebatch-benchmark/article.json';
+ try {
+  git(root,'init','-q','-b','main');
+  for(const dir of ['posts','assets']){
+   await mkdir(path.join(root,dir));await writeFile(path.join(root,dir,'.gitkeep'),'');
+  }
+  git(root,'add','.');git(root,'commit','-qm','baseline without Article');
+  const priorSha=git(root,'rev-parse','HEAD');
+  await cp(path.join(repo,path.dirname(manifestRef)),path.join(root,path.dirname(manifestRef)),{recursive:true});
+  const assets='assets/articles/rust-custom-allocators-oxidebatch-benchmark';
+  await cp(path.join(repo,assets),path.join(root,assets),{recursive:true});
+  git(root,'add','.');git(root,'commit','-qm','reviewed first Article with assets');
+  const sourceSha=git(root,'rev-parse','HEAD');
+  for (const [initialAction,finalAction,changeUrl,shouldReject] of [
+   ['reuse','publish',false,true],
+   ['reuse','reuse',false,false],
+   ['publish','reuse',false,false],
+   ['publish','publish',false,false],
+   ['publish','reuse',true,true],
+   ['publish','mixed',false,true]
+  ]) {
+   const ghost=fixtureGhost(),planned=new Set(),uploaded=new Set(),rechecked=new Set();
+   let authorityChecks=0;
+   const hostPublisher={
+    async planAsset(asset){
+     const revalidation=authorityChecks>=3;
+     planned.add(asset.ref);
+     const url='https://assets.example.invalid/'+asset.fingerprint.slice(7)+'/'+asset.filename;
+     const resultAction=finalAction==='mixed'?(rechecked.has(asset.ref)?'publish':'reuse'):finalAction;
+     if(revalidation)rechecked.add(asset.ref);
+     return {action:revalidation?resultAction:initialAction,
+      url:revalidation&&changeUrl?url.replace('assets.example.invalid','changed.example.invalid'):url,
+      ref:asset.ref,fingerprint:asset.fingerprint};
+    },
+    async publishAsset(asset,bytes,plan){
+     assert.equal(initialAction,'publish');
+     assert.equal(createHash('sha256').update(bytes).digest('hex'),asset.fingerprint.slice(7));
+     assert(!uploaded.has(asset.ref));
+     uploaded.add(asset.ref);
+     return {url:plan.url};
+    }
+   };
+   const input={repoRoot:root,repository:'fixture/ox0',client:ghost.client,
+    hostRuntime:{assetPublisher:hostPublisher},planningOnly:false,
+    assertFreshAuthority:async()=>{authorityChecks++;},
+    context:{sourceSha,manifestRef},priorSha,authorizedFirst:true};
+   if(shouldReject){
+    // A rejected verification must never mutate either locale in Ghost.
+    // Observe actual writes even if the old implementation returned success.
+    let rejected=null;
+    try { await runPublishedWorkflow(input); } catch(error) { rejected=error; }
+    assert.deepEqual(ghost.calls,[],initialAction+' -> '+finalAction+' must never write Ghost');
+    assert.match(rejected?.message??'',/authorized source\/output or asset target changed after preflight|asset action changed after preflight|conflicting article asset plan/);
+   }else{
+    const result=await runPublishedWorkflow(input);
+    assert.equal(result.status,'VERIFIED',initialAction+' -> '+finalAction);
+    assert.deepEqual(ghost.calls,['post:draft','put:published','post:draft','put:published']);
+   }
+   assert(planned.size>0);
+   assert.equal(uploaded.size,initialAction==='publish'?planned.size:0);
+  }
+ }finally{await rm(root,{recursive:true,force:true});}
+});
