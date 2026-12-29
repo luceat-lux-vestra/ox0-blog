@@ -102,13 +102,15 @@ function assetCarrier({repoRoot,repository,sourceSha,legacyCarrier=null},asset){
  if(!blob)throw Error('asset carrier does not contain the exact compiled asset bytes');
  return {sha,blob,url:'https://raw.githubusercontent.com/'+repository+'/'+sha+'/'+encRef(asset.ref)};
 }
+function usesGenericPriorProvider(context,hostPublisher){
+ return Boolean(hostPublisher&&typeof hostPublisher.planAssetAtSource!=='function'&&!context?.legacyCarrier);
+}
 function readOnlyPriorAssets(context, hostPublisher) {
  // An explicit historical Raw carrier takes precedence. A source-aware
  // Raw host follows the existing exact Git carrier path. For a generic
  // host without a carrier, ask only its read-only planner whether the
  // archived asset identity already has a stable public delivery URL.
- const generic = hostPublisher && typeof hostPublisher.planAssetAtSource !== 'function'
-  && !context.legacyCarrier;
+ const generic=usesGenericPriorProvider(context,hostPublisher);
  return {async planAsset(asset){
   if(generic){
    const {plan}=await planAssetDelivery(hostPublisher,asset);
@@ -190,7 +192,16 @@ export function verifiedAssetDelivery({priorPlans,hostPublisher,known,carrierCon
   &&typeof hostPublisher?.publishAsset==='function' ? hostPublisher.publishAsset.bind(hostPublisher) : null;
  return {...(publishFirstAsset ? {publishAsset:publishFirstAsset} : {}),async planAsset(asset){
   const prior=existing.get(asset.ref);
-  if(prior?.action==='reuse'&&prior.fingerprint===asset.fingerprint&&prior.size===asset.size)return prior;
+  if(prior?.action==='reuse'&&prior.fingerprint===asset.fingerprint&&prior.size===asset.size){
+   // A generic provider's old reuse plan is evidence, not an immutable Git
+   // carrier. Recheck it on both current preparations without changing the
+   // accepted delivery URL or granting known-post publication authority.
+   if(known&&usesGenericPriorProvider(carrierContext,hostPublisher)){
+    const {plan}=await planAssetDelivery(hostPublisher,asset);
+    if(plan.action!=='reuse'||plan.url!==prior.url)throw Error('known prior body asset reuse evidence changed; reconciliation required');
+   }
+   return prior;
+  }
   if(typeof hostPublisher?.planAssetAtSource!=='function'){
    if(!known&&hostPublisher)return hostPublisher.planAsset(asset);
    const e=Error('local body asset requires the trusted exact-source GitHub Raw publisher');

@@ -340,6 +340,7 @@ test('prior generic stable asset delivery is reconstructed read-only against the
   const first=git(root,'rev-parse','HEAD');
   const ghost=fixtureGhost();
   let missing=false,changedUrl=false,badFingerprint=false,uploads=0;
+  let lateChange=null,authorityChecks=0;
   const urls=new Map();
   const hostPublisher={
    async planAsset(asset){
@@ -348,14 +349,16 @@ test('prior generic stable asset delivery is reconstructed read-only against the
     assert.equal(this,hostPublisher);
     const original='https://assets.example.invalid/'+asset.fingerprint.slice(7)+'/'+asset.filename;
     urls.set(asset.fingerprint,original);
-    return {action:missing?'publish':'reuse',
-     url:changedUrl?original.replace('assets.example.invalid','different.example.invalid'):original,
-     ref:asset.ref,fingerprint:badFingerprint?'sha256:'+'0'.repeat(64):asset.fingerprint};
+    const late=authorityChecks>=3?lateChange:null;
+    if(late==='unavailable')throw Error('fixture provider unavailable');
+    return {action:missing||late==='missing'?'publish':'reuse',
+     url:changedUrl||late==='url'?original.replace('assets.example.invalid','different.example.invalid'):original,
+     ref:asset.ref,fingerprint:badFingerprint||late==='fingerprint'?'sha256:'+'0'.repeat(64):asset.fingerprint};
    },
    async publishAsset(){uploads++;throw Error('unexpected generic prior upload');}
   };
   const common={repoRoot:root,repository:'fixture/ox0',client:ghost.client,
-   hostRuntime:{assetPublisher:hostPublisher},planningOnly:false,assertFreshAuthority:async()=>{}};
+   hostRuntime:{assetPublisher:hostPublisher},planningOnly:false,assertFreshAuthority:async()=>{authorityChecks++;}};
   assert.equal((await runPublishedWorkflow({...common,context:{sourceSha:first,manifestRef:ref},
    priorSha:genesis,authorizedFirst:true})).status,'VERIFIED');
   const originalBodies=new Map([...ghost.posts.values()].map(p=>[p.id,p.lexical]));
@@ -386,6 +389,21 @@ test('prior generic stable asset delivery is reconstructed read-only against the
   assert.deepEqual([...ghost.posts],beforePosts);
   assert.equal(uploads,0);
 
+  // Historical/source preparation remains valid; only the final provider
+  // recheck changes. A known revision cannot upload or silently retain a
+  // disappeared or changed generic delivery URL.
+  for(const condition of ['missing','url','fingerprint','unavailable']){
+   authorityChecks=0;lateChange=condition;
+   let failure=null;
+   try{await runPublishedWorkflow(current);}catch(error){failure=error;}
+   assert.equal(ghost.calls.length,before,'generic final '+condition+' must not write either locale');
+   assert.deepEqual([...ghost.posts],beforePosts);
+   assert.equal(uploads,0);
+   const expected={missing:/known prior body asset reuse evidence changed/,url:/known prior body asset reuse evidence changed/,
+    fingerprint:/does not cover the exact asset ref\/fingerprint/,unavailable:/fixture provider unavailable/};
+   assert.match(failure?.message??'',expected[condition]);
+  }
+  lateChange=null;authorityChecks=0;
   const plan=await runPublishedWorkflow({...current,planningOnly:true});
   assert.equal(plan.variants.filter(v=>v.operation==='revision').length,2);
   assert.equal(ghost.calls.length,before);
