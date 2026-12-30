@@ -6,6 +6,7 @@
       "id": "github-hosted-arm64-runner",
       "source": "Explicit GitHub-hosted Ubuntu ARM64 generation",
       "source_paths": [
+        ".github/workflows/article-binding-migration.yml",
         ".github/workflows/article-ghost.yml",
         ".github/workflows/article-publication-lifecycle.yml",
         ".github/workflows/codeql.yml",

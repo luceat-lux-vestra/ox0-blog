@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "articleId": "muse-glimmer-1-5-sol-hard-coding-deathmatch",
+      "variantId": "muse-glimmer-1-5-sol-hard-coding-deathmatch-ko",
+      "locale": "ko-KR",
+      "ghostPostId": "6b2c0a6ccb23bc00018002a0",
+      "publicUrl": "https://blog.ox0.uk/muse-glimmer-1-5-sol-hard-coding-deathmatch/",
+      "publishedAt": "2026-12-23T17:54:57.000Z",
+      "priorAssetCarrier": "c04183993334883d7174614fba5f0e8983333e72",
+      "featureImage": {
+        "ref": "assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/cover.png",
+        "sourceFingerprint": "sha256:0476be532f408291f4a1fecdfe22fb8968b1890ac4ca7973179ea93b38730cb1",
+        "publicUrl": "https://blog.ox0.uk/content/images/2026/12/cover-13.png",
+        "deliveryFingerprint": "sha256:0476be532f408291f4a1fecdfe22fb8968b1890ac4ca7973179ea93b38730cb1"
+      }
+    },
+    {
+      "articleId": "muse-glimmer-1-5-sol-hard-coding-deathmatch",
+      "variantId": "muse-glimmer-1-5-sol-hard-coding-deathmatch-en",
+      "locale": "en",
+      "ghostPostId": "6b2c0a70cb23bc00018002b7",
+      "publicUrl": "https://blog.ox0.uk/muse-glimmer-1-5-sol-hard-coding-deathmatch-en/",
+      "publishedAt": "2026-12-23T17:55:02.000Z",
+      "priorAssetCarrier": "c04183993334883d7174614fba5f0e8983333e72",
+      "featureImage": {
+        "ref": "assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/cover.png",
+        "sourceFingerprint": "sha256:0476be532f408291f4a1fecdfe22fb8968b1890ac4ca7973179ea93b38730cb1",
+        "publicUrl": "https://blog.ox0.uk/content/images/2026/12/cover-14.png",
+        "deliveryFingerprint": "sha256:0476be532f408291f4a1fecdfe22fb8968b1890ac4ca7973179ea93b38730cb1"
+      }
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-2-rust-batch-design",
+      "variantId": "local-llm-benchmark-bonus-2-rust-batch-design-ko",
+      "locale": "ko-KR",
+      "ghostPostId": "6b2d24e2cb23bc00018002e3",
+      "publicUrl": "https://blog.ox0.uk/local-llm-benchmark-bonus-2-rust-batch-design/",
+      "publishedAt": "2026-12-24T13:59:55.000Z",
+      "priorAssetCarrier": "f9fc310447b0c040edcfb63ddfb1b0bb3e22e4c3",
+      "featureImage": {
+        "ref": "assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/cover.png",
+        "sourceFingerprint": "sha256:0f3136999d835fc33f6a13aaac9e659661aa57e877db4444e60fd52d2d839f2c",
+        "publicUrl": "https://blog.ox0.uk/content/images/2026/12/rust-cover.png",
+        "deliveryFingerprint": "sha256:17a6b75db91fbf38022e41a72dd05c18806db9a92b67fbcb6c17e0dbce0d5d74"
+      }
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-2-rust-batch-design",
+      "variantId": "local-llm-benchmark-bonus-2-rust-batch-design-en",
+      "locale": "en",
+      "ghostPostId": "6b2d24e6cb23bc00018002fa",
+      "publicUrl": "https://blog.ox0.uk/local-llm-benchmark-bonus-2-rust-batch-design-en/",
+      "publishedAt": "2026-12-24T13:59:59.000Z",
+      "priorAssetCarrier": "f9fc310447b0c040edcfb63ddfb1b0bb3e22e4c3",
+      "featureImage": {
+        "ref": "assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/cover.png",
+        "sourceFingerprint": "sha256:0f3136999d835fc33f6a13aaac9e659661aa57e877db4444e60fd52d2d839f2c",
+        "publicUrl": "https://blog.ox0.uk/content/images/2026/12/rust-cover-1.png",
+        "deliveryFingerprint": "sha256:17a6b75db91fbf38022e41a72dd05c18806db9a92b67fbcb6c17e0dbce0d5d74"
+      }
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-3-java-batch-design",
+      "variantId": "local-llm-benchmark-bonus-3-java-batch-design-ko",
+      "locale": "ko-KR",
+      "ghostPostId": "6b2d62edcb23bc0001800335",
+      "publicUrl": "https://blog.ox0.uk/local-llm-benchmark-bonus-3-java-batch-design/",
+      "publishedAt": "2026-12-24T18:24:16.000Z",
+      "priorAssetCarrier": "c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41",
+      "featureImage": {
+        "ref": "assets/articles/local-llm-benchmark-bonus-3-java-batch-design/cover.png",
+        "sourceFingerprint": "sha256:de7673133020d18ac70341c1d336aac2da447ff65f96e1395449378106aabab4",
+        "publicUrl": "https://blog.ox0.uk/content/images/2026/12/java-cover.png",
+        "deliveryFingerprint": "sha256:c7713c2e114506d378819b3d30458fe7036e07bba56a896597241a34e8881d45"
+      }
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-3-java-batch-design",
+      "variantId": "local-llm-benchmark-bonus-3-java-batch-design-en",
+      "locale": "en",
+      "ghostPostId": "6b2d62f0cb23bc000180034f",
+      "publicUrl": "https://blog.ox0.uk/local-llm-benchmark-bonus-3-java-batch-design-en/",
+      "publishedAt": "2026-12-24T18:24:20.000Z",
+      "priorAssetCarrier": "c6d1c315b54cc3d69f28fd64a8da6c43b56bbe41",
+      "featureImage": {
+        "ref": "assets/articles/local-llm-benchmark-bonus-3-java-batch-design/cover.png",
+        "sourceFingerprint": "sha256:de7673133020d18ac70341c1d336aac2da447ff65f96e1395449378106aabab4",
+        "publicUrl": "https://blog.ox0.uk/content/images/2026/12/java-cover-1.png",
+        "deliveryFingerprint": "sha256:c7713c2e114506d378819b3d30458fe7036e07bba56a896597241a34e8881d45"
+      }
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-4-rust-feedback-context7",
+      "variantId": "local-llm-benchmark-bonus-4-rust-feedback-context7-ko",
+      "locale": "ko-KR",
+      "ghostPostId": "6b2ea55dcb23bc00018003b1",
+      "publicUrl": "https://blog.ox0.uk/local-llm-benchmark-bonus-4-rust-feedback-context7/",
+      "publishedAt": "2026-12-25T17:20:12.000Z",
+      "priorAssetCarrier": "623db78f116fe32e930434db4495fe56470263ed",
+      "featureImage": {
+        "ref": "assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/cover.png",
+        "sourceFingerprint": "sha256:d239fdfb4ad11ef1403837fc120c2f7acf439673d6d5915127b20a20ef613729",
+        "publicUrl": "https://blog.ox0.uk/content/images/2026/12/cover-9.png",
+        "deliveryFingerprint": "sha256:585ca614c1600bc977265f5028d175d0f381541d4ac71dbd4e481dc643303450"
+      }
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-4-rust-feedback-context7",
+      "variantId": "local-llm-benchmark-bonus-4-rust-feedback-context7-en",
+      "locale": "en",
+      "ghostPostId": "6b2ea562cb23bc00018003c6",
+      "publicUrl": "https://blog.ox0.uk/local-llm-benchmark-bonus-4-rust-feedback-context7-en/",
+      "publishedAt": "2026-12-25T17:20:16.000Z",
+      "priorAssetCarrier": "623db78f116fe32e930434db4495fe56470263ed",
+      "featureImage": {
+        "ref": "assets/articles/local-llm-benchmark-bonus-4-rust-feedback-context7/cover.png",
+        "sourceFingerprint": "sha256:d239fdfb4ad11ef1403837fc120c2f7acf439673d6d5915127b20a20ef613729",
+        "publicUrl": "https://blog.ox0.uk/content/images/2026/12/cover-10.png",
+        "deliveryFingerprint": "sha256:585ca614c1600bc977265f5028d175d0f381541d4ac71dbd4e481dc643303450"
+      }
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-5-arkst-contract-feedback",
+      "variantId": "local-llm-benchmark-bonus-5-arkst-contract-feedback-ko",
+      "locale": "ko-KR",
+      "ghostPostId": "6b31ba1ecb23bc00018004e2",
+      "publicUrl": "https://blog.ox0.uk/local-llm-benchmark-bonus-5-arkst-contract-feedback/",
+      "publishedAt": "2026-12-28T04:10:56.000Z",
+      "priorAssetCarrier": "3866917ead93000437437d30c834720967c23e26",
+      "featureImage": {
+        "ref": "assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/cover.png",
+        "sourceFingerprint": "sha256:7a17dd001bb9fd43a042b6536df9796fdac3d702a28b9ed902a712f06221f3e1",
+        "publicUrl": "https://blog.ox0.uk/content/images/2026/12/cover-27.png",
+        "deliveryFingerprint": "sha256:c3a827d7b4372b1c285046eb017c9d69a7906b7b396f94b5450325fb0c9093e6"
+      }
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-5-arkst-contract-feedback",
+      "variantId": "local-llm-benchmark-bonus-5-arkst-contract-feedback-en",
+      "locale": "en",
+      "ghostPostId": "6b31ba23cb23bc00018004fb",
+      "publicUrl": "https://blog.ox0.uk/local-llm-benchmark-bonus-5-arkst-contract-feedback-en/",
+      "publishedAt": "2026-12-28T04:11:00.000Z",
+      "priorAssetCarrier": "3866917ead93000437437d30c834720967c23e26",
+      "featureImage": {
+        "ref": "assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/cover.png",
+        "sourceFingerprint": "sha256:7a17dd001bb9fd43a042b6536df9796fdac3d702a28b9ed902a712f06221f3e1",
+        "publicUrl": "https://blog.ox0.uk/content/images/2026/12/cover-28.png",
+        "deliveryFingerprint": "sha256:c3a827d7b4372b1c285046eb017c9d69a7906b7b396f94b5450325fb0c9093e6"
+      }
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-6-arkst-tool-evidence",
+      "variantId": "local-llm-benchmark-bonus-6-arkst-tool-evidence-ko",
+      "locale": "ko-KR",
+      "ghostPostId": "6b32501ecb23bc000180058c",
+      "publicUrl": "https://blog.ox0.uk/local-llm-benchmark-bonus-6-arkst-tool-evidence/",
+      "publishedAt": "2026-12-29T14:10:51.000Z",
+      "priorAssetCarrier": "e3932e2b5e3068c772fe80b994117280dc1dcf2a",
+      "featureImage": {
+        "ref": "assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/cover.png",
+        "sourceFingerprint": "sha256:daa442bb9aab56b603404c02ae823b13503476d0987e90320a569d8fa3e0f3b3",
+        "publicUrl": "https://blog.ox0.uk/content/images/2026/12/cover-35.png",
+        "deliveryFingerprint": "sha256:8aefe5ace4f5e5822552c3bef155309ecab25ddbdfad9a2887b2c2b507e4009b"
+      }
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-6-arkst-tool-evidence",
+      "variantId": "local-llm-benchmark-bonus-6-arkst-tool-evidence-en",
+      "locale": "en",
+      "ghostPostId": "6b325023cb23bc00018005a5",
+      "publicUrl": "https://blog.ox0.uk/local-llm-benchmark-bonus-6-arkst-tool-evidence-en/",
+      "publishedAt": "2026-12-29T14:10:55.000Z",
+      "priorAssetCarrier": "e3932e2b5e3068c772fe80b994117280dc1dcf2a",
+      "featureImage": {
+        "ref": "assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/cover.png",
+        "sourceFingerprint": "sha256:daa442bb9aab56b603404c02ae823b13503476d0987e90320a569d8fa3e0f3b3",
+        "publicUrl": "https://blog.ox0.uk/content/images/2026/12/cover-36.png",
+        "deliveryFingerprint": "sha256:8aefe5ace4f5e5822552c3bef155309ecab25ddbdfad9a2887b2c2b507e4009b"
+      }
+    }
+  ]
+}

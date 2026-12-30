@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "prior": "e3932e2b5e3068c772fe80b994117280dc1dcf2a",
+  "inspectionCommit": "6bcc751d64431df54a685c5ec7bcd76b07ce23ef",
+  "inspectionRun": 52679492606,
+  "registrySha256": "a226c226277606e03b2548f23dcd3be52fd44eedd1f8fdfa792dddebb732808b",
+  "targets": [
+    {
+      "articleId": "muse-glimmer-1-5-sol-hard-coding-deathmatch",
+      "locale": "ko-KR",
+      "identityDigest": "367bfe30b73ee9405f5b43413c9fd774e93982d2db056b60f1ce2875a5d5aea2",
+      "classification": "EXACT_LEGACY"
+    },
+    {
+      "articleId": "muse-glimmer-1-5-sol-hard-coding-deathmatch",
+      "locale": "en",
+      "identityDigest": "942d04e0ec0ef4f19f7005b814b32e9412a96b4b40d985e9564f8fff83dc56bb",
+      "classification": "EXACT_LEGACY"
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-2-rust-batch-design",
+      "locale": "ko-KR",
+      "identityDigest": "a4ab20fc7fdae9aef65859a3a5000ea38a34ee5b8668e52894d5cb0f0b1ab795",
+      "classification": "KNOWN_STALE_PAIR"
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-2-rust-batch-design",
+      "locale": "en",
+      "identityDigest": "10c7f71291e381b3e20ab2ff293d1c36aaa00ce2f7de86bc495042e96ca832ed",
+      "classification": "KNOWN_STALE_PAIR"
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-3-java-batch-design",
+      "locale": "ko-KR",
+      "identityDigest": "0b35562e9d6b7113eafc6d3b59f9edef987c077e24b84b7fbbe171a1423daab7",
+      "classification": "KNOWN_STALE_PAIR"
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-3-java-batch-design",
+      "locale": "en",
+      "identityDigest": "8c07ad277f1e61b92d97966fe25e9c5269f78d52b41f00f0fea00d1ab63fbb34",
+      "classification": "KNOWN_STALE_PAIR"
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-4-rust-feedback-context7",
+      "locale": "ko-KR",
+      "identityDigest": "d072626243691540c55142413f9374a86eb62542a74cfef2a177ed6de9705d99",
+      "classification": "EXACT_LEGACY"
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-4-rust-feedback-context7",
+      "locale": "en",
+      "identityDigest": "da9350e3b4de5ff1054a84b4e5e05a1fffce59203b7e5ab41f6cd9711854883d",
+      "classification": "EXACT_LEGACY"
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-5-arkst-contract-feedback",
+      "locale": "ko-KR",
+      "identityDigest": "cd38f384c17d144c4d3a74267fa43ccfe48c1f78eb5ac835d462ffd7532098f0",
+      "classification": "EXACT_LEGACY"
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-5-arkst-contract-feedback",
+      "locale": "en",
+      "identityDigest": "14cbfa2effddb1f4f65450d44035be9e6944fab2d1a81aa38a9a0286a159fad1",
+      "classification": "EXACT_LEGACY"
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-6-arkst-tool-evidence",
+      "locale": "ko-KR",
+      "identityDigest": "8198e4dab806ed1740e7e761eb94c48c701768c2fdb7044b43f0da5e8a6194d9",
+      "classification": "EXACT_LEGACY"
+    },
+    {
+      "articleId": "local-llm-benchmark-bonus-6-arkst-tool-evidence",
+      "locale": "en",
+      "identityDigest": "47ad493cf59b7b24b25223889351a4fdf17792fa60ee32a75bb961419cd1f0fa",
+      "classification": "EXACT_LEGACY"
+    }
+  ]
+}
