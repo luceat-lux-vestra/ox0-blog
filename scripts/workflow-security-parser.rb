@@ -55,7 +55,36 @@
       end
       workflow = mapping.call(root)
       jobs = mapping.call(workflow.fetch("jobs"))
-      if ["article-publication-lifecycle.yml", "article-ghost.yml", "page-ghost.yml"].include?(name)
+      if name == "article-binding-migration.yml"
+        # One-time manual operation is a distinct reviewed trust boundary, not
+        # an exception that grants credential authority to a step name. Pin
+        # the entire YAML AST; no other events, jobs, inputs, command, env,
+        # inherited defaults, ordering, optional error handling, or alias may
+        # alter the fixed reviewed authority. The established workflows below
+        # are intentionally unchanged.
+        canonical_migration = lambda do |node|
+          raise "#{name}: unsupported migration anchor or alias" if node.is_a?(Psych::Nodes::Alias) || (node.respond_to?(:anchor) && node.anchor)
+          case node
+          when Psych::Nodes::Scalar
+            ["scalar", node.value, node.tag, node.plain, node.quoted]
+          when Psych::Nodes::Sequence
+            ["sequence", node.tag, node.children.map { |child| canonical_migration.call(child) }]
+          when Psych::Nodes::Mapping
+            pairs = node.children.each_slice(2).map do |key, value|
+              raise "#{name}: unsupported migration key" unless key.is_a?(Psych::Nodes::Scalar) && key.value != "<<"
+              [key.value, canonical_migration.call(key), canonical_migration.call(value)]
+            end
+            raise "#{name}: duplicate migration key" unless pairs.map(&:first).uniq.size == pairs.size
+            ["mapping", node.tag, pairs.sort_by(&:first)]
+          else
+            raise "#{name}: unsupported migration node"
+          end
+        end
+        approved_migration_digest = "ceefb5e089c78919ce164e816ea663bf93d983f32ecb396e2bb91ebcd11e0778"
+        if Digest::SHA256.hexdigest(JSON.generate(canonical_migration.call(root))) != approved_migration_digest
+          violations << "#{name}: one-time approved binding migration must retain its exact reviewed workflow structure"
+        end
+      elsif ["article-publication-lifecycle.yml", "article-ghost.yml", "page-ghost.yml"].include?(name)
         sequence = lambda do |node|
           node = resolve.call(node)
           raise "#{name}: expected sequence" unless node.is_a?(Psych::Nodes::Sequence)

@@ -415,6 +415,27 @@ async function publicationBoundarySelfTest() {
       }
     }
   }
+  // The separate tag-only migration is an exact AST authority, not a
+  // blanket exception for arbitrary credential-bearing manual steps.
+  const migrationName = 'article-binding-migration.yml';
+  const migration = await readFile(path.join(root, '.github/workflows', migrationName), 'utf8');
+  const migrationCases = [
+    ['exact reviewed operation', migration, true],
+    ['push event', migration.replace('  workflow_dispatch:', '  push:'), false],
+    ['alternate input', migration.replace('      confirmation:', '      other_confirmation:'), false],
+    ['unguarded credential execution', migration.replace('run: node scripts/migrate-approved-bindings.mjs\n', 'run: echo skipped\n'), false],
+    ['remove current authority step', migration.replace('      - name: Reverify exact current main immediately before migration', '      - name: No current authority'), false],
+    ['continue after failed recheck', migration.replace('      - name: Reverify exact current main immediately before migration\n', '      - name: Reverify exact current main immediately before migration\n        continue-on-error: true\n'), false],
+    ['repeated attempt', migration.replace("github.run_attempt == '1'", "github.run_attempt != '0'"), false],
+    ['workflow-level credentials', 'env:\n  EXTRA: $' + '{{ secrets.GHOST_ADMIN_API_KEY }}\n' + migration, false],
+    ['unreviewed step after guard', migration.replace('      - name: Execute one-time tag-only migration (sanitized)', '      - run: echo intervene\n      - name: Execute one-time tag-only migration (sanitized)'), false],
+    ['changed approved source pin', migration.replace('ref: $' + '{{ inputs.source_sha }}', 'ref: main'), false],
+  ];
+  for (const [label, fixture, shouldPass] of migrationCases) {
+    if (!shouldPass && fixture === migration) throw new Error('Migration negative fixture did not change: ' + label);
+    const violations = structuredWorkflowViolations({[migrationName]: fixture});
+    if ((violations.length === 0) !== shouldPass) throw new Error('Migration authority self-test failed: ' + label);
+  }
   console.log('Publication boundary controls: PASS');
 }
 
@@ -500,7 +521,8 @@ for (const violation of armRunnerOwnershipViolations(dependencyRegistry, runnerS
 // silently appearing in an unrelated workflow outside the reviewed contract.
 for (const violation of structuredWorkflowViolations(Object.fromEntries(workflowSources))) fail(violation);
 
-for (const publicationWorkflow of ['article-publication-lifecycle.yml', 'article-ghost.yml', 'page-ghost.yml']) {
+if (!workflowSources.has('article-binding-migration.yml')) fail('approved one-time binding migration workflow is missing');
+for (const publicationWorkflow of ['article-publication-lifecycle.yml', 'article-ghost.yml', 'page-ghost.yml', 'article-binding-migration.yml']) {
   const source = workflowSources.get(publicationWorkflow) || '';
   if (/CodeQL|codeql/.test(source)) {
     fail(publicationWorkflow + ' must remain outside CodeQL execution and evidence authority');
