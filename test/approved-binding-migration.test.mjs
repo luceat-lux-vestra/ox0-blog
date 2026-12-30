@@ -7,7 +7,7 @@ import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHtmlCardLexical } from '../src/lexical.mjs';
 import { projectionLookupTag, projectionSnapshotHash, replaceProjectionPublisherTags } from '../src/projection-managed-state.mjs';
-import { SITE, PRIOR, REPOSITORY, REGISTRY_SHA, SCOPE_SHA, loadMigrationEvidence, withHistoricalMigrationTargets, requireMigrationContext, requiredConfirmation, assertCleanMigrationCheckout, validateMigrationSource } from '../src/approved-binding-migration-source.mjs';
+import { SITE, PRIOR, REPOSITORY, REGISTRY_SHA, SCOPE_SHA, MIGRATION_PATHS, loadMigrationEvidence, withHistoricalMigrationTargets, requireMigrationContext, requiredConfirmation, assertCleanMigrationCheckout, validateMigrationSource } from '../src/approved-binding-migration-source.mjs';
 import { createMigrationGhostAccess, migratePreparedBindings } from '../src/approved-binding-migration.mjs';
 
 const root=process.cwd(), hash=bytes=>'sha256:'+createHash('sha256').update(bytes).digest('hex');
@@ -171,7 +171,24 @@ test('exact integrated single-parent source passes, later edit of approved path 
  const git=(cwd,...args)=>execFileSync('/usr/bin/git',['-c','core.hooksPath=/dev/null','-c','commit.gpgSign=false','-c','user.name=Fixture','-c','user.email=fixture@example.invalid','-C',cwd,...args],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
  try{
   git(scratch,'clone','--shared','--no-checkout',root,repo);git(repo,'remote','remove','origin');
-  const tree=git(repo,'rev-parse','HEAD^{tree}'),integrated=git(repo,'commit-tree',tree,'-p',base,'-m','synthetic reviewed squash');
+  // A future PR may already include unrelated Article changes. Construct
+  // the controlled integration fixture from the reviewed navigation tree,
+  // not the entire current HEAD, and overlay only the approved file blobs.
+  const head=git(repo,'rev-parse','HEAD');
+  git(repo,'checkout','--detach',head);
+  const unrelated='posts/fixture-unrelated-future-migration-test/article.json';
+  await mkdir(path.dirname(path.join(repo,unrelated)),{recursive:true});
+  await writeFile(path.join(repo,unrelated),JSON.stringify({fixture:'unrelated future Article'}));
+  git(repo,'add',unrelated);git(repo,'commit','-m','synthetic unrelated future Article');
+  const future=git(repo,'rev-parse','HEAD'),futureTree=git(repo,'rev-parse','HEAD^{tree}');
+  const wrong=git(repo,'commit-tree',futureTree,'-p',base,'-m','synthetic wrong full future tree');
+  git(repo,'checkout','--detach',wrong);
+  await assert.rejects(()=>validateMigrationSource({repoRoot:repo,sourceSha:wrong}),/SOURCE_NOT_APPROVED/);
+  git(repo,'checkout','--detach',base);
+  git(repo,'checkout',future,'--',...MIGRATION_PATHS);
+  const tree=git(repo,'write-tree');
+  assert.equal(git(repo,'ls-tree',tree,'--',unrelated),'');
+  const integrated=git(repo,'commit-tree',tree,'-p',base,'-m','synthetic reviewed squash');
   git(repo,'checkout','--detach',integrated);
   assert.equal((await validateMigrationSource({repoRoot:repo,sourceSha:integrated})).targets.length,12);
   const allowed='docs/approved-binding-migration.md',doc=path.join(repo,allowed),original=await readFile(doc,'utf8');
