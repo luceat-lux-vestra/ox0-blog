@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { requireRootPublicationSiteOrigin } from './article-links.mjs';
+import { parseStrictJson } from './strict-json.mjs';
 
 const API_VERSION = 'v6.0';
 const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
@@ -106,6 +107,23 @@ function validateUploadedImage(image) {
   return { ...image, url: parsed.href };
 }
 
+// Only editorial tag authority reads use this bounded exact response contract.
+// Existing general Ghost routes retain their prior response behavior.
+async function strictEditorialRead(response, url) {
+  const type=response.headers.get('content-type');
+  if(response.status!==200||response.headers.has('content-range')||response.redirected!==false||response.url!==url.href||
+     !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(type??'')) throw new Error('editorial kicker HTTP receipt not qualified');
+  const max=128*1024;
+  const size=response.headers.get('content-length');
+  if(size!==null&&(!/^\d+$/.test(size)||Number(size)>max)) throw new Error('editorial kicker read exceeds bound');
+  if(!response.body) throw new Error('editorial kicker response body unavailable');
+  const reader=response.body.getReader();const chunks=[];let bytes=0;
+  try {
+    for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>max)throw new Error('editorial kicker read exceeds bound');chunks.push(value);}
+    return parseStrictJson(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks,bytes)));
+  } finally {try {await reader.cancel();}catch {}reader.releaseLock();}
+}
+
 export class GhostAdminClient {
   constructor({ url, key, fetchImpl = globalThis.fetch, timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS }) {
     if (typeof fetchImpl !== 'function') throw new Error('fetch implementation is required');
@@ -116,7 +134,8 @@ export class GhostAdminClient {
     this.timeoutMs = timeoutMs;
   }
 
-  async request(resource, { method = 'GET', body, query, headers = {} } = {}) {
+  async request(resource, { method = 'GET', body, query, headers = {}, strictEditorial = false } = {}) {
+    if (strictEditorial && (method !== 'GET' || body != null)) throw new Error('editorial kicker authority must be read-only');
     const url = new URL(`${this.adminUrl}/ghost/api/admin/${resource.replace(/^\//, '')}`);
     if (query) {
       for (const [key, value] of Object.entries(query)) {
@@ -139,10 +158,13 @@ export class GhostAdminClient {
         method,
         headers: requestHeaders,
         body: body == null ? undefined : body instanceof FormData ? body : JSON.stringify(body),
-        signal
+        signal,
+        ...(strictEditorial?{redirect:'error'}:{})
       });
+      if(strictEditorial)return await strictEditorialRead(response,url);
       text = await response.text();
     } catch (error) {
+      if(strictEditorial)throw new Error('editorial kicker authority read failed');
       if (signal.aborted) {
         const timeoutError = new Error(`Ghost Admin API ${method} ${url.pathname} timed out after ${this.timeoutMs}ms`);
         timeoutError.cause = error;
@@ -187,6 +209,17 @@ export class GhostAdminClient {
       throw new Error('Ghost source identity tag is missing a slug');
     }
     return tags[0].slug;
+  }
+
+  async getEditorialKickerBySlug(slug) {
+    if (typeof slug !== 'string' || !/^hash-editorial-kicker-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      throw new Error('invalid editorial kicker slug');
+    }
+    const payload = await this.request(`tags/slug/${encodeURIComponent(slug)}/`, {strictEditorial:true});
+    if (!Array.isArray(payload?.tags) || payload.tags.length !== 1) {
+      throw new Error('editorial kicker lookup did not return exactly one tag');
+    }
+    return payload.tags[0];
   }
 
   async getPostsBySourceTag(sourceTag) {

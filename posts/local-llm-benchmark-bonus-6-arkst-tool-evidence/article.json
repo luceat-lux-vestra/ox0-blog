@@ -10,7 +10,7 @@
       "variantId": "local-llm-benchmark-bonus-6-arkst-tool-evidence-ko",
       "locale": "ko-KR",
       "source": "ko-KR.md",
-      "title": "로컬 LLM 벤치마크 번외편 6: 도구 활용을 강화하니 30B 모델은 얼마나 더 개선됐을까?",
+      "title": "도구 활용을 강화한 작업 조건에서 30B 모델은 어떤 결과를 냈을까?",
       "excerpt": "Glimmer GGUF는 같은 Arkst #198 과제에서 실제 도구 활용을 강화한 작업 조건으로 독립 23/24(95.83점)를 기록했다. 기존 Glimmer B8 91.67점, Sol High B8 100점과 비교한다.",
       "slug": "local-llm-benchmark-bonus-6-arkst-tool-evidence",
       "publication": {
@@ -20,7 +20,8 @@
           "Benchmark",
           "Engineering",
           "Rust",
-          "Context7"
+          "Context7",
+          "#editorial-kicker-local-llm-benchmark-bonus-6"
         ],
         "featureImage": "assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/cover.png",
         "featureImageAlt": "밝은 표지에 Glimmer B8 91.67, Glimmer B9 95.83, Sol High B8 100점을 독립 기능 사례 수와 함께 표시했다.",
@@ -33,7 +34,7 @@
       "variantId": "local-llm-benchmark-bonus-6-arkst-tool-evidence-en",
       "locale": "en",
       "source": "en.md",
-      "title": "Local LLM benchmark bonus 6: how much further can stronger tool use take a 30B model?",
+      "title": "How did a 30B model fare with a stronger tool-use workflow?",
       "excerpt": "With a stronger tool-use workflow on the same Arkst #198 task, Glimmer GGUF scored 23/24 (95.83), versus 91.67 for Glimmer B8 and 100 for the prior Sol High reference.",
       "slug": "local-llm-benchmark-bonus-6-arkst-tool-evidence-en",
       "publication": {
@@ -43,7 +44,8 @@
           "Benchmark",
           "Engineering",
           "Rust",
-          "Context7"
+          "Context7",
+          "#editorial-kicker-local-llm-benchmark-bonus-6"
         ],
         "featureImage": "assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/cover.png",
         "featureImageAlt": "Bright cover comparing Glimmer B8 91.67, Glimmer B9 95.83, and Sol High B8 100, with their feature-case counts.",
@@ -57,8 +59,8 @@
     "version": 1,
     "fingerprintVersion": 1,
     "accepted": {
-      "ko-KR": "sha256:8d6a86a8f8b5b6728523cccc7c800f688fca64713f2aa95da21861661aaba362",
-      "en": "sha256:eba1ecdc5a82deaab3b09dc1422af3a98aae12c4ca0ff57b28259035af3d0243"
+      "ko-KR": "sha256:ef8b982359a8dd6424da343f8f8800d648693ea5e1efe8496384262129ad5a74",
+      "en": "sha256:6ba958c6fe4eb05d87206268a0aef88915bdf85a996af2b6a62d207c5195ac87"
     },
     "review": {
       "kind": "agent",
@@ -70,9 +72,9 @@
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:6adf3b3cbd386313d58893947262c59629d2a77175fc9b0f26665e8611c26e31",
+      "sourceFingerprint": "sha256:4ea88b9017c76f77a7e8d9ecf7465888a1d3888064d72a6c386f09e0525a3695",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:76af8cc67ee2654f206c20494905bce7060a358a2fd5e4e54bc7b5fc93e21f01",
+      "claimProofFingerprint": "sha256:947ce6331435a16d279167b4e718cbac0571f07242f7ed8c2f76b9d5c57b566d",
       "priorReviewedEpoch": 1,
       "reviewedEpoch": 1,
       "resolvedInvalidationIds": [],

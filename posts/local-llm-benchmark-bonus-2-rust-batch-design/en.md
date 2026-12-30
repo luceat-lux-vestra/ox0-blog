@@ -1,5 +1,3 @@
-# Local LLM Coding Benchmark, Bonus 2: Designing and Implementing a Rust Batch Framework
-
 **Related benchmarks**
 
 - [Hard10 deathmatch: ten hard coding tasks](/muse-glimmer-1-5-sol-hard-coding-deathmatch-en/): On the original strict checker, Glimmer GGUF passed 6/10 tasks and Sol passed 7/10. Sol’s count includes ARC192 E, whose worker reported self-testing; tool non-use was not independently established across the other native workers, so this is not a controlled tool-free comparison.

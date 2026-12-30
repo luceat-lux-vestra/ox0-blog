@@ -1,0 +1,15 @@
+// Inert exact-owner approval fixture only. No real Admin data or UI.
+import {planSeoPreservation,deriveEffectiveSeo} from '../../src/editorial-seo-plan.mjs';
+import {editorialSeoScope,editorialSeoApprovalDigest,editorialSeoManagedTargetsDigest,prepareEditorialSeoGuard} from '../../src/editorial-seo-guard.mjs';
+export const rawSeo=()=>Object.fromEntries(['meta_title','meta_description','og_title','og_description','twitter_title','twitter_description','og_image','twitter_image','canonical_url'].map(k=>[k,null]));
+export function makeSeoFixture({prior,desired,binding,kicker,priorKicker=null,raw,readPublic,allowStructuredDescriptionChange=prior.custom_excerpt!==desired.custom_excerpt,adminReceiptKind='EXACT_BOUND_ADMIN_CAS_READ',priorSourceSha='1'.repeat(40),candidateSourceSha='2'.repeat(40)}){
+ const scope=editorialSeoScope({articleId:binding.articleId,variantId:binding.variantId,locale:binding.locale,binding,priorSourceSha,candidateSourceSha,slug:desired.slug});
+ const plan=planSeoPreservation({scope,raw,sourceOld:{title:prior.title,deck:prior.custom_excerpt},desired:{title:desired.title,deck:desired.custom_excerpt},beforePublic:deriveEffectiveSeo(raw)});
+ const beforeSchema={canonical:binding.publicUrl,ogUrl:binding.publicUrl,twitterUrl:binding.publicUrl,ogImage:'https://example.invalid/og.png',twitterImage:'https://example.invalid/twitter.png',publicTags:prior.tags.filter(t=>!t.startsWith('#')),publishedAt:binding.publishedAt,modifiedAt:'2026-12-22T13:45:00Z',headline:plan.beforePublic.documentTitle,description:prior.custom_excerpt};
+ const managedTargetsSHA256=editorialSeoManagedTargetsDigest({prior,desired,kicker,priorKicker});
+ const adminReceiptSHA256='f'.repeat(64),entry={plan,beforeSchema,adminReceiptKind,adminReceiptSHA256,allowStructuredDescriptionChange,managedTargetsSHA256,approvedPlanSHA256:plan.planSHA256,ownerApprovalSHA256:editorialSeoApprovalDigest({plan,beforeSchema,adminReceiptSHA256,allowStructuredDescriptionChange,managedTargetsSHA256})};
+ const defaultPublic=({scope,phase,expected})=>({kind:'EXACT_PUBLIC_EDITORIAL_SEO_RECEIPT',status:200,redirected:false,url:scope.publicUrl,canonical:scope.publicUrl,ogUrl:scope.publicUrl,twitterUrl:scope.publicUrl,ogImage:beforeSchema.ogImage,twitterImage:beforeSchema.twitterImage,publicTags:beforeSchema.publicTags,variantId:scope.variantId,phase,...expected,sourceProjectionVerified:true,effective:plan.beforePublic,schemaHeadline:beforeSchema.headline,schemaDescription:expected.deck,publishedAt:beforeSchema.publishedAt,modifiedAt:phase==='before'?beforeSchema.modifiedAt:'2026-12-23T13:45:00Z'});
+ const authority={kind:'verified-owner-editorial-seo-v1',entries:[entry],readPublic:query=>readPublic?readPublic(query,defaultPublic(query)):defaultPublic(query)};
+ const create=(a=authority)=>prepareEditorialSeoGuard({articleId:binding.articleId,variantId:binding.variantId,locale:binding.locale,binding,priorSourceSha,candidateSourceSha,prior,desired,kicker,priorKicker,authority:a});
+ return {plan,entry,scope,authority,create,defaultPublic};
+}

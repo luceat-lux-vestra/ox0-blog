@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       manifest_path:
-        description: Repository-relative Article manifest; approved-prior-inventory only for the bounded read-only inspection
+        description: Repository-relative Article manifest; approved-editorial-release for the fixed reviewed batch; approved-prior-inventory only for the bounded read-only inspection
         required: true
         type: string
       source_sha:
@@ -12,7 +12,7 @@ on:
         required: true
         type: string
       previous_source_sha:
-        description: Explicit previous approved source commit for publication; leave empty for bounded prior inspection
+        description: Explicit previous approved source commit for publication (fixed historical prior for approved-editorial-release); leave empty for bounded prior inspection
         required: false
         default: ''
         type: string
@@ -135,7 +135,11 @@ jobs:
         run: |
           set -eu
           npm run validate
-          npm run validate:articles -- --ready "$MANIFEST_PATH"
+          if [ "$MANIFEST_PATH" = approved-editorial-release ]; then
+            node scripts/validate-editorial-release.mjs
+          else
+            npm run validate:articles -- --ready "$MANIFEST_PATH"
+          fi
 
       - name: Reverify current main immediately before operation
         env:
@@ -182,7 +186,7 @@ jobs:
             exit 0
           fi
           payload="$(
-            python3 -c 'import json, os; print(json.dumps({"event_type":"blog-publication","client_payload":{"source_sha":os.environ["OX0_ARTICLE_SOURCE_SHA"],"manifests":[os.environ["MANIFEST_PATH"]],"trigger":"manual-publish"}}))'
+            python3 -c 'import json, os; manifest=os.environ["MANIFEST_PATH"]; refs=json.load(open("editorial-release-evidence.json"))["manifestRefs"] if manifest=="approved-editorial-release" else [manifest]; print(json.dumps({"event_type":"blog-publication","client_payload":{"source_sha":os.environ["OX0_ARTICLE_SOURCE_SHA"],"manifests":refs,"trigger":"manual-publish"}}))'
           )"
           if ! curl --fail --silent --show-error \
             --request POST \

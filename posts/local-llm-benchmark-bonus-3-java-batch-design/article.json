@@ -10,8 +10,8 @@
       "variantId": "local-llm-benchmark-bonus-3-java-batch-design-ko",
       "locale": "ko-KR",
       "source": "ko-KR.md",
-      "title": "로컬 LLM 벤치마크 번외편 3: Rust에서 Java로 바꾸면 배치 프레임워크 설계·구현 결과가 달라질까?",
-      "excerpt": "동일한 배치 설계·구현 과제를 Java로 바꿔 Glimmer GGUF와 Sol을 한 번씩 평가했다. 원본 테스트, 9개 독립 사례, 설계 품질과 Rust 반복 결과를 비교한다.",
+      "title": "Rust를 Java로 바꾸면 배치 설계·구현 결과가 달라질까?",
+      "excerpt": "동일한 배치 설계·구현 과제를 Java로 바꿔 Glimmer GGUF와 Sol을 한 번씩 평가했다. 원본 빌드·테스트, 9개 공통 독립 사례, 트랜잭션 경계 등 설계 품질과 기존 Rust 관측을 비교한다.",
       "slug": "local-llm-benchmark-bonus-3-java-batch-design",
       "publication": {
         "tags": [
@@ -20,7 +20,8 @@
           "Benchmark",
           "Engineering",
           "Java",
-          "Rust"
+          "Rust",
+          "#editorial-kicker-local-llm-benchmark-bonus-3"
         ],
         "featureImage": "assets/articles/local-llm-benchmark-bonus-3-java-batch-design/cover.png",
         "featureImageAlt": "흰 배경에 남색 제목, 파란색 JAVA 25 표기, 배치 프레임워크 설계 및 M1 구현 문구와 JOB → STEP → CHUNK 흐름도가 있는 번외편 3 표지.",
@@ -33,8 +34,8 @@
       "variantId": "local-llm-benchmark-bonus-3-java-batch-design-en",
       "locale": "en",
       "source": "en.md",
-      "title": "Local LLM benchmark bonus 3: does changing Rust to Java change batch framework design and implementation?",
-      "excerpt": "One Java batch design-and-implementation response per model; compare unmodified builds, tests, transaction boundaries, and previous Rust observations.",
+      "title": "Does changing Rust to Java change batch framework design and implementation?",
+      "excerpt": "One Java batch design-and-implementation response per model. Compare unmodified builds and tests, nine shared independent cases, design quality including transaction boundaries, and the prior Rust observations.",
       "slug": "local-llm-benchmark-bonus-3-java-batch-design-en",
       "publication": {
         "tags": [
@@ -43,7 +44,8 @@
           "Benchmark",
           "Engineering",
           "Java",
-          "Rust"
+          "Rust",
+          "#editorial-kicker-local-llm-benchmark-bonus-3"
         ],
         "featureImage": "assets/articles/local-llm-benchmark-bonus-3-java-batch-design/cover.png",
         "featureImageAlt": "Bonus 03 white cover with a navy title, blue JAVA 25 label, batch framework design and M1 implementation text, and a JOB → STEP → CHUNK diagram.",
@@ -57,8 +59,8 @@
     "version": 1,
     "fingerprintVersion": 1,
     "accepted": {
-      "ko-KR": "sha256:9cc43a7638654893996530ba2122c154f18cf357b1ab992613c1b4f64aacc360",
-      "en": "sha256:e44927b0a760d03240d143a86b6bbb29aa0ec446bf42fe1f681643247243cdc0"
+      "ko-KR": "sha256:3e6d5e2f0c2d5165ddeb9e198f20ea4732231056529184b601ad1d4da7ce34c9",
+      "en": "sha256:187eee517f5260910436f61dc8b377c495f73342cb7fa3beb5b1db9f01bcc0a2"
     },
     "review": {
       "kind": "agent",
@@ -70,9 +72,9 @@
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:bbf8ae163a1b0bc547c3a6b99b4ef6106e256359624f64bfb877abd8fbbcce4b",
+      "sourceFingerprint": "sha256:cf55d2aaac9b488d231d969984d7b27010e5b8288e61e5afa32b29da93c631b4",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:6abdb316ff2e43d98694cb201aa08a2e2bece387e6d09d52d545ee2e2426db3c",
+      "claimProofFingerprint": "sha256:b0af839a9f9ba4fdbad5cb0e4da5eea8df9f9310ad5f9293122dc1b2375e6012",
       "priorReviewedEpoch": 1,
       "reviewedEpoch": 1,
       "resolvedInvalidationIds": [],

@@ -1,5 +1,3 @@
-# Local LLM benchmark bonus 3: does changing Rust to Java change batch framework design and implementation?
-
 **Related benchmarks**
 
 - [Hard10 deathmatch: ten hard coding tasks](/muse-glimmer-1-5-sol-hard-coding-deathmatch-en/): On the original strict checker, Glimmer GGUF passed 6/10 tasks and Sol passed 7/10. Sol’s count includes ARC192 E, whose worker reported self-testing; tool non-use was not independently established across the other native workers, so this is not a controlled tool-free comparison.

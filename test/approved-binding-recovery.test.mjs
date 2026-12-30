@@ -7,11 +7,13 @@ import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHtmlCardLexical } from '../src/lexical.mjs';
 import { projectionLookupTag, projectionSnapshotHash, replaceProjectionPublisherTags } from '../src/projection-managed-state.mjs';
-import { SITE, PRIOR, REPOSITORY, loadMigrationEvidence, withHistoricalMigrationTargets } from '../src/approved-binding-migration-source.mjs';
+import { SITE, PRIOR, REPOSITORY, withHistoricalMigrationTargets } from '../src/approved-binding-migration-source.mjs';
+import {loadFrozenMigrationEvidence,openFrozenBindingEngine} from './helpers/frozen-binding-migration-evidence.mjs';
 import { ORIGINAL_SOURCE, INCIDENT_RUN, assertRecoveryReceipt, requireRecoveryContext, requiredRecoveryConfirmation, validateRecoverySource } from '../src/approved-binding-recovery-source.mjs';
-import { createRecoveryGhostAccess, recoverPreparedBindings, diagnosticFirstDigests } from '../src/approved-binding-recovery.mjs';
 
 const root=process.cwd(), hash=bytes=>'sha256:'+createHash('sha256').update(bytes).digest('hex');
+const historicalEngine=await openFrozenBindingEngine(root,'recovery');
+const {createRecoveryGhostAccess,recoverPreparedBindings,diagnosticFirstDigests}=historicalEngine.engine;test.after(historicalEngine.close);
 const fakeKey='fixture:0123456789abcdef0123456789abcdef';
 const names=p=>p.tags.map(t=>typeof t==='string'?t:t.name);
 const seoFields=['meta_title','meta_description','og_title','og_description','og_image','twitter_title','twitter_description','twitter_image'];
@@ -286,7 +288,7 @@ test('diagnostic shared domain digest serialization is exact and raw null/empty/
  const raw=clone(p);raw.custom_excerpt='';assert.notEqual(diagnosticFirstDigests(raw).immutableFieldsDigest,actual.immutableFieldsDigest);
 });
 test('actual historical remaining-eleven recovery HTTP fixture; first is permanently read-only',async t=>{
- const evidence=await loadMigrationEvidence(root);assert.equal(evidence.targets.length,12);
+ const evidence=await loadFrozenMigrationEvidence(root);assert.equal(evidence.targets.length,12);
  await withHistoricalMigrationTargets({repoRoot:root,evidence,client:{getPublicationSiteOrigin:async()=>SITE}},async({priorRoot,targets:real})=>{
   for(const sameTimestamp of [true,false])await t.test('all twelve exact with only eleven '+(sameTimestamp?'same-version':'advanced-version')+' tag-only PUTs',async()=>{
    const f=fixture(real,{bodyAssets:true,sameTimestamp}),r=await run(f,priorRoot);assertNoPublicLeak(r,f);

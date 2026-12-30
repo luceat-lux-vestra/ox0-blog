@@ -10,7 +10,7 @@
       "variantId": "muse-glimmer-1-5-30b-livecodebench-pilot-ko",
       "locale": "ko-KR",
       "source": "ko-KR.md",
-      "title": "M1 Max에서 Muse Glimmer 1.5 30B 비교: GGUF와 QAD의 LiveCodeBench 선정 25문항 실험",
+      "title": "M1 Max에서 Muse Glimmer 1.5 30B: GGUF와 QAD 비교",
       "excerpt": "64GB M1 Max에서 선정 AtCoder 25문항의 엄격 통과는 GGUF 23개, QAD 22개였다. 최초 10문항에서는 Luna max 및 Terra medium과 동일 문제 대조군을 추가해 정확성과 코드 품질을 비교했다.",
       "slug": "muse-glimmer-1-5-30b-livecodebench-pilot",
       "publication": {
@@ -18,7 +18,8 @@
           "AI",
           "Local LLM",
           "Benchmark",
-          "Engineering"
+          "Engineering",
+          "#editorial-kicker-local-llm-benchmark-pilot"
         ],
         "featureImage": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/cover.png",
         "featureImageAlt": "흰 배경의 GGUF vs QAD 표지. 남색 제목과 보라색 테두리의 두 모델 구성 카드가 나란히 배치되어 있다.",
@@ -31,7 +32,7 @@
       "variantId": "muse-glimmer-1-5-30b-livecodebench-pilot-en",
       "locale": "en",
       "source": "en.md",
-      "title": "Muse Glimmer 1.5 30B on an M1 Max: GGUF vs QAD Across 25 Selected LiveCodeBench Problems",
+      "title": "Muse Glimmer 1.5 30B on an M1 Max: GGUF vs. QAD",
       "excerpt": "On a 64 GB M1 Max, GGUF passed 23 and QAD 22 of 25 selected AtCoder tasks under strict scoring. A same-task control on the original ten compares Luna max and Terra medium, with code-quality observations.",
       "slug": "muse-glimmer-1-5-30b-livecodebench-pilot-en",
       "publication": {
@@ -39,7 +40,8 @@
           "AI",
           "Local LLM",
           "Benchmark",
-          "Engineering"
+          "Engineering",
+          "#editorial-kicker-local-llm-benchmark-pilot"
         ],
         "featureImage": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/cover.png",
         "featureImageAlt": "Light GGUF vs QAD cover with a navy heading and two side-by-side model configuration cards outlined in indigo.",
@@ -53,8 +55,8 @@
     "version": 1,
     "fingerprintVersion": 1,
     "accepted": {
-      "ko-KR": "sha256:55037a70ed302688129e17f0c330827b826ca58069e8746f7338bd90a5a4e5f3",
-      "en": "sha256:cd66a3fc8c82d7022578a03c1311ce7751ba9a7e838a4d5b900a82ab1b61cc9f"
+      "ko-KR": "sha256:7823815a7017b842ed29455004dfb00fa28bc8aff65b080cf568ff913dbdf051",
+      "en": "sha256:6861f14309a13ec4c2f45dec4d0fcb3aede0ca7fb946363d393e0fcb17078b77"
     },
     "review": {
       "kind": "agent",
@@ -66,9 +68,9 @@
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:ce5eff64784410ac7e58b51c8563f5a1359c89a13f0a433756708f22482f3dd2",
+      "sourceFingerprint": "sha256:f3d895f2e08378cac410d70aa5684aa932b1663634386aef4c4743a09a94f85e",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:eca520cacbc4a5c07a1de2e6a63dbddfd1a998f4b53cf95cd8ce47d08d777ecf",
+      "claimProofFingerprint": "sha256:36f7a11b70ed15e33a7f04e40400ff1ec0b6f7f2104635910e5eb19720a4634c",
       "priorReviewedEpoch": 8,
       "reviewedEpoch": 8,
       "resolvedInvalidationIds": [],

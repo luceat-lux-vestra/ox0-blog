@@ -10,7 +10,7 @@
       "variantId": "local-llm-benchmark-bonus-2-rust-batch-design-ko",
       "locale": "ko-KR",
       "source": "ko-KR.md",
-      "title": "로컬 LLM 코딩 벤치마크 번외편 2: Rust 배치 프레임워크 설계와 구현",
+      "title": "Rust 배치 프레임워크 설계와 구현",
       "excerpt": "Glimmer GGUF 3회와 Sol high 1회에 동일한 Rust 배치 설계·구현 과제를 부여했다. 원본 컴파일, 독립 복구 테스트, 설계, 반복 실험 메트릭을 분리 비교한다.",
       "slug": "local-llm-benchmark-bonus-2-rust-batch-design",
       "publication": {
@@ -19,7 +19,8 @@
           "Local LLM",
           "Benchmark",
           "Engineering",
-          "Rust"
+          "Rust",
+          "#editorial-kicker-local-llm-benchmark-bonus-2"
         ],
         "featureImage": "assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/cover.png",
         "featureImageAlt": "흰 배경에 남색 제목, 적갈색 RUST 표기, 배치 프레임워크 설계 및 M1 구현 문구와 JOB → STEP → CHUNK 흐름도가 있는 번외편 2 표지.",
@@ -32,7 +33,7 @@
       "variantId": "local-llm-benchmark-bonus-2-rust-batch-design-en",
       "locale": "en",
       "source": "en.md",
-      "title": "Local LLM Coding Benchmark, Bonus 2: Designing and Implementing a Rust Batch Framework",
+      "title": "Designing and implementing a Rust batch framework",
       "excerpt": "Three Glimmer GGUF answers and one Sol high answer address the same Rust batch design-and-implementation task; compare unmodified compilation, architecture, failure recovery and generation metrics.",
       "slug": "local-llm-benchmark-bonus-2-rust-batch-design-en",
       "publication": {
@@ -41,7 +42,8 @@
           "Local LLM",
           "Benchmark",
           "Engineering",
-          "Rust"
+          "Rust",
+          "#editorial-kicker-local-llm-benchmark-bonus-2"
         ],
         "featureImage": "assets/articles/local-llm-benchmark-bonus-2-rust-batch-design/cover.png",
         "featureImageAlt": "Bonus 02 white cover with a navy title, rust-brown RUST label, batch framework design and M1 implementation text, and a JOB → STEP → CHUNK diagram.",
@@ -55,8 +57,8 @@
     "version": 1,
     "fingerprintVersion": 1,
     "accepted": {
-      "ko-KR": "sha256:ce4b7099457a5c9dfbd05b8fe36133ab14d2cd2e4d9be43e2a13483bf8ce28b2",
-      "en": "sha256:c5e2d15759cde8150a364fd51218bc2ec05ea05153df7fef8ebfd7c2f5e6bb97"
+      "ko-KR": "sha256:cb62a26f050bfc1825826ede1266017200ce75e1cf54128451b002a81d6a472a",
+      "en": "sha256:010729d4d7c66d5411397b8a5712c1b75832a101d6985d382a278b2716e632c8"
     },
     "review": {
       "kind": "agent",
@@ -68,9 +70,9 @@
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:1bf5dac45fbaefbb0549887f18475d82c62d51f00e9e9f4c9d96e841c0a43311",
+      "sourceFingerprint": "sha256:91e066e69c1505de9c78d1cc25b7bfa3e3e1318db04e449285fcbb342643ee6b",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:0e09106cd35beba7377e6b3f992c4c7c3481e377a7a31e69e13ec9f1688991c7",
+      "claimProofFingerprint": "sha256:7f4470820f6ee1b12249da76b19d98c8216f2f8f88978e43d1ddbc447641a349",
       "priorReviewedEpoch": 1,
       "reviewedEpoch": 1,
       "resolvedInvalidationIds": [],

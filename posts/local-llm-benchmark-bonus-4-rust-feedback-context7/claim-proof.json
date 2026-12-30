@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:cd2a989011a4166ec4072566211469b5325d48872ca0f56d8ca47bc06be48ead",
-    "en": "sha256:04bff80585e3e9837113aa7e46319699295eba69f14bbd75921917da149f1fe7"
+    "ko-KR": "sha256:923337b55207f708bcbe5d7646d4f861a05c5bc9dfe437bed98e960b42aee232",
+    "en": "sha256:34e5cca9907a97e6615f553a5a62ee831a21f02c5910aee49b4b88e1a0140411"
   },
   "claims": [
     {
@@ -453,7 +453,7 @@
   ],
   "claimCoverage": {
     "verdict": "PASS",
-    "summary": "Extracted all major historical trials, actual treatment/progression, retrieval receipt, M1 tests, scores, timing/token observations, scoped design limits, privacy and rights, and conditional workflow recommendation from both locale sources. Historical Sol S1 final-artifact comparison now includes every rubric category, authored and shared execution counts, and measured size; native generation telemetry is explicitly unavailable. 2026-12-29 navigation-only revision: extracted the five related-experiment summaries as a separate claim; all original claims, evidence and counterevidence retained.",
+    "summary": "Extracted all major historical trials, actual treatment/progression, retrieval receipt, M1 tests, scores, timing/token observations, scoped design limits, privacy and rights, and conditional workflow recommendation from both locale sources. Historical Sol S1 final-artifact comparison now includes every rubric category, authored and shared execution counts, and measured size; native generation telemetry is explicitly unavailable. 2026-12-29 navigation-only revision: extracted the five related-experiment summaries as a separate claim; all original claims, evidence and counterevidence retained. Conditional editorial title/deck re-review: exact KO/EN headline and excerpt scanned against the already reviewed source, claims and evidence; scoped editorial wording/tag only, no body, source identity, URL, image or existing tag changes. No material claim added. Editorial body-heading review: removed only the exact redundant leading old-title H1 and its following blank line in both locales; new title/deck header preserves the same subject and all remaining body bytes, claims and related links are unchanged.",
     "checks": [
       {
         "id": "material_claims_extracted",
@@ -475,7 +475,7 @@
   },
   "crossClaimConsistency": {
     "verdict": "PASS",
-    "summary": "Both new sessions and historical one-shot samples stay separate; actual tool calls rather than permission, own tests versus independent cases, runtime boundaries and evidence rights kept explicit. The historical S1 reference remains distinct from A and B; same common cases and different own suites are not equivalent coverage. Navigation summaries preserve each distinct test contract, workflow, and prior result; no aggregate model ranking or causal assertion added.",
+    "summary": "Both new sessions and historical one-shot samples stay separate; actual tool calls rather than permission, own tests versus independent cases, runtime boundaries and evidence rights kept explicit. The historical S1 reference remains distinct from A and B; same common cases and different own suites are not equivalent coverage. Navigation summaries preserve each distinct test contract, workflow, and prior result; no aggregate model ranking or causal assertion added. Conditional editorial re-review confirms the revised title/deck is a faithful summary of the same source-specific experiment or engineering observation, no causal or generalized outcome claim; all prior localized body and navigation claims remain unchanged. Duplicate heading removal changes presentation only: the exact remaining body and all current navigation qualifications are retained.",
     "checks": [
       {
         "id": "examples_follow_rules",
@@ -501,7 +501,7 @@
   },
   "adversarialReview": {
     "verdict": "PASS",
-    "summary": "Independent adversarial verification of locale parity, exact public evidence and source bytes checked strongest observations and limitations; one session per arm, differing initial architecture/diagnostics/test count, cache/load and sequential execution rule out causal estimates. Separate final evaluator, A without retrieval and successful prior Sol one-shot remain alternatives; publication is reader assessment, not a new license. Independent exact-main body-stage review (2026-12-29) proved all 12 original localized bodies byte-identical outside the five-link navigation blocks, 60/60 correct non-self same-locale links, all 12 actual canonical public targets HTTP200, and all six benchmark result summaries against their prior reviewed claims. B6 public body/figure/claim parity verified. No new experiment or broader authority claim. 2026-12-30 Hard10 qualifier correction: both locale copies disclose the ARC192 E worker-reported self-testing and no verified tool-free comparison, grounded in the exact existing prior Hard10 evidence; no other summary or original claim changed.",
+    "summary": "Independent adversarial verification of locale parity, exact public evidence and source bytes checked strongest observations and limitations; one session per arm, differing initial architecture/diagnostics/test count, cache/load and sequential execution rule out causal estimates. Separate final evaluator, A without retrieval and successful prior Sol one-shot remain alternatives; publication is reader assessment, not a new license. Independent exact-main body-stage review (2026-12-29) proved all 12 original localized bodies byte-identical outside the five-link navigation blocks, 60/60 correct non-self same-locale links, all 12 actual canonical public targets HTTP200, and all six benchmark result summaries against their prior reviewed claims. B6 public body/figure/claim parity verified. No new experiment or broader authority claim. 2026-12-30 Hard10 qualifier correction: both locale copies disclose the ARC192 E worker-reported self-testing and no verified tool-free comparison, grounded in the exact existing prior Hard10 evidence; no other summary or original claim changed. Independent exact conditional editorial re-review accepted both headline/deck pairs and their claim coverage against the prior accepted source/claim proof. Original locale body, source owner identifiers, URLs, feature image, existing metadata and author tags are unchanged; one nonreserved editorial kicker tag is appended. This local readiness review is not a Ghost identity, SEO synchronization, live tag, publication or merge approval. Exact leading H1 was the old manifest headline, not a new claim or section heading; both locales removed only that line and adjacent blank separator. Source/URL/SEO metadata and actual public mutation remain separate gates.",
     "checks": [
       {
         "id": "strongest_claim_challenged",
