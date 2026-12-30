@@ -269,7 +269,7 @@
         profile_digest = if auto
           "c6a34993c854387bbe654a19bf9021165338daa5cdf1229f0f623f18cfb91427"
         else
-          "2d476adb7ed6a012e71b6cf6614fdedf07e9ad393587cc2287a7104fba6f2990"
+          "3a404370460087db14026b6df061909d3478ed2cd44d80628040129ea2e612c9"
         end
         profile_guard = auto ? "steps.discover.outputs.has_articles == 'true'" : "inputs.operation == 'publish'"
         profile_env = {"PROFILE_REPO_DISPATCH_TOKEN" => expression.call("secrets.PROFILE_REPO_DISPATCH_TOKEN")}
@@ -460,6 +460,8 @@
               npm run validate
               if [ "$MANIFEST_PATH" = approved-editorial-release ]; then
                 node scripts/validate-editorial-release.mjs
+              elif [ "$MANIFEST_PATH" = approved-guide-recovery ]; then
+                node scripts/validate-guide-recovery.mjs
               else
                 npm run validate:articles -- --ready "$MANIFEST_PATH"
               fi

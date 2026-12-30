@@ -416,7 +416,9 @@ export async function runPublishedWorkflow({
     if(event.firstCoverReceipt)await verifyFirstPngCoverReceipt(event.firstCoverReceipt,client,fetchImpl);
    }}):null,
   verifyBeforeLocaleAssets:verifyLocaleAssets,verifyFinalAssets:verifyLocaleAssets,
-  coverOperations:{upload:(plan,markWriteAttempted,kicker)=>uploadReviewedFirstPngCover({plan,client,assertFreshAuthority:async()=>{await verifyEditorialKicker(client,kicker);await assertFreshAuthority();},markWriteAttempted,fetchImpl}),
+  coverOperations:{upload:(plan,markWriteAttempted,kicker)=>editorialRelease?.reuseFirstCover
+   ?editorialRelease.reuseFirstCover(plan,async()=>{await verifyEditorialKicker(client,kicker);await assertFreshAuthority();})
+   :uploadReviewedFirstPngCover({plan,client,assertFreshAuthority:async()=>{await verifyEditorialKicker(client,kicker);await assertFreshAuthority();},markWriteAttempted,fetchImpl}),
    verify:receipt=>verifyFirstPngCoverReceipt(receipt,client,fetchImpl)},
   async prepareAssets(){
    const initialAssets=desiredAssets(fresh.prepared);

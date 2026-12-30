@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       manifest_path:
-        description: Repository-relative Article manifest; approved-editorial-release for the fixed reviewed batch; approved-prior-inventory only for the bounded read-only inspection
+        description: Repository-relative Article manifest; approved-editorial-release for the fixed reviewed batch; approved-guide-recovery for the fixed incident recovery; approved-prior-inventory only for the bounded read-only inspection
         required: true
         type: string
       source_sha:
@@ -12,7 +12,7 @@ on:
         required: true
         type: string
       previous_source_sha:
-        description: Explicit previous approved source commit for publication (fixed historical prior for approved-editorial-release); leave empty for bounded prior inspection
+        description: Explicit previous approved source commit for publication (fixed historical prior for approved-editorial-release, original merged source for approved-guide-recovery); leave empty for bounded prior inspection
         required: false
         default: ''
         type: string
@@ -26,7 +26,7 @@ on:
           - publish
           - inspect-prior
       publish_confirmation:
-        description: 'For publish only: publish:<manifest_path>@<source_sha>:before:<previous_source_sha>; leave empty otherwise'
+        description: 'For publish only: publish:<manifest_path>@<source_sha>:before:<previous_source_sha>; Guide recovery binds incident and cover digest instead; leave empty otherwise'
         required: false
         default: ''
         type: string
@@ -137,6 +137,8 @@ jobs:
           npm run validate
           if [ "$MANIFEST_PATH" = approved-editorial-release ]; then
             node scripts/validate-editorial-release.mjs
+          elif [ "$MANIFEST_PATH" = approved-guide-recovery ]; then
+            node scripts/validate-guide-recovery.mjs
           else
             npm run validate:articles -- --ready "$MANIFEST_PATH"
           fi
@@ -186,7 +188,7 @@ jobs:
             exit 0
           fi
           payload="$(
-            python3 -c 'import json, os; manifest=os.environ["MANIFEST_PATH"]; refs=json.load(open("editorial-release-evidence.json"))["manifestRefs"] if manifest=="approved-editorial-release" else [manifest]; print(json.dumps({"event_type":"blog-publication","client_payload":{"source_sha":os.environ["OX0_ARTICLE_SOURCE_SHA"],"manifests":refs,"trigger":"manual-publish"}}))'
+            python3 -c 'import json, os; manifest=os.environ["MANIFEST_PATH"]; refs=json.load(open("editorial-release-evidence.json"))["manifestRefs"] if manifest=="approved-editorial-release" else ["posts/local-llm-coding-agent-basic-operation/article.json"] if manifest=="approved-guide-recovery" else [manifest]; print(json.dumps({"event_type":"blog-publication","client_payload":{"source_sha":os.environ["OX0_ARTICLE_SOURCE_SHA"],"manifests":refs,"trigger":"manual-publish"}}))'
           )"
           if ! curl --fail --silent --show-error \
             --request POST \

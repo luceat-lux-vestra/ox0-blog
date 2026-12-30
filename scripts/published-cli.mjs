@@ -3,6 +3,7 @@ import { GhostAdminClient } from '../src/ghost-client.mjs';
 import { loadHostRuntime } from '../src/host-runtime.mjs';
 import { AssetPreparationFailure, freshMainAuthority, runPublishedWorkflow } from '../src/published-workflow.mjs';
 import { requireArticleMainPushContext, requireArticleWorkflowDispatchContext } from '../src/workflow-dispatch-control.mjs';
+import {GUIDE_RECOVERY,requireGuideRecoveryDispatch,requireApprovedGuideRecoverySource,guideRecoveryFreshAuthority} from '../src/approved-guide-recovery-source.mjs';
 import {EDITORIAL_RELEASE,EDITORIAL_BASE,requireEditorialReleaseDispatch,requireEditorialReleaseSource,readDeferredEditorialScope,editorialReleaseFreshAuthority} from '../src/editorial-release-scope.mjs';
 
 export function requirePublishedCliInputs({kind, env, args, event}) {
@@ -17,6 +18,7 @@ export function requirePublishedCliInputs({kind, env, args, event}) {
   if(!/^[a-f0-9]{40}$/.test(previousSha??'')||/^0+$/.test(previousSha)||previousSha===base.sha) {
     throw Error('previous_source_sha must be a different nonzero lowercase 40-hex SHA');
   }
+  if(manifestRef===GUIDE_RECOVERY)return requireGuideRecoveryDispatch({kind,env,event,manifestRef,operation,previousSha});
   if(manifestRef===EDITORIAL_RELEASE)return requireEditorialReleaseDispatch({kind,env,event,manifestRef,operation,previousSha});
   let context;
   if(kind==='push'){
@@ -36,7 +38,7 @@ export async function runPublishedCli(kind) {
   const env=process.env;
   if(!env.GITHUB_EVENT_PATH)throw Error('GitHub event file is required');
   const event=JSON.parse(await readFile(env.GITHUB_EVENT_PATH,'utf8'));
-  const {context,operation,previousSha,authorizedFirst,editorialRelease}=requirePublishedCliInputs({kind,env,args:process.argv.slice(2),event});
+  const {context,operation,previousSha,authorizedFirst,editorialRelease,guideRecovery}=requirePublishedCliInputs({kind,env,args:process.argv.slice(2),event});
   const repoRoot=process.cwd(),repository=env.GITHUB_REPOSITORY;
   // The exact reviewed editorial merge is source-only. Even if a caller tries
   // to bypass discovery, never let its push publish any of the deferred set.
@@ -44,15 +46,19 @@ export async function runPublishedCli(kind) {
     const scope=await readDeferredEditorialScope(repoRoot);
     if(scope?.manifestRefs.includes(context.manifestRef))throw Error('EDITORIAL_RELEASE_REQUIRES_EXPLICIT_DISPATCH');
   }
+  if(guideRecovery)await requireApprovedGuideRecoverySource(repoRoot,context.sourceSha);
   const editorialScope=editorialRelease?await requireEditorialReleaseSource(repoRoot,context.sourceSha):null;
   const url=env.GHOST_ADMIN_URL,key=env.GHOST_ADMIN_API_KEY;
   if(!url||!key)throw Error('Ghost publication environment is not configured');
   const readMain=freshMainAuthority({repository,sourceSha:context.sourceSha,token:env.GITHUB_TOKEN});
-  const assertFreshAuthority=editorialScope?editorialReleaseFreshAuthority({repoRoot,sourceSha:context.sourceSha,readMain}):readMain;
+  const assertFreshAuthority=guideRecovery?guideRecoveryFreshAuthority({repoRoot,sourceSha:context.sourceSha,readMain}):editorialScope?editorialReleaseFreshAuthority({repoRoot,sourceSha:context.sourceSha,readMain}):readMain;
   const hostRuntime=await loadHostRuntime({repoRoot});
   const client=new GhostAdminClient({url,key});
   let result;
-  if(editorialScope){
+  if(guideRecovery){
+    const {runApprovedGuideRecovery}=await import('../src/approved-guide-recovery.mjs');
+    result=await runApprovedGuideRecovery({repoRoot,sourceSha:context.sourceSha,repository,client,hostRuntime,assertFreshAuthority,fetchImpl:globalThis.fetch});
+  }else if(editorialScope){
     // Only the exact scoped manual dispatch may enter the reviewed adapter.
     const {runEditorialReleaseOperation}=await import('../src/editorial-release-operation.mjs');
     result=await runEditorialReleaseOperation({repoRoot,sourceSha:context.sourceSha,repository,client,hostRuntime,
@@ -62,9 +68,10 @@ export async function runPublishedCli(kind) {
       planningOnly:operation==='plan-publish',authorizedFirst,assertFreshAuthority});
   }
   process.stdout.write(JSON.stringify(result)+'\n');
-  if(!publishedCliSucceeded({editorialRelease:Boolean(editorialScope),operation,status:result.status}))process.exitCode=1;
+  if(!publishedCliSucceeded({editorialRelease:Boolean(editorialScope),guideRecovery,operation,status:result.status}))process.exitCode=1;
 }
-export function publishedCliSucceeded({editorialRelease,operation,status}){
+export function publishedCliSucceeded({editorialRelease,guideRecovery,operation,status}){
+ if(guideRecovery)return operation==='publish'&&status==='PUBLICATION_VERIFIED_LOCALE_PAIR_REFRESH_PENDING';
  if(!editorialRelease)return ['VERIFIED','PLANNED'].includes(status);
  if(operation==='plan-publish')return status==='PLANNED';
  return operation==='publish'&&status==='PUBLICATION_VERIFIED_LOCALE_PAIR_REFRESH_PENDING';
@@ -101,6 +108,7 @@ export function publishedCliStopDiagnostic(error) {
    'previous_source_sha must be a different nonzero lowercase 40-hex SHA',
    'Ghost publication environment is not configured',
    'trusted GitHub main read is unavailable',
+   'GUIDE_RECOVERY_SCOPE_NOT_APPROVED',
    'EDITORIAL_RELEASE_SCOPE_NOT_APPROVED',
    'EDITORIAL_RELEASE_REQUIRES_EXPLICIT_DISPATCH'
   ]);
