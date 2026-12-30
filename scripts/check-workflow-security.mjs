@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile, readdir, mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const root = process.cwd();
@@ -149,69 +151,16 @@ function armRunnerOwnershipSelfTest() {
   console.log('ARM64 runner ownership controls: PASS');
 }
 
-// The hosted Ubuntu runner includes Ruby/Psych. Parse actual job/step mappings,
-// including YAML aliases; do not count shell text or comments as action uses.
-// Syntax-node traversal preserves literal scalar keys without object conversion.
-// Resolve anchors at the inspected paths; parse errors fail closed.
-function codeqlBoundaryViolations(sources) {
-  const parser = String.raw`
-    sources = JSON.parse(STDIN.read)
-    violations = []
-    sources.each do |name, source|
-      # Read syntax nodes, not YAML 1.1 Ruby objects. Actions treats scalar
-      # mapping keys such as yes/on as distinct strings.
-      stream = Psych.parse_stream(source)
-      raise "#{name}: expected one YAML document" unless stream.children.size == 1
-      root = stream.children.first.root
-      anchors = {}
-      root.each do |node|
-        next if node.is_a?(Psych::Nodes::Alias)
-        anchor = node.respond_to?(:anchor) && node.anchor
-        next unless anchor
-        raise "#{name}: duplicate YAML anchor #{anchor}" if anchors.key?(anchor)
-        anchors[anchor] = node
-      end
-      resolve = lambda do |node|
-        node.is_a?(Psych::Nodes::Alias) ? anchors.fetch(node.anchor) : node
-      end
-      scalar = lambda do |node|
-        node = resolve.call(node)
-        raise "#{name}: expected scalar" unless node.is_a?(Psych::Nodes::Scalar)
-        node.value
-      end
-      mapping = lambda do |node|
-        node = resolve.call(node)
-        raise "#{name}: expected mapping" unless node.is_a?(Psych::Nodes::Mapping)
-        result = {}
-        node.children.each_slice(2) do |key_node, value|
-          key = scalar.call(key_node)
-          raise "#{name}: unsupported merge key" if key == "<<"
-          raise "#{name}: duplicate key #{key}" if result.key?(key)
-          result[key] = value
-        end
-        result
-      end
-      jobs = mapping.call(mapping.call(root).fetch("jobs"))
-      allowed_job = {"codeql.yml" => "analyze", "validate.yml" => "codeql-runtime"}[name]
-      jobs.each do |job_id, job_node|
-        job = mapping.call(job_node)
-        next unless job.key?("steps")
-        steps = resolve.call(job.fetch("steps"))
-        raise "#{name}: invalid steps" unless steps.is_a?(Psych::Nodes::Sequence)
-        steps.children.each do |step_node|
-          step = mapping.call(step_node)
-          next unless step.key?("uses")
-          ref = scalar.call(step.fetch("uses"))
-          next unless ref.match?(%r{\Agithub/codeql-action/}i)
-          unless job_id == allowed_job
-            violations << "#{name} introduces CodeQL outside its reviewed job: #{job_id}"
-          end
-        end
-      end
-    end
-    puts JSON.generate(violations)
-  `;
-  const result = spawnSync('ruby', ['-ryaml', '-rjson', '-e', parser], {
+// The hosted Ubuntu runner includes Ruby/Psych. Parse the actual event, job,
+// and step mappings without YAML 1.1 coercion of literal keys such as `on`.
+// Resolve aliases at inspected paths; malformed structures fail closed.
+function structuredWorkflowViolations(sources) {
+  const parser = fileURLToPath(new URL("./workflow-security-parser.rb", import.meta.url));
+  const result = spawnSync('/usr/bin/ruby', ['-ryaml', '-rjson', '-rdigest', parser], {
+    // The supported system Ruby is preinstalled on the hosted Ubuntu image
+    // and macOS. Do not resolve a checkout-controlled PATH/Gem loader or
+    // pass inherited workflow credentials into this data-only parser.
+    env: {PATH: '/usr/bin:/bin', LC_ALL: process.platform === 'darwin' ? 'en_US.UTF-8' : 'C.UTF-8'},
     input: JSON.stringify(sources),
     encoding: 'utf8',
     timeout: 10000,
@@ -259,17 +208,245 @@ function codeqlBoundarySelfTest() {
     ['validate.yml', 'jobs: [', false],
   ];
   for (const [name, source, pass] of cases) {
-    const violations = codeqlBoundaryViolations({[name]: source});
+    const violations = structuredWorkflowViolations({[name]: source});
     if ((violations.length === 0) !== pass) {
       throw new Error('CodeQL execution boundary self-test failed: ' + name + ': ' + violations.join('; '));
     }
   }
 }
 
+async function publicationBoundarySelfTest() {
+  const autoName = 'article-publication-lifecycle.yml';
+  const manualName = 'article-ghost.yml';
+  const pageName = 'page-ghost.yml';
+  const [auto, manual, page] = await Promise.all([autoName, manualName, pageName].map((name) =>
+    readFile(path.join(root, '.github/workflows', name), 'utf8')));
+  const recheckLabel = '      - name: Reverify current main immediately before operation\n';
+  const operationLabel = '      - name: Execute guarded Article operation';
+  const recheckStart = manual.indexOf(recheckLabel);
+  const recheckEnd = manual.indexOf(operationLabel, recheckStart + recheckLabel.length);
+  if (recheckStart === -1 || recheckEnd === -1) {
+    throw new Error('Missing manual recheck fixture');
+  }
+  const recheckStep = manual.slice(recheckStart, recheckEnd);
+  const changeRecheck = (change) => {
+    const changed = change(recheckStep);
+    if (changed === recheckStep) throw new Error('Manual recheck fixture did not change');
+    return manual.slice(0, recheckStart) + changed + manual.slice(recheckEnd);
+  };
+  // Exercise each Article current-main gate as an isolated valid YAML
+  // step. Require the fixture mutation to take effect and the exact authority
+  // violation, not a coincidental unrelated parser error.
+  const changeGuard = (source, label, followingLabel, change) => {
+    const marker = '      - name: ' + label + '\n';
+    const nextMarker = '      - name: ' + followingLabel;
+    const start = source.indexOf(marker), end = source.indexOf(nextMarker, start + marker.length);
+    if (start === -1 || end === -1 || source.indexOf(marker, start + marker.length) !== -1) {
+      throw new Error('Missing or repeated authority fixture: ' + label);
+    }
+    const original = source.slice(start, end), changed = change(original, marker);
+    if (changed === original) throw new Error('Authority fixture did not change: ' + label);
+    return source.slice(0, start) + changed + source.slice(end);
+  };
+  const autoLateLabel = 'Reverify exact current main before Ghost operations';
+  const manualEarlyLabel = 'Verify dispatch source is still current main';
+  const autoViolation = autoName + ': exact-main publication recheck must precede the first Ghost operation';
+  const earlyViolation = manualName + ': manual Article checkout must follow its exact-main preflight';
+  const autoGuard = change => changeGuard(auto, autoLateLabel, 'Preflight every selected production transition', change);
+  const earlyGuard = change => changeGuard(manual, manualEarlyLabel, 'Check out exact authorized source', change);
+  const exactGuardFixtures = [
+    [autoName, autoGuard(() => ''), false, 'automatic exact-main guard absent', autoViolation],
+    [autoName, autoGuard(step => step.replace('test "$CURRENT_MAIN_SHA" = "$SOURCE_SHA"', 'true')), false, 'automatic exact-main guard bypassed', autoViolation],
+    [autoName, autoGuard(step => step.replace("if: steps.discover.outputs.has_articles == 'true'", 'if: false')), false, 'automatic exact-main guard skipped', autoViolation],
+    [autoName, autoGuard((step, marker) => step.replace(marker, marker + '        continue-on-error: true\n')), false, 'automatic exact-main guard must fail closed', autoViolation],
+    [autoName, autoGuard(step => step + '      - name: Inert intervening fixture\n        run: echo inert\n\n'), false, 'automatic exact-main guard must immediately precede preflight', autoViolation],
+    [autoName, autoGuard(step => step.replace('GITHUB_TOKEN: ', 'OTHER_FIXTURE_TOKEN: ')), false, 'automatic exact-main read authority drift', autoViolation],
+    [autoName, autoGuard(step => step + step), false, 'automatic exact-main guard repeated', autoViolation],
+    [manualName, earlyGuard(() => ''), false, 'manual exact-main preflight absent', earlyViolation],
+    [manualName, earlyGuard(step => step.replace('test "$CURRENT_MAIN_SHA" = "$OX0_ARTICLE_SOURCE_SHA"', 'true')), false, 'manual exact-main preflight bypassed', earlyViolation],
+    [manualName, earlyGuard((step, marker) => step.replace(marker, marker + '        if: false\n')), false, 'manual exact-main preflight skipped', earlyViolation],
+    [manualName, earlyGuard((step, marker) => step.replace(marker, marker + '        continue-on-error: true\n')), false, 'manual exact-main preflight must fail closed', earlyViolation],
+    [manualName, earlyGuard(step => step + '      - name: Inert intervening fixture\n        run: echo inert\n\n'), false, 'manual exact-main preflight must immediately precede checkout', earlyViolation],
+    [manualName, earlyGuard(step => step.replace('GITHUB_TOKEN: ', 'OTHER_FIXTURE_TOKEN: ')), false, 'manual exact-main preflight authority drift', earlyViolation]
+  ];
+  // Mutate just the reviewed inspection job, reject no-op fixture edits and
+  // keep the generated YAML structurally valid so the negative controls
+  // exercise the credential/AST boundary rather than duplicate-key parsing.
+  const inspectionStart = manual.indexOf('\n  inspect-prior:\n');
+  if (inspectionStart === -1) throw new Error('Missing inspection fixture');
+  const changeInspection = (change) => {
+    const inspected = manual.slice(inspectionStart);
+    const changed = change(inspected);
+    if (changed === inspected) throw new Error('Inspection fixture did not change');
+    return manual.slice(0, inspectionStart) + changed;
+  };
+  const inspectionSecret = changeInspection((section) => section.replace(/^    env:[ \t]*$/m,
+    (line) => line + '\n      FIXTURE: ' + '$' + '{{ toJSON(secrets) }}'));
+  const inspectionContainer = changeInspection((section) => section.replace('  inspect-prior:\n',
+    '  inspect-prior:\n    container:\n      image: fixture.invalid/review-only:inert\n      env:\n        NODE_OPTIONS: inert-fixture-value\n'));
+  const inspectionTimeout = changeInspection((section) => section.replace(/^    timeout-minutes:[ \t]*10[ \t]*$/m,
+    '    timeout-minutes: 11'));
+  const inspectionFormatting = changeInspection((section) => section.replace(/^    timeout-minutes:[ \t]*10[ \t]*$/m,
+    '    # Inert formatting fixture\n    timeout-minutes:    10'));
+  // Anchor an already-reviewed credential mapping. The anchor alone is
+  // accepted, while an unauthorized step reusing its alias must fail. This
+  // proves resolution of authority at the alias use, not just discovery of
+  // the secret at a declaration already outside a reviewed operation.
+  const preflightEnv = /(      - name: Preflight every selected production transition\n        if:[^\n]+\n        env:)[ \t]*\n/;
+  const anchoredAuto = auto.replace(preflightEnv, '$1 &reviewed_ghost_env\n');
+  const aliasAuto = anchoredAuto.replace('      - name: Publish exact merged Articles\n',
+    '      - name: Inert unauthorized alias fixture\n        env: *reviewed_ghost_env\n        run: echo inert\n\n      - name: Publish exact merged Articles\n');
+  if (anchoredAuto === auto || aliasAuto === anchoredAuto) throw new Error('Credential alias fixture did not change');
+  const addJobEnvironment = (source, job, key, value) => {
+    const start = source.indexOf('\n  ' + job + ':\n');
+    if (start === -1) throw new Error('Missing publication job fixture: ' + job);
+    const tail = source.slice(start);
+    const replacement = tail.replace(/^    env:[ \t]*$/m, (line) => line + '\n      ' + key + ': ' + value);
+    if (replacement === tail) throw new Error('Publication job env fixture did not change');
+    return source.slice(0, start) + replacement;
+  };
+  const jobEnvironmentFixtures = [
+    [autoName, auto, 'main-publish'], [manualName, manual, 'article'], [pageName, page, 'page']
+  ].flatMap(([name, source, job]) => ['BASH_ENV', 'NODE_OPTIONS'].map(key =>
+    [name, addJobEnvironment(source, job, key, 'inert-fixture-value'), false,
+      job + ' inherited ' + key, name + ': publication job must retain its exact reviewed environment']));
+  const addJobContainer = (source, job, container) => {
+    const header = '  ' + job + ':\n';
+    if (!source.includes(header)) throw new Error('Missing publication container fixture: ' + job);
+    return source.replace(header, header + container);
+  };
+  const containerFixtures = [
+    [autoName, auto, 'main-publish'], [manualName, manual, 'article'], [pageName, page, 'page']
+  ].flatMap(([name, source, job]) => [
+    ['image', '    container: fixture.invalid/review-only:inert\n'],
+    ...['NODE_OPTIONS', 'BASH_ENV'].map(key => [key,
+      '    container:\n      image: fixture.invalid/review-only:inert\n      env:\n        ' + key + ': inert-fixture-value\n'])
+  ].map(([label, container]) => [
+    name, addJobContainer(source, job, container), false, job + ' unreviewed container ' + label,
+    name + ': publication job must not declare an unreviewed container'
+  ]));
+  const cases = [
+    ...exactGuardFixtures,
+    ...jobEnvironmentFixtures,
+    ...containerFixtures,
+    [autoName, auto.replace('      SOURCE_SHA: ' + '$' + '{{ github.sha }}\n', '      SOURCE_SHA: inert-fixture\n'), false,
+      'automatic approved source binding changed', autoName + ': publication job must retain its exact reviewed environment'],
+    [manualName, manual.replace('      OX0_ARTICLE_PREVIOUS_SHA: ' + '$' + '{{ inputs.previous_source_sha }}\n', ''), false,
+      'manual previous source binding missing', manualName + ': publication job must retain its exact reviewed environment'],
+    [pageName, page.replace('      OX0_PAGE_OPERATION: ' + '$' + '{{ inputs.operation }}\n', '      OX0_PAGE_OPERATION: inert-fixture\n'), false,
+      'page approved operation binding changed', pageName + ': publication job must retain its exact reviewed environment'],
+    [autoName, auto, true, 'automatic workflow'],
+    [manualName, manual, true, 'manual workflow'],
+    [pageName, page, true, 'existing independent Page workflow'],
+    [pageName, page.replace('on:\n', 'on:\n  schedule: []\n'), false, 'Page foreign event'],
+    [pageName, page.replace("github.ref == 'refs/heads/main'", "github.ref == 'refs/heads/other'"), false, 'Page guarded main branch drift'],
+    [pageName, page.replace('name: Reverify current main immediately before operation', 'name: omitted exact-main recheck'), false, 'Page recheck removed'],
+    [pageName, page.replace('node scripts/workflow-dispatch-page.mjs "$MANIFEST_PATH"', 'node scripts/workflow-dispatch-article.mjs "$MANIFEST_PATH"'), false, 'Page credential command drift'],
+    [pageName, page.replace('OX0_PAGE_GHOST_ID: ', 'UNEXPECTED_ID: '), false, 'Page exact credential env drift'],
+    [autoName, auto.replace('on:\n', 'on:\n  schedule: []\n'), false, 'unapproved event'],
+    [autoName, auto.replace("      - 'host/**'\n", ''), false, 'missing publication path'],
+    [autoName, auto.replace('pr.get("merge_commit_sha") == sha', 'pr.get("merged_at")'), false, 'proof omits exact merge identity'],
+    [autoName, auto.replace('scripts/discover-article-publication.py', 'scripts/unrelated.py'), false, 'discovery helper substitution', autoName + ': exact unconditional Article discovery must precede Ghost authority'],
+    [autoName, auto.replace('name: Discover Articles affected by this main push\n', 'name: Discover Articles affected by this main push\n        continue-on-error: true\n'), false, 'discovery must fail closed', autoName + ': exact unconditional Article discovery must precede Ghost authority'],
+    [autoName, auto.replace('name: Discover Articles affected by this main push\n', 'name: Discover Articles affected by this main push\n        if: false\n'), false, 'discovery must not be skipped', autoName + ': exact unconditional Article discovery must precede Ghost authority'],
+    [autoName, auto.replace('name: Prove source is a reviewed PR merge to main\n', 'name: Prove source is a reviewed PR merge to main\n        continue-on-error: true\n'), false, 'proof must fail closed'],
+    [manualName, manual.replace("github.ref == 'refs/heads/main'", "github.ref == 'refs/heads/other'"), false, 'wrong manual job branch'],
+    [autoName, auto.replace("      - name: Check out exact merged main source", "      - name: Inert AST fixture\n        run: GHOST_ADMIN_API_KEY\n      - name: Check out exact merged main source"), false, 'unexpected Ghost reference in scalar'],
+    [autoName, auto.replace("      - name: Check out exact merged main source", "      - name: Inert AST fixture\n        with:\n          fixture: GHOST_ADMIN_API_KEY\n      - name: Check out exact merged main source"), false, 'unexpected nested Ghost reference'],
+    [autoName, auto.replace("      - name: Check out exact merged main source", "      - name: Inert context fixture\n        env:\n          FIXTURE: " + '$' + "{{ toJSON(secrets) }}\n      - name: Check out exact merged main source"), false, 'unreviewed whole secret context'],
+    [autoName, auto.replace("      - name: Check out exact merged main source", "      - name: Inert context fixture\n        env:\n          FIXTURE: " + '$' + "{{ secrets[inputs.fixture] }}\n      - name: Check out exact merged main source"), false, 'unreviewed dynamic secret binding'],
+    [autoName, auto.replace("      - name: Check out exact merged main source", "      - name: Inert context fixture\n        if: secrets.fixture != ''\n        run: echo inert\n      - name: Check out exact merged main source"), false, 'unreviewed implicit secret context'],
+    [autoName, auto.replace("      - name: Trigger profile Publications refresh", "      - name: Trigger profile Publications refresh\n        continue-on-error: true"), false, 'profile operation additional execution field'],
+    [manualName, 'env:\n  BASH_ENV: inert-fixture-path\n' + manual, false, 'inspection inherited shell startup environment'],
+    [manualName, 'env:\n  NODE_OPTIONS: inert-fixture-option\n' + manual, false, 'inspection inherited Node preload environment'],
+    [autoName, 'env:\n  NODE_OPTIONS: inert-fixture-option\n' + auto, false, 'automatic publication inherited environment'],
+    [pageName, 'env:\n  BASH_ENV: inert-fixture-path\n' + page, false, 'Page publication inherited environment'],
+    [manualName, manual.replace("inputs.operation == 'inspect-prior'", "inputs.operation == 'publish'"), false, 'inspection operation guard drift'],
+    [manualName, manual.replace('name: Verify inspection dispatch is still current main', 'name: omitted early verification'), false, 'inspection early guard changes'],
+    [manualName, manual.replace('name: Reverify exact current main before read-only inspection', 'name: omitted late verification'), false, 'inspection late guard changes'],
+    [manualName, manual.replace('run: node scripts/inspect-approved-prior.mjs\n', 'run: node scripts/workflow-dispatch-article.mjs\n'), false, 'inspection credential operation substitution'],
+    [manualName, manual.replace('  inspect-prior:\n', '  inspect-prior: &inspection\n'), false, 'inspection anchor forbidden'],
+    [manualName, inspectionSecret, false, 'inspection job-level secret authority', manualName + ': read-only prior inspection must retain its exact reviewed job structure'],
+    [manualName, inspectionContainer, false, 'inspection unreviewed container', manualName + ': read-only prior inspection must retain its exact reviewed job structure'],
+    [manualName, inspectionTimeout, false, 'inspection exact reviewed timeout drift', manualName + ': read-only prior inspection must retain its exact reviewed job structure'],
+    [manualName, inspectionFormatting, true, 'inspection harmless formatting'],
+    [manualName, manual.replace('PROFILE_REPO_DISPATCH_TOKEN: ', 'UNREVIEWED_PROFILE_TOKEN: '), false, 'profile credential binding drift'],
+    [manualName, manual.replace("if: inputs.operation == 'publish'", "if: always()"), false, 'profile operation guard drift'],
+    [manualName, manual.replace("echo '::notice::Profile Publications refresh dispatch accepted.'", "echo 'inert changed command'"), false, 'profile exact command drift'],
+    ['other.yml', 'jobs:\n  fixture:\n    steps:\n      - env:\n          FIXTURE: ' + '$' + '{{ secrets.fixture }}\n        run: echo inert\n', false, 'secret context outside reviewed workflows'],
+    [autoName, anchoredAuto, true, 'reviewed credential anchor alone'],
+    [autoName, aliasAuto, false, 'secret context through alias', autoName + ': Credential authority outside a reviewed operation'],
+    [autoName, auto.replace('GHOST_ADMIN_API_KEY: ', 'OTHER_FIXTURE_KEY: '), false, 'credential shape drift'],
+    [autoName, changeGuard(auto, 'Prove source is a reviewed PR merge to main', 'Discover Articles affected by this main push',
+      step => step.replace('          set -eu\n', '          set -u\n')), false, 'reviewed proof executable body drift',
+      autoName + ': exact reviewed-merge proof must run unconditionally before any Ghost authority'],
+    [autoName, auto.replace('node scripts/main-push-article.mjs "$manifest" plan-publish', 'node scripts/main-push-article.mjs "$manifest" unrelated'), false, 'reviewed execution step drift'],
+    [manualName, manual.replace('name: Reverify current main immediately before operation', 'name: unrelated verification'), false, 'manual authority ordering drift'],
+    [manualName, changeRecheck((step) => step.replace('          set -eu\n', '          set -e\n')), false, 'manual recheck executable body drift'],
+    [manualName, changeRecheck(() => recheckLabel + '        uses: fixture/action@' + 'a'.repeat(40) + '\n\n'), false, 'manual recheck must be an executable run step'],
+    [manualName, changeRecheck((step) => step.replace('GITHUB_TOKEN: ', 'OTHER_FIXTURE_KEY: ')), false, 'manual recheck credential binding drift'],
+    [manualName, changeRecheck((step) => step.replace(recheckLabel, recheckLabel + '        if: false\n')), false, 'manual recheck must run unconditionally'],
+    [manualName, changeRecheck((step) => step.replace(recheckLabel, recheckLabel + '        continue-on-error: true\n')), false, 'manual recheck must fail closed'],
+    [manualName, changeRecheck((step) => step + step), false, 'manual recheck must be unique'],
+    ['other.yml', 'jobs:\n  fixture:\n    steps:\n      - run: GHOST_ADMIN_API_KEY\n', false, 'Ghost authority outside reviewed workflows'],
+  ];
+  for (const [file, source, pass, label, requiredViolation] of cases) {
+    const violations = structuredWorkflowViolations({[file]: source});
+    if ((violations.length === 0) !== pass || (requiredViolation && !violations.includes(requiredViolation))) {
+      throw new Error('Publication boundary self-test failed: ' + label + ': ' + violations.join('; '));
+    }
+  }
+  // Exercise benign YAML defaults as data only; inherited execution settings
+  // are outside the reviewed publication contract at either scope.
+  for (const [name, source, job] of [
+    [autoName, auto, 'main-publish'], [manualName, manual, 'article']
+  ]) {
+    const jobHeader = '  ' + job + ':\n';
+    const fixtures = [
+      ['workflow', 'defaults:\n  run:\n    shell: bash\n' + source],
+      ['job', source.replace(jobHeader, jobHeader + '    defaults:\n      run:\n        shell: bash\n')]
+    ];
+    for (const [scope, fixture] of fixtures) {
+      if (fixture === source) throw new Error('Inherited defaults fixture did not change');
+      const expected = name + ': publication ' + scope + ' must not declare inherited defaults';
+      const violations = structuredWorkflowViolations({[name]: fixture});
+      if (!violations.includes(expected)) {
+        throw new Error('Publication inherited defaults self-test failed: ' + scope + ': ' + violations.join('; '));
+      }
+    }
+  }
+  console.log('Publication boundary controls: PASS');
+}
+
+async function systemRubyBoundarySelfTest() {
+  const fixture = await mkdtemp(path.join(tmpdir(), 'ox0-ruby-boundary-'));
+  const originalPath = process.env.PATH;
+  const originalRubyOpt = process.env.RUBYOPT;
+  const restore = (name, value) => { if (value === undefined) delete process.env[name]; else process.env[name] = value; };
+  const harmlessWorkflow = {'other.yml': 'jobs:\n  fixture:\n    steps:\n      - run: echo inert\n'};
+  try {
+    await writeFile(path.join(fixture, 'ruby'), '#!/bin/sh\nexit 91\n', {mode: 0o700});
+    const loader = path.join(fixture, 'fixture.rb');
+    await writeFile(loader, 'exit 92\n', {mode: 0o600});
+    process.env.PATH = fixture + ':' + (originalPath ?? '');
+    if (structuredWorkflowViolations(harmlessWorkflow).length) throw new Error('Fixed system Ruby PATH control failed');
+    restore('PATH', originalPath);
+    process.env.RUBYOPT = '-r' + loader;
+    if (structuredWorkflowViolations(harmlessWorkflow).length) throw new Error('Fixed system Ruby loader control failed');
+  } finally {
+    restore('PATH', originalPath);
+    restore('RUBYOPT', originalRubyOpt);
+    await rm(fixture, {recursive: true, force: true});
+  }
+  console.log('System Ruby PATH and loader controls: PASS');
+}
+
 if (process.argv.includes('--self-test')) {
   permissionSelfTest();
   armRunnerOwnershipSelfTest();
   codeqlBoundarySelfTest();
+  await publicationBoundarySelfTest();
+  await systemRubyBoundarySelfTest();
   process.exit(0);
 }
 
@@ -321,7 +498,7 @@ for (const violation of armRunnerOwnershipViolations(dependencyRegistry, runnerS
 
 // New CodeQL execution authority must be designed explicitly rather than
 // silently appearing in an unrelated workflow outside the reviewed contract.
-for (const violation of codeqlBoundaryViolations(Object.fromEntries(workflowSources))) fail(violation);
+for (const violation of structuredWorkflowViolations(Object.fromEntries(workflowSources))) fail(violation);
 
 for (const publicationWorkflow of ['article-publication-lifecycle.yml', 'article-ghost.yml', 'page-ghost.yml']) {
   const source = workflowSources.get(publicationWorkflow) || '';
@@ -352,6 +529,10 @@ if (!Array.isArray(eventPolicyExpectations)) {
     if (!['active', 'absent'].includes(expectation.state)) {
       fail(`Actions event policy ${expectation.id} has unsupported state ${JSON.stringify(expectation.state)}`);
     }
+    if (expectation.state === 'active' && (typeof expectation.workflow !== 'string' || !expectation.workflow.trim())) {
+      fail(`Active Actions event policy ${expectation.id} must name its workflow`);
+      continue;
+    }
     byId.set(expectation.id, expectation);
   }
 
@@ -359,39 +540,32 @@ if (!Array.isArray(eventPolicyExpectations)) {
   if (!publicationPolicy ||
       publicationPolicy.state !== 'active' ||
       publicationPolicy.workflow !== '.github/workflows/article-publication-lifecycle.yml' ||
-      !sameSet(publicationPolicy.allowed_events || [], ['pull_request_target', 'push'])) {
-    fail('Actions event policy 5156 must remain active for article-publication-lifecycle.yml with pull_request_target + push only');
+      !sameSet(publicationPolicy.allowed_events || [], ['push'])) {
+    fail('Actions event policy 5156 must remain active for article-publication-lifecycle.yml with protected-main push only');
   }
 
   const activePolicyWorkflows = eventPolicyExpectations
     .filter((entry) => entry.state === 'active')
     .map((entry) => entry.workflow)
-    .filter(Boolean)
     .sort();
-  if (!sameSet(activePolicyWorkflows, allowed)) {
-    fail(`active Actions event-policy workflow ownership drifted: actual=${JSON.stringify(activePolicyWorkflows)} expected=${JSON.stringify(allowed)}`);
+  if (!sameSet(activePolicyWorkflows, ['.github/workflows/article-publication-lifecycle.yml'])) {
+    fail(`unexpected active Actions event-policy workflow ownership: ${JSON.stringify(activePolicyWorkflows)}`);
   }
 }
 
 const lifecycle = await readFile(path.join(root, '.github/workflows/article-publication-lifecycle.yml'), 'utf8');
 for (const invariant of [
-  "github.event.pull_request.head.repo.full_name == github.repository",
-  'ref: ${{ env.BASE_SHA }}',
-  'path: tooling',
-  'path: candidate',
-  'working-directory: tooling',
+  'ref: ${{ env.SOURCE_SHA }}',
+  'OX0_ARTICLE_PREVIOUS_SHA: ${{ github.event.before }}',
   'npm ci --ignore-scripts',
-  'Reverify exact PR head before Ghost access'
+  'environment: ox0-blog',
+  'node scripts/main-push-article.mjs "$manifest" publish'
 ]) {
   if (!lifecycle.includes(invariant)) fail(`publication trust-boundary invariant missing: ${invariant}`);
 }
-if (lifecycle.includes('working-directory: candidate\n        run: npm ci')) {
-  fail('candidate-controlled dependencies must not execute with Ghost authority');
-}
-for (const trigger of ['pull_request_target:', 'push:']) {
-  if (!lifecycle.includes(trigger)) {
-    fail(`article publication lifecycle lost event required by Actions policy 5156: ${trigger}`);
-  }
+const validation = workflowSources.get('validate.yml') || '';
+if (!validation.includes('npm run preview:articles') || /GHOST_ADMIN_API_KEY|environment: ox0-blog/.test(validation)) {
+  fail('PR source validation must preserve HTML preview without Ghost authority');
 }
 
 function sameSet(left, right) {

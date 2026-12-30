@@ -45,16 +45,13 @@
     "can_approve_pull_request_reviews": false,
     "sha_pinning_required": true,
     "persist_credentials_default": false,
-    "allowed_pull_request_target_workflows": [
-      ".github/workflows/article-publication-lifecycle.yml"
-    ],
+    "allowed_pull_request_target_workflows": [],
     "event_policy_expectations": [
       {
         "id": 5156,
         "state": "active",
         "workflow": ".github/workflows/article-publication-lifecycle.yml",
         "allowed_events": [
-          "pull_request_target",
           "push"
         ]
       }
@@ -85,7 +82,7 @@
   },
   "publication": {
     "ghost_environment_split_required": false,
-    "invariant": "PR-controlled executable code never runs with Ghost authority; same-repository candidate content is data processed by trusted base tooling."
+    "invariant": "PRs use credential-free read-only HTML previews; Ghost authority is restricted to an exact reviewed protected-main push or an exact-main workflow_dispatch for plan-publish or explicitly confirmed publish."
   },
   "manual_readback": {
     "controls": [

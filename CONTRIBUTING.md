@@ -14,7 +14,7 @@ npm run validate
 
 GitHub Actions additionally validates workflow syntax/security, dependency changes, and security analysis where applicable.
 
-Fork pull requests never receive Ghost mutation authority. The trusted Article draft-staging path is intentionally limited to same-repository pull requests and executes base-branch tooling rather than pull-request-controlled tooling or dependencies.
+All pull requests receive only credential-free HTML preview and source validation. No PR stages a Ghost draft or receives Ghost mutation authority. The two existing protected-main Article workflows own Article publication under the reviewed [published-only contract](docs/published-only-workflow.md). Existing Page operations remain separate, dispatch-only from exact main, with explicit Page adoption and publication confirmations.
 
 ## Article changes
 

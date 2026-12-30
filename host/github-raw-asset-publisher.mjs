@@ -118,10 +118,10 @@ function requireImmutableDownloadUrl(value, { sourceSha, ref }) {
   return parsed.href;
 }
 
-async function validateBrowserDelivery(request, url, asset) {
+async function validateBrowserDelivery(request, url, asset, exactCarrier = false) {
   let response;
   try {
-    response = await request(url, { method: 'HEAD', headers: { Accept: '*/*' } });
+    response = await request(url, { method: 'HEAD', headers: { Accept: '*/*' }, ...(exactCarrier ? { redirect: 'error' } : {}) });
   } catch (error) {
     const wrapped = new Error(`GitHub Raw delivery probe failed for ${asset.ref}`);
     wrapped.cause = error;
@@ -167,20 +167,31 @@ export function createGitHubRawAssetPublisher({
   const apiBase = requireHttpsBase(apiBaseUrl, 'GITHUB_API_URL');
   const request = requireFetch(fetchImpl);
 
+  async function planAt(rawAsset, carrier, expectedBlob = null) {
+    const asset = normalizeAsset(rawAsset);
+    const url = contentsApiUrl(apiBase, repo, asset.ref, carrier);
+    const exactCarrier = expectedBlob !== null;
+    const response = await request(url, { headers: apiHeaders(auth), ...(exactCarrier ? { redirect: 'error' } : {}) });
+    const content = await jsonResponse(response, `read exact GitHub repository asset ${asset.ref}`);
+    const downloadUrl = validateRepositoryFile(content, asset, carrier);
+    if (exactCarrier) {
+      if (!SOURCE_SHA_RE.test(expectedBlob) || content.sha !== expectedBlob) {
+        throw new Error('GitHub Raw contents do not match the exact trusted Git asset blob');
+      }
+      const exactPath = [repo, carrier, ...asset.ref.split('/').map(encodeURIComponent)].join('/');
+      if (downloadUrl !== `https://raw.githubusercontent.com/${exactPath}`) {
+        throw new Error('GitHub Raw download URL does not match the exact trusted repository and asset carrier');
+      }
+    }
+    await validateBrowserDelivery(request, downloadUrl, asset, exactCarrier);
+    return { action: 'reuse', url: downloadUrl, ref: asset.ref, fingerprint: asset.fingerprint };
+  }
+
   return {
-    async planAsset(rawAsset) {
-      const asset = normalizeAsset(rawAsset);
-      const url = contentsApiUrl(apiBase, repo, asset.ref, exactSourceSha);
-      const response = await request(url, { headers: apiHeaders(auth) });
-      const content = await jsonResponse(response, `read exact GitHub repository asset ${asset.ref}`);
-      const downloadUrl = validateRepositoryFile(content, asset, exactSourceSha);
-      await validateBrowserDelivery(request, downloadUrl, asset);
-      return {
-        action: 'reuse',
-        url: downloadUrl,
-        ref: asset.ref,
-        fingerprint: asset.fingerprint
-      };
+    planAsset(rawAsset) { return planAt(rawAsset, exactSourceSha); },
+    planAssetAtSource(rawAsset, carrier, expectedBlob) {
+      if (!SOURCE_SHA_RE.test(expectedBlob ?? '')) throw new Error('exact trusted Git asset blob is required');
+      return planAt(rawAsset, requireSourceSha(carrier), expectedBlob);
     }
   };
 }

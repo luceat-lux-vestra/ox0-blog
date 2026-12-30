@@ -52,19 +52,7 @@ jobs:
         id: discover
         run: |
           set -eu
-          changed="$RUNNER_TEMP/article-preview-changed.txt"
-          merge_base="$(git merge-base "$BASE_SHA" "$EXPECTED_SHA")"
-          git diff --name-only --find-renames "$merge_base" "$EXPECTED_SHA" > "$changed"
-
-          if grep -Eq '^(assets/|src/|scripts/build-article-preview[.]mjs$|package(-lock)?[.]json$|[.]github/workflows/validate[.]yml$)' "$changed"; then
-            find posts -mindepth 2 -maxdepth 2 -type f -name article.json -print | sort -u > "$MANIFEST_LIST"
-          else
-            awk -F/ '$1 == "posts" && NF >= 3 { print $1 "/" $2 "/article.json" }' "$changed" \
-              | sort -u \
-              | while IFS= read -r manifest; do
-                  [ -f "$manifest" ] && printf '%s\n' "$manifest"
-                done > "$MANIFEST_LIST"
-          fi
+          /usr/bin/python3 -I scripts/discover-article-publication.py --preview "$BASE_SHA" "$EXPECTED_SHA" > "$MANIFEST_LIST"
 
           if [ -s "$MANIFEST_LIST" ]; then
             echo 'has_articles=true' >> "$GITHUB_OUTPUT"
