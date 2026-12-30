@@ -36,7 +36,20 @@ function git(repoRoot,args, encoding) {
  });
 }
 function requireSha(v,n){if(!SHA.test(v??'')||/^0+$/.test(v))throw Error(n+' must be a full nonzero Git SHA');return v}
-function assertAncestor(repoRoot, older, newer) { git(repoRoot,['merge-base','--is-ancestor',older,newer]); }
+function requireDirectCommit(repoRoot,value,name){
+ const sha=requireSha(value,name);
+ let commit;
+ try{commit=git(repoRoot,['rev-parse','--verify','--end-of-options',sha+'^{commit}'],'utf8').trim();}
+ catch{throw Error(name+' must identify a direct Git commit');}
+ // Git can peel a distinct annotated-tag object to the same commit. A
+ // reviewed source or historical carrier must name that commit itself.
+ if(commit!==sha)throw Error(name+' must identify a direct Git commit');
+ return sha;
+}
+function assertAncestor(repoRoot,older,newer,olderName='asset carrier',newerName='approved source'){
+ const a=requireDirectCommit(repoRoot,older,olderName),b=requireDirectCommit(repoRoot,newer,newerName);
+ git(repoRoot,['merge-base','--is-ancestor','--end-of-options',a,b]);
+}
 function contentDigest(b){return 'sha256:'+createHash('sha256').update(b).digest('hex')}
 function requireSafeRef(ref){
  // Use the same normalized, traversal-free path contract as the dispatch
@@ -97,11 +110,13 @@ function verifiedAssetBlob(repoRoot, carrier, asset) {
 function assetCarrier({repoRoot,repository,sourceSha,legacyCarrier=null},asset){
  // Preserve already-published historical URLs when their exact bytes still
  // match. Otherwise use the deterministic first-parent content carrier.
+ if(legacyCarrier)assertAncestor(repoRoot,legacyCarrier,sourceSha,'prior asset carrier');
+ else requireDirectCommit(repoRoot,sourceSha,'approved source');
  const legacyBlob=legacyCarrier ? verifiedAssetBlob(repoRoot,legacyCarrier,asset) : null;
  const sha=legacyBlob ? legacyCarrier : requireSha(git(repoRoot,[
   'log','--first-parent','-1','--format=%H',sourceSha,'--',':(literal)'+asset.ref
  ],'utf8').trim(),'article asset carrier');
- assertAncestor(repoRoot,sha,sourceSha);
+ if(!legacyBlob)assertAncestor(repoRoot,sha,sourceSha);
  const blob=legacyBlob??verifiedAssetBlob(repoRoot,sha,asset);
  if(!blob)throw Error('asset carrier does not contain the exact compiled asset bytes');
  return {sha,blob,url:'https://raw.githubusercontent.com/'+repository+'/'+sha+'/'+encRef(asset.ref)};
@@ -169,7 +184,7 @@ async function preparePrior({repoRoot,priorSha,repository,articleId,variants,bin
   const carriers=new Set(variants.map(v=>bindings.get(v.variantId)?.priorAssetCarrier).filter(Boolean));
   if(carriers.size>1)throw Error('prior article has conflicting asset carriers');
   const carrier=[...carriers][0]??null;
-  if(carrier)assertAncestor(repoRoot,carrier,priorSha);
+  if(carrier)assertAncestor(repoRoot,carrier,priorSha,'prior asset carrier','previous source');
   const previous=await prepareArticlePublicationSource({
    manifestPath:path.join(r,ref),repoRoot:r,action:'draft',client,
    // Recompile as historical data with the trusted renderer and project
@@ -225,7 +240,7 @@ function acceptedGenericRawCarrier({repoRoot,repository,sourceSha},asset,url){
  }
  const sha=requireSha(target.pathname.slice(prefix.length,-suffix.length),'historical Raw asset carrier');
  if(url!=='https://raw.githubusercontent.com'+prefix+sha+suffix)throw Error('known prior Raw body asset carrier URL is not canonical');
- assertAncestor(repoRoot,sha,sourceSha);
+ assertAncestor(repoRoot,sha,sourceSha,'historical Raw asset carrier','previous source');
  const blob=verifiedAssetBlob(repoRoot,sha,asset);
  if(!blob)throw Error('known prior Raw body asset carrier does not contain the exact compiled asset bytes');
  return {sha,blob,url};
@@ -314,10 +329,12 @@ export async function runPublishedWorkflow({
 }){
  requireSafeRef(context.manifestRef);
  requireSha(context.sourceSha,'source');requireSha(priorSha,'previous source');
- if(priorSha===context.sourceSha)throw Error('previous source must precede approved source');
  if(!SAFE_REPO.test(repository??''))throw Error('GitHub repository identity is missing');
+ // Establish direct commit identity before checking distinctness or
+ // reconstructing a historical tree; a tag alias is not a prior commit.
+ assertAncestor(repoRoot,priorSha,context.sourceSha,'previous source','source');
+ if(priorSha===context.sourceSha)throw Error('previous source must precede approved source');
  if(git(repoRoot,['rev-parse','HEAD'],'utf8').trim()!==context.sourceSha)throw Error('publication source is not checked out');
- assertAncestor(repoRoot,priorSha,context.sourceSha);
  assertExactInputs(repoRoot,context.sourceSha);
  await assertFreshAuthority();
  const manifestPath=path.join(repoRoot,context.manifestRef);

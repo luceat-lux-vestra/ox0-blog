@@ -972,3 +972,99 @@ test('known generic Raw delivery proves the exact accepted ancestor bytes withou
   }finally{await rm(root,{recursive:true,force:true});}
  });
 });
+
+// Forty lowercase hexadecimal characters can name an annotated Git tag,
+// not only a commit. A tag peeling to current HEAD must never let the
+// desired source serve as its own accepted previous publication baseline.
+test('known Article previous source is a distinct direct Git commit, not an annotated tag alias',async t=>{
+ const root=await mkdtemp(path.join(tmpdir(),'ox0-direct-prior-commit-'));
+ try{
+  git(root,'init','-q','-b','main');
+  for(const dir of ['posts','assets']){await mkdir(path.join(root,dir));await writeFile(path.join(root,dir,'.gitkeep'),'');}
+  git(root,'add','.');git(root,'commit','-qm','baseline without Article');const genesis=git(root,'rev-parse','HEAD');
+  await cp(source,path.join(root,path.dirname(ref)),{recursive:true});
+  const manifestPath=path.join(root,ref),manifest=JSON.parse(await readFile(manifestPath,'utf8'));
+  const proof=await writePassingClaimProof({repoRoot:root,manifestPath});
+  manifest.translationCheckpoint.accepted=proof.translationFingerprints;
+  manifest.readiness.checkpoint.sourceFingerprint=proof.articleSourceFingerprint;
+  manifest.readiness.checkpoint.claimProofFingerprint=proof.fingerprint;
+  await writeFile(manifestPath,JSON.stringify(manifest)+'\n');
+  git(root,'add','.');git(root,'commit','-qm','reviewed first Article');const first=git(root,'rev-parse','HEAD');
+  const ghost=fixtureGhost();let authorityChecks=0,ghostReads=0;
+  for(const name of ['getPublicationSiteOrigin','getPostBySlug','getPageBySlug','getPostById']){
+   const method=ghost.client[name];ghost.client[name]=async function(...args){ghostReads++;return method.apply(this,args);};
+  }
+  const common={repoRoot:root,repository:'fixture/ox0',client:ghost.client,hostRuntime:{},planningOnly:false,
+   assertFreshAuthority:async()=>{authorityChecks++;}};
+  assert.equal((await runPublishedWorkflow({...common,context:{sourceSha:first,manifestRef:ref},priorSha:genesis,authorizedFirst:true})).status,'VERIFIED');
+  await writeFile(path.join(root,'published-bindings.json'),JSON.stringify({version:1,entries:manifest.variants.map(v=>fixturePublicBinding(ghost,manifest,v))})+'\n');
+  git(root,'add','.');git(root,'commit','-qm','bind known Article without changing publication content');const current=git(root,'rev-parse','HEAD');
+  git(root,'-c','tag.gpgSign=false','tag','-a','-m','current alias','fixture-current',current);
+  git(root,'-c','tag.gpgSign=false','tag','-a','-m','prior alias','fixture-prior',first);
+  const currentTag=git(root,'rev-parse','fixture-current'),priorTag=git(root,'rev-parse','fixture-prior');
+  assert.equal(git(root,'cat-file','-t',currentTag),'tag');assert.equal(git(root,'cat-file','-t',priorTag),'tag');
+  assert.equal(git(root,'rev-parse','fixture-current^{commit}'),current);assert.equal(git(root,'rev-parse','fixture-prior^{commit}'),first);
+  const before=ghost.calls.length,beforePosts=structuredClone([...ghost.posts]);
+  const run=priorSha=>runPublishedWorkflow({...common,planningOnly:true,context:{sourceSha:current,manifestRef:ref},priorSha,authorizedFirst:false});
+  await t.test('true earlier direct commit still proves the accepted no-op',async()=>{
+   const result=await run(first);assert.equal(result.status,'PLANNED');assert(result.variants.every(v=>v.operation==='noop'));
+   assert.equal(ghost.calls.length,before);assert.deepEqual([...ghost.posts],beforePosts);
+  });
+  for(const [label,sha,expected] of [
+   ['annotated tag peeling to current HEAD',currentTag,/previous source.*direct Git commit/],
+   ['annotated tag peeling to the actual prior commit',priorTag,/previous source.*direct Git commit/],
+   ['same direct source commit',current,/previous source must precede approved source/],
+   ['raw tree object',git(root,'rev-parse',first+'^{tree}'),/previous source.*direct Git commit/],
+   ['raw manifest blob object',git(root,'rev-parse',first+':'+ref),/previous source.*direct Git commit/]
+  ])await t.test(label,async()=>{
+   authorityChecks=0;ghostReads=0;let result=null,failure=null;
+   try{result=await run(sha);}catch(error){failure=error;}
+   assert.match(failure?.message??'',expected,`${label}: result=${result?.status} authorityChecks=${authorityChecks} ghostReads=${ghostReads}`);
+   assert.equal(authorityChecks,0);assert.equal(ghostReads,0);assert.equal(ghost.calls.length,before);
+   assert.deepEqual([...ghost.posts],beforePosts);
+  });
+  await t.test('current source tag alias is not a direct checkout commit',async()=>{
+   authorityChecks=0;ghostReads=0;
+   await assert.rejects(()=>runPublishedWorkflow({...common,planningOnly:true,context:{sourceSha:currentTag,manifestRef:ref},
+    priorSha:first,authorizedFirst:false}),/source.*direct Git commit/);
+   assert.equal(authorityChecks,0);assert.equal(ghostReads,0);assert.equal(ghost.calls.length,before);
+   assert.deepEqual([...ghost.posts],beforePosts);
+  });
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('known historical Raw carrier proof rejects annotated tag objects before delivery',async t=>{
+ const root=await mkdtemp(path.join(tmpdir(),'ox0-direct-raw-commit-'));
+ try{
+  git(root,'init','-q','-b','main');await mkdir(path.join(root,'assets'));
+  const ref='assets/fixture.svg',bytes=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"/>');
+  await writeFile(path.join(root,ref),bytes);git(root,'add','.');git(root,'commit','-qm','reviewed immutable bytes');
+  const carrier=git(root,'rev-parse','HEAD');
+  git(root,'-c','tag.gpgSign=false','tag','-a','-m','carrier alias','fixture-carrier',carrier);
+  const tag=git(root,'rev-parse','fixture-carrier');assert.equal(git(root,'cat-file','-t',tag),'tag');
+  git(root,'commit','--allow-empty','-qm','approved historical Article source');const sourceSha=git(root,'rev-parse','HEAD');
+  for(const mode of ['explicit','generic','source-aware'])for(const sha of [carrier,tag])await t.test(`${mode} ${sha===carrier?'direct commit':'annotated tag'}`,async()=>{
+   const prior={action:'reuse',ref,filename:path.basename(ref),size:bytes.length,
+    fingerprint:'sha256:'+createHash('sha256').update(bytes).digest('hex'),url:'https://raw.githubusercontent.com/fixture/ox0/'+sha+'/'+ref};
+   const reads=[];let sourceCalls=0;
+   const hostPublisher={async planAsset(){return prior}};
+   if(mode==='source-aware')hostPublisher.planAssetAtSource=async(asset,actualCarrier,actualBlob)=>{
+    sourceCalls++;assert.equal(asset.ref,ref);assert.equal(actualCarrier,carrier);
+    assert.equal(actualBlob,git(root,'rev-parse',carrier+':'+ref));return prior;
+   };
+   const delivery=verifiedAssetDelivery({priorPlans:[prior],known:true,hostPublisher,
+    priorCarrierContext:{repoRoot:root,repository:'fixture/ox0',sourceSha,...(mode!=='generic'?{legacyCarrier:sha}:{})},
+    fetchImpl:reviewedRawGet(root,sha,reads)});
+   if(sha===carrier){
+    assert.deepEqual(await delivery.planAsset(prior),prior);
+    assert.equal(reads.length,mode==='source-aware'?0:1);
+    assert.equal(sourceCalls,mode==='source-aware'?1:0);
+   }else{
+    let result=null,failure=null;try{result=await delivery.planAsset(prior);}catch(error){failure=error;}
+    assert.match(failure?.message??'',/direct Git commit/,`tag carrier: result=${result?.action} rawGETs=${reads.length} sourceCalls=${sourceCalls}`);
+    assert.equal(reads.length,0);assert.equal(sourceCalls,0);
+   }
+   assert.equal(delivery.publishAsset,undefined);
+  });
+ }finally{await rm(root,{recursive:true,force:true});}
+});
