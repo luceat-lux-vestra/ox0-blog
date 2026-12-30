@@ -36,3 +36,29 @@ test('public oracle rejects redirects, partial/oversized/non-HTML and uses no cr
   else await assert.rejects(()=>readEditorialPublic({...args,fetchImpl}),/NOT_VERIFIED/);
  }
 });
+
+test('required visible projection rejects explicit hidden elements and ancestors',async t=>{
+ const hiddenMarkup=[
+  ['headline hidden','<h1 class="gh-article-title">','<h1 hidden class="gh-article-title">'],
+  ['deck boolean hidden false','<p class="gh-article-excerpt">','<p hidden="false" class="gh-article-excerpt">'],
+  ['kicker hidden until found','<p class="ox0-editorial-kicker">','<p hidden="until-found" class="ox0-editorial-kicker">'],
+  ['header hidden ancestor','<header class="gh-article-header">','<header hidden class="gh-article-header">'],
+  ['Article hidden ancestor','<article class=','<article hidden class='],
+  ['body hidden ancestor','<body class=','<body hidden class='],
+  ['document hidden ancestor','<html>','<html hidden>'],
+  ['body content hidden','<section class="gh-content">','<section hidden class="gh-content">'],
+  ['accessible headline hidden','<h1 class="gh-article-title">','<h1 aria-hidden="TRUE" class="gh-article-title">'],
+  ['inline display none','<header class="gh-article-header">','<header style="color:red; DISPLAY: none !important" class="gh-article-header">'],
+  ['inline visibility hidden','<section class="gh-content">','<section style="visibility:hidden" class="gh-content">'],
+  ['inline content visibility hidden','<section class="gh-content">','<section style="content-visibility: hidden" class="gh-content">'],
+  ['inline zero opacity','<h1 class="gh-article-title">','<h1 style="opacity: 0" class="gh-article-title">'],
+  ['hidden text descendant','New title</h1>','<span hidden>New title</span></h1>'],
+  ['inaccessible kicker text descendant','REVIEWED KICKER</p>','<span aria-hidden="true">REVIEWED KICKER</span></p>']
+ ];
+ for(const [name,from,to] of hiddenMarkup)await t.test(name,()=>{
+  const altered=html.replace(from,to);assert.notEqual(altered,html,name);
+  assert.throws(()=>qualifyEditorialPublicHtml({...args,html:altered}),/NOT_VERIFIED/,name);
+ });
+ const visible=html.replace('<header class="gh-article-header">','<header aria-hidden="false" style="color: red" class="gh-article-header">').replace('</article>','</article><aside hidden>Unrelated content</aside>');
+ assert.equal(qualifyEditorialPublicHtml({...args,html:visible}).sourceProjectionVerified,true);
+});

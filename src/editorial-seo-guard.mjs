@@ -6,7 +6,7 @@ const hash=v=>createHash('sha256').update(JSON.stringify(v),'utf8').digest('hex'
 const nonblank=v=>typeof v==='string'&&v.trim().length>0;
 const fail=()=>{throw Error('editorial SEO authority or public receipt not verified');};
 const TIMESTAMP=/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,3}))?(?:Z|[+-]\d{2}:\d{2})$/;
-function date(v){const m=typeof v==='string'?TIMESTAMP.exec(v):null;if(!m)return NaN;const wall=m[1]+'.'+(m[2]??'').padEnd(3,'0')+'Z';const d=new Date(wall);return Number.isFinite(d.getTime())&&d.toISOString()===wall?Date.parse(v):NaN;}
+function date(v){const m=typeof v==='string'?TIMESTAMP.exec(v):null;if(!m)return Number.NaN;const wall=m[1]+'.'+(m[2]??'').padEnd(3,'0')+'Z';const d=new Date(wall);return Number.isFinite(d.getTime())&&d.toISOString()===wall?Date.parse(v):Number.NaN;}
 function copy(v){return JSON.parse(JSON.stringify(v));}
 function frozen(v){if(v&&typeof v==='object'){for(const x of Object.values(v))frozen(x);Object.freeze(v);}return v;}
 const keys=['documentTitle','metaDescription','ogTitle','ogDescription','twitterTitle','twitterDescription'];
@@ -86,9 +86,9 @@ function checkBeforeSchema(schema,binding,plan,prior){
     !Number.isFinite(date(schema.modifiedAt))||schema.headline!==plan.beforePublic.documentTitle||schema.description!==prior.custom_excerpt)fail();
 }
 
-// No production route supplies this authority yet. An eventual protected
-// caller must verify real Admin and owner approvals and implement a qualified
-// anonymous public projection reader. Content API receipts cannot substitute.
+// Only the protected owner-reviewed editorial release may supply this
+// authority, with exact Admin and anonymous public projection receipts.
+// Content API receipts cannot substitute.
 export function prepareEditorialSeoGuard({articleId,variantId,locale,binding,priorSourceSha,candidateSourceSha,prior,desired,kicker,priorKicker,authority}){
  if(!requiresEditorialSeo({prior,desired,kicker,priorKicker}))return null;
  if(!authority||authority.kind!=='verified-owner-editorial-seo-v1'||!Array.isArray(authority.entries)||typeof authority.readPublic!=='function')fail();

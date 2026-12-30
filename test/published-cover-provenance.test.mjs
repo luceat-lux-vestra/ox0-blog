@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import {desiredPublishedPayload} from '../src/published-lifecycle.mjs';
 import { normalizeKnownCoverBinding, verifyUnchangedKnownCover, verifiedKnownCoverUrl } from '../src/published-cover-provenance.mjs';
 
 const sourceDigest = 'sha256:'+'1'.repeat(64);
@@ -78,4 +79,16 @@ test('known cover delivery rejects unbound live site, failed or redirected, wron
   await assert.rejects(()=>verifyUnchangedKnownCover(options({fetchImpl})),/unavailable or unsafe|fingerprint mismatch/);
  }
  assert.equal(await verifyUnchangedKnownCover(options({prior:{projection:{featureImage:null}},desired:{projection:{featureImage:null}},binding:null})),null);
+});
+
+test('historical positional null and authenticated cover proof retain named-payload parity without admitting forged cover proofs',async()=>{
+ const noCover={variant:{locale:'en'},projection:{slug:'article',title:'Title',excerpt:'Deck',tags:['Rust'],visibility:'public'},compiledDocument:{htmlFragment:'<p>Body</p>'}};
+ assert.deepEqual(desiredPublishedPayload(noCover,null),desiredPublishedPayload(noCover));
+ const current={...noCover,projection:{...noCover.projection,...desired.projection}};
+ const proof=await verifyUnchangedKnownCover(options({desired:current}));
+ assert.deepEqual(desiredPublishedPayload(current,proof),desiredPublishedPayload(current,{coverProof:proof}));
+ assert.equal(desiredPublishedPayload(current,proof).feature_image,imageUrl);
+ assert.throws(()=>desiredPublishedPayload(current,{...proof}),/PUBLICATION_PROOF_OPTIONS_INVALID/);
+ assert.throws(()=>desiredPublishedPayload({...current},proof),/PUBLICATION_PROOF_OPTIONS_INVALID/);
+ assert.throws(()=>desiredPublishedPayload(current,proof,null),/PUBLICATION_PROOF_OPTIONS_INVALID/);
 });

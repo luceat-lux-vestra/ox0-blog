@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtemp,readFile,writeFile,rm,symlink,mkdir,readdir} from 'node:fs/promises';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
+import {pathToFileURL} from 'node:url';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {requirePublishedCliInputs,publishedCliSucceeded} from '../scripts/published-cli.mjs';
@@ -27,6 +28,10 @@ test('only exact scoped manual confirmation authorizes the batch adapter; generi
   {publish_confirmation:'wrong'},{operation:'plan-publish'},{extra:'unexpected'}])
   assert.throws(()=>run(env,{...inputs,...bad}),/EDITORIAL_RELEASE_SCOPE_NOT_APPROVED/);
  assert.throws(()=>run({...env,GITHUB_EVENT_NAME:'push'},inputs,'push',[EDITORIAL_RELEASE,'publish']),/EDITORIAL_RELEASE_SCOPE_NOT_APPROVED/);
+ // A different exact current/checkout source never inherits the previous
+ // owner confirmation even when the fixed evidence remains byte-identical.
+ const different='c'.repeat(40);
+ assert.throws(()=>run({...env,GITHUB_SHA:different,OX0_ARTICLE_SOURCE_SHA:different},{...inputs,source_sha:different}),/EDITORIAL_RELEASE_SCOPE_NOT_APPROVED/);
 });
 test('canonical registry extends only four exact diagnosed public bindings; original twelve frozen bytes remain usable',async()=>{
  const scope=await readEditorialReleaseScope(root);
@@ -101,4 +106,26 @@ test('editorial publish exits successfully only for verified publication with lo
  assert(!publishedCliSucceeded({editorialRelease:true,operation:'plan-publish',status:pending}));
  for(const status of ['VERIFIED','PLANNED'])assert(publishedCliSucceeded({editorialRelease:false,operation:'publish',status}));
  assert(!publishedCliSucceeded({editorialRelease:false,operation:'publish',status:pending}));
+});
+
+
+test('ordinary push from the historical base without an editorial marker reaches its ordinary credential guard',async()=>{
+ const scratch=await mkdtemp(path.join(tmpdir(),'ox0-editorial-ordinary-push-'));
+ const current='b'.repeat(40),manifest='posts/request-scope-bean-context-boundary/article.json';
+ const eventFile=path.join(scratch,'event.json');
+ const cli=pathToFileURL(path.join(root,'scripts/published-cli.mjs')).href;
+ const pushEnv={GITHUB_ACTIONS:'true',GITHUB_EVENT_NAME:'push',GITHUB_REF:'refs/heads/main',GITHUB_REPOSITORY:'luceat-lux-vestra/ox0-blog',GITHUB_RUN_ATTEMPT:'1',GITHUB_SHA:current,GITHUB_EVENT_PATH:eventFile,OX0_ARTICLE_SOURCE_SHA:current,OX0_ARTICLE_PREVIOUS_SHA:EDITORIAL_BASE};
+ const invoke=ref=>spawnSync(process.execPath,['--input-type=module','-e',
+  'import {runPublishedCli} from '+JSON.stringify(cli)+';process.argv=[process.execPath,"fixture",'+JSON.stringify(ref)+',"plan-publish"];try{await runPublishedCli("push")}catch(e){console.log(e.message)}'],
+  {cwd:scratch,env:{PATH:process.env.PATH,...pushEnv},encoding:'utf8'}).stdout.trim();
+ try{
+  await writeFile(eventFile,JSON.stringify({before:EDITORIAL_BASE,after:current,ref:'refs/heads/main',forced:false,deleted:false}));
+  assert.equal(invoke(manifest),'Ghost publication environment is not configured'); // no credentials, no request
+  await writeFile(path.join(scratch,EDITORIAL_EVIDENCE),await readFile(path.join(root,EDITORIAL_EVIDENCE)));
+  assert.equal(invoke('posts/local-llm-coding-agent-basic-operation/article.json'),'EDITORIAL_RELEASE_REQUIRES_EXPLICIT_DISPATCH');
+  await writeFile(path.join(scratch,EDITORIAL_EVIDENCE),'invalid fixture');
+  assert.equal(invoke(manifest),'EDITORIAL_RELEASE_SCOPE_NOT_APPROVED');
+  await rm(path.join(scratch,EDITORIAL_EVIDENCE));await symlink(path.join(scratch,'missing-marker-target'),path.join(scratch,EDITORIAL_EVIDENCE));
+  assert.equal(invoke(manifest),'EDITORIAL_RELEASE_SCOPE_NOT_APPROVED');
+ }finally{await rm(scratch,{recursive:true,force:true});}
 });

@@ -38,7 +38,17 @@ const refuse = (reason) => { throw new ProjectionStop(reason); };
 function tagNames(tags) { return (tags ?? []).map(t => typeof t === 'string' ? t : t?.name); }
 
 export function desiredPublishedPayload(prepared, options = {}) {
-  if (!options || typeof options !== 'object' || Array.isArray(options) || Object.keys(options).some(k=>!['coverProof','firstCover','kicker'].includes(k)) || arguments.length>2) refuse('PUBLICATION_PROOF_OPTIONS_INVALID');
+  if (arguments.length>2) refuse('PUBLICATION_PROOF_OPTIONS_INVALID');
+  // The already-completed one-time engines use a positional null or an
+  // authentic known-cover proof. Preserve those original payload calls, not
+  // replay authority: arbitrary positional objects and extra arguments fail.
+  if(options===null)options={};
+  if (!options || typeof options !== 'object' || Array.isArray(options)) refuse('PUBLICATION_PROOF_OPTIONS_INVALID');
+  if (Object.keys(options).some(k=>!['coverProof','firstCover','kicker'].includes(k))) {
+    try { verifiedKnownCoverUrl(prepared,options); }
+    catch { refuse('PUBLICATION_PROOF_OPTIONS_INVALID'); }
+    options={coverProof:options};
+  }
   const {coverProof=null,firstCover=null,kicker=null}=options;
   const p = prepared.projection;
   const language = LANGUAGE_TAGS.get(prepared.variant.locale);

@@ -21,11 +21,12 @@ const fail=()=>{throw Error('EDITORIAL_RELEASE_NOT_VERIFIED');},need=v=>{if(!v)f
 const hash=v=>createHash('sha256').update(v).digest('hex');
 const idDigest=id=>hash('ox0-prior-inspection-v1\0'+id);
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-function sameFields(a,b){return a&&b&&same(Object.keys(a).sort(),Object.keys(b).sort())&&Object.keys(a).every(k=>a[k]===b[k]);}
+function sameKeySet(a,b){return a.length===b.length&&new Set(a).size===a.length&&new Set(b).size===b.length&&a.every(k=>b.includes(k));}
+function sameFields(a,b){return a&&b&&sameKeySet(Object.keys(a),Object.keys(b))&&Object.keys(a).every(k=>a[k]===b[k]);}
 const exactTime=(a,b)=>typeof a==='string'&&typeof b==='string'&&Number.isFinite(Date.parse(a))&&Date.parse(a)===Date.parse(b);
 const tagNames=p=>editorialTagRelations(p.tags).map(t=>t.name);
 const specOf=k=>({name:k.name,slug:k.slug,description:k.description,visibility:k.visibility});
-function exactKeys(o,keys){need(o&&typeof o==='object'&&!Array.isArray(o)&&same(Object.keys(o).sort(),[...keys].sort()));}
+function exactKeys(o,keys){need(o&&typeof o==='object'&&!Array.isArray(o)&&sameKeySet(Object.keys(o),keys));}
 function one(payload,key){need(Array.isArray(payload?.[key])&&payload[key].length===1);return payload[key][0];}
 function typed404(data){exactKeys(data,['errors']);const error=one(data,'errors');need(typeof error?.message==='string'&&error.message.trim());const fields=['type','errorType'].filter(k=>Object.hasOwn(error,k));need(fields.length>0&&fields.every(k=>error[k]==='NotFoundError'));}
 function validateAdminEnvelope(data,resource,method,url){
@@ -130,6 +131,54 @@ export async function verifyEditorialAggregateAssets(variantIds,verifiers){
   const verify=verifiers.get(variantId);need(typeof verify==='function');
   await verify();
  }
+}
+async function verifyEditorialAggregatePosts({liveTargets,entries,restricted,newPosts,finalSnapshots,assertFreshAuthority,fetchImpl}){
+  for(const [variantId,t] of liveTargets){
+   await assertFreshAuthority();
+   const e=entries.get(variantId),desired=t.finalDesired??t.desired;
+   const guideMeta=e?null:await restricted.getPostBySlug(desired.slug);
+   if(!e)need(guideMeta&&newPosts.get(guideMeta.id)===desired.slug);
+   const post=e?await readBound(restricted,t.binding,e):await restricted.getPostById(guideMeta.id);
+   need(post&&ID.test(post.id??'')&&post.status==='published'&&post.visibility==='public'&&post.url===SITE+'/'+desired.slug+'/');
+   assertMutationApplied(post,desired);assertAttachedEditorialKicker(post,desired,t.kicker);need(same(rawManaged(post),finalSnapshots.get(variantId)));
+   const tag=await inspectKicker(restricted,t.kicker);need(sameKicker(t.kicker,tag));
+   if(e){
+    verifyAdminSeoSnapshot(post,t.plan,'after');
+    const pub=await readEditorialPublic({url:e.publicUrl,variantId,phase:'after',payload:desired,kicker:t.kicker,binding:t.binding,fetchImpl});
+    need(sameFields(pub.effective,e.oldEffective)&&same(pub.publicTags,e.oldSchema.publicTags)&&pub.ogImage===e.oldSchema.ogImage&&pub.twitterImage===e.oldSchema.twitterImage&&pub.schemaHeadline===e.oldSchema.headline&&pub.schemaDescription===desired.custom_excerpt&&Date.parse(pub.modifiedAt)>=Date.parse(t.beforeSchema.modifiedAt));
+   }else{
+    const stable=await restricted.getPostById(post.id);need(newPosts.get(post.id)===desired.slug&&same(rawManaged(post),rawManaged(stable))&&await restricted.getPageBySlug(desired.slug)===null);
+    checkRawSeoBefore(post);
+    const pub=await readEditorialPublic({url:post.url,variantId,phase:'after',payload:desired,kicker:t.kicker,binding:{publicUrl:post.url,publishedAt:post.published_at},requireLocalePair:false,fetchImpl});
+    need(sameFields(pub.effective,deriveEffectiveSeo(post)));
+   }
+  }
+}
+async function provisionEditorialKickers({allSpecs,specs,restricted,assertFreshAuthority}){
+  for(const [name,old] of allSpecs){
+   const spec=specs.get(name);const current=await inspectKicker(restricted,spec);
+   if(old){need(current&&sameKicker(old,current));continue;}
+   need(current===null);await assertFreshAuthority();
+   const tag={name:spec.name,slug:spec.slug,description:spec.description};
+   const ack=qualifyEditorialKicker(spec,one(await restricted.request('tags/',{method:'POST',body:{tags:[tag]}}),'tags'));
+   const checked=await inspectKicker(restricted,spec);need(sameKicker(ack,checked));allSpecs.set(name,checked);
+  }
+}
+function recordGuideCoverReceipts(variants,liveTargets,receipts){
+ need(variants.length===2&&receipts.size===0);
+ for(const r of variants){
+  const t=[...liveTargets.values()].find(t=>t.articleId===GUIDE&&t.locale===r.locale);
+  need(t&&r.state==='PUBLISHED_FIRST'&&!receipts.has(r.locale));
+  // The lifecycle validates the private original plan/receipt association.
+  // Recompilation gives the live target a distinct but equivalent plan, so
+  // match the actual verified callback receipt instead of that new object.
+  const receipt=r.featureImage;need(t.firstCover&&receipt&&receipt===t.verifiedFirstCoverReceipt&&t.finalDesired?.feature_image===receipt.publicUrl);
+  receipts.set(r.locale,receipt);
+ }
+}
+function completeEditorialResults(results,receipts){
+ need(receipts.size===2);
+ return results.map(r=>r.articleId===GUIDE?{...r,featureImage:receipts.get(r.locale)}:r);
 }
 export async function runEditorialReleaseOperation({repoRoot,sourceSha,repository,client,hostRuntime,operation,assertFreshAuthority:assertGithubFresh,fetchImpl=globalThis.fetch,scope}){
  checkExactScope(scope);need(repository===REPO&&SHA.test(sourceSha)&&['plan-publish','publish'].includes(operation)&&client instanceof GhostAdminClient&&client.adminUrl===SITE&&typeof assertGithubFresh==='function');
@@ -243,7 +292,7 @@ export async function runEditorialReleaseOperation({repoRoot,sourceSha,repositor
   const e=entries.get(variantId),raw=rawNow.get(variantId);need(e&&raw&&priorKicker===null&&kicker);
   const scoped=editorialSeoScope({...target,binding,slug:desired.slug});
   const plan=planSeoPreservation({scope:scoped,raw,sourceOld:{title:e.oldTitle,deck:e.oldDeck},desired:{title:e.desiredTitle,deck:e.desiredDeck},beforePublic:e.oldEffective});
-  need(sameFields(plan.patch,e.expectedPins)&&same(Object.keys(plan.patch).sort(),[...e.expectedPinFields].sort()));
+  need(sameFields(plan.patch,e.expectedPins)&&sameKeySet(Object.keys(plan.patch),e.expectedPinFields));
   const pub=await readEditorialPublic({url:e.publicUrl,variantId,phase:'before',payload:prior,kicker:null,binding,fetchImpl});
   const schema=checkPinnedPublic(pub,e);
   if(tracker.preflightOnly){need(!plans.has(variantId));plans.set(variantId,{target,raw:rawManaged(raw),plan,beforeSchema:schema});return null;}
@@ -264,7 +313,11 @@ export async function runEditorialReleaseOperation({repoRoot,sourceSha,repositor
  tracker.verifyLocale=async({variantId,observed,desired,kicker,firstCoverReceipt,phase,verifyFinalAssetDelivery})=>{
   const t=liveTargets.get(variantId);need(t&&observed&&desired);
   assertMutationApplied(observed,desired);assertAttachedEditorialKicker(observed,desired,kicker);
-  if(firstCoverReceipt)t.finalDesired=desired;
+  if(firstCoverReceipt){
+   need(!t.binding&&desired.feature_image===firstCoverReceipt.publicUrl);
+   if(phase==='locale'){t.finalDesired=desired;t.verifiedFirstCoverReceipt=firstCoverReceipt;}
+   else need(t.verifiedFirstCoverReceipt===firstCoverReceipt&&same(t.finalDesired,desired));
+  }
   const snapshot=rawManaged(observed);
   if(phase==='locale'){need(typeof verifyFinalAssetDelivery==='function');finalSnapshots.set(variantId,snapshot);finalAssetVerifiers.set(variantId,verifyFinalAssetDelivery);}
   else need(same(finalSnapshots.get(variantId),snapshot));
@@ -276,7 +329,7 @@ export async function runEditorialReleaseOperation({repoRoot,sourceSha,repositor
   }
  };
  const run=(manifestRef,planningOnly)=>runPublishedWorkflow({context:{manifestRef,sourceSha},repoRoot,priorSha:PRIOR,repository,client:restricted,hostRuntime,planningOnly,authorizedFirst:manifestRef===scope.guideManifest,assertFreshAuthority,fetchImpl,editorialRelease:tracker});
- const results=[];let stage='ALL_PREFLIGHT';
+ const results=[],verifiedGuideCovers=new Map();let stage='ALL_PREFLIGHT';
  try{
   await assertFreshAuthority();
   // Source, Admin prior, public body, SEO, existing assets, both Guide slug
@@ -285,49 +338,23 @@ export async function runEditorialReleaseOperation({repoRoot,sourceSha,repositor
   need(plans.size===18&&allSpecs.size===9&&scope.entries.every(e=>plans.has(e.variantId)));
   if(operation==='plan-publish')return {status:'PLANNED',scope:scope.operation,existing:16,guide:2,conditionalPins:27,missingKickers:[...allSpecs.values()].filter(k=>k===null).length,activationAuthorized:false};
   stage='KICKERS';mode='provision';await assertFreshAuthority();
-  for(const [name,old] of allSpecs){
-   const spec=specs.get(name);const current=await inspectKicker(restricted,spec);
-   if(old){need(current&&sameKicker(old,current));continue;}
-   need(current===null);await assertFreshAuthority();
-   const tag={name:spec.name,slug:spec.slug,description:spec.description};
-   const ack=qualifyEditorialKicker(spec,one(await restricted.request('tags/',{method:'POST',body:{tags:[tag]}}),'tags'));
-   const checked=await inspectKicker(restricted,spec);need(sameKicker(ack,checked));allSpecs.set(name,checked);
-  }
+  await provisionEditorialKickers({allSpecs,specs,restricted,assertFreshAuthority});
   tracker.preflightOnly=false;mode='publish';stage='ARTICLE_RELEASE';
   for(const ref of [...scope.manifestRefs.filter(r=>r!==scope.guideManifest),scope.guideManifest]){
    activeArticle=ref.split('/')[1];await assertFreshAuthority();
    const result=await run(ref,false);
    for(const r of result.variants??[])results.push({articleId:activeArticle,locale:r.locale,state:r.state,...(r.reason?{reason:r.reason}:{})});
-   // First cover URL is already public/readback proven by existing lifecycle;
-   // keep it in memory only, not a provider diagnostic or an unverified URL.
-   for(const r of result.variants??[])if(r.featureImage){const t=[...liveTargets.values()].find(t=>t.articleId===activeArticle&&t.locale===r.locale);need(t);t.finalDesired={...t.desired,feature_image:r.featureImage.publicUrl};}
    if(result.status!=='VERIFIED')return {status:attempted.length?'RECONCILIATION_REQUIRED':'STOPPED',scope:scope.operation,stage,results,attempted:attempted.length,activationAuthorized:false};
+   // Retain only receipts attached to the accepted first-cover plan. Never
+   // include these in a stopped or reconciliation-required batch result.
+   if(activeArticle===GUIDE)recordGuideCoverReceipts(result.variants,liveTargets,verifiedGuideCovers);
   }
   stage='FINAL_AGGREGATE_ASSETS';need(results.length===18&&liveTargets.size===18);await assertFreshAuthority();
   await verifyEditorialAggregateAssets([...liveTargets.keys()],finalAssetVerifiers);
   stage='FINAL_AGGREGATE';
-  for(const [variantId,t] of liveTargets){
-   await assertFreshAuthority();
-   const e=entries.get(variantId),desired=t.finalDesired??t.desired;
-   const guideMeta=e?null:await restricted.getPostBySlug(desired.slug);
-   if(!e)need(guideMeta&&newPosts.get(guideMeta.id)===desired.slug);
-   const post=e?await readBound(restricted,t.binding,e):await restricted.getPostById(guideMeta.id);
-   need(post&&ID.test(post.id??'')&&post.status==='published'&&post.visibility==='public'&&post.url===SITE+'/'+desired.slug+'/');
-   assertMutationApplied(post,desired);assertAttachedEditorialKicker(post,desired,t.kicker);need(same(rawManaged(post),finalSnapshots.get(variantId)));
-   const tag=await inspectKicker(restricted,t.kicker);need(sameKicker(t.kicker,tag));
-   if(e){
-    verifyAdminSeoSnapshot(post,t.plan,'after');
-    const pub=await readEditorialPublic({url:e.publicUrl,variantId,phase:'after',payload:desired,kicker:t.kicker,binding:t.binding,fetchImpl});
-    need(sameFields(pub.effective,e.oldEffective)&&same(pub.publicTags,e.oldSchema.publicTags)&&pub.ogImage===e.oldSchema.ogImage&&pub.twitterImage===e.oldSchema.twitterImage&&pub.schemaHeadline===e.oldSchema.headline&&pub.schemaDescription===desired.custom_excerpt&&Date.parse(pub.modifiedAt)>=Date.parse(t.beforeSchema.modifiedAt));
-   }else{
-    const stable=await restricted.getPostById(post.id);need(newPosts.get(post.id)===desired.slug&&same(rawManaged(post),rawManaged(stable))&&await restricted.getPageBySlug(desired.slug)===null);
-    checkRawSeoBefore(post);
-    const pub=await readEditorialPublic({url:post.url,variantId,phase:'after',payload:desired,kicker:t.kicker,binding:{publicUrl:post.url,publishedAt:post.published_at},requireLocalePair:false,fetchImpl});
-    need(sameFields(pub.effective,deriveEffectiveSeo(post)));
-   }
-  }
+  await verifyEditorialAggregatePosts({liveTargets,entries,restricted,newPosts,finalSnapshots,assertFreshAuthority,fetchImpl});
   await assertFreshAuthority();
-  return {status:'PUBLICATION_VERIFIED_LOCALE_PAIR_REFRESH_PENDING',scope:scope.operation,results,existing:16,guide:2,conditionalPins:27,provisionedKickers:sentTagNames.size,localePairRefreshRequired:true,activationAuthorized:false};
+  return {status:'PUBLICATION_VERIFIED_LOCALE_PAIR_REFRESH_PENDING',scope:scope.operation,results:completeEditorialResults(results,verifiedGuideCovers),existing:16,guide:2,conditionalPins:27,provisionedKickers:sentTagNames.size,localePairRefreshRequired:true,activationAuthorized:false};
  }catch{
   return {status:attempted.length?'RECONCILIATION_REQUIRED':'STOPPED',scope:scope.operation,stage,results,attempted:attempted.length,activationAuthorized:false};
  }

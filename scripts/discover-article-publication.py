@@ -1,7 +1,7 @@
 """Select Article manifests from an exact local Git tree, without credentials."""
-import re
 import hashlib
 import json
+import re
 import subprocess
 import sys
 

@@ -15,6 +15,32 @@ const attr=(n,k)=>n.attrs?.find(a=>a.name===k)?.value;
 const hasClass=(n,k)=>attr(n,'class')?.split(/\s+/).includes(k);
 const text=n=>n.nodeName==='#text'?n.value:children(n).map(text).join('');
 function strictText(n){const value=text(n);need(value.trim().length>0);return value.trim();}
+// The anonymous HTML oracle cannot evaluate arbitrary computed CSS. Reject
+// explicit hiding on the required projection nodes or their ancestors; the
+// independently tested active theme handles rendered layout. A hidden text
+// descendant must not make an otherwise empty visible header look correct.
+function explicitlyHiddenStyle(style){
+ const declarations=(style??'').replace(/\/\*[\s\S]*?\*\//g,'').split(';');
+ return declarations.some(declaration=>{
+  const colon=declaration.indexOf(':');if(colon<0)return false;
+  const property=declaration.slice(0,colon).trim().toLowerCase();
+  const value=declaration.slice(colon+1).trim().toLowerCase().replace(/\s*!\s*important\s*$/,'').trim();
+  return (property==='display'&&value==='none')||
+   (property==='visibility'&&['hidden','collapse'].includes(value))||
+   (property==='content-visibility'&&value==='hidden')||
+   (property==='opacity'&&/^(?:0(?:\.0*)?|\.0+)%?$/.test(value));
+ });
+}
+function requireExplicitVisibility(node){
+ for(let n=node;n;n=n.parentNode){
+  if(n.tagName)need(attr(n,'hidden')===undefined&&attr(n,'aria-hidden')?.trim().toLowerCase()!=='true'&&!explicitlyHiddenStyle(attr(n,'style')));
+ }
+}
+function strictVisibleText(node){
+ requireExplicitVisibility(node);
+ for(const t of find(node,n=>n.nodeName==='#text'&&n.value.trim().length>0))requireExplicitVisibility(t);
+ return strictText(node);
+}
 function meta(doc,field){return attr(exactly(find(doc,n=>n.tagName==='meta'&&(attr(n,'name')===field||attr(n,'property')===field))),'content');}
 function normalizedHref(value,base){
  const u=new URL(value,base);
@@ -69,12 +95,13 @@ export function qualifyEditorialPublicHtml({html,url,variantId,phase,payload,kic
   need(same(actual,expectedClassTags));
  }
  const header=exactly(find(article,n=>n.tagName==='header'&&hasClass(n,'gh-article-header')));
- const headline=strictText(exactly(find(header,n=>n.tagName==='h1'&&hasClass(n,'gh-article-title'))));
- const deck=strictText(exactly(find(header,n=>hasClass(n,'gh-article-excerpt'))));
+ const headline=strictVisibleText(exactly(find(header,n=>n.tagName==='h1'&&hasClass(n,'gh-article-title'))));
+ const deck=strictVisibleText(exactly(find(header,n=>hasClass(n,'gh-article-excerpt'))));
  const kickerNodes=find(header,n=>hasClass(n,'ox0-editorial-kicker'));
- const observedKicker=kickerNodes.length?strictText(exactly(kickerNodes)):null;
+ const observedKicker=kickerNodes.length?strictVisibleText(exactly(kickerNodes)):null;
  need(headline===payload.title&&deck===payload.custom_excerpt&&observedKicker===(kicker?.description??null));
- exactBody(exactly(find(article,n=>n.tagName==='section'&&hasClass(n,'gh-content'))),payload.lexical,url);
+ const content=exactly(find(article,n=>n.tagName==='section'&&hasClass(n,'gh-content')));
+ requireExplicitVisibility(content);exactBody(content,payload.lexical,url);
  const effective={documentTitle:strictText(exactly(find(head,n=>n.tagName==='title'))),metaDescription:meta(head,'description'),ogTitle:meta(head,'og:title'),ogDescription:meta(head,'og:description'),twitterTitle:meta(head,'twitter:title'),twitterDescription:meta(head,'twitter:description')};
  const schema=articleSchema(head),ogUrl=meta(head,'og:url'),twitterUrl=meta(head,'twitter:url'),ogImage=meta(head,'og:image'),twitterImage=meta(head,'twitter:image');
  const publishedAt=meta(head,'article:published_time'),modifiedAt=meta(head,'article:modified_time');

@@ -1,7 +1,7 @@
 // Exact one-time editorial batch. This file contains no Ghost credential or
 // publication capability; only the existing explicitly confirmed dispatch may
 // enter the adapter, on the exact current reviewed squash.
-import {readFile} from 'node:fs/promises';
+import {lstat,readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
@@ -20,14 +20,28 @@ function requireScope(value){if(!value)stop();}
 function freeze(v){if(v&&typeof v==='object'){for(const x of Object.values(v))freeze(x);Object.freeze(v);}return v;}
 function git(root,...args){return execFileSync('/usr/bin/git',['-C',root,...args],{env:{PATH:'/usr/bin:/bin',LC_ALL:'C',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_NO_REPLACE_OBJECTS:'1',GIT_OPTIONAL_LOCKS:'0'},encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();}
 
-export async function readEditorialReleaseScope(repoRoot){
- const bytes=await readFile(path.join(repoRoot,EDITORIAL_EVIDENCE));
+async function readScope(repoRoot,allowAbsent){
+ const file=path.join(repoRoot,EDITORIAL_EVIDENCE);
+ let stat;
+ try{stat=await lstat(file);}catch(error){
+  // Only an ordinary push with no batch marker may continue without it.
+  if(allowAbsent&&error?.code==='ENOENT')return null;
+  throw error;
+ }
+ requireScope(stat.isFile()&&!stat.isSymbolicLink());
+ const bytes=await readFile(file);
  requireScope(createHash('sha256').update(bytes).digest('hex')===EDITORIAL_EVIDENCE_SHA);
  const s=parseStrictJson(bytes.toString('utf8'));
  requireScope(s.version===1&&s.operation===EDITORIAL_RELEASE&&s.releaseBase===EDITORIAL_BASE&&s.priorSource===EDITORIAL_PRIOR&&s.activationAuthorized===false&&
   s.manifestRefs.length===9&&s.entries.length===16&&s.kickers.length===9&&s.conditionalPinCount===27&&s.entries.filter(x=>x.legacy).length===4&&s.manifestRefs.includes(s.guideManifest));
  return freeze(s);
 }
+export const readEditorialReleaseScope=repoRoot=>readScope(repoRoot,false);
+export const readDeferredEditorialScope=repoRoot=>readScope(repoRoot,true);
+
+// This verifies the exact source supplied by the protected caller. The owner
+// confirmation and current-main checks bind that full commit SHA: a new clean
+// commit requires a new exact confirmation, not this local shape check alone.
 export async function requireEditorialReleaseSource(repoRoot,sourceSha){
  requireScope(typeof sourceSha==='string'&&SHA.test(sourceSha)&&!/^0+$/.test(sourceSha));
  requireScope(git(repoRoot,'rev-parse','--verify','--end-of-options',sourceSha+'^{commit}')===sourceSha&&

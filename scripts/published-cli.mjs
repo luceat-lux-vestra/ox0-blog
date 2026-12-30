@@ -3,7 +3,7 @@ import { GhostAdminClient } from '../src/ghost-client.mjs';
 import { loadHostRuntime } from '../src/host-runtime.mjs';
 import { AssetPreparationFailure, freshMainAuthority, runPublishedWorkflow } from '../src/published-workflow.mjs';
 import { requireArticleMainPushContext, requireArticleWorkflowDispatchContext } from '../src/workflow-dispatch-control.mjs';
-import {EDITORIAL_RELEASE,EDITORIAL_BASE,requireEditorialReleaseDispatch,requireEditorialReleaseSource,readEditorialReleaseScope,editorialReleaseFreshAuthority} from '../src/editorial-release-scope.mjs';
+import {EDITORIAL_RELEASE,EDITORIAL_BASE,requireEditorialReleaseDispatch,requireEditorialReleaseSource,readDeferredEditorialScope,editorialReleaseFreshAuthority} from '../src/editorial-release-scope.mjs';
 
 export function requirePublishedCliInputs({kind, env, args, event}) {
   if (!['push','dispatch'].includes(kind)) throw Error('unknown published workflow kind');
@@ -41,8 +41,8 @@ export async function runPublishedCli(kind) {
   // The exact reviewed editorial merge is source-only. Even if a caller tries
   // to bypass discovery, never let its push publish any of the deferred set.
   if(kind==='push'&&previousSha===EDITORIAL_BASE){
-    const scope=await readEditorialReleaseScope(repoRoot);
-    if(scope.manifestRefs.includes(context.manifestRef))throw Error('EDITORIAL_RELEASE_REQUIRES_EXPLICIT_DISPATCH');
+    const scope=await readDeferredEditorialScope(repoRoot);
+    if(scope?.manifestRefs.includes(context.manifestRef))throw Error('EDITORIAL_RELEASE_REQUIRES_EXPLICIT_DISPATCH');
   }
   const editorialScope=editorialRelease?await requireEditorialReleaseSource(repoRoot,context.sourceSha):null;
   const url=env.GHOST_ADMIN_URL,key=env.GHOST_ADMIN_API_KEY;

@@ -15,7 +15,7 @@ const plans=new WeakMap();
 const receipts=new WeakMap();
 const digest=bytes=>'sha256:'+createHash('sha256').update(bytes).digest('hex');
 
-function decodedPng(bytes){
+function pngHeader(bytes){
  if(!Buffer.isBuffer(bytes)||bytes.length<45||bytes.length>MAX_BYTES
    ||!bytes.subarray(0,8).equals(SIGNATURE)||bytes.readUInt32BE(8)!==13
    ||bytes.toString('ascii',12,16)!=='IHDR')throw Error('first cover must be a bounded PNG');
@@ -24,6 +24,12 @@ function decodedPng(bytes){
  // decoded data before giving a remote or local compressed image to pngjs.
  if(!width||!height||width>MAX_SIDE||height>MAX_SIDE||bytes[24]!==8||!channels
    ||bytes[26]!==0||bytes[27]!==0||bytes[28]!==0)throw Error('unsupported first cover PNG dimensions or encoding');
+ return {width,height,channels};
+}
+
+// Validate chunk integrity and collect only the exact encoded pixel/color
+// data; decompression and pixel validation happen after this structural pass.
+function pngChunks(bytes){
  const idat=[],colors=new Map();let pos=8,ended=false,palette=false;
  while(pos+12<=bytes.length){
   const length=bytes.readUInt32BE(pos),kind=bytes.toString('latin1',pos+4,pos+8),end=pos+12+length;
@@ -41,6 +47,12 @@ function decodedPng(bytes){
   if(kind==='IEND'){if(length!==0||pos!==bytes.length)throw Error('invalid first cover PNG termination');ended=true;break;}
  }
  if(!ended||idat.length===0)throw Error('incomplete first cover PNG');
+ return {idat,colors};
+}
+
+function decodedPng(bytes){
+ const {width,height,channels}=pngHeader(bytes);
+ const {idat,colors}=pngChunks(bytes);
  const expected=height*(1+width*channels);
  // Validate the exact scanline length using bounded native inflation; pngjs
  // then checks CRCs and converts allowed PNG color types into RGBA.
