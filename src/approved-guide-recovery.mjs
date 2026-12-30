@@ -2,7 +2,7 @@
 // uncreated Guide locales. The ordinary publisher and original 16 revisions
 // never receive this narrowly scoped transport or cover recovery capability.
 import {createHash} from 'node:crypto';
-import {GhostAdminClient} from './ghost-client.mjs';
+import {GhostAdminClient,createAdminToken} from './ghost-client.mjs';
 import {parseStrictJson} from './strict-json.mjs';
 import {exactEditorialAdminResponse} from './editorial-release-operation.mjs';
 import {runPublishedWorkflow} from './published-workflow.mjs';
@@ -44,7 +44,7 @@ export async function runApprovedGuideRecovery({repoRoot,sourceSha,repository,cl
  const assertFreshAuthority=async()=>{await requireApprovedGuideRecoverySource(repoRoot,sourceSha);await assertGithubFresh();await requireApprovedGuideRecoverySource(repoRoot,sourceSha);};
  const expected=new Map(scope.targets.map(t=>[t.variantId,t])),slugs=new Set(scope.targets.map(t=>t.slug));
  const tagSpecs=new Map(scope.tagContracts.map(t=>[t.slug,t])),tags=new Map(),targets=new Map(),created=new Map(),creations=new Set(),promotions=new Set(),draftVersions=new Map();
- const snapshots=new Map(),coverReceipts=new Map();let attempted=0,results=[];
+ const snapshots=new Map(),coverReceipts=new Map(),dispatchedLocales=new Set();let attempted=0,results=[];
  // All requests use the existing strict bounded same-origin JSON response
  // adapter. No upload/tag write, existing-post detail, or broader read route.
  const restricted=new GhostAdminClient({url:SITE,key:client.key,timeoutMs:client.timeoutMs,fetchImpl:async(raw,opts)=>{
@@ -66,9 +66,18 @@ export async function runApprovedGuideRecovery({repoRoot,sourceSha,repository,cl
     requirePostEvidence(draft,t,cover,tags,'draft');need((await restricted.getPostBySlug(t.desired.slug))?.id===id&&await restricted.getPageBySlug(t.desired.slug)===null);
     promoting=t;promotions.add(id);
    }else fail();
-   await assertFreshAuthority();attempted++;
+   await assertFreshAuthority();
   }
-  const response=await exactEditorialAdminResponse(raw,opts,client.fetchImpl);
+  // The request's original timer and token were created before sequential
+  // read-only guards. Start the bounded network budget and mint the same
+  // scoped authorization only at the actual write dispatch, never on retry.
+  const delegate=creating||promoting?(request,options)=>{
+   const signal=AbortSignal.timeout(client.timeoutMs);
+   const headers={...options.headers,Authorization:'Ghost '+createAdminToken(client.key)};
+   dispatchedLocales.add((creating??promoting).locale);attempted++;
+   return client.fetchImpl(request,{...options,headers,signal});
+  }:client.fetchImpl;
+  const response=await exactEditorialAdminResponse(raw,opts,delegate);
   if(creating||promoting||id&&method==='GET'){
    const p=one(parseStrictJson(await response.clone().text()),'posts');
    if(creating){need(!created.has(p.id));requirePostEvidence(p,creating,cover,tags,'draft');created.set(p.id,creating);draftVersions.set(p.id,p.updated_at);}
@@ -117,7 +126,14 @@ export async function runApprovedGuideRecovery({repoRoot,sourceSha,repository,cl
   // operation is a stop; even a new plan cannot gain upload authority here.
   const denyAsset=async()=>fail(),readOnlyRuntime={...hostRuntime,assetPublisher:{planAsset:denyAsset,planAssetAtSource:denyAsset,publishAsset:denyAsset}};
   const r=await runPublishedWorkflow({context:{manifestRef:scope.manifestRef,sourceSha},repoRoot,priorSha:scope.priorSource,repository,client:restricted,hostRuntime:readOnlyRuntime,planningOnly:false,authorizedFirst:true,assertFreshAuthority,fetchImpl,editorialRelease:tracker});
-  results=r.variants.map(v=>({locale:v.locale,state:v.state,...(v.reason?{reason:v.reason}:{})}));
+  results=r.variants.map(v=>{
+   // Shared lifecycle conservatively marks writes before calling the guarded
+   // client. Only this restricted transport knows if a write was dispatched.
+   const sent=dispatchedLocales.has(v.locale);
+   if(v.state==='RECONCILIATION_REQUIRED'&&!sent)return {locale:v.locale,state:'NOT_ATTEMPTED',reason:'GUIDE_WRITE_NOT_DISPATCHED'};
+   const state=v.state==='NOT_ATTEMPTED'&&sent?'RECONCILIATION_REQUIRED':v.state;
+   return {locale:v.locale,state,...(v.reason?{reason:v.reason}:{})};
+  });
   if(r.status!=='VERIFIED')return {status:attempted?'RECONCILIATION_REQUIRED':'STOPPED',scope:scope.operation,results,attempted,activationAuthorized:false};
   need(results.length===2&&results.every(x=>x.state==='PUBLISHED_FIRST')&&attempted===4&&created.size===2&&snapshots.size===2&&r.completedAssets.length===0);
   await assertFreshAuthority();
