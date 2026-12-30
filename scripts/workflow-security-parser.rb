@@ -60,8 +60,8 @@
         # an exception that grants credential authority to a step name. Pin
         # the entire YAML AST; no other events, jobs, inputs, command, env,
         # inherited defaults, ordering, optional error handling, or alias may
-        # alter the fixed reviewed authority. The established workflows below
-        # are intentionally unchanged.
+        # alter the fixed reviewed authority. Established publication authority
+        # below remains separate.
         canonical_migration = lambda do |node|
           raise "#{name}: unsupported migration anchor or alias" if node.is_a?(Psych::Nodes::Alias) || (node.respond_to?(:anchor) && node.anchor)
           case node
@@ -80,7 +80,7 @@
             raise "#{name}: unsupported migration node"
           end
         end
-        approved_migration_digest = "ceefb5e089c78919ce164e816ea663bf93d983f32ecb396e2bb91ebcd11e0778"
+        approved_migration_digest = "a471e26302cce6ee5407e9f58bb53e7f416793b6d0d8c333faf6e14d3b0daecd"
         if Digest::SHA256.hexdigest(JSON.generate(canonical_migration.call(root))) != approved_migration_digest
           violations << "#{name}: one-time approved binding migration must retain its exact reviewed workflow structure"
         end
@@ -216,6 +216,19 @@
 
         steps = sequence.call(job.fetch("steps")).map { |step| mapping.call(step) }
         step_name = ->(step) { step.key?("name") ? scalar.call(step["name"]) : "" }
+        if page
+          # The existing Page test suite now includes historical migration
+          # fixtures. Preserve full Git history without expanding checkout
+          # credentials or any Page operation authority.
+          checkouts = steps.select { |step| step_name.call(step) == "Check out exact authorized source" }
+          page_checkout = checkouts.first
+          if checkouts.length != 1 || !page_checkout.key?("with") ||
+             mapping.call(page_checkout["with"]).transform_values { |value| scalar.call(value) } != {
+               "persist-credentials" => "false", "fetch-depth" => "0", "ref" => expression.call("inputs.source_sha")
+             }
+            violations << "#{name}: Page checkout must retain full history without persisted credentials"
+          end
+        end
         credential_env = {
           "GITHUB_TOKEN" => expression.call("github.token"),
           "GHOST_ADMIN_URL" => expression.call("vars.GHOST_ADMIN_URL || secrets.GHOST_ADMIN_URL"),

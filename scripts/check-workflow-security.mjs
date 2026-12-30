@@ -338,6 +338,8 @@ async function publicationBoundarySelfTest() {
     [autoName, auto, true, 'automatic workflow'],
     [manualName, manual, true, 'manual workflow'],
     [pageName, page, true, 'existing independent Page workflow'],
+    [pageName, page.replace('          fetch-depth: 0\n', ''), false, 'Page checkout history regression', pageName + ': Page checkout must retain full history without persisted credentials'],
+    [pageName, page.replace('          fetch-depth: 0', '          fetch-depth: 1'), false, 'Page shallow checkout regression', pageName + ': Page checkout must retain full history without persisted credentials'],
     [pageName, page.replace('on:\n', 'on:\n  schedule: []\n'), false, 'Page foreign event'],
     [pageName, page.replace("github.ref == 'refs/heads/main'", "github.ref == 'refs/heads/other'"), false, 'Page guarded main branch drift'],
     [pageName, page.replace('name: Reverify current main immediately before operation', 'name: omitted exact-main recheck'), false, 'Page recheck removed'],

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHtmlCardLexical } from '../src/lexical.mjs';
 import { projectionLookupTag, projectionSnapshotHash, replaceProjectionPublisherTags } from '../src/projection-managed-state.mjs';
-import { SITE, PRIOR, REPOSITORY, REGISTRY_SHA, SCOPE_SHA, loadMigrationEvidence, withHistoricalMigrationTargets, requireMigrationContext, requiredConfirmation, assertCleanMigrationCheckout } from '../src/approved-binding-migration-source.mjs';
+import { SITE, PRIOR, REPOSITORY, REGISTRY_SHA, SCOPE_SHA, loadMigrationEvidence, withHistoricalMigrationTargets, requireMigrationContext, requiredConfirmation, assertCleanMigrationCheckout, validateMigrationSource } from '../src/approved-binding-migration-source.mjs';
 import { createMigrationGhostAccess, migratePreparedBindings } from '../src/approved-binding-migration.mjs';
 
 const root=process.cwd(), hash=bytes=>'sha256:'+createHash('sha256').update(bytes).digest('hex');
@@ -155,6 +155,31 @@ test('local checkout guard rejects dirty, untracked, tag and wrong source withou
   await writeFile(path.join(repo,'README.md'),'fixture change');assert.throws(()=>assertCleanMigrationCheckout(repo,base),/SOURCE_NOT_APPROVED/);git(repo,'restore','README.md');
   git(repo,'-c','tag.gpgSign=false','tag','-a','-m','fixture','fixture-tag',base);const tag=git(repo,'rev-parse','fixture-tag');assert.throws(()=>assertCleanMigrationCheckout(repo,tag),/SOURCE_NOT_APPROVED/);
   assert.throws(()=>assertCleanMigrationCheckout(repo,PRIOR),/SOURCE_NOT_APPROVED/);assert.doesNotThrow(()=>assertCleanMigrationCheckout(repo,base));
+ }finally{await rm(scratch,{recursive:true,force:true});}
+});
+
+test('Page checkout supplies full history for mandatory migration tests without persisted credentials',async()=>{
+ const workflow=path.join(root,'.github/workflows/page-ghost.yml');
+ const checkout=JSON.parse(execFileSync('/usr/bin/ruby',['-ryaml','-rjson','-e','w=YAML.safe_load(File.read(ARGV[0]));print(JSON.generate(w["jobs"]["page"]["steps"].find{|s|s["name"]=="Check out exact authorized source"}["with"]))',workflow],{encoding:'utf8'}));
+ assert.equal(checkout['fetch-depth'],0);assert.equal(checkout['persist-credentials'],false);
+ assert.equal(checkout.ref,'$'+'{{ inputs.source_sha }}');
+});
+
+test('exact integrated single-parent source passes, later edit of approved path or merge is rejected',async()=>{
+ const scratch=await mkdtemp(path.join(tmpdir(),'ox0-migration-integrated-')),repo=path.join(scratch,'repo');
+ const base='17026024888c017f888665c76deccb0fea746ec3';
+ const git=(cwd,...args)=>execFileSync('/usr/bin/git',['-c','core.hooksPath=/dev/null','-c','commit.gpgSign=false','-c','user.name=Fixture','-c','user.email=fixture@example.invalid','-C',cwd,...args],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+ try{
+  git(scratch,'clone','--shared','--no-checkout',root,repo);git(repo,'remote','remove','origin');
+  const tree=git(repo,'rev-parse','HEAD^{tree}'),integrated=git(repo,'commit-tree',tree,'-p',base,'-m','synthetic reviewed squash');
+  git(repo,'checkout','--detach',integrated);
+  assert.equal((await validateMigrationSource({repoRoot:repo,sourceSha:integrated})).targets.length,12);
+  const allowed='docs/approved-binding-migration.md',doc=path.join(repo,allowed),original=await readFile(doc,'utf8');
+  await writeFile(doc,original+'\nInert later fixture.\n');git(repo,'add',allowed);git(repo,'commit','-m','later same allowed path');
+  const later=git(repo,'rev-parse','HEAD');
+  await assert.rejects(()=>validateMigrationSource({repoRoot:repo,sourceSha:later}),/SOURCE_NOT_APPROVED/);
+  const merge=git(repo,'commit-tree',tree,'-p',base,'-p',later,'-m','synthetic multiple parent');
+  git(repo,'checkout','--detach',merge);await assert.rejects(()=>validateMigrationSource({repoRoot:repo,sourceSha:merge}),/SOURCE_NOT_APPROVED/);
  }finally{await rm(scratch,{recursive:true,force:true});}
 });
 

@@ -18,10 +18,10 @@ const APPROVED_NAVIGATION='17026024888c017f888665c76deccb0fea746ec3';
 const NAVIGATION_RAW_DIFF_SHA='070409caac691bdabcfd5b1c38370ffbfb3fcaae1d43d47d5a16c47f6ac65f36';
 const PRIOR_EVIDENCE_SHA='ff6510d1a46e7982fedc7bf6d976acc7cd33144f262c19b56b01d7d4301c3c79';
 export const REGISTRY_SHA='a226c226277606e03b2548f23dcd3be52fd44eedd1f8fdfa792dddebb732808b';
-export const SCOPE_SHA='03f48ca729d341d5286cb10fff405a36455498a08413e74b6beca91029ca0bc4';
+export const SCOPE_SHA='cb160a15409a52eedd1407c941f67f9cce0b7ff066ca65e08734309a7e9ed572';
 export const ARTICLES=Object.freeze(['muse-glimmer-1-5-sol-hard-coding-deathmatch','local-llm-benchmark-bonus-2-rust-batch-design','local-llm-benchmark-bonus-3-java-batch-design','local-llm-benchmark-bonus-4-rust-feedback-context7','local-llm-benchmark-bonus-5-arkst-contract-feedback','local-llm-benchmark-bonus-6-arkst-tool-evidence']);
 const STALE_ARTICLES=new Set(ARTICLES.slice(1,3));
-const MIGRATION_PATHS=Object.freeze(['.github/dependency-update-policy.json','.github/repository-policy.json','.github/workflows/article-binding-migration.yml','docs/approved-binding-migration.md','published-bindings.json','scripts/approved-binding-migration-evidence.json','scripts/check-workflow-security.mjs','scripts/migrate-approved-bindings.mjs','scripts/workflow-security-parser.rb','src/approved-binding-migration-source.mjs','src/approved-binding-migration.mjs','test/approved-binding-migration.test.mjs']);
+const MIGRATION_PATHS=Object.freeze(['.github/dependency-update-policy.json','.github/repository-policy.json','.github/workflows/article-binding-migration.yml','.github/workflows/page-ghost.yml','docs/approved-binding-migration.md','published-bindings.json','scripts/approved-binding-migration-evidence.json','scripts/check-workflow-security.mjs','scripts/migrate-approved-bindings.mjs','scripts/workflow-security-parser.rb','src/approved-binding-migration-source.mjs','src/approved-binding-migration.mjs','test/approved-binding-migration.test.mjs']);
 const SHA=/^[a-f0-9]{40}$/;
 const MAX_PRIOR_BYTES=8*1024*1024;
 const digest=b=>createHash('sha256').update(b).digest('hex');
@@ -29,7 +29,8 @@ const fingerprint=b=>'sha256:'+digest(b);
 export const idDigest=id=>digest('ox0-prior-inspection-v1\0'+id);
 const fail=()=>{throw Error('MIGRATION_SOURCE_NOT_APPROVED')};
 const requireTruth=v=>{if(!v)fail()};
-const keys=(v,expected)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join('|')===[...expected].sort().join('|');
+const sameMembers=(actual,expected)=>actual.length===expected.length&&new Set(actual).size===actual.length&&expected.every(value=>actual.includes(value));
+const keys=(v,expected)=>v&&typeof v==='object'&&!Array.isArray(v)&&sameMembers(Object.keys(v),expected);
 const git=(root,args,encoding)=>execFileSync('/usr/bin/git',['-C',root,...args],{env:{PATH:'/usr/bin:/bin',LC_ALL:'C',GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:'/dev/null',GIT_NO_REPLACE_OBJECTS:'1',GIT_OPTIONAL_LOCKS:'0'},stdio:['ignore','pipe','pipe'],encoding,maxBuffer:MAX_PRIOR_BYTES});
 const gitText=(root,args)=>git(root,args,'utf8').trim();
 function exactCommit(root,value){requireTruth(typeof value==='string'&&SHA.test(value)&&!/^0+$/.test(value));requireTruth(gitText(root,['rev-parse','--verify','--end-of-options',value+'^{commit}'])===value);return value;}
@@ -52,7 +53,7 @@ export async function loadMigrationEvidence(repoRoot){
  const rawRegistry=parsePin(await readFile(path.join(repoRoot,'published-bindings.json')),REGISTRY_SHA);
  const rawScope=parsePin(await readFile(path.join(repoRoot,'scripts/approved-binding-migration-evidence.json')),SCOPE_SHA);
  const prior=parsePin(await readFile(path.join(repoRoot,'scripts/approved-prior-inspection-evidence.json')),PRIOR_EVIDENCE_SHA);
- requireTruth(keys(rawScope,['version','prior','authenticatedSource','authenticatedRun','registrySha256','targets'])&&rawScope.version===1&&rawScope.prior===PRIOR&&rawScope.authenticatedSource===PRE_NAVIGATION&&rawScope.authenticatedRun===52679492606&&rawScope.registrySha256===REGISTRY_SHA&&Array.isArray(rawScope.targets)&&rawScope.targets.length===12);
+ requireTruth(keys(rawScope,['version','prior','inspectionCommit','inspectionRun','registrySha256','targets'])&&rawScope.version===1&&rawScope.prior===PRIOR&&rawScope.inspectionCommit===PRE_NAVIGATION&&rawScope.inspectionRun===52679492606&&rawScope.registrySha256===REGISTRY_SHA&&Array.isArray(rawScope.targets)&&rawScope.targets.length===12);
  const entries=validatePublicBindings(rawRegistry);requireTruth(entries.size===12&&prior.priorMain===PRIOR&&prior.tree===PRIOR_TREE&&prior.covers.length===12&&prior.bodyAssets.length===15);
  exactCommit(repoRoot,PRIOR);requireTruth(gitText(repoRoot,['rev-parse',PRIOR+'^{tree}'])===PRIOR_TREE);
  const assets=new Map(prior.bodyAssets.map(a=>[a.ref,a]));requireTruth(assets.size===15);
@@ -82,11 +83,14 @@ export async function validateMigrationSource({repoRoot,sourceSha}){
  assertCleanMigrationCheckout(repoRoot,sourceSha);
  ancestor(repoRoot,PRE_NAVIGATION,APPROVED_NAVIGATION);ancestor(repoRoot,APPROVED_NAVIGATION,sourceSha);ancestor(repoRoot,PRIOR,sourceSha);
  requireTruth(gitText(repoRoot,['rev-list','--parents','-n','1',APPROVED_NAVIGATION])===APPROVED_NAVIGATION+' '+PRE_NAVIGATION);
+ // Only the reviewed integrated migration squash can directly extend the
+ // pinned navigation source. A later commit or merge cannot reauthorize it.
+ requireTruth(gitText(repoRoot,['rev-list','--parents','-n','1',sourceSha])===sourceSha+' '+APPROVED_NAVIGATION);
  // Raw NUL records bind modes and complete blob IDs independent of textual
  // diff display, algorithm, locale, or patch rendering differences.
  const nav=git(repoRoot,['diff','--raw','--no-abbrev','--no-renames','--no-ext-diff','-z',PRE_NAVIGATION,APPROVED_NAVIGATION]);requireTruth(digest(nav)===NAVIGATION_RAW_DIFF_SHA);
  const names=git(repoRoot,['diff','--name-only','--no-renames','-z',APPROVED_NAVIGATION,sourceSha],'utf8');
- requireTruth(JSON.stringify(names.split('\0').filter(Boolean).sort())===JSON.stringify([...MIGRATION_PATHS].sort()));
+ requireTruth(sameMembers(names.split('\0').filter(Boolean),MIGRATION_PATHS));
  return loadMigrationEvidence(repoRoot);
 }
 async function materializePrior(repoRoot,destination){

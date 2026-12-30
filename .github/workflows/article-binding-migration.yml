@@ -46,7 +46,7 @@ jobs:
           case "$GITHUB_SHA" in *[!0-9a-f]*|'') exit 1 ;; esac
           test "${#GITHUB_SHA}" -eq 40
           test "$GITHUB_SHA" != 0000000000000000000000000000000000000000
-          test "$OX0_MIGRATION_CONFIRMATION" = "migrate-known-public-12:$GITHUB_SHA:prior:e3932e2b5e3068c772fe80b994117280dc1dcf2a:registry:a226c226277606e03b2548f23dcd3be52fd44eedd1f8fdfa792dddebb732808b:scope:03f48ca729d341d5286cb10fff405a36455498a08413e74b6beca91029ca0bc4"
+          test "$OX0_MIGRATION_CONFIRMATION" = "migrate-known-public-12:$GITHUB_SHA:prior:e3932e2b5e3068c772fe80b994117280dc1dcf2a:registry:a226c226277606e03b2548f23dcd3be52fd44eedd1f8fdfa792dddebb732808b:scope:cb160a15409a52eedd1407c941f67f9cce0b7ff066ca65e08734309a7e9ed572"
 
       - name: Verify exact current main before checkout
         env:
