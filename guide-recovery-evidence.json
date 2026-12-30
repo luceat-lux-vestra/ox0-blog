@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "operation": "approved-guide-recovery",
+  "incident": {
+    "workflowId": 356961760,
+    "run": 52756446125,
+    "runNumber": 242,
+    "attempt": 1,
+    "sourceSha": "ef53b5137d4df8f9aea0906bc6f5b3e40a9cae4a",
+    "sourceTree": "2f0a93d40a85ab35cf72851bb6d42d050d361312",
+    "result": "RECONCILIATION_REQUIRED",
+    "stage": "ARTICLE_RELEASE",
+    "attempted": 26,
+    "existingVerified": 16,
+    "guideKo": "FIRST_COVER_UPLOAD_NOT_VERIFIED",
+    "guideEn": "NOT_ATTEMPTED",
+    "receiptSHA256": "d85d9a7c10723d3e464f773f59fa89e106255c3d797d2245ce1893eda94d3def",
+    "publicExistingReceiptSHA256": "d21e7f86f98ab29cdc2b838374eb20822392f01de361a6ccc97980b47c81dd73"
+  },
+  "recoveryRunNumber": 243,
+  "priorSource": "e3932e2b5e3068c772fe80b994117280dc1dcf2a",
+  "manifestRef": "posts/local-llm-coding-agent-basic-operation/article.json",
+  "targets": [
+    {
+      "variantId": "local-llm-coding-agent-basic-operation-ko",
+      "locale": "ko-KR",
+      "slug": "local-llm-coding-agent-basic-operation",
+      "targetSHA256": "aaa715abe85275d58634da8170eb021da8ac43536420558b4cf390783337bacf"
+    },
+    {
+      "variantId": "local-llm-coding-agent-basic-operation-en",
+      "locale": "en",
+      "slug": "local-llm-coding-agent-basic-operation-en",
+      "targetSHA256": "b35d5424cda4b71a20173a45a87f8b88d38e152b2ccaebacfb565d5ecbc98bb0"
+    }
+  ],
+  "cover": {
+    "ref": "assets/articles/local-llm-coding-agent-basic-operation/cover.png",
+    "sourceFingerprint": "sha256:f844599e42eebf59f7b6e6aee44a943eb1278b0568b1d97692c8de952fd78cd4",
+    "publicUrl": "https://blog.ox0.uk/content/images/2026/12/cover-37.png",
+    "deliveryFingerprint": "sha256:fbb8b17ce95a152f695d486297bf3867b9f16380ebb97ffc78614bd79ce5cd5a",
+    "width": 1200,
+    "height": 800,
+    "pixelFingerprint": "sha256:7a85db903d0d4e5c12271149d357c967d2c1cee8e66f0fd5dac9cd80ce4c167b",
+    "colorFingerprint": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "sourcePHYS": null,
+    "deliveredPHYS": {
+      "x": 2835,
+      "y": 2835,
+      "unit": 1
+    },
+    "causeProofSHA256": "ef382b55f7f5ecc090704568fc2a3a13fb7755931c89ce5bc16790cdb5ad9a78"
+  },
+  "tagContracts": [
+    {
+      "name": "AI",
+      "slug": "ai",
+      "visibility": "public"
+    },
+    {
+      "name": "Local LLM",
+      "slug": "local-llm",
+      "visibility": "public"
+    },
+    {
+      "name": "Engineering",
+      "slug": "engineering",
+      "visibility": "public"
+    },
+    {
+      "name": "Rust",
+      "slug": "rust",
+      "visibility": "public"
+    },
+    {
+      "name": "#editorial-kicker-local-llm-practical-workflow",
+      "slug": "hash-editorial-kicker-local-llm-practical-workflow",
+      "visibility": "internal",
+      "description": "LOCAL LLM · PRACTICAL WORKFLOW"
+    },
+    {
+      "name": "#blog-list-ko",
+      "slug": "hash-blog-list-ko",
+      "visibility": "internal"
+    },
+    {
+      "name": "#blog-list-en",
+      "slug": "hash-blog-list-en",
+      "visibility": "internal"
+    }
+  ],
+  "activationAuthorized": false
+}

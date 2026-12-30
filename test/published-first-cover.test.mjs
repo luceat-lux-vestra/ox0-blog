@@ -154,3 +154,68 @@ test('bounded PNG plan rejects malformed source before upload and cannot be forg
   assert.throws(()=>verifiedFirstPngCoverUrl(plan,{publicUrl:site+'/content/images/unverified.png'}),/unverified first cover receipt/);
  }finally{await rm(root,{recursive:true,force:true});}
 });
+
+function physicalDimensions(x,y,unit){
+ const data=Buffer.alloc(9);data.writeUInt32BE(x);data.writeUInt32BE(y,4);data[8]=unit;return chunk('pHYs',data);
+}
+
+test('only valid square physical density is display-equivalent to absent metadata',async()=>{
+ const {prepareReviewedFirstPngCover}=await import('../src/published-first-cover.mjs');
+ const root=await mkdtemp(path.join(tmpdir(),'ox0-cover-physical-'));
+ try{
+  await mkdir(path.join(root,'assets'));const file=path.join(root,coverRef),source=pngs().source;
+  const prepare=async bytes=>{await writeFile(file,bytes);return prepareReviewedFirstPngCover({projection:{featureImage:file,featureImageFingerprint:digest(bytes)}},root);};
+  const plain=await prepare(source);
+  for(const [x,y,unit] of [[2835,2835,1],[1,1,0],[300,300,1]]){
+   const plan=await prepare(insertAfterHeader(source,physicalDimensions(x,y,unit)));
+   assert.equal(plan.pixelFingerprint,plain.pixelFingerprint);
+   assert.equal(plan.colorFingerprint,plain.colorFingerprint);
+   assert.notEqual(plan.sourceFingerprint,plain.sourceFingerprint);
+  }
+  const nonSquare=await prepare(insertAfterHeader(source,physicalDimensions(2835,3000,1)));
+  const autre=await prepare(insertAfterHeader(source,physicalDimensions(5670,6000,1)));
+  assert.equal(nonSquare.pixelFingerprint,plain.pixelFingerprint);
+  assert.notEqual(nonSquare.colorFingerprint,plain.colorFingerprint);
+  assert.notEqual(nonSquare.colorFingerprint,autre.colorFingerprint);
+  const square=physicalDimensions(2835,2835,1);
+  for(const malformed of [chunk('pHYs',Buffer.alloc(8)),chunk('pHYs',Buffer.alloc(10)),physicalDimensions(0,0,1),physicalDimensions(0,1,0),physicalDimensions(1,0,1),physicalDimensions(1,1,2)]){
+   await assert.rejects(()=>prepare(insertAfterHeader(source,malformed)),/physical dimensions/);
+  }
+  await assert.rejects(()=>prepare(insertAfterHeader(source,square,square)),/repeated first cover color interpretation/);
+  await assert.rejects(()=>prepare(Buffer.concat([source.subarray(0,source.length-12),square,source.subarray(source.length-12)])),/physical dimensions/);
+  const withGamma=await prepare(changedColor(source)),squareGamma=await prepare(insertAfterHeader(changedColor(source),square));
+  assert.notEqual(withGamma.colorFingerprint,plain.colorFingerprint);assert.equal(withGamma.colorFingerprint,squareGamma.colorFingerprint);
+  const oriented=await prepare(orientation(source)),squareOriented=await prepare(insertAfterHeader(orientation(source),square));
+  assert.notEqual(oriented.colorFingerprint,plain.colorFingerprint);assert.equal(oriented.colorFingerprint,squareOriented.colorFingerprint);
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('reused cover capability is GET-only, exact delivery-bound, and preserves semantic color and pixels',async()=>{
+ const {prepareReviewedFirstPngCover,reuseReviewedFirstPngCover,verifiedFirstPngCoverUrl,verifyFirstPngCoverReceipt}=await import('../src/published-first-cover.mjs');
+ const root=await mkdtemp(path.join(tmpdir(),'ox0-cover-reuse-'));
+ try{
+  await mkdir(path.join(root,'assets'));const file=path.join(root,coverRef),images=pngs(),url=site+'/content/images/2026/12/first-cover-existing.png';
+  const prepared={projection:{featureImage:file,featureImageFingerprint:digest(images.source)}};await writeFile(file,images.source);
+  const plan=await prepareReviewedFirstPngCover(prepared,root),delivery=insertAfterHeader(images.delivered,physicalDimensions(2835,2835,1));
+  const client={async getPublicationSiteOrigin(){return site;},async uploadImageBytes(){assert.fail('reuse must never upload');}};
+  let requests=0;const transport=(bytes,{status=200,responseUrl=url}={})=>async(raw,opts)=>{
+   assert.equal(raw,url);assert.equal(opts.method,'GET');assert.equal(opts.credentials,'omit');assert.equal(opts.redirect,'error');assert.equal(opts.cache,'no-store');assert.equal(opts.headers,undefined);requests++;
+   const reply=new Response(bytes,{status,headers:{'content-type':'image/png'}});Object.defineProperty(reply,'url',{value:responseUrl});return reply;
+  };
+  const reuse=(args={})=>reuseReviewedFirstPngCover({plan,client,publicUrl:url,deliveryFingerprint:digest(delivery),fetchImpl:transport(delivery),...args});
+  const receipt=await reuse();assert.equal(verifiedFirstPngCoverUrl(plan,receipt),url);assert.equal(receipt.deliveryFingerprint,digest(delivery));assert.equal(receipt.pixelFingerprint,plan.pixelFingerprint);assert.equal(receipt.colorFingerprint,plan.colorFingerprint);assert(Object.isFrozen(receipt));
+  await verifyFirstPngCoverReceipt(receipt,client,transport(delivery));assert.equal(requests,2);
+  assert.throws(()=>verifiedFirstPngCoverUrl(plan,{...receipt}),/unverified first cover receipt/);
+  for(const args of [{plan:{...plan}},{deliveryFingerprint:'not-a-digest'},{publicUrl:'https://untrusted.example/content/images/first-cover.png'},{publicUrl:url+'?v=1'},{publicUrl:site+'/content/images/first-cover.svg'}])await assert.rejects(()=>reuse(args));
+  assert.equal(requests,2);
+  await assert.rejects(()=>reuse({deliveryFingerprint:digest(images.delivered)}),/delivery fingerprint mismatch/);
+  for(const bytes of [insertAfterHeader(images.delivered,physicalDimensions(2835,3000,1)),changedColor(delivery),orientation(delivery),images.wrong]){
+   await assert.rejects(()=>reuse({deliveryFingerprint:digest(bytes),fetchImpl:transport(bytes)}),/pixels or color interpretation differ/);
+  }
+  await assert.rejects(()=>reuse({fetchImpl:transport(delivery,{status:206})}),/delivery unavailable/);
+  await assert.rejects(()=>reuse({fetchImpl:transport(delivery,{responseUrl:site+'/content/images/different.png'})}),/delivery unavailable/);
+  await assert.rejects(()=>verifyFirstPngCoverReceipt(receipt,client,transport(images.delivered)),/delivery changed/);
+  await writeFile(file,images.wrong);const before=requests;
+  await assert.rejects(()=>reuse(),/source changed/);assert.equal(requests,before);
+ }finally{await rm(root,{recursive:true,force:true});}
+});

@@ -384,6 +384,8 @@ async function publicationBoundarySelfTest() {
       autoName + ': exact reviewed-merge proof must run unconditionally before any Ghost authority'],
     [autoName, auto.replace('node scripts/main-push-article.mjs "$manifest" plan-publish', 'node scripts/main-push-article.mjs "$manifest" unrelated'), false, 'reviewed execution step drift'],
     [manualName, manual.replace('node scripts/validate-editorial-release.mjs', 'echo unreviewed'), false, 'editorial batch validation drift'],
+    [manualName, manual.replace('node scripts/validate-guide-recovery.mjs', 'echo unreviewed'), false, 'Guide recovery validation drift'],
+    [manualName, manual.replace('posts/local-llm-coding-agent-basic-operation/article.json', 'posts/other/article.json'), false, 'Guide recovery notification scope drift'],
     [manualName, manual.replace('name: Validate repository and selected Article', 'name: omitted exact validation'), false, 'editorial and regular article validation missing'],
     [manualName, manual.replace('name: Reverify current main immediately before operation', 'name: unrelated verification'), false, 'manual authority ordering drift'],
     [manualName, changeRecheck((step) => step.replace('          set -eu\n', '          set -e\n')), false, 'manual recheck executable body drift'],

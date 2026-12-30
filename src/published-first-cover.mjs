@@ -27,18 +27,30 @@ function pngHeader(bytes){
  return {width,height,channels};
 }
 
+// PNG §11.3.4.3: absent pHYs means square display pixels. For this web
+// cover, equal positive densities in either valid unit preserve that aspect
+// regardless of physical print size. Non-square metadata stays byte-bound.
+function squareDisplayPixels(data,idatCount){
+ if(data.length!==9||idatCount!==0||![0,1].includes(data[8]))throw Error('invalid first cover PNG physical dimensions');
+ const x=data.readUInt32BE(0),y=data.readUInt32BE(4);
+ if(!x||!y)throw Error('invalid first cover PNG physical dimensions');
+ return x===y;
+}
+
 // Validate chunk integrity and collect only the exact encoded pixel/color
 // data; decompression and pixel validation happen after this structural pass.
 function pngChunks(bytes){
- const idat=[],colors=new Map();let pos=8,ended=false,palette=false;
+ const idat=[],colors=new Map(),seenColors=new Set();let pos=8,ended=false,palette=false;
  while(pos+12<=bytes.length){
   const length=bytes.readUInt32BE(pos),kind=bytes.toString('latin1',pos+4,pos+8),end=pos+12+length;
   if(end>bytes.length||!/^[A-Za-z]{2}[A-Z][A-Za-z]$/.test(kind)
     ||crc32(bytes.subarray(pos+4,end-4))!==bytes.readUInt32BE(end-4))throw Error('invalid first cover PNG chunk or checksum');
   if(['acTL','fcTL','fdAT'].includes(kind))throw Error('animated first cover PNG is unsupported');
   if(COLOR_INTERPRETATION.has(kind)){
-   if(colors.has(kind))throw Error('repeated first cover color interpretation chunk');
-   colors.set(kind,digest(bytes.subarray(pos+8,end-4)));
+   if(seenColors.has(kind))throw Error('repeated first cover color interpretation chunk');
+   seenColors.add(kind);
+   const data=bytes.subarray(pos+8,end-4);
+   if(kind!=='pHYs'||!squareDisplayPixels(data,idat.length))colors.set(kind,digest(data));
   }
   if(kind==='IHDR'&&(pos!==8||length!==13))throw Error('invalid repeated first cover PNG header');
   if(kind==='PLTE'){if(palette||length<3||length>768||length%3!==0)throw Error('invalid first cover PNG palette');palette=true;}
@@ -111,25 +123,44 @@ async function readDeliveredPng(url,fetchImpl){
  return Buffer.concat(chunks);
 }
 
-export async function uploadReviewedFirstPngCover({plan,client,assertFreshAuthority,markWriteAttempted,fetchImpl=globalThis.fetch}){
+async function revalidateFirstPngPlan(plan){
  const target=plans.get(plan);
  if(!target||!isPreparedFirstPngCover(target.prepared,plan))throw Error('unbound first local PNG cover');
  const {asset,ref,decoded}=await snapshot(target.prepared,target.repoRoot);
  if(ref!==plan.ref||asset.size!==plan.size||asset.fingerprint!==plan.sourceFingerprint||decoded.pixelFingerprint!==plan.pixelFingerprint||decoded.colorFingerprint!==plan.colorFingerprint){
   throw Error('first local PNG source changed after preflight');
  }
+ return {asset,ref};
+}
+
+async function createVerifiedFirstPngReceipt({plan,ref,origin,publicUrl,fetchImpl,deliveryFingerprint}){
+ const url=requireGhostCoverImageUrl(publicUrl,origin).href;
+ if(path.posix.extname(new URL(url).pathname).toLowerCase()!=='.png')throw Error('uploaded first cover is not a PNG URL');
+ const delivered=await readDeliveredPng(url,fetchImpl),actualFingerprint=digest(delivered);
+ if(deliveryFingerprint!==undefined&&actualFingerprint!==deliveryFingerprint)throw Error('reused first cover delivery fingerprint mismatch');
+ const pixels=decodedPng(delivered);
+ if(pixels.pixelFingerprint!==plan.pixelFingerprint||pixels.colorFingerprint!==plan.colorFingerprint)throw Error('uploaded first cover pixels or color interpretation differ from reviewed source');
+ const receipt=Object.freeze({ref,sourceFingerprint:plan.sourceFingerprint,publicUrl:url,deliveryFingerprint:actualFingerprint,...pixels});
+ receipts.set(receipt,{plan,origin});
+ return receipt;
+}
+
+export async function uploadReviewedFirstPngCover({plan,client,assertFreshAuthority,markWriteAttempted,fetchImpl=globalThis.fetch}){
+ const {asset,ref}=await revalidateFirstPngPlan(plan);
  const origin=requireRootPublicationSiteOrigin(await client.getPublicationSiteOrigin());
  await assertFreshAuthority();
  markWriteAttempted();
  const uploaded=await client.uploadImageBytes({bytes:asset.bytes,filename:asset.filename},ref);
- const url=requireGhostCoverImageUrl(uploaded?.url,origin).href;
- if(path.posix.extname(new URL(url).pathname).toLowerCase()!=='.png')throw Error('uploaded first cover is not a PNG URL');
- const delivered=await readDeliveredPng(url,fetchImpl),pixels=decodedPng(delivered);
- if(pixels.pixelFingerprint!==plan.pixelFingerprint||pixels.colorFingerprint!==plan.colorFingerprint)throw Error('uploaded first cover pixels or color interpretation differ from reviewed source');
- const receipt=Object.freeze({ref,sourceFingerprint:plan.sourceFingerprint,publicUrl:url,
-  deliveryFingerprint:digest(delivered),...pixels});
- receipts.set(receipt,{plan,origin});
- return receipt;
+ return createVerifiedFirstPngReceipt({plan,ref,origin,publicUrl:uploaded?.url,fetchImpl});
+}
+
+// Recovery may use a previously uploaded, explicitly pinned delivery; this
+// creates only the same in-memory capability after a fresh bounded public GET.
+export async function reuseReviewedFirstPngCover({plan,client,publicUrl,deliveryFingerprint,fetchImpl=globalThis.fetch}){
+ if(typeof deliveryFingerprint!=='string'||!/^sha256:[a-f0-9]{64}$/.test(deliveryFingerprint))throw Error('invalid reused first cover delivery fingerprint');
+ const {ref}=await revalidateFirstPngPlan(plan);
+ const origin=requireRootPublicationSiteOrigin(await client.getPublicationSiteOrigin());
+ return createVerifiedFirstPngReceipt({plan,ref,origin,publicUrl,fetchImpl,deliveryFingerprint});
 }
 
 export function verifiedFirstPngCoverUrl(plan,receipt){
