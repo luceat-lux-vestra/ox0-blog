@@ -1,0 +1,371 @@
+{
+  "version": 1,
+  "base": "23a109fb347d103e247be95b55b6eb3dfce86491",
+  "baseTree": "51c1237a38a8a02aafc0e3ff119ce71f3feb21e0",
+  "incidentRun": 52711766809,
+  "scope": "HARD10_KO_UNCERTAIN_AND_EXTRA4_READ_ONLY",
+  "publicSeoReceiptSha256": "9b22bc7bc0fbd0fcdc4b322719ec403af91b104b15691fbb1e8ac16ee3579ed2",
+  "publicGuidReceiptSha256": "5f586d274f1a4555f2f1542a2a0e2086d2bdaa129435d58e28adb015a27c685e",
+  "rows": [
+    {
+      "articleId": "muse-glimmer-1-5-sol-hard-coding-deathmatch",
+      "locale": "ko-KR",
+      "slug": "muse-glimmer-1-5-sol-hard-coding-deathmatch",
+      "variantId": "muse-glimmer-1-5-sol-hard-coding-deathmatch-ko",
+      "canonical": "https://blog.ox0.uk/muse-glimmer-1-5-sol-hard-coding-deathmatch/",
+      "publishedAt": "2026-12-23T17:54:57.000Z",
+      "coverUrl": "https://blog.ox0.uk/content/images/2026/12/cover-13.png",
+      "extraBinding": false,
+      "priorCarrier": "e3932e2b5e3068c772fe80b994117280dc1dcf2a",
+      "priorTree": "8665db6ef71afa461112e2527e0807b2b80b7417",
+      "identityTags": [
+        "#ox0-article-acb6ee850093e3bbf1bdf921fbb537b7f53a32ff3f79b9ea7b06a567230e63f6",
+        "#ox0-locale-ko-KR",
+        "#ox0-source-d203f0a827bed8d96f9fd049a303d37de79c487b9f6c26ece5f58470d4286c8c"
+      ],
+      "sourceTag": "#ox0-source-d203f0a827bed8d96f9fd049a303d37de79c487b9f6c26ece5f58470d4286c8c",
+      "expectedOld": {
+        "title": "어려운 코딩 문제 10개 데스매치: Muse Glimmer 1.5와 GPT-6.2 Sol",
+        "custom_excerpt": "AtCoder Hard 10문항에서 Glimmer 6개, Sol 7개 엄격 통과. 명세 진단·응답 시간·정적 코드 품질을 분리 비교한 별도 실험.",
+        "feature_image": "https://blog.ox0.uk/content/images/2026/12/cover-13.png",
+        "feature_image_alt": "흰 배경의 HARD 10 표지. 어려운 코딩 문제 10개 중 엄격 통과 GGUF 6/10, Sol 7/10을 나란히 표시했다.",
+        "featured": false,
+        "visibility": "public",
+        "status": "published",
+        "canonical_url": null,
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Benchmark",
+          "Engineering"
+        ],
+        "lexicalSha256": "9977b27f18b587a118218983f9495186434521b8ff2d05e6307c3b5e0707375e",
+        "sourceFingerprint": "sha256:2a493477b58459ba83231949bc881328a0bce61c0354aa9b22925e45d10a2618",
+        "coverFingerprint": "sha256:0476be532f408291f4a1fecdfe22fb8968b1890ac4ca7973179ea93b38730cb1",
+        "coverDeliverySha256": null
+      },
+      "publicMeta": {
+        "title": "어려운 코딩 문제 10개 데스매치: Muse Glimmer 1.5와 GPT-6.2 Sol",
+        "description": "AtCoder Hard 10문항에서 Glimmer 6개, Sol 7개 엄격 통과. 명세 진단·응답 시간·정적 코드 품질을 분리 비교한 별도 실험.",
+        "og:title": "어려운 코딩 문제 10개 데스매치: Muse Glimmer 1.5와 GPT-6.2 Sol",
+        "og:description": "AtCoder Hard 10문항에서 Glimmer 6개, Sol 7개 엄격 통과. 명세 진단·응답 시간·정적 코드 품질을 분리 비교한 별도 실험.",
+        "og:url": "https://blog.ox0.uk/muse-glimmer-1-5-sol-hard-coding-deathmatch/",
+        "og:image": "https://blog.ox0.uk/content/images/2026/12/cover-13.png",
+        "article:published_time": "2026-12-23T17:54:57.000Z",
+        "twitter:title": "어려운 코딩 문제 10개 데스매치: Muse Glimmer 1.5와 GPT-6.2 Sol",
+        "twitter:description": "AtCoder Hard 10문항에서 Glimmer 6개, Sol 7개 엄격 통과. 명세 진단·응답 시간·정적 코드 품질을 분리 비교한 별도 실험.",
+        "twitter:url": "https://blog.ox0.uk/muse-glimmer-1-5-sol-hard-coding-deathmatch/",
+        "twitter:image": "https://blog.ox0.uk/content/images/2026/12/cover-13.png"
+      },
+      "oldTitle": "어려운 코딩 문제 10개 데스매치: Muse Glimmer 1.5와 GPT-6.2 Sol",
+      "oldExcerpt": "AtCoder Hard 10문항에서 Glimmer 6개, Sol 7개 엄격 통과. 명세 진단·응답 시간·정적 코드 품질을 분리 비교한 별도 실험.",
+      "identityDigest": "367bfe30b73ee9405f5b43413c9fd774e93982d2db056b60f1ce2875a5d5aea2",
+      "priorPublicUpdatedAt": "2026-12-25T21:33:18.000Z",
+      "coverDeliveryDigest": "sha256:0476be532f408291f4a1fecdfe22fb8968b1890ac4ca7973179ea93b38730cb1",
+      "assetUrls": [
+        "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-outcomes.svg",
+        "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-wall-time.svg",
+        "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-code-quality.svg"
+      ]
+    },
+    {
+      "articleId": "muse-glimmer-1-5-30b-livecodebench-pilot",
+      "locale": "ko-KR",
+      "slug": "muse-glimmer-1-5-30b-livecodebench-pilot",
+      "variantId": "muse-glimmer-1-5-30b-livecodebench-pilot-ko",
+      "canonical": "https://blog.ox0.uk/muse-glimmer-1-5-30b-livecodebench-pilot/",
+      "publishedAt": "2026-12-25T18:53:42.000Z",
+      "coverUrl": "https://blog.ox0.uk/content/images/2026/12/cover-11.png",
+      "extraBinding": true,
+      "priorCarrier": "c04183993334883d7174614fba5f0e8983333e72",
+      "priorTree": "c27122ea64c8ab59092862559f8e2f8d242f7bec",
+      "identityTags": [
+        "#ox0-article-df774411a3d7683ef5f36b0f648b280778af649e4ea9326ebc342e1420e65f3a",
+        "#ox0-locale-ko-KR",
+        "#ox0-source-bac3087d8c0c3b61411e2206b1ce46fc0d47fb7dd4b23e98c045aa8e188bed73"
+      ],
+      "sourceTag": "#ox0-source-bac3087d8c0c3b61411e2206b1ce46fc0d47fb7dd4b23e98c045aa8e188bed73",
+      "expectedOld": {
+        "title": "M1 Max에서 Muse Glimmer 1.5 30B 비교: GGUF와 QAD의 LiveCodeBench 선정 25문항 실험",
+        "custom_excerpt": "64GB M1 Max에서 선정 AtCoder 25문항의 엄격 통과는 GGUF 23개, QAD 22개였다. 최초 10문항에서는 Luna max 및 Terra medium과 동일 문제 대조군을 추가해 정확성과 코드 품질을 비교했다.",
+        "feature_image": "https://blog.ox0.uk/content/images/2026/12/cover-11.png",
+        "feature_image_alt": "흰 배경의 GGUF vs QAD 표지. 남색 제목과 보라색 테두리의 두 모델 구성 카드가 나란히 배치되어 있다.",
+        "featured": false,
+        "visibility": "public",
+        "status": "published",
+        "canonical_url": null,
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Benchmark",
+          "Engineering"
+        ],
+        "lexicalSha256": "7eb3521435146058f184008c16249f025885bf6940251b3f8bd1924fc014bdaa",
+        "sourceFingerprint": "sha256:03b2e8b92de08e1f09280b324a818db5eff19f3ccb4d8572e4dff2cef4389028",
+        "coverFingerprint": "sha256:f288218b6e1994a1ecdbcf3e497d44682629cedb378899092600666af22dde67",
+        "coverDeliverySha256": "f288218b6e1994a1ecdbcf3e497d44682629cedb378899092600666af22dde67"
+      },
+      "publicMeta": {
+        "title": "M1 Max에서 Muse Glimmer 1.5 30B 비교: GGUF와 QAD의 LiveCodeBench 선정 25문항 실험",
+        "description": "64GB M1 Max에서 선정 AtCoder 25문항의 엄격 통과는 GGUF 23개, QAD 22개였다. 최초 10문항에서는 Luna max 및 Terra medium과 동일 문제 대조군을 추가해 정확성과 코드 품질을 비교했다.",
+        "og:title": "M1 Max에서 Muse Glimmer 1.5 30B 비교: GGUF와 QAD의 LiveCodeBench 선정 25문항 실험",
+        "og:description": "64GB M1 Max에서 선정 AtCoder 25문항의 엄격 통과는 GGUF 23개, QAD 22개였다. 최초 10문항에서는 Luna max 및 Terra medium과 동일 문제 대조군을 추가해 정확성과 코드 품질을 비교했다.",
+        "og:url": "https://blog.ox0.uk/muse-glimmer-1-5-30b-livecodebench-pilot/",
+        "og:image": "https://blog.ox0.uk/content/images/2026/12/cover-11.png",
+        "article:published_time": "2026-12-25T18:53:42.000Z",
+        "twitter:title": "M1 Max에서 Muse Glimmer 1.5 30B 비교: GGUF와 QAD의 LiveCodeBench 선정 25문항 실험",
+        "twitter:description": "64GB M1 Max에서 선정 AtCoder 25문항의 엄격 통과는 GGUF 23개, QAD 22개였다. 최초 10문항에서는 Luna max 및 Terra medium과 동일 문제 대조군을 추가해 정확성과 코드 품질을 비교했다.",
+        "twitter:url": "https://blog.ox0.uk/muse-glimmer-1-5-30b-livecodebench-pilot/",
+        "twitter:image": "https://blog.ox0.uk/content/images/2026/12/cover-11.png"
+      },
+      "oldTitle": "M1 Max에서 Muse Glimmer 1.5 30B 비교: GGUF와 QAD의 LiveCodeBench 선정 25문항 실험",
+      "oldExcerpt": "64GB M1 Max에서 선정 AtCoder 25문항의 엄격 통과는 GGUF 23개, QAD 22개였다. 최초 10문항에서는 Luna max 및 Terra medium과 동일 문제 대조군을 추가해 정확성과 코드 품질을 비교했다.",
+      "identityDigest": "8f7a17806415e65797224bd61f95bb6b5f6b4185793ce7003c3772f7e137f3cd",
+      "priorPublicUpdatedAt": null,
+      "coverDeliveryDigest": "sha256:f288218b6e1994a1ecdbcf3e497d44682629cedb378899092600666af22dde67",
+      "assetUrls": [
+        "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/original-ten-outcomes.svg",
+        "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/local-common23-request-cost.svg",
+        "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/common-nine-source-lines.svg",
+        "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/published-aa-context.svg"
+      ]
+    },
+    {
+      "articleId": "muse-glimmer-1-5-30b-livecodebench-pilot",
+      "locale": "en",
+      "slug": "muse-glimmer-1-5-30b-livecodebench-pilot-en",
+      "variantId": "muse-glimmer-1-5-30b-livecodebench-pilot-en",
+      "canonical": "https://blog.ox0.uk/muse-glimmer-1-5-30b-livecodebench-pilot-en/",
+      "publishedAt": "2026-12-25T18:53:46.000Z",
+      "coverUrl": "https://blog.ox0.uk/content/images/2026/12/cover-12.png",
+      "extraBinding": true,
+      "priorCarrier": "c04183993334883d7174614fba5f0e8983333e72",
+      "priorTree": "c27122ea64c8ab59092862559f8e2f8d242f7bec",
+      "identityTags": [
+        "#ox0-article-df774411a3d7683ef5f36b0f648b280778af649e4ea9326ebc342e1420e65f3a",
+        "#ox0-locale-en",
+        "#ox0-source-1b2c52ddd77239ba88c268ab9e504122ff89b8c80c8cd661b8b8fb7659472429"
+      ],
+      "sourceTag": "#ox0-source-1b2c52ddd77239ba88c268ab9e504122ff89b8c80c8cd661b8b8fb7659472429",
+      "expectedOld": {
+        "title": "Muse Glimmer 1.5 30B on an M1 Max: GGUF vs QAD Across 25 Selected LiveCodeBench Problems",
+        "custom_excerpt": "On a 64 GB M1 Max, GGUF passed 23 and QAD 22 of 25 selected AtCoder tasks under strict scoring. A same-task control on the original ten compares Luna max and Terra medium, with code-quality observations.",
+        "feature_image": "https://blog.ox0.uk/content/images/2026/12/cover-12.png",
+        "feature_image_alt": "Light GGUF vs QAD cover with a navy heading and two side-by-side model configuration cards outlined in indigo.",
+        "featured": false,
+        "visibility": "public",
+        "status": "published",
+        "canonical_url": null,
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Benchmark",
+          "Engineering"
+        ],
+        "lexicalSha256": "4d5a85ed8246d8505959d9570123daf9820069102ccce2c0394e483ca121c75b",
+        "sourceFingerprint": "sha256:baa65055541ff00f984792d0abff0c51123579bcc78485d28d3918be056c6217",
+        "coverFingerprint": "sha256:f288218b6e1994a1ecdbcf3e497d44682629cedb378899092600666af22dde67",
+        "coverDeliverySha256": "f288218b6e1994a1ecdbcf3e497d44682629cedb378899092600666af22dde67"
+      },
+      "publicMeta": {
+        "title": "Muse Glimmer 1.5 30B on an M1 Max: GGUF vs QAD Across 25 Selected LiveCodeBench Problems",
+        "description": "On a 64 GB M1 Max, GGUF passed 23 and QAD 22 of 25 selected AtCoder tasks under strict scoring. A same-task control on the original ten compares Luna max and Terra medium, with code-quality observations.",
+        "og:title": "Muse Glimmer 1.5 30B on an M1 Max: GGUF vs QAD Across 25 Selected LiveCodeBench Problems",
+        "og:description": "On a 64 GB M1 Max, GGUF passed 23 and QAD 22 of 25 selected AtCoder tasks under strict scoring. A same-task control on the original ten compares Luna max and Terra medium, with code-quality observations.",
+        "og:url": "https://blog.ox0.uk/muse-glimmer-1-5-30b-livecodebench-pilot-en/",
+        "og:image": "https://blog.ox0.uk/content/images/2026/12/cover-12.png",
+        "article:published_time": "2026-12-25T18:53:46.000Z",
+        "twitter:title": "Muse Glimmer 1.5 30B on an M1 Max: GGUF vs QAD Across 25 Selected LiveCodeBench Problems",
+        "twitter:description": "On a 64 GB M1 Max, GGUF passed 23 and QAD 22 of 25 selected AtCoder tasks under strict scoring. A same-task control on the original ten compares Luna max and Terra medium, with code-quality observations.",
+        "twitter:url": "https://blog.ox0.uk/muse-glimmer-1-5-30b-livecodebench-pilot-en/",
+        "twitter:image": "https://blog.ox0.uk/content/images/2026/12/cover-12.png"
+      },
+      "oldTitle": "Muse Glimmer 1.5 30B on an M1 Max: GGUF vs QAD Across 25 Selected LiveCodeBench Problems",
+      "oldExcerpt": "On a 64 GB M1 Max, GGUF passed 23 and QAD 22 of 25 selected AtCoder tasks under strict scoring. A same-task control on the original ten compares Luna max and Terra medium, with code-quality observations.",
+      "identityDigest": "eb593ab4495222e33fe894cfcb3dff0510c3748e15ec2f18e56daf9b90afc4b3",
+      "priorPublicUpdatedAt": null,
+      "coverDeliveryDigest": "sha256:f288218b6e1994a1ecdbcf3e497d44682629cedb378899092600666af22dde67",
+      "assetUrls": [
+        "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/original-ten-outcomes.svg",
+        "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/local-common23-request-cost.svg",
+        "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/common-nine-source-lines.svg",
+        "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/published-aa-context.svg"
+      ]
+    },
+    {
+      "articleId": "review-bots-adversarial-readers",
+      "locale": "ko-KR",
+      "slug": "review-bots-adversarial-readers",
+      "variantId": "review-bots-adversarial-readers-ko",
+      "canonical": "https://blog.ox0.uk/review-bots-adversarial-readers/",
+      "publishedAt": "2026-12-27T08:23:41.000Z",
+      "coverUrl": "https://blog.ox0.uk/content/images/2026/12/cover.svg",
+      "extraBinding": true,
+      "priorCarrier": "2bda641a18f0ae56acb095dfe9996a3cb0c91f3b",
+      "priorTree": "0ad4c62e36f62e130314bdc14a2cb860cbe0f354",
+      "identityTags": [
+        "#ox0-article-7e7586496947b41e0f7bd497f3efab72fac834df6a01a6b14904501eed707a3e",
+        "#ox0-locale-ko-KR",
+        "#ox0-source-68ea34f732fcb838b382026c05c1bd5636c3f1e86cfa5362db9b5bca3a4e947c"
+      ],
+      "sourceTag": "#ox0-source-68ea34f732fcb838b382026c05c1bd5636c3f1e86cfa5362db9b5bca3a4e947c",
+      "expectedOld": {
+        "title": "리뷰 봇은 적대적 독자이지, 머지 권한자가 아니다",
+        "custom_excerpt": "내가 관리하는 저장소들에서 5주간 PR 332개와 리뷰 봇 8개를 직접 써 본 기록. 봇이 잡아낸 것과 비용, 그리고 봇보다 트리아지 규율이 중요한 이유를 정리한다.",
+        "feature_image": "https://blog.ox0.uk/content/images/2026/12/cover.svg",
+        "feature_image_alt": "리뷰 봇 티어 표지: S CodeRabbit, A HeyDeer·Kilo, B cubic·Qodo, C Gitar·PR Lens, 미확인 Greptile. 5주, PR 332개, 봇 8개, 스레드 1,839개.",
+        "featured": false,
+        "visibility": "public",
+        "status": "published",
+        "canonical_url": null,
+        "tags": [
+          "Engineering",
+          "Code Review",
+          "AI"
+        ],
+        "lexicalSha256": "4df916c6f2496ece43b49c9ab72989c243dd388bb760272fa4f6ed5eac42b980",
+        "sourceFingerprint": "sha256:1268042f0b94d4d2564da8c0d61bb8312a2491d25fbf47768d827280f82f97ab",
+        "coverFingerprint": "sha256:8f6edfc0557dbb133acffc592dde26c968ac8c6c1f0a4441f925add483bf46cd",
+        "coverDeliverySha256": "8a2506669c2e78bd8938e94b82923cce7d0cf42043edcf89878dee84d2c80d6c"
+      },
+      "publicMeta": {
+        "title": "리뷰 봇은 적대적 독자이지, 머지 권한자가 아니다",
+        "description": "내가 관리하는 저장소들에서 5주간 PR 332개와 리뷰 봇 8개를 직접 써 본 기록. 봇이 잡아낸 것과 비용, 그리고 봇보다 트리아지 규율이 중요한 이유를 정리한다.",
+        "og:title": "리뷰 봇은 적대적 독자이지, 머지 권한자가 아니다",
+        "og:description": "내가 관리하는 저장소들에서 5주간 PR 332개와 리뷰 봇 8개를 직접 써 본 기록. 봇이 잡아낸 것과 비용, 그리고 봇보다 트리아지 규율이 중요한 이유를 정리한다.",
+        "og:url": "https://blog.ox0.uk/review-bots-adversarial-readers/",
+        "og:image": "https://blog.ox0.uk/content/images/2026/12/cover.svg",
+        "article:published_time": "2026-12-27T08:23:41.000Z",
+        "twitter:title": "리뷰 봇은 적대적 독자이지, 머지 권한자가 아니다",
+        "twitter:description": "내가 관리하는 저장소들에서 5주간 PR 332개와 리뷰 봇 8개를 직접 써 본 기록. 봇이 잡아낸 것과 비용, 그리고 봇보다 트리아지 규율이 중요한 이유를 정리한다.",
+        "twitter:url": "https://blog.ox0.uk/review-bots-adversarial-readers/",
+        "twitter:image": "https://blog.ox0.uk/content/images/2026/12/cover.svg"
+      },
+      "oldTitle": "리뷰 봇은 적대적 독자이지, 머지 권한자가 아니다",
+      "oldExcerpt": "내가 관리하는 저장소들에서 5주간 PR 332개와 리뷰 봇 8개를 직접 써 본 기록. 봇이 잡아낸 것과 비용, 그리고 봇보다 트리아지 규율이 중요한 이유를 정리한다.",
+      "identityDigest": "16b918ad7ee52e944c05e183087e17f1e3947e1b3dfdad36afc324a8180c9b0a",
+      "priorPublicUpdatedAt": null,
+      "coverDeliveryDigest": "sha256:8a2506669c2e78bd8938e94b82923cce7d0cf42043edcf89878dee84d2c80d6c",
+      "assetUrls": [
+        "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/2bda641a18f0ae56acb095dfe9996a3cb0c91f3b/assets/articles/review-bots-adversarial-readers/threads-by-bot.svg",
+        "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/2bda641a18f0ae56acb095dfe9996a3cb0c91f3b/assets/articles/review-bots-adversarial-readers/threads-by-repo.svg"
+      ]
+    },
+    {
+      "articleId": "review-bots-adversarial-readers",
+      "locale": "en",
+      "slug": "review-bots-adversarial-readers-en",
+      "variantId": "review-bots-adversarial-readers-en",
+      "canonical": "https://blog.ox0.uk/review-bots-adversarial-readers-en/",
+      "publishedAt": "2026-12-27T08:23:46.000Z",
+      "coverUrl": "https://blog.ox0.uk/content/images/2026/12/cover-1.svg",
+      "extraBinding": true,
+      "priorCarrier": "2bda641a18f0ae56acb095dfe9996a3cb0c91f3b",
+      "priorTree": "0ad4c62e36f62e130314bdc14a2cb860cbe0f354",
+      "identityTags": [
+        "#ox0-article-7e7586496947b41e0f7bd497f3efab72fac834df6a01a6b14904501eed707a3e",
+        "#ox0-locale-en",
+        "#ox0-source-34189fa58832b5dc51b7a824a6c54c3a699d1b726a8112d464636f7f7fa4bcd2"
+      ],
+      "sourceTag": "#ox0-source-34189fa58832b5dc51b7a824a6c54c3a699d1b726a8112d464636f7f7fa4bcd2",
+      "expectedOld": {
+        "title": "Review Bots Are Adversarial Readers, Not Merge Authorities",
+        "custom_excerpt": "Five weeks, 332 pull requests, and eight review bots across the repositories I manage: what they caught, what they cost, and why triage discipline matters more than the bots.",
+        "feature_image": "https://blog.ox0.uk/content/images/2026/12/cover-1.svg",
+        "feature_image_alt": "Review-bot tier cover: S CodeRabbit, A HeyDeer and Kilo, B cubic and Qodo, C Gitar and PR Lens, unknown Greptile. Five weeks, 332 PRs, 8 bots, 1,839 threads.",
+        "featured": false,
+        "visibility": "public",
+        "status": "published",
+        "canonical_url": null,
+        "tags": [
+          "Engineering",
+          "Code Review",
+          "AI"
+        ],
+        "lexicalSha256": "c64d2605d015bdd934827e978f7453b075275ead8237a53cd8cbc4e38e916905",
+        "sourceFingerprint": "sha256:43bc8a1b10b48dcfedba58ab25666bd1751f8e78ffd2b90a35950a0da1ff50d0",
+        "coverFingerprint": "sha256:8f6edfc0557dbb133acffc592dde26c968ac8c6c1f0a4441f925add483bf46cd",
+        "coverDeliverySha256": "8a2506669c2e78bd8938e94b82923cce7d0cf42043edcf89878dee84d2c80d6c"
+      },
+      "publicMeta": {
+        "title": "Review Bots Are Adversarial Readers, Not Merge Authorities",
+        "description": "Five weeks, 332 pull requests, and eight review bots across the repositories I manage: what they caught, what they cost, and why triage discipline matters more than the bots.",
+        "og:title": "Review Bots Are Adversarial Readers, Not Merge Authorities",
+        "og:description": "Five weeks, 332 pull requests, and eight review bots across the repositories I manage: what they caught, what they cost, and why triage discipline matters more than the bots.",
+        "og:url": "https://blog.ox0.uk/review-bots-adversarial-readers-en/",
+        "og:image": "https://blog.ox0.uk/content/images/2026/12/cover-1.svg",
+        "article:published_time": "2026-12-27T08:23:46.000Z",
+        "twitter:title": "Review Bots Are Adversarial Readers, Not Merge Authorities",
+        "twitter:description": "Five weeks, 332 pull requests, and eight review bots across the repositories I manage: what they caught, what they cost, and why triage discipline matters more than the bots.",
+        "twitter:url": "https://blog.ox0.uk/review-bots-adversarial-readers-en/",
+        "twitter:image": "https://blog.ox0.uk/content/images/2026/12/cover-1.svg"
+      },
+      "oldTitle": "Review Bots Are Adversarial Readers, Not Merge Authorities",
+      "oldExcerpt": "Five weeks, 332 pull requests, and eight review bots across the repositories I manage: what they caught, what they cost, and why triage discipline matters more than the bots.",
+      "identityDigest": "c289b263d70cab66c14f8de546794df7054745999c7a0781fee38cd525186e15",
+      "priorPublicUpdatedAt": null,
+      "coverDeliveryDigest": "sha256:8a2506669c2e78bd8938e94b82923cce7d0cf42043edcf89878dee84d2c80d6c",
+      "assetUrls": [
+        "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/2bda641a18f0ae56acb095dfe9996a3cb0c91f3b/assets/articles/review-bots-adversarial-readers/threads-by-bot.svg",
+        "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/2bda641a18f0ae56acb095dfe9996a3cb0c91f3b/assets/articles/review-bots-adversarial-readers/threads-by-repo.svg"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "pin": "c04183993334883d7174614fba5f0e8983333e72",
+      "ref": "assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-outcomes.svg",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-outcomes.svg",
+      "fingerprint": "sha256:ba260515c4578378ace6639229b45e1548677d38b3c1299adb0b753ec84b8545"
+    },
+    {
+      "pin": "c04183993334883d7174614fba5f0e8983333e72",
+      "ref": "assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-wall-time.svg",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-wall-time.svg",
+      "fingerprint": "sha256:8f6ac9824177dd6f34501b3b01144c0a59478bb5385c189d3ce242649d024df3"
+    },
+    {
+      "pin": "c04183993334883d7174614fba5f0e8983333e72",
+      "ref": "assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-code-quality.svg",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/deathmatch-code-quality.svg",
+      "fingerprint": "sha256:5f3386173542e0c80335dcc68205fe065a398e83c3bb50461dd484b5009ed7a5"
+    },
+    {
+      "pin": "c04183993334883d7174614fba5f0e8983333e72",
+      "ref": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/original-ten-outcomes.svg",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/original-ten-outcomes.svg",
+      "fingerprint": "sha256:b86969e6ac16b872feba25b47eff70b7e2ba43d286a9e2e484ba7972d26a8b16"
+    },
+    {
+      "pin": "c04183993334883d7174614fba5f0e8983333e72",
+      "ref": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/local-common23-request-cost.svg",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/local-common23-request-cost.svg",
+      "fingerprint": "sha256:aebe11f794fd15ef8724552e25319208a8e60afa7e2dfc4f0e423f822e6baac9"
+    },
+    {
+      "pin": "c04183993334883d7174614fba5f0e8983333e72",
+      "ref": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/common-nine-source-lines.svg",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/common-nine-source-lines.svg",
+      "fingerprint": "sha256:f20fd4d9508492c059b48c98db1f7f3800c3097fdd4a62961132647fff41ef24"
+    },
+    {
+      "pin": "c04183993334883d7174614fba5f0e8983333e72",
+      "ref": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/published-aa-context.svg",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/c04183993334883d7174614fba5f0e8983333e72/assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/published-aa-context.svg",
+      "fingerprint": "sha256:f3f8cd2bc75cc3d7abc08ef4d6d34bab5799994f100dd6a4093f0f357943eb8a"
+    },
+    {
+      "pin": "2bda641a18f0ae56acb095dfe9996a3cb0c91f3b",
+      "ref": "assets/articles/review-bots-adversarial-readers/threads-by-bot.svg",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/2bda641a18f0ae56acb095dfe9996a3cb0c91f3b/assets/articles/review-bots-adversarial-readers/threads-by-bot.svg",
+      "fingerprint": "sha256:4dd8c0c0a8e476ee8dcb9d55a2647501b7907bb63dfe58573f0184547b7900cf"
+    },
+    {
+      "pin": "2bda641a18f0ae56acb095dfe9996a3cb0c91f3b",
+      "ref": "assets/articles/review-bots-adversarial-readers/threads-by-repo.svg",
+      "url": "https://raw.githubusercontent.com/luceat-lux-vestra/ox0-blog/2bda641a18f0ae56acb095dfe9996a3cb0c91f3b/assets/articles/review-bots-adversarial-readers/threads-by-repo.svg",
+      "fingerprint": "sha256:5d32dd8a37aa143bf6da1850834fdb695f424b02ef44ac3fe21af6c834bdb220"
+    }
+  ],
+  "activationAuthorized": false
+}

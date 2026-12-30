@@ -438,6 +438,24 @@ async function publicationBoundarySelfTest() {
     const violations = structuredWorkflowViolations({[migrationName]: fixture});
     if ((violations.length === 0) !== shouldPass) throw new Error('Migration authority self-test failed: ' + label);
   }
+  const diagnosticName = 'article-projection-diagnostics.yml';
+  const diagnostic = await readFile(path.join(root, '.github/workflows', diagnosticName), 'utf8');
+  for (const [label, fixture, shouldPass] of [
+    ['exact GET-only operation', diagnostic, true],
+    ['untrusted event', diagnostic.replace('  workflow_dispatch:', '  pull_request_target:'), false],
+    ['write authority', diagnostic.replace('contents: read', 'contents: write'), false],
+    ['repeated attempt', diagnostic.replace("github.run_attempt == '1'", "github.run_attempt != '0'"), false],
+    ['different input', diagnostic.replace('      source_tree:', '      unexpected_tree:'), false],
+    ['mutation command', diagnostic.replace('run: node scripts/inspect-approved-posts.mjs\n', 'run: node scripts/migrate-approved-bindings.mjs\n'), false],
+    ['credential scope expansion', 'env:\n  EXTRA: $' + '{{ secrets.GHOST_ADMIN_API_KEY }}\n' + diagnostic, false],
+    ['continue after failure', diagnostic.replace('      - name: Verify exact current source and diagnostic scope without Ghost credentials\n', '      - name: Verify exact current source and diagnostic scope without Ghost credentials\n        continue-on-error: true\n'), false],
+    ['checkout mutable ref', diagnostic.replace('ref: $' + '{{ inputs.source_sha }}', 'ref: main'), false],
+    ['no read scope', diagnostic.replace('inspect-uncertain-first-and-extra4:', 'other-read:'), false]
+  ]) {
+    if (!shouldPass && fixture === diagnostic) throw new Error('Diagnostic negative fixture did not change: ' + label);
+    const violations = structuredWorkflowViolations({[diagnosticName]: fixture});
+    if ((violations.length === 0) !== shouldPass) throw new Error('Diagnostic authority self-test failed: ' + label);
+  }
   console.log('Publication boundary controls: PASS');
 }
 
@@ -524,7 +542,8 @@ for (const violation of armRunnerOwnershipViolations(dependencyRegistry, runnerS
 for (const violation of structuredWorkflowViolations(Object.fromEntries(workflowSources))) fail(violation);
 
 if (!workflowSources.has('article-binding-migration.yml')) fail('approved one-time binding migration workflow is missing');
-for (const publicationWorkflow of ['article-publication-lifecycle.yml', 'article-ghost.yml', 'page-ghost.yml', 'article-binding-migration.yml']) {
+if (!workflowSources.has('article-projection-diagnostics.yml')) fail('approved read-only projection diagnostics workflow is missing');
+for (const publicationWorkflow of ['article-publication-lifecycle.yml', 'article-ghost.yml', 'page-ghost.yml', 'article-binding-migration.yml', 'article-projection-diagnostics.yml']) {
   const source = workflowSources.get(publicationWorkflow) || '';
   if (/CodeQL|codeql/.test(source)) {
     fail(publicationWorkflow + ' must remain outside CodeQL execution and evidence authority');
