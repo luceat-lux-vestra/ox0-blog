@@ -163,7 +163,7 @@ asset upload fails
 English Ghost not updated
 ```
 
-Asset publication itself may still be partially side-effecting if multiple independent assets are planned and a later provider write fails. Such a failure is reported separately with the successfully published asset list; Ghost remains untouched.
+Asset publication itself may still be partially side-effecting if multiple independent assets are planned and a later provider write fails. The published-only workflow stops before any Ghost mutation and reports `ASSET_PUBLICATION_FAILED`, or `ASSET_SOURCE_REVALIDATION_FAILED` when the subsequent source/authority verification fails. Its `completedAssets` list contains only confirmed preparation receipts (repository-relative `ref`, SHA-256 `fingerprint`, and `action` of `publish` or `reuse`); it omits provider URLs, causes and credentials. A failed or unacknowledged upload may have changed storage even if its receipt is absent. No automatic retry is attempted. Later publication results retain the same receipt list, including stopped or reconciliation-required locale outcomes; a planning-only result has no receipts. A reuse receipt records confirmed preparation, not an upload, and none of the receipts replaces the later delivery/readback checks.
 
 After asset side effects, the entire Article is loaded/evaluated/planned again. If Markdown, manifest metadata, translation evidence, asset digest, or planned target URL changed, Ghost mutation is refused.
 
@@ -214,10 +214,10 @@ The workflow supplies `GITHUB_REPOSITORY`, `GITHUB_API_URL`, `GITHUB_TOKEN`, and
 This keeps:
 
 - Article source independent of deployment identity;
-- PR draft staging pinned to the exact candidate commit;
+- credential-free HTML preview pinned to the exact PR candidate;
 - production publication pinned to the exact reviewed merge commit;
 - body assets immutable without a duplicate publication/storage lifecycle;
 - SVG delivery on GitHub's Raw endpoint with its native image MIME semantics;
-- candidate PR code out of the credentialed runtime, because `pull_request_target` continues to copy trusted `host/` code from the base checkout.
+- candidate PRs out of the credentialed runtime; publication code and configuration run from the exact approved protected-main source.
 
-Because a trusted host-runtime change can alter browser-facing projection URLs without changing Article Markdown, the automatic main lifecycle treats `host/**` changes as publication-relevant and re-evaluates all current Article manifests. Unaffected projections converge to no-op; projections whose delivery URL changed are updated in place.
+The automatic main lifecycle weighs `host/**` changes against all current Article manifests. Unchanged local body assets retain their verified immutable URLs; an existing post whose approved prior projection can no longer be reconstructed stops for reconciliation. See [Published-only Ghost workflow](published-only-workflow.md).

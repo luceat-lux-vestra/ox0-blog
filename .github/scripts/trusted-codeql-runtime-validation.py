@@ -29,6 +29,7 @@ RELEVANT_PATHS = frozenset({
     ".github/repository-policy.json",
     ".github/scripts/trusted-codeql-runtime-validation.py",
     "scripts/check-workflow-security.mjs",
+    "scripts/workflow-security-parser.rb",
     "test/ci-workflow-contract.test.mjs",
 })
 
@@ -489,6 +490,25 @@ def self_test(root: Path = ROOT) -> None:
         base=base,
         head=head,
         head_repo=repo,
+    )
+
+    # The extracted Ruby parser owns the same CodeQL workflow-boundary
+    # rules as the JS wrapper. Parser-only changes must require the runtime
+    # probe; unrelated Ruby source remains outside this exact allowlist.
+    parser_path = "scripts/workflow-security-parser.rb"
+    for status in ("added", "modified", "removed"):
+        assert classify(
+            pr(1), [[{"status": status, "filename": parser_path}]],
+            repo=repo, base=base, head=head, head_repo=repo,
+        )
+    assert classify(
+        pr(1), [[{"status": "renamed", "filename": "scripts/parser-renamed.rb",
+                  "previous_filename": parser_path}]],
+        repo=repo, base=base, head=head, head_repo=repo,
+    )
+    assert not classify(
+        pr(1), [[{"status": "modified", "filename": "scripts/unrelated.rb"}]],
+        repo=repo, base=base, head=head, head_repo=repo,
     )
 
     old = "a" * 40

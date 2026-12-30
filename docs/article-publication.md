@@ -1,6 +1,8 @@
 # Target Article publication orchestration
 
-This document describes the target Article-level mutation library, low-level execution CLI, and guarded manual GitHub Actions control surface on the authoring branch.
+> The tag-stamped draft-promotion design below is historical. For the active workflow and operator recovery boundary, use [Published-only Ghost workflow](published-only-workflow.md).
+
+This historical design records the Article-level mutation library and the former low-level CLI/control surface. The active workflow no longer exposes the former commands or PR draft staging; do not use the historical mechanics below as operating instructions.
 
 The durable workflow policy in `docs/workflow/` remains authoritative for deciding whether a task is authorized to mutate Ghost. Low-level repository mechanics consume authorization; they do not create evidence of user intent by themselves.
 
@@ -221,7 +223,7 @@ On same-repository pull requests it runs trusted base tooling against the exact 
 
 On the corresponding `main` push, the exact affected Article bundles are revalidated and fresh production plans are classified. The merge event supplies production intent; the control surface creates the exact-source authorization envelope only after all merge-time checks pass. First publication remains `draft-promotion`, so an Article that should have been staged as a PR draft cannot silently widen into first-create production publication. Existing managed published revisions use `published-revision` and stay public.
 
-The workflow allows an unrelated later `main` commit only when the selected Article directory is unchanged. If that Article changed again, the older run fails closed and the later Article-changing push owns publication.
+The historical workflow allowed an unrelated later `main` commit when the selected Article directory was unchanged. That tolerance is retired: the active published-only workflow requires the protected `main` head to equal the reviewed source commit exactly, before Ghost preflight and during the publication operation. Even an unrelated later merge stops the run; follow the [current operator guidance](article-operations.md#publish-a-reviewed-merge) instead of relying on this historical rule.
 
 After every selected locale has post-verified as `PUBLISHED_CURRENT`, the workflow may emit a `blog-publication` repository dispatch to refresh the GitHub profile Publications projection. That downstream profile refresh never authorizes or repairs Ghost publication.
 ## Manual production recovery/control surface
@@ -424,14 +426,9 @@ Errors may contain successfully published body-asset records, bounded feature-im
 
 ## Low-level CLI boundary
 
-The generic target mutation library is exposed through:
+The former low-level synchronization command is retired and is no longer an npm script. Use the active [Published-only Ghost workflow](published-only-workflow.md) for protected-main planning or explicitly authorized public revisions.
 
-```bash
-npm run sync:article -- posts/example/article.json draft
-npm run sync:article -- posts/example/article.json publish
-```
-
-The CLI is deliberately thin. It loads Ghost credentials plus optional host runtime dependencies and delegates to the guarded Article publication library.
+The historical CLI described below loaded Ghost credentials plus optional host runtime dependencies and delegated to the guarded Article publication library. These are historical authorization mechanics, not a supported direct execution path.
 
 For `publish`, it requires:
 
@@ -451,6 +448,6 @@ The CLI:
 - loads the same host AssetPublisher/ProjectContext/remote-resource policy contract used by dry-run;
 - reports Article publication failures as structured JSON with stage/side-effect/recovery evidence.
 
-This CLI being executable does not mean the agent may invoke `publish` without a user's explicit publication instruction. The workflow authorization contract remains above the CLI.
+The historical CLI did not create publication authority; the active protected-main workflow authorization contract remains authoritative.
 
-The target manual production workflow is `.github/workflows/article-ghost.yml`. `.github/workflows/ghost-publish.yml` remains explicitly named **Legacy Publish to Ghost (compatibility)** and must not be treated as the target Article publication surface.
+The active manual production workflow remains `.github/workflows/article-ghost.yml`, under the published-only contract. The former `.github/workflows/ghost-publish.yml` is removed.

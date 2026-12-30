@@ -7,7 +7,7 @@ import path from 'node:path';
 import {prepareArticlePublicationSource} from './article-planning.mjs';
 import {createHtmlCardLexical} from './lexical.mjs';
 import {projectionIdentityTags} from './projection-identity.mjs';
-import {projectionLookupTag,projectionManagedSnapshot,projectionSnapshotHash,getProjectionSyncHash,getProjectionSourceFingerprint,assertProjectionManagedAndUnchanged} from './projection-managed-state.mjs';
+import {projectionLookupTag,projectionManagedSnapshot,projectionSnapshotHash,getProjectionSyncHash,getProjectionSourceFingerprint,assertProjectionManagedAndUnchanged,replaceProjectionPublisherTags,normalizeProjectionIdentityTags,SYNC_TAG_PREFIX,REVISION_TAG_PREFIX} from './projection-managed-state.mjs';
 
 export const PRIOR='e3932e2b5e3068c772fe80b994117280dc1dcf2a';
 const TREE='8665db6ef71afa461112e2527e0807b2b80b7417';
@@ -32,7 +32,7 @@ export function requireInspectionContext(env,event){
  if(env.GITHUB_ACTIONS!=='true'||env.GITHUB_EVENT_NAME!=='workflow_dispatch'||env.GITHUB_REF!=='refs/heads/main'
    ||env.GITHUB_REPOSITORY!=='luceat-lux-vestra/ox0-blog'||!SHA.test(env.GITHUB_SHA??'')
    ||env.OX0_ARTICLE_SOURCE_SHA!==env.GITHUB_SHA||input?.source_sha!==env.GITHUB_SHA
-   ||input.operation!=='inspect-prior'||input.manifest_path!=='approved-prior-inventory'||(input.publish_confirmation??'')!==''){
+   ||input.operation!=='inspect-prior'||input.manifest_path!=='approved-prior-inventory'||(input.publish_confirmation??'')!==''||(input.previous_source_sha??'')!==''){
   throw Error('INSPECTION_CONTEXT_NOT_APPROVED');
  }
  return env.GITHUB_SHA;
@@ -40,10 +40,14 @@ export function requireInspectionContext(env,event){
 
 // Exactly six source Article identities, both locales. Their source variants
 // are rechecked against the immutable prior Git tree before any inventory read.
+// Only the four legacy B2/B3 locale variants identified by the actual
+// protected read-only inspection are candidates for a metadata-only plan.
+// No write entrypoint is provided; the previous observation is not authority.
+const METADATA_REPAIR_ARTICLES=new Set(['local-llm-benchmark-bonus-2-rust-batch-design','local-llm-benchmark-bonus-3-java-batch-design']);
 const TARGETS=ARTICLES.flatMap(articleId=>['ko-KR','en'].map(locale=>{
  const ko=locale==='ko-KR',slug=ko?articleId:articleId+'-en';
  const identityTags=projectionIdentityTags({articleId,variantId:articleId+(ko?'-ko':'-en'),locale});
- return {slug,identityTags,source:projectionLookupTag(identityTags)};
+ return {articleId,locale,slug,identityTags,source:projectionLookupTag(identityTags)};
 }));
 const targetBySource=new Map(TARGETS.map(t=>[t.source,t]));
 const targetBySlug=new Map(TARGETS.map(t=>[t.slug,t]));
@@ -202,6 +206,38 @@ function eligibleContent(p,d){return eligibleIdentity(p,d)&&typeof p.lexical==='
 function identityDigest(p){return digest(JSON.stringify({id:p.id,url:p.url,publishedAt:p.published_at,version:p.updated_at,tags:tagNames(p)}))}
 function state(p){return {id:p.id,url:p.url,publishedAt:p.published_at,version:p.updated_at,tags:tagNames(p),managed:projectionManagedSnapshot(p)}}
 
+// Plan only against a freshly inspected exact public projection. Require both
+// stale but well-formed internal values and the original canonical tag order;
+// damaged, missing, duplicate, or reordered tags require separate evidence.
+// Never serialize values, Ghost IDs, or an executable update payload.
+function planMetadataReconciliation({prepared,post,fieldEquality,publicationInstantMatches,storedSyncHashMatches,sourceRevisionMatches,exact}){
+ const d=prepared.projection,target=targetBySlug.get(d.slug);
+ if(!target||!METADATA_REPAIR_ARTICLES.has(target.articleId))return null;
+ const state=status=>({status,activationAuthorized:false});
+ if(target.locale!==prepared.variant.locale||!sameStrings(target.identityTags,d.identityTags)||
+     !eligibleContent(post,target))return state('BLOCKED_IDENTITY');
+ if(!publicationInstantMatches||!Object.values(fieldEquality).every(Boolean))return state('BLOCKED_PUBLIC_DRIFT');
+ if(exact)return state('ALREADY_MATCHING');
+ if(storedSyncHashMatches||sourceRevisionMatches)return state('BLOCKED_UNAPPROVED_EVIDENCE_PATTERN');
+ try{
+  const revision=getProjectionSourceFingerprint(post),sync=getProjectionSyncHash(post);
+  if(!revision||!sync)return state('BLOCKED_INTERNAL_TAG_SHAPE');
+  const identity=normalizeProjectionIdentityTags(d.identityTags);
+  const names=tagNames(post),oldTail=[...identity,REVISION_TAG_PREFIX+revision.slice('sha256:'.length),SYNC_TAG_PREFIX+sync];
+  if(JSON.stringify(names)!==JSON.stringify([...d.tags,...oldTail]))return state('BLOCKED_INTERNAL_TAG_SHAPE');
+  const replacement=replaceProjectionPublisherTags(post.tags,identity,projectionSnapshotHash(post),{sourceFingerprint:prepared.sourceFingerprint});
+  // Verify the plan changes exactly the two internal evidence tag values.
+  // Public tags, source identity, content and publication data remain exact.
+  if(names.length!==replacement.length||names.slice(0,-2).some((name,i)=>name!==replacement[i])||
+      names.at(-2)===replacement.at(-2)||names.at(-1)===replacement.at(-1))return state('BLOCKED_INTERNAL_TAG_SHAPE');
+  const candidate={...post,tags:replacement};
+  if(JSON.stringify(projectionManagedSnapshot(candidate))!==JSON.stringify(projectionManagedSnapshot(post)))return state('BLOCKED_PUBLIC_DRIFT');
+  assertProjectionManagedAndUnchanged(candidate,identity,{requireSourceFingerprint:true});
+  if(getProjectionSourceFingerprint(candidate)!==prepared.sourceFingerprint)return state('BLOCKED_INTERNAL_TAG_SHAPE');
+  return {...state('METADATA_ONLY_PLAN_VERIFIED'),changedInternalEvidence:['sourceRevision','syncHash']};
+ }catch{return state('BLOCKED_INTERNAL_TAG_SHAPE')}
+}
+
 export async function inspectPreparedPrior({prepared,cover,client:raw}){
  const client=reader(raw),locale=prepared.variant.locale,d=prepared.projection;
  let matches,p,bySlug,byId,actual;
@@ -234,8 +270,9 @@ export async function inspectPreparedPrior({prepared,cover,client:raw}){
  // Do not retain/serialize actual public post IDs, raw Lexical, private tags,
  // metadata values or API errors. Only equality and domain-scoped ID digest
  // are returned for reconciliation correlation.
+ const metadataReconciliation=planMetadataReconciliation({prepared,post:p,fieldEquality,publicationInstantMatches,storedSyncHashMatches,sourceRevisionMatches,exact});
  return {locale,status:exact?'MATCH':'DRIFT_DETECTED',identityDigest:digest('ox0-prior-inspection-v1\0'+actual.id),
-  publicationInstantMatches,fieldEquality,managedState,storedSyncHashMatches,sourceRevisionMatches,activationAuthorized:false};
+  publicationInstantMatches,fieldEquality,managedState,storedSyncHashMatches,sourceRevisionMatches,activationAuthorized:false,...(metadataReconciliation?{metadataReconciliation}:{})};
 }
 
 const MAX_PRIOR_BYTES=8*1024*1024;
