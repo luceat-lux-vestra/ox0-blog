@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "status": "AUTHENTICATED_FIRST_MODERN_VERIFIED",
+  "incidentRun": 52711766809,
+  "originalMigrationSource": "23a109fb347d103e247be95b55b6eb3dfce86491",
+  "diagnosticSource": "5fdecb488f1ee846b3211d7061ca5580084751d1",
+  "diagnosticTree": "baa79cb6e9f160a354ee5777a5c2c8af0bd91362",
+  "diagnosticRun": 52729278523,
+  "diagnosticScopeSha256": "3f492f8f6aff5ca4ccdb30eaf7af853885f910a4ab6afb09b13377c85b18e17c",
+  "diagnosticReportSha256": "8897ba9f1be479a2c4f6cf49b7c937605efb8851125f2c4eb868f4a2223bb7cf",
+  "first": {
+    "classification": "MODERN_EXACT",
+    "identityDigest": "367bfe30b73ee9405f5b43413c9fd774e93982d2db056b60f1ce2875a5d5aea2",
+    "versionDigest": "c1dcdcd06039693316032edee7594f213869ff04b6152f309ad0fbfe7d3bc738",
+    "tagRelationsDigest": "e1f037ff1087af19b8fd329bbf9e0c4720b5a6346177d31e6bd27eb72e62c04c",
+    "seoSnapshotDigest": "d37e52c1c7d8ffc9479813a168014111390d7e8319a8e4aca7f1a8fb2e6dd101",
+    "immutableFieldsDigest": "4d0312ea71463201981481b7b0afe9c1ea432d283d46796ca4b5aae09ac9f903",
+    "exactModernTagOrder": true,
+    "immutableFieldsExact": true,
+    "publicAssetDeliveryVerified": true,
+    "boundPublicIdentity": true,
+    "publishedDateMatches": true,
+    "exactMetadataVersionStable": true,
+    "seoExact": true
+  }
+}

@@ -55,7 +55,7 @@
       end
       workflow = mapping.call(root)
       jobs = mapping.call(workflow.fetch("jobs"))
-      if ["article-binding-migration.yml", "article-projection-diagnostics.yml"].include?(name)
+      if ["article-binding-migration.yml", "article-projection-diagnostics.yml", "article-binding-recovery.yml"].include?(name)
         # One-time manual operation is a distinct reviewed trust boundary, not
         # an exception that grants credential authority to a step name. Pin
         # the entire YAML AST; no other events, jobs, inputs, command, env,
@@ -80,9 +80,9 @@
             raise "#{name}: unsupported migration node"
           end
         end
-        approved_migration_digest = {"article-binding-migration.yml" => "a471e26302cce6ee5407e9f58bb53e7f416793b6d0d8c333faf6e14d3b0daecd", "article-projection-diagnostics.yml" => "4cae310620200716ecefb0e3b6ecea65383a309cdc310be06d7e185bf0016483"}.fetch(name)
+        approved_migration_digest = {"article-binding-migration.yml" => "a471e26302cce6ee5407e9f58bb53e7f416793b6d0d8c333faf6e14d3b0daecd", "article-projection-diagnostics.yml" => "4cae310620200716ecefb0e3b6ecea65383a309cdc310be06d7e185bf0016483", "article-binding-recovery.yml" => "0751fcb74fb68c70ce80d5b624a2f861c268beb3d76a39f8cd65ee9f71743f12"}.fetch(name)
         if Digest::SHA256.hexdigest(JSON.generate(canonical_migration.call(root))) != approved_migration_digest
-          operation = name == "article-binding-migration.yml" ? "one-time approved binding migration" : "approved read-only projection diagnostics"
+          operation = {"article-binding-migration.yml" => "one-time approved binding migration", "article-projection-diagnostics.yml" => "approved read-only projection diagnostics", "article-binding-recovery.yml" => "one-time approved remaining-eleven recovery"}.fetch(name)
           violations << "#{name}: #{operation} must retain its exact reviewed workflow structure"
         end
       elsif ["article-publication-lifecycle.yml", "article-ghost.yml", "page-ghost.yml"].include?(name)

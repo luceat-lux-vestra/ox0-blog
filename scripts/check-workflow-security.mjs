@@ -456,6 +456,27 @@ async function publicationBoundarySelfTest() {
     const violations = structuredWorkflowViolations({[diagnosticName]: fixture});
     if ((violations.length === 0) !== shouldPass) throw new Error('Diagnostic authority self-test failed: ' + label);
   }
+  const recoveryName = 'article-binding-recovery.yml';
+  const recovery = await readFile(path.join(root, '.github/workflows', recoveryName), 'utf8');
+  const recoveryCases = [
+    ['exact reviewed recovery', recovery, true],
+    ['push event', recovery.replace('  workflow_dispatch:', '  push:'), false],
+    ['additional input', recovery.replace('      confirmation:', '      unsafe_input:'), false],
+    ['original incident workflow substitution', recovery.replace('run: node scripts/recover-approved-bindings.mjs\n', 'run: node scripts/migrate-approved-bindings.mjs\n'), false],
+    ['remove diagnostic guard', recovery.replace('case "$DIAGNOSTIC_RECEIPT"', 'case example'), false],
+    ['remove current authority', recovery.replace('      - name: Reverify exact current main immediately before recovery', '      - name: No current authority'), false],
+    ['second new run', recovery.replace("github.run_number == '1'", "github.run_number != '0'"), false],
+    ['remove pre-checkout run-number guard', recovery.replace('          test "$GITHUB_RUN_NUMBER" = 1\n', ''), false],
+    ['retry attempt', recovery.replace("github.run_attempt == '1'", "github.run_attempt != '0'"), false],
+    ['workflow-level credentials', 'env:\n  EXTRA: $' + '{{ secrets.GHOST_ADMIN_API_KEY }}\n' + recovery, false],
+    ['changed source', recovery.replace('ref: $' + '{{ inputs.source_sha }}', 'ref: main'), false],
+    ['unreviewed step after guard', recovery.replace('      - name: Execute one-time remaining11 tag-only recovery (sanitized)', '      - run: echo intervene\n      - name: Execute one-time remaining11 tag-only recovery (sanitized)'), false]
+  ];
+  for (const [label, fixture, shouldPass] of recoveryCases) {
+    if (!shouldPass && fixture === recovery) throw new Error('Recovery negative fixture did not change: ' + label);
+    const violations = structuredWorkflowViolations({[recoveryName]: fixture});
+    if ((violations.length === 0) !== shouldPass) throw new Error('Recovery authority self-test failed: ' + label);
+  }
   console.log('Publication boundary controls: PASS');
 }
 
@@ -543,7 +564,8 @@ for (const violation of structuredWorkflowViolations(Object.fromEntries(workflow
 
 if (!workflowSources.has('article-binding-migration.yml')) fail('approved one-time binding migration workflow is missing');
 if (!workflowSources.has('article-projection-diagnostics.yml')) fail('approved read-only projection diagnostics workflow is missing');
-for (const publicationWorkflow of ['article-publication-lifecycle.yml', 'article-ghost.yml', 'page-ghost.yml', 'article-binding-migration.yml', 'article-projection-diagnostics.yml']) {
+if (!workflowSources.has('article-binding-recovery.yml')) fail('approved one-time binding recovery workflow is missing');
+for (const publicationWorkflow of ['article-publication-lifecycle.yml', 'article-ghost.yml', 'page-ghost.yml', 'article-binding-migration.yml', 'article-projection-diagnostics.yml', 'article-binding-recovery.yml']) {
   const source = workflowSources.get(publicationWorkflow) || '';
   if (/CodeQL|codeql/.test(source)) {
     fail(publicationWorkflow + ' must remain outside CodeQL execution and evidence authority');
