@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {requirePublishedCliInputs,publishedCliSucceeded} from '../scripts/published-cli.mjs';
 import {
- GUIDE_RECOVERY,GUIDE_RECOVERY_BASE,GUIDE_RECOVERY_EVIDENCE,GUIDE_MANIFEST,
+ GUIDE_RECOVERY,GUIDE_RECOVERY_BASE,GUIDE_RECOVERY_EVIDENCE,GUIDE_MANIFEST,GUIDE_RECOVERY_PATHS,
  guideRecoveryConfirmation,requireApprovedGuideRecoverySource,guideRecoveryFreshAuthority
 } from '../src/approved-guide-recovery-source.mjs';
 
@@ -48,8 +48,22 @@ test('Guide recovery exact parent and original source, pinned evidence, clean ch
  const scratch=await mkdtemp(path.join(tmpdir(),'ox0-guide-recovery-entry-')),repo=path.join(scratch,'repo');
  const git=(cwd,...args)=>execFileSync('/usr/bin/git',['-c','core.hooksPath=/dev/null','-c','commit.gpgSign=false','-c','user.name=Fixture','-c','user.email=fixture@example.invalid','-C',cwd,...args],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
  try{
-  const tree=git(root,'write-tree');
   git(scratch,'clone','--shared','--no-checkout',root,repo);git(repo,'remote','remove','origin');
+  git(repo,'checkout','--detach',git(root,'rev-parse','HEAD'));
+  // Future ordinary Article changes must not enter the fixed historical fixture.
+  const unrelated='posts/fixture-unrelated-future-guide-recovery/article.json';
+  await mkdir(path.dirname(path.join(repo,unrelated)),{recursive:true});
+  await writeFile(path.join(repo,unrelated),'{}\n');
+  git(repo,'add',unrelated);git(repo,'commit','-m','unrelated future Article fixture');
+  const future=git(repo,'rev-parse','HEAD');
+  const mixedTree=git(repo,'write-tree');
+  const wrong=git(repo,'commit-tree',mixedTree,'-p',GUIDE_RECOVERY_BASE,'-m','wrong full future tree');
+  git(repo,'checkout','--detach',wrong);
+  await assert.rejects(()=>requireApprovedGuideRecoverySource(repo,wrong),error);
+  git(repo,'checkout','--detach',GUIDE_RECOVERY_BASE);
+  git(repo,'checkout',future,'--',...GUIDE_RECOVERY_PATHS);
+  const tree=git(repo,'write-tree');
+  assert.equal(git(repo,'ls-tree',tree,'--',unrelated),'');
   const reviewed=git(repo,'commit-tree',tree,'-p',GUIDE_RECOVERY_BASE,'-m','synthetic exact Guide recovery merge only');
   git(repo,'checkout','--detach',reviewed);
   const evidence=await requireApprovedGuideRecoverySource(repo,reviewed);

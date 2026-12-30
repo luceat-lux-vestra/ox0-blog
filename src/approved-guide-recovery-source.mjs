@@ -17,7 +17,7 @@ export const GUIDE_RECOVERY_EVIDENCE='guide-recovery-evidence.json';
 export const GUIDE_RECOVERY_EVIDENCE_SHA='58e96fb7e78f3307770c5833537d8bbca811068fbcbcd96d1fb8fd320484307b';
 const OWNER='luceat-lux-vestra/ox0-blog';
 const SHA=/^[a-f0-9]{40}$/;
-const allowedPaths=new Set([
+export const GUIDE_RECOVERY_PATHS=Object.freeze([
  '.github/workflows/article-ghost.yml','docs/published-only-workflow.md',GUIDE_RECOVERY_EVIDENCE,
  'src/approved-guide-recovery-source.mjs','src/approved-guide-recovery.mjs','src/published-workflow.mjs',
  'src/published-first-cover.mjs','scripts/validate-guide-recovery.mjs','scripts/published-cli.mjs',
@@ -25,6 +25,7 @@ const allowedPaths=new Set([
  'test/approved-guide-recovery-entry.test.mjs','test/approved-guide-recovery.test.mjs','test/published-first-cover.test.mjs',
  'test/fixtures/guide-recovery-cover-37.png'
 ]);
+const allowedPaths=new Set(GUIDE_RECOVERY_PATHS);
 const requiredPaths=[GUIDE_RECOVERY_EVIDENCE,'src/approved-guide-recovery.mjs','src/approved-guide-recovery-source.mjs',
  'scripts/published-cli.mjs','.github/workflows/article-ghost.yml'];
 const need=ok=>{if(!ok)throw Error('GUIDE_RECOVERY_SCOPE_NOT_APPROVED');};

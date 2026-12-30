@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
-import {mkdtemp,mkdir,cp,readFile,rm} from 'node:fs/promises';
+import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {GhostAdminClient} from '../src/ghost-client.mjs';
 import {runApprovedGuideRecovery} from '../src/approved-guide-recovery.mjs';
+import {GUIDE_RECOVERY_PATHS} from '../src/approved-guide-recovery-source.mjs';
 import {deriveEffectiveSeo} from '../src/editorial-seo-plan.mjs';
 import {htmlFromSingleCardLexical} from '../src/lexical.mjs';
 const original=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'),scope=JSON.parse(await readFile(path.join(original,'guide-recovery-evidence.json'),'utf8'));
@@ -16,8 +17,9 @@ const git=(root,...args)=>execFileSync('git',['-c','core.hooksPath=/dev/null','-
 async function sourceFixture(){
  const tmp=await mkdtemp(path.join(tmpdir(),'guide-recovery-source-')),root=path.join(tmp,'repo');
  try{git(tmp,'clone','--shared','--no-checkout',original,root);git(root,'remote','remove','origin');git(root,'checkout','--detach',base);
-  for(const name of git(original,'diff','--name-only',base,'HEAD').split('\n').filter(Boolean)){const target=path.join(root,name);await mkdir(path.dirname(target),{recursive:true});await cp(path.join(original,name),target);}
-  git(root,'add','.');git(root,'commit','-qm','Exact recovery source overlay fixture');return {root,sourceSha:git(root,'rev-parse','HEAD'),close:()=>rm(tmp,{recursive:true,force:true})};
+  // Copy only the reviewed paths, never unrelated changes from future HEAD.
+  git(root,'checkout',git(original,'rev-parse','HEAD'),'--',...GUIDE_RECOVERY_PATHS);
+  git(root,'commit','-qm','Exact recovery source overlay fixture');return {root,sourceSha:git(root,'rev-parse','HEAD'),close:()=>rm(tmp,{recursive:true,force:true})};
  }catch(error){await rm(tmp,{recursive:true,force:true});throw error;}
 }
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
