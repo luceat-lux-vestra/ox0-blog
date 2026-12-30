@@ -1,0 +1,109 @@
+name: Approved read-only Article projection diagnostics
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Exact reviewed current main commit
+        required: true
+        type: string
+      source_tree:
+        description: Exact reviewed integrated source tree
+        required: true
+        type: string
+      confirmation:
+        description: Exact owner-approved diagnostic scope confirmation
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ox0-blog-ghost-control
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    name: Read only the uncertain first identity and four approved extra bindings
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      github.repository == 'luceat-lux-vestra/ox0-blog' &&
+      github.run_attempt == '1'
+    permissions:
+      contents: read
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 20
+    environment: ox0-blog
+    env:
+      OX0_DIAGNOSTIC_SOURCE: ${{ inputs.source_sha }}
+      OX0_DIAGNOSTIC_TREE: ${{ inputs.source_tree }}
+      OX0_DIAGNOSTIC_CONFIRMATION: ${{ inputs.confirmation }}
+    steps:
+      - name: Confirm exact owner-approved read scope before checkout
+        run: |
+          set -eu
+          test "$GITHUB_REPOSITORY" = luceat-lux-vestra/ox0-blog
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$OX0_DIAGNOSTIC_SOURCE" = "$GITHUB_SHA"
+          case "$GITHUB_SHA" in *[!0-9a-f]*|'') exit 1 ;; esac
+          case "$OX0_DIAGNOSTIC_TREE" in *[!0-9a-f]*|'') exit 1 ;; esac
+          test "${#GITHUB_SHA}" -eq 40
+          test "${#OX0_DIAGNOSTIC_TREE}" -eq 40
+          test "$GITHUB_SHA" != 0000000000000000000000000000000000000000
+          test "$OX0_DIAGNOSTIC_TREE" != 0000000000000000000000000000000000000000
+          test "$OX0_DIAGNOSTIC_CONFIRMATION" = "inspect-uncertain-first-and-extra4:$GITHUB_SHA:tree:$OX0_DIAGNOSTIC_TREE:incident:52711766809:scope:3f492f8f6aff5ca4ccdb30eaf7af853885f910a4ab6afb09b13377c85b18e17c"
+
+      - name: Verify exact current main before checkout
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          MAIN_RESPONSE="$(curl --fail --silent --show-error --proto '=https' --max-time 15 --write-out '\n%{http_code}' \
+            --header "Authorization: Bearer $GITHUB_TOKEN" \
+            --header 'Accept: application/vnd.github+json' \
+            --header 'X-GitHub-Api-Version: 2022-11-28' \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/heads/main")"
+          test "${MAIN_RESPONSE##*$'\n'}" = 200
+          MAIN_JSON="${MAIN_RESPONSE%$'\n'*}"
+          MAIN_SHA="$(/usr/bin/python3 -I -c '
+          import json, re, sys
+          payload = json.load(sys.stdin)
+          obj = payload["object"]
+          sha = obj["sha"]
+          if payload["ref"] != "refs/heads/main" or obj["type"] != "commit" or not isinstance(sha, str) or not re.fullmatch(r"[a-f0-9]{40}", sha):
+              raise SystemExit("invalid exact main commit ref")
+          print(sha)
+          ' <<< "$MAIN_JSON")"
+          test "$MAIN_SHA" = "$OX0_DIAGNOSTIC_SOURCE"
+
+      - name: Check out exact reviewed diagnostic source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ inputs.source_sha }}
+
+      - name: Set up current Node.js LTS
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 'lts/*'
+          cache: npm
+
+      - name: Install locked dependencies without Ghost credentials
+        run: npm ci --ignore-scripts
+
+      - name: Test the diagnostic boundary without Ghost credentials
+        run: node --test test/approved-post-diagnostic.test.mjs
+
+      - name: Verify exact current source and diagnostic scope without Ghost credentials
+        run: node scripts/inspect-approved-posts.mjs --validate-source
+
+      - name: Inspect approved published identities (sanitized GET-only)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GHOST_ADMIN_URL: ${{ vars.GHOST_ADMIN_URL || secrets.GHOST_ADMIN_URL }}
+          GHOST_ADMIN_API_KEY: ${{ secrets.GHOST_ADMIN_API_KEY }}
+        run: node scripts/inspect-approved-posts.mjs

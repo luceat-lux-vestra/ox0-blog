@@ -8,6 +8,7 @@
       "source_paths": [
         ".github/workflows/article-binding-migration.yml",
         ".github/workflows/article-ghost.yml",
+        ".github/workflows/article-projection-diagnostics.yml",
         ".github/workflows/article-publication-lifecycle.yml",
         ".github/workflows/codeql.yml",
         ".github/workflows/docs-consistency.yml",
