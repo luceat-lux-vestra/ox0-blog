@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:8539e1bf2e1be7ad7403a0d5d70e46156a4d3be41cdf9033335e1e503a66626a",
-    "en": "sha256:461bd293464bfe842a1daf3cc65de1d8503d594d3e05bc2ff4cec456ae3e0d64"
+    "ko-KR": "sha256:cd2a989011a4166ec4072566211469b5325d48872ca0f56d8ca47bc06be48ead",
+    "en": "sha256:04bff80585e3e9837113aa7e46319699295eba69f14bbd75921917da149f1fe7"
   },
   "claims": [
     {
@@ -366,7 +366,7 @@
     {
       "id": "localized-navigation-experiment-summaries",
       "kind": "fact",
-      "statement": "Hard10 deathmatch: ten hard coding tasks: On the original strict checker, Glimmer GGUF passed 6/10 tasks and Sol passed 7/10. Bonus 2: Rust batch framework design and M1 implementation: All three completed Glimmer GGUF submissions failed compilation; Sol passed M1 on its first submission. Bonus 3: Java 25 batch framework design and M1 implementation: Both Java submissions compiled and passed all nine independent shared cases; Glimmer GGUF failed one of its own tests, so its M1 verdict remained FAIL. Bonus 5: a real Arkst feature and independent evaluation: On the same Arkst task, Glimmer GGUF passed 22/24 (91.67) and Sol High 24/24 (100), under different workflows. Bonus 6: stronger tool use on the same Arkst task: In the informed repeat with stronger tool-use requirements, Glimmer GGUF passed 23/24 (95.83); the prior Sol High reference was 24/24. This does not isolate the causal effect of tools. The tasks and evaluation conditions are not identical; the results are not combined into an overall model ranking.",
+      "statement": "Hard10 deathmatch: ten hard coding tasks: On the original strict checker, Glimmer GGUF passed 6/10 tasks and Sol passed 7/10. Sol’s count includes ARC192 E, whose worker reported self-testing; tool non-use was not independently established across the other native workers, so this is not a controlled tool-free comparison. Bonus 2: Rust batch framework design and M1 implementation: All three completed Glimmer GGUF submissions failed compilation; Sol passed M1 on its first submission. Bonus 3: Java 25 batch framework design and M1 implementation: Both Java submissions compiled and passed all nine independent shared cases; Glimmer GGUF failed one of its own tests, so its M1 verdict remained FAIL. Bonus 5: a real Arkst feature and independent evaluation: On the same Arkst task, Glimmer GGUF passed 22/24 (91.67) and Sol High 24/24 (100), under different workflows. Bonus 6: stronger tool use on the same Arkst task: In the informed repeat with stronger tool-use requirements, Glimmer GGUF passed 23/24 (95.83); the prior Sol High reference was 24/24. This does not isolate the causal effect of tools. The tasks and evaluation conditions are not identical; the results are not combined into an overall model ranking.",
       "evidence": [
         {
           "role": "repository_evidence",
@@ -446,7 +446,7 @@
       ],
       "counterEvidence": [],
       "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
-      "counterEvidenceReview": "Compared each localized summary to its exact prior reviewed claim proof and both current public canonical Article targets; retained checker, compile failure, M1, authored-test, single-observation, workflow-condition and noncausal distinctions as applicable. No contradictory evidence in this bounded navigation scope; different evaluations explicitly remain non-comparable as an aggregate.",
+      "counterEvidenceReview": "Compared each localized summary to its exact prior reviewed claim proof and both current public canonical Article targets; retained checker, compile failure, M1, authored-test, single-observation, workflow-condition and noncausal distinctions as applicable. No contradictory evidence in this bounded navigation scope; different evaluations explicitly remain non-comparable as an aggregate. The retained Hard10 native-protocol-deviations and diagnostic-dispositions claims disclose worker-reported ARC192 E self-testing and unverified tool non-use across other workers; the strict 6/10 and 7/10 counts are unchanged and are not presented as a controlled tool-free comparison.",
       "recommendationBasis": null,
       "verdict": "PASS"
     }
@@ -501,7 +501,7 @@
   },
   "adversarialReview": {
     "verdict": "PASS",
-    "summary": "Independent adversarial verification of locale parity, exact public evidence and source bytes checked strongest observations and limitations; one session per arm, differing initial architecture/diagnostics/test count, cache/load and sequential execution rule out causal estimates. Separate final evaluator, A without retrieval and successful prior Sol one-shot remain alternatives; publication is reader assessment, not a new license. Independent exact-main body-stage review (2026-12-29) proved all 12 original localized bodies byte-identical outside the five-link navigation blocks, 60/60 correct non-self same-locale links, all 12 actual canonical public targets HTTP200, and all six benchmark result summaries against their prior reviewed claims. B6 public body/figure/claim parity verified. No new experiment or broader authority claim.",
+    "summary": "Independent adversarial verification of locale parity, exact public evidence and source bytes checked strongest observations and limitations; one session per arm, differing initial architecture/diagnostics/test count, cache/load and sequential execution rule out causal estimates. Separate final evaluator, A without retrieval and successful prior Sol one-shot remain alternatives; publication is reader assessment, not a new license. Independent exact-main body-stage review (2026-12-29) proved all 12 original localized bodies byte-identical outside the five-link navigation blocks, 60/60 correct non-self same-locale links, all 12 actual canonical public targets HTTP200, and all six benchmark result summaries against their prior reviewed claims. B6 public body/figure/claim parity verified. No new experiment or broader authority claim. 2026-12-30 Hard10 qualifier correction: both locale copies disclose the ARC192 E worker-reported self-testing and no verified tool-free comparison, grounded in the exact existing prior Hard10 evidence; no other summary or original claim changed.",
     "checks": [
       {
         "id": "strongest_claim_challenged",

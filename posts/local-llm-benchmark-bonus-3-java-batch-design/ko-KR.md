@@ -2,7 +2,7 @@
 
 **관련 벤치마크**
 
-- [Hard10 데스매치: 어려운 코딩 문제 10개](/muse-glimmer-1-5-sol-hard-coding-deathmatch/): 이 실험의 원본 엄격 채점에서 Glimmer GGUF는 6/10, Sol은 7/10을 기록했다.
+- [Hard10 데스매치: 어려운 코딩 문제 10개](/muse-glimmer-1-5-sol-hard-coding-deathmatch/): 이 실험의 원본 엄격 채점에서 Glimmer GGUF는 6/10, Sol은 7/10을 기록했다. Sol의 7개 통과에는 작업자가 자체 테스트 수행을 보고한 ARC192 E가 포함된다. 나머지 네이티브 작업자의 도구 미사용 여부도 모두 확인된 것은 아니어서 무도구 통제 비교로 볼 수 없다.
 - [번외편 2: Rust 배치 프레임워크 설계·M1 구현](/local-llm-benchmark-bonus-2-rust-batch-design/): Glimmer GGUF의 완결 답안 3개 모두 컴파일에 실패했고, Sol의 첫 답안은 M1을 통과했다.
 - [번외편 4: 실제 컴파일·테스트 피드백과 Context7](/local-llm-benchmark-bonus-4-rust-feedback-context7/): 피드백 조건 A는 84점, 피드백과 Context7 조건 B는 89점을 기록했고, 모두 M1과 독립 공통 검증 9/9를 통과했다. 조건별 한 번의 관측이다.
 - [번외편 5: 실제 Arkst 기능 구현과 독립 검증](/local-llm-benchmark-bonus-5-arkst-contract-feedback/): 같은 Arkst 과제에서 Glimmer GGUF는 22/24(91.67점), Sol High는 24/24(100점)를 기록했다. 각 모델의 작업 조건은 동일하지 않다.

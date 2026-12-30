@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:924152dd095eb37df3174e19381e6ecb7c029f8ff23b31d5243564b03e7cd3b3",
-    "en": "sha256:2803318dcc404c2f707f1af6988a2e36c90e986e6290788a8e249a827d8b1d2b"
+    "ko-KR": "sha256:ce4b7099457a5c9dfbd05b8fe36133ab14d2cd2e4d9be43e2a13483bf8ce28b2",
+    "en": "sha256:c5e2d15759cde8150a364fd51218bc2ec05ea05153df7fef8ebfd7c2f5e6bb97"
   },
   "claims": [
     {
@@ -462,7 +462,7 @@
     {
       "id": "localized-navigation-experiment-summaries",
       "kind": "fact",
-      "statement": "Hard10 deathmatch: ten hard coding tasks: On the original strict checker, Glimmer GGUF passed 6/10 tasks and Sol passed 7/10. Bonus 3: Java 25 batch framework design and M1 implementation: Both Java submissions compiled and passed all nine independent shared cases; Glimmer GGUF failed one of its own tests, so its M1 verdict remained FAIL. Bonus 4: compiler/test feedback and Context7: Feedback-only arm A scored 84; feedback-plus-Context7 arm B scored 89. Both passed M1 and all nine independent checks, with one observation per arm. Bonus 5: a real Arkst feature and independent evaluation: On the same Arkst task, Glimmer GGUF passed 22/24 (91.67) and Sol High 24/24 (100), under different workflows. Bonus 6: stronger tool use on the same Arkst task: In the informed repeat with stronger tool-use requirements, Glimmer GGUF passed 23/24 (95.83); the prior Sol High reference was 24/24. This does not isolate the causal effect of tools. The tasks and evaluation conditions are not identical; the results are not combined into an overall model ranking.",
+      "statement": "Hard10 deathmatch: ten hard coding tasks: On the original strict checker, Glimmer GGUF passed 6/10 tasks and Sol passed 7/10. Sol’s count includes ARC192 E, whose worker reported self-testing; tool non-use was not independently established across the other native workers, so this is not a controlled tool-free comparison. Bonus 3: Java 25 batch framework design and M1 implementation: Both Java submissions compiled and passed all nine independent shared cases; Glimmer GGUF failed one of its own tests, so its M1 verdict remained FAIL. Bonus 4: compiler/test feedback and Context7: Feedback-only arm A scored 84; feedback-plus-Context7 arm B scored 89. Both passed M1 and all nine independent checks, with one observation per arm. Bonus 5: a real Arkst feature and independent evaluation: On the same Arkst task, Glimmer GGUF passed 22/24 (91.67) and Sol High 24/24 (100), under different workflows. Bonus 6: stronger tool use on the same Arkst task: In the informed repeat with stronger tool-use requirements, Glimmer GGUF passed 23/24 (95.83); the prior Sol High reference was 24/24. This does not isolate the causal effect of tools. The tasks and evaluation conditions are not identical; the results are not combined into an overall model ranking.",
       "evidence": [
         {
           "role": "repository_evidence",
@@ -542,7 +542,7 @@
       ],
       "counterEvidence": [],
       "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
-      "counterEvidenceReview": "Compared each localized summary to its exact prior reviewed claim proof and both current public canonical Article targets; retained checker, compile failure, M1, authored-test, single-observation, workflow-condition and noncausal distinctions as applicable. No contradictory evidence in this bounded navigation scope; different evaluations explicitly remain non-comparable as an aggregate.",
+      "counterEvidenceReview": "Compared each localized summary to its exact prior reviewed claim proof and both current public canonical Article targets; retained checker, compile failure, M1, authored-test, single-observation, workflow-condition and noncausal distinctions as applicable. No contradictory evidence in this bounded navigation scope; different evaluations explicitly remain non-comparable as an aggregate. The retained Hard10 native-protocol-deviations and diagnostic-dispositions claims disclose worker-reported ARC192 E self-testing and unverified tool non-use across other workers; the strict 6/10 and 7/10 counts are unchanged and are not presented as a controlled tool-free comparison.",
       "recommendationBasis": null,
       "verdict": "PASS"
     }
@@ -619,6 +619,6 @@
         "result": "PASS"
       }
     ],
-    "summary": "Separate static design review and actual execution evidence agreed on each score. Independent bilingual/metric review recomputed scores, source sizes, all recorded tests and aggregate distributions, examined three chart renders, verified 45 exact source/fixture hashes and archive privacy. Strongest compile/M1 claim narrowed to actual library failures and one observed Sol pass, with G3 latent failures static only; recommendation scope limits reproduction to exact reviewed artifact and isolated environment. Public archive excerpts only non-benchmark hold sentence; original metrics/code unchanged, no additional license granted. Independent exact-main body-stage review (2026-12-29) proved all 12 original localized bodies byte-identical outside the five-link navigation blocks, 60/60 correct non-self same-locale links, all 12 actual canonical public targets HTTP200, and all six benchmark result summaries against their prior reviewed claims. B6 public body/figure/claim parity verified. No new experiment or broader authority claim."
+    "summary": "Separate static design review and actual execution evidence agreed on each score. Independent bilingual/metric review recomputed scores, source sizes, all recorded tests and aggregate distributions, examined three chart renders, verified 45 exact source/fixture hashes and archive privacy. Strongest compile/M1 claim narrowed to actual library failures and one observed Sol pass, with G3 latent failures static only; recommendation scope limits reproduction to exact reviewed artifact and isolated environment. Public archive excerpts only non-benchmark hold sentence; original metrics/code unchanged, no additional license granted. Independent exact-main body-stage review (2026-12-29) proved all 12 original localized bodies byte-identical outside the five-link navigation blocks, 60/60 correct non-self same-locale links, all 12 actual canonical public targets HTTP200, and all six benchmark result summaries against their prior reviewed claims. B6 public body/figure/claim parity verified. No new experiment or broader authority claim. 2026-12-30 Hard10 qualifier correction: both locale copies disclose the ARC192 E worker-reported self-testing and no verified tool-free comparison, grounded in the exact existing prior Hard10 evidence; no other summary or original claim changed."
   }
 }
