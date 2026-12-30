@@ -17,6 +17,10 @@ const ID=/^[a-f0-9]{24}$/;
 const SAFE_REPO=/^[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+$/;
 const REGISTRY='published-bindings.json';
 const GIT_MAX_BUFFER=64*1024*1024;
+const RAW_IMAGE_TYPES=new Map([
+ ['.webp','image/webp'],['.jpg','image/jpeg'],['.jpeg','image/jpeg'],
+ ['.gif','image/gif'],['.png','image/png'],['.svg','image/svg+xml']
+]);
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const encRef=r=>r.split('/').map(encodeURIComponent).join('/');
 function git(repoRoot,args, encoding) {
@@ -185,7 +189,47 @@ function desiredAssets(prepared){
  return [...assets.values()];
 }
 
-export function verifiedAssetDelivery({priorPlans,hostPublisher,known,carrierContext}) {
+async function verifyHistoricalRawDelivery({prior,asset,hostPublisher,priorCarrierContext,fetchImpl}){
+ if(!priorCarrierContext)throw Error('known prior body asset carrier evidence is missing');
+ // The historical source selected the accepted URL; deriving from current
+ // HEAD can silently rewrite it even when the current bytes match again.
+ const carrier=assetCarrier(priorCarrierContext,asset);
+ const target=new URL(carrier.url);
+ if(target.href!==carrier.url||target.protocol!=='https:'||target.hostname!=='raw.githubusercontent.com'||
+    target.port||target.username||target.password||target.search||target.hash){
+  throw Error('known prior Raw body asset carrier URL is not canonical');
+ }
+ if(prior.url!==carrier.url)throw Error('known prior body asset URL differs from its exact historical carrier');
+ if(typeof hostPublisher?.planAssetAtSource==='function'){
+  const {plan}=await planAssetDelivery({planAsset:a=>hostPublisher.planAssetAtSource(a,carrier.sha,carrier.blob)},asset);
+  if(plan.action!=='reuse'||plan.url!==prior.url)throw Error('known prior Raw body asset delivery evidence changed');
+  return;
+ }
+ // Legacy explicit Raw bindings can lack a source-aware host. The exact
+ // immutable URL was constructed from a reviewed Git blob, not live input.
+ // Prove public delivery of those bytes directly, with no credentials,
+ // redirects, upload, URL substitution or unbounded response.
+ const type=RAW_IMAGE_TYPES.get(path.posix.extname(asset.filename).toLowerCase());
+ if(!type||!Number.isSafeInteger(asset.size)||asset.size<=0||asset.size>GIT_MAX_BUFFER)throw Error('known prior Raw body asset delivery size/type is invalid');
+ const response=await fetchImpl(carrier.url,{method:'GET',credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
+ const declared=response.headers.get('content-length');
+ if(response.status!==200||response.redirected||response.url!==carrier.url||response.headers.has('content-range')||
+    response.headers.get('content-type')?.split(';',1)[0].trim().toLowerCase()!==type||!response.body||
+    (declared!=null&&(!/^\d+$/.test(declared)||Number(declared)>GIT_MAX_BUFFER))){
+  try{await response.body?.cancel();}catch{/* invalid remains invalid */}
+  throw Error('known prior Raw body asset delivery unavailable or unsafe');
+ }
+ let bytes=0;
+ const hash=createHash('sha256');
+ for await(const chunk of response.body){
+  bytes+=chunk.byteLength;
+  if(bytes>asset.size)throw Error('known prior Raw body asset delivery exceeds exact size');
+  hash.update(chunk);
+ }
+ if(bytes!==asset.size||'sha256:'+hash.digest('hex')!==asset.fingerprint)throw Error('known prior Raw body asset delivery fingerprint mismatch');
+}
+
+export function verifiedAssetDelivery({priorPlans,hostPublisher,known,carrierContext,priorCarrierContext,fetchImpl=globalThis.fetch}) {
  const existing=new Map(priorPlans.map(p=>[p.ref,p]));
  // Only the generic first-publication route may use the host's upload operation.
  const publishFirstAsset=!known&&typeof hostPublisher?.planAssetAtSource!=='function'
@@ -196,9 +240,13 @@ export function verifiedAssetDelivery({priorPlans,hostPublisher,known,carrierCon
    // A generic provider's old reuse plan is evidence, not an immutable Git
    // carrier. Recheck it on both current preparations without changing the
    // accepted delivery URL or granting known-post publication authority.
-   if(known&&usesGenericPriorProvider(carrierContext,hostPublisher)){
-    const {plan}=await planAssetDelivery(hostPublisher,asset);
-    if(plan.action!=='reuse'||plan.url!==prior.url)throw Error('known prior body asset reuse evidence changed; reconciliation required');
+   if(known){
+    if(usesGenericPriorProvider(priorCarrierContext??carrierContext,hostPublisher)){
+     const {plan}=await planAssetDelivery(hostPublisher,asset);
+     if(plan.action!=='reuse'||plan.url!==prior.url)throw Error('known prior body asset reuse evidence changed; reconciliation required');
+    }else{
+     await verifyHistoricalRawDelivery({prior,asset,hostPublisher,priorCarrierContext,fetchImpl});
+    }
    }
    return prior;
   }
@@ -235,7 +283,8 @@ export async function runPublishedWorkflow({
  // to regenerate for unrelated source changes. Keep exact accepted bytes.
  const assetPublisher=verifiedAssetDelivery({priorPlans:desiredAssets([...prior.byVariant.values()]),
   hostPublisher:hostRuntime.assetPublisher,known:prior.exists,
-  carrierContext:{repoRoot,repository,sourceSha:context.sourceSha,legacyCarrier:prior.legacyCarrier}
+  carrierContext:{repoRoot,repository,sourceSha:context.sourceSha,legacyCarrier:prior.legacyCarrier},
+  priorCarrierContext:{repoRoot,repository,sourceSha:priorSha,legacyCarrier:prior.legacyCarrier},fetchImpl
  });
  const renderer={...hostRuntime,assetPublisher};
  const fresh=await prepareArticlePublicationSource({repoRoot,manifestPath,action:'publish',...renderer,client});

@@ -206,6 +206,33 @@ test('targeted prior lookup ignores unrelated historical manifest-like and neste
  }finally{await rm(root,{recursive:true,force:true});}
 });
 
+// The fallback serves exact bytes from the reviewed immutable Git object,
+// never current worktree bytes or an arbitrary URL. All requests are mocked.
+function reviewedRawGet(root,carrier,reads,condition=()=>null){
+ return async(input,opts)=>{
+  const u=new URL(input),prefix='/fixture/ox0/'+carrier+'/';
+  assert.equal(u.origin,'https://raw.githubusercontent.com');
+  assert(u.pathname.startsWith(prefix));assert.equal(u.search,'');assert.equal(u.hash,'');
+  assert.equal(opts.method,'GET');assert.equal(opts.credentials,'omit');assert.equal(opts.redirect,'error');
+  assert.equal(opts.cache,'no-store');assert(opts.signal instanceof AbortSignal);
+  assert.equal(opts.headers?.Authorization,undefined);assert.equal(opts.headers?.authorization,undefined);
+  const ref=decodeURIComponent(u.pathname.slice(prefix.length));
+  assert(ref.startsWith('assets/'));reads.push({url:u.href,ref});
+  const bytes=execFileSync('/usr/bin/git',['-C',root,'show',carrier+':'+ref]);
+  const fault=condition();let body=Buffer.from(bytes);
+  if(fault==='bytes')body[0]^=1;
+  if(fault==='size')body=Buffer.concat([body,Buffer.from([0])]);
+  const response=new Response(fault==='missing'||fault==='no-body'?null:body,{
+   status:fault==='missing'?404:fault==='partial'?206:200,
+   headers:{'content-type':fault==='mime'?'text/plain':'image/svg+xml',
+    'content-length':String(fault==='declared-size'?999999999:body.length),...(fault==='range'?{'content-range':'bytes 0-0/1'}:{})}
+  });
+  Object.defineProperty(response,'url',{value:fault==='url'?'https://other.example/raw.svg':u.href});
+  if(fault==='redirect')Object.defineProperty(response,'redirected',{value:true});
+  return response;
+ };
+}
+
 test('known Article preserves exact committed images despite export exclusions and safely changes or adds GitHub Raw assets',async()=>{
  const root=await mkdtemp(path.join(tmpdir(),'ox0-pub-image-proof-'));
  const repo=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
@@ -231,7 +258,9 @@ test('known Article preserves exact committed images despite export exclusions a
    hostPlans++;
    return {action:'reuse',url:'https://raw.githubusercontent.com/fixture/ox0/'+plannedSource+'/'+a.ref,ref:a.ref,fingerprint:a.fingerprint};
   }}};
-  const common={repoRoot:root,repository:'fixture/ox0',client:ghost.client,hostRuntime,planningOnly:false,assertFreshAuthority:async()=>{}};
+  const rawFallbackReads=[];
+  const common={repoRoot:root,repository:'fixture/ox0',client:ghost.client,hostRuntime,planningOnly:false,assertFreshAuthority:async()=>{},
+   fetchImpl:reviewedRawGet(root,first,rawFallbackReads)};
   const created=await runPublishedWorkflow({...common,context:{sourceSha:first,manifestRef:ref},priorSha:genesis,authorizedFirst:true});
   assert.equal(created.status,'VERIFIED');
   assert.ok(hostPlans>0);
@@ -271,30 +300,52 @@ test('known Article preserves exact committed images despite export exclusions a
   await writeFile(manifestPath,JSON.stringify(manifest)+'\n');
   git(root,'add','.');git(root,'commit','-qm','reviewed attachment addition and replacement');
   const fourth=git(root,'rev-parse','HEAD');
-  const githubReads=[];let wrongBlob=true,wrongOrigin=false,unavailable=false;
-  hostRuntime.assetPublisher=createGitHubRawAssetPublisher({
+  const githubReads=[];let wrongBlob=false,wrongOrigin=false,unavailable=false,priorFault=null;
+  const retained=assetDir+'/allocator-retention.svg';
+  const publisher=createGitHubRawAssetPublisher({
    repository:'fixture/ox0',sourceSha:fourth,token:'fixture-only',apiBaseUrl:'https://api.github.com',
    async fetchImpl(input,opts){
-    const u=new URL(input);githubReads.push([u.pathname,opts.method??'GET']);
+    const u=new URL(input);githubReads.push([u.pathname,opts.method??'GET',u.searchParams.get('ref')]);
     assert.equal(opts.redirect,'error');
     if(u.hostname==='api.github.com'){
-     const file=u.pathname.replace(/^\/repos\/fixture\/ox0\/contents\//,'');
-     assert.ok([edited,added].includes(file));
-     assert.equal(u.searchParams.get('ref'),fourth);
-     const blob=git(root,'rev-parse',fourth+':'+file);
-     return Response.json({type:'file',path:file,name:path.basename(file),
-      size:(await readFile(path.join(root,file))).length,
-      sha:wrongBlob?'0'.repeat(40):blob,
-      download_url:'https://'+(wrongOrigin?'other.example':'raw.githubusercontent.com')+'/fixture/ox0/'+fourth+'/'+file});
+     const file=decodeURIComponent(u.pathname.replace(/^\/repos\/fixture\/ox0\/contents\//,''));
+     const carrier=u.searchParams.get('ref');
+     assert([first,fourth].includes(carrier));assert(file.startsWith(assetDir+'/'));
+     if(carrier===fourth)assert([edited,added].includes(file));
+     const blob=git(root,'rev-parse',carrier+':'+file);
+     const original=execFileSync('/usr/bin/git',['-C',root,'show',carrier+':'+file]);
+     const failBlob=carrier===first&&file===retained?priorFault==='blob':carrier===fourth&&wrongBlob;
+     const failOrigin=carrier===first&&file===retained?priorFault==='url':carrier===fourth&&wrongOrigin;
+     return Response.json({type:'file',path:file,name:path.basename(file),size:original.length,
+      sha:failBlob?'0'.repeat(40):blob,
+      download_url:'https://'+(failOrigin?'other.example':'raw.githubusercontent.com')+'/fixture/ox0/'+carrier+'/'+file});
     }
     assert.equal(u.hostname,'raw.githubusercontent.com');
-    assert.equal(opts.method,'HEAD');
-    assert.equal(opts.headers.Authorization,undefined);
-    return new Response(null,{status:unavailable?404:200,headers:{'content-type':'image/svg+xml'}});
+    assert.equal(opts.method,'HEAD');assert.equal(opts.headers.Authorization,undefined);
+    const missing=(u.pathname.endsWith(retained)&&u.pathname.includes('/'+first+'/')&&priorFault==='missing')||
+      (u.pathname.includes('/'+fourth+'/')&&unavailable);
+    return new Response(null,{status:missing?404:200,headers:{'content-type':'image/svg+xml'}});
    },
   });
+  hostRuntime.assetPublisher={...publisher,async planAssetAtSource(asset,carrier,blob){
+   const result=await publisher.planAssetAtSource(asset,carrier,blob);
+   return carrier===first&&asset.ref===retained&&priorFault==='fingerprint'?
+    {...result,fingerprint:'sha256:'+'0'.repeat(64)}:result;
+  }};
   const current={...common,context:{sourceSha:fourth,manifestRef:ref},priorSha:third,authorizedFirst:false};
-  const beforeWrites=ghost.calls.length;
+  const beforeWrites=ghost.calls.length,beforePosts=structuredClone([...ghost.posts]);
+  // Only a historical retained URL is unavailable. Current changed/new asset
+  // carriers still answer normally. A bypass must not permit either Ghost write.
+  for(const [fault,expected] of [['missing',/probe failed with HTTP 404/],['blob',/exact trusted Git asset blob/],
+   ['url',/exact trusted repository and asset carrier/],['fingerprint',/fingerprint/]]){
+   priorFault=fault;githubReads.length=0;let failure=null;
+   try{await runPublishedWorkflow(current);}catch(error){failure=error;}
+   assert.equal(ghost.calls.length,beforeWrites,'prior Raw '+fault+' must not write either locale');
+   assert.deepEqual([...ghost.posts],beforePosts);
+   assert.match(failure?.message??'',expected);
+   assert(githubReads.some(([p,m,carrier])=>p.endsWith(retained)&&m==='GET'&&carrier===first));
+  }
+  priorFault=null;wrongBlob=true;
   await assert.rejects(()=>runPublishedWorkflow(current),/exact trusted Git asset blob/);
   assert.equal(ghost.calls.length,beforeWrites);
   wrongBlob=false;wrongOrigin=true;
@@ -303,11 +354,13 @@ test('known Article preserves exact committed images despite export exclusions a
   wrongOrigin=false;unavailable=true;
   await assert.rejects(()=>runPublishedWorkflow(current),/probe failed with HTTP 404/);
   assert.equal(ghost.calls.length,beforeWrites);
-  unavailable=false;githubReads.length=0;
+  unavailable=false;githubReads.length=0;rawFallbackReads.length=0;
   assert.equal((await runPublishedWorkflow(current)).status,'VERIFIED');
   assert.equal(ghost.calls.length,beforeWrites+2);
   assert.ok(githubReads.some(([p,m])=>m==='HEAD'&&p.endsWith(edited)));
   assert.ok(githubReads.some(([p,m])=>m==='HEAD'&&p.endsWith(added)));
+  assert.ok(githubReads.some(([p,m])=>m==='HEAD'&&p.includes('/'+first+'/')&&p.endsWith(retained)));
+  assert.deepEqual(rawFallbackReads,[],'source-aware prior verification must not use anonymous fallback');
   for(const p of ghost.posts.values()){
    assert.ok(p.lexical.includes(fourth+'/'+edited));
    assert.ok(p.lexical.includes(fourth+'/'+added));
@@ -318,8 +371,66 @@ test('known Article preserves exact committed images despite export exclusions a
   const fifth=git(root,'rev-parse','HEAD');githubReads.length=0;
   const later=await runPublishedWorkflow({...current,planningOnly:true,context:{sourceSha:fifth,manifestRef:ref},priorSha:fourth});
   assert.equal(later.variants.filter(v=>v.operation==='noop').length,2);
-  assert.deepEqual(githubReads,[]);
+  assert(githubReads.some(([p,m])=>m==='HEAD'&&p.includes('/'+first+'/')&&p.endsWith(retained)));
+  assert(githubReads.some(([p,m])=>m==='HEAD'&&p.includes('/'+fourth+'/')&&p.endsWith(edited)));
+  assert(!githubReads.some(([p,,carrier])=>carrier===fifth||p.includes('/'+fifth+'/')));
  } finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('reviewed explicit Raw carrier fallback proves historical bytes without generic host plans or Ghost writes on drift',async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'ox0-raw-fallback-proof-'));
+ const repo=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
+ const ref='posts/rust-custom-allocators-oxidebatch-benchmark/article.json';
+ try{
+  git(root,'init','-q','-b','main');
+  for(const dir of ['posts','assets']){await mkdir(path.join(root,dir));await writeFile(path.join(root,dir,'.gitkeep'),'');}
+  git(root,'add','.');git(root,'commit','-qm','baseline without Article');const genesis=git(root,'rev-parse','HEAD');
+  await cp(path.join(repo,path.dirname(ref)),path.join(root,path.dirname(ref)),{recursive:true});
+  const assets='assets/articles/rust-custom-allocators-oxidebatch-benchmark';
+  await cp(path.join(repo,assets),path.join(root,assets),{recursive:true});
+  git(root,'add','.');git(root,'commit','-qm','reviewed first Article');const first=git(root,'rev-parse','HEAD');
+  const ghost=fixtureGhost(),reads=[];let fault=null,hostPlans=0,uploads=0;
+  const hostPublisher={async planAsset(a){hostPlans++;return {action:'reuse',url:'https://raw.githubusercontent.com/fixture/ox0/'+first+'/'+a.ref,ref:a.ref,fingerprint:a.fingerprint}},
+   async publishAsset(){uploads++;throw Error('unexpected known upload')}};
+  const common={repoRoot:root,repository:'fixture/ox0',client:ghost.client,hostRuntime:{assetPublisher:hostPublisher},planningOnly:false,
+   assertFreshAuthority:async()=>{},fetchImpl:reviewedRawGet(root,first,reads,()=>fault)};
+  assert.equal((await runPublishedWorkflow({...common,context:{sourceSha:first,manifestRef:ref},priorSha:genesis,authorizedFirst:true})).status,'VERIFIED');
+  const manifest=JSON.parse(await readFile(path.join(root,ref),'utf8'));
+  const entries=manifest.variants.map(v=>({...fixturePublicBinding(ghost,manifest,v),priorAssetCarrier:first}));
+  await writeFile(path.join(root,'published-bindings.json'),JSON.stringify({version:1,entries})+'\n');
+  for(const v of manifest.variants)v.publication.tags.push('Reviewed metadata revision');
+  await writeFile(path.join(root,ref),JSON.stringify(manifest)+'\n');
+  git(root,'add','.');git(root,'commit','-qm','known revision bound to prior Raw content');const second=git(root,'rev-parse','HEAD');
+  const current={...common,context:{sourceSha:second,manifestRef:ref},priorSha:first,authorizedFirst:false};
+  const before=ghost.calls.length,beforePosts=structuredClone([...ghost.posts]);hostPlans=0;
+  // Direct helper callers cannot induce a normalized dot-segment URL
+  // request: even with matching input prior metadata, reject before fetch.
+  const probeRef=assets+'/allocator-retention.svg',probeBytes=execFileSync('/usr/bin/git',['-C',root,'show',first+':'+probeRef]);
+  const unsafePrior={action:'reuse',ref:probeRef,filename:path.basename(probeRef),size:probeBytes.length,
+   fingerprint:'sha256:'+createHash('sha256').update(probeBytes).digest('hex'),
+   url:'https://raw.githubusercontent.com/../fixture/'+first+'/'+probeRef};
+  let unsafeFetches=0;
+  const unsafeDelivery=verifiedAssetDelivery({priorPlans:[unsafePrior],known:true,
+   priorCarrierContext:{repoRoot:root,repository:'../fixture',sourceSha:first,legacyCarrier:first},
+   fetchImpl:async()=>{unsafeFetches++;throw Error('unexpected fetch');}});
+  await assert.rejects(()=>unsafeDelivery.planAsset(unsafePrior),/carrier URL is not canonical/);
+  assert.equal(unsafeFetches,0);
+  for(const condition of ['missing','bytes','size','declared-size','mime','partial','range','url','redirect','no-body']){
+   fault=condition;reads.length=0;let failure=null;
+   try{await runPublishedWorkflow(current);}catch(error){failure=error;}
+   assert.equal(ghost.calls.length,before,'explicit prior Raw '+condition+' must not write either locale');
+   assert.deepEqual([...ghost.posts],beforePosts);
+   const expected=condition==='bytes'?/fingerprint mismatch/:condition==='size'?/exceeds exact size/:/delivery unavailable or unsafe/;
+   assert.match(failure?.message??'',expected,condition);
+   assert(reads.length>0,condition+' must actually inspect the historical bytes');
+   assert(reads.every(r=>r.url.includes('/'+first+'/')));assert.equal(hostPlans,0);assert.equal(uploads,0);
+  }
+  fault=null;reads.length=0;
+  const stable=await runPublishedWorkflow(current);
+  assert.equal(stable.status,'VERIFIED');assert.equal(ghost.calls.length,before+2);
+  assert(reads.length>0);assert(reads.every(r=>r.url.includes('/'+first+'/')));assert.equal(hostPlans,0);assert.equal(uploads,0);
+  assert([...ghost.posts.values()].every(p=>p.tags.includes('Reviewed metadata revision')&&p.lexical.includes('/'+first+'/')));
+ }finally{await rm(root,{recursive:true,force:true});}
 });
 
 test('prior generic stable asset delivery is reconstructed read-only against the accepted public projection',async()=>{
@@ -444,11 +555,18 @@ test('prior generic stable asset delivery is reconstructed read-only against the
 });
 
 test('known post with no source-aware host cannot switch to unverified image bytes',async()=>{
- const prior={action:'reuse',ref:'assets/fixture.svg',url:'https://assets.example/immutable.svg',size:145,fingerprint:'sha256:'+'1'.repeat(64)};
- const fromPrior=verifiedAssetDelivery({priorPlans:[prior],known:true});
- assert.deepEqual(await fromPrior.planAsset(prior),prior);
+ const prior={action:'reuse',ref:'assets/fixture.svg',url:'https://assets.example/immutable.svg',filename:'fixture.svg',size:145,fingerprint:'sha256:'+'1'.repeat(64)};
+ let reads=0;
+ const generic={async planAsset(asset){reads++;return {action:'reuse',url:prior.url,ref:asset.ref,fingerprint:asset.fingerprint}},
+  async publishAsset(){assert.fail('known body assets must never upload')}};
+ const fromPrior=verifiedAssetDelivery({priorPlans:[prior],hostPublisher:generic,known:true});
+ assert.deepEqual(await fromPrior.planAsset(prior),prior);assert.equal(reads,1);
+ assert.equal(fromPrior.publishAsset,undefined);
  await assert.rejects(()=>fromPrior.planAsset({...prior,fingerprint:'sha256:'+'2'.repeat(64)}),{reason:'LOCAL_BODY_ASSET_CHANGE_REQUIRES_PROVENANCE'});
  await assert.rejects(()=>fromPrior.planAsset({...prior,ref:'assets/new.svg'}),{reason:'LOCAL_BODY_ASSET_CHANGE_REQUIRES_PROVENANCE'});
+ assert.equal(reads,1);
+ const noProof=verifiedAssetDelivery({priorPlans:[prior],known:true});
+ await assert.rejects(()=>noProof.planAsset(prior),/carrier evidence is missing/);
 });
 
 test('first publication dispatches the approved new asset to the original generic host receiver',async()=>{
