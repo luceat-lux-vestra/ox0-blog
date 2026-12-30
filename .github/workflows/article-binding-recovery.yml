@@ -26,6 +26,7 @@ jobs:
       github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/main' &&
       github.repository == 'luceat-lux-vestra/ox0-blog' &&
+      github.run_number == '1' &&
       github.run_attempt == '1'
     permissions:
       contents: read
@@ -41,6 +42,7 @@ jobs:
           set -eu
           test "$GITHUB_REPOSITORY" = luceat-lux-vestra/ox0-blog
           test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_RUN_NUMBER" = 1
           test "$GITHUB_RUN_ATTEMPT" = 1
           test "$OX0_RECOVERY_SOURCE_SHA" = "$GITHUB_SHA"
           case "$GITHUB_SHA" in *[!0-9a-f]*|'') exit 1 ;; esac

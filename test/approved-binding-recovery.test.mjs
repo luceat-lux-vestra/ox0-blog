@@ -20,24 +20,100 @@ const modernTags=t=>[...t.prepared.projection.tags,t.locale==='ko-KR'?'#blog-lis
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const fakeDigest=id=>createHash('sha256').update('ox0-prior-inspection-v1\0'+id).digest('hex');
 const relation=name=>({id:createHash('sha256').update(name).digest('hex').slice(0,24),name,slug:name.startsWith('#')?'hash-'+name.slice(1).toLowerCase().replace(/:/g,'-'):name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),visibility:name.startsWith('#')?'internal':'public'});
-function response(url,value,status=200,headers={}){const r=new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json',...headers}});Object.defineProperty(r,'url',{value:String(url)});return r;}
-function clone(v){return structuredClone(v);}
-function useFixtureTargets(real,{bodyAssets=false}){
+function fixtureResponse(url,body,status=200,contentType='application/json'){
+ const reply=new Response(body,{status,headers:{'content-type':contentType}});
+ Object.defineProperty(reply,'url',{value:String(url)});
+ return reply;
+}
+const response=(url,value,status=200)=>fixtureResponse(url,JSON.stringify(value),status);
+const clone=structuredClone;
+function useFixtureTargets(real,{bodyAssets}){
  const coverBytes=Buffer.from('synthetic-public-cover-bytes-only');
- const targets=real.map((t,i)=>{
-  const id=(i+1).toString(16).padStart(24,'0');
-  const binding={...t.binding,ghostPostId:id,featureImage:{...t.binding.featureImage,deliveryFingerprint:hash(coverBytes)}};
-  return {...t,binding,identityDigest:fakeDigest(id),prepared:{...t.prepared,assetPlans:bodyAssets?t.prepared.assetPlans:[]}};
+ const deliveryFingerprint=hash(coverBytes);
+ const targets=real.map((target,index)=>{
+  const ghostPostId=(index+1).toString(16).padStart(24,'0');
+  const featureImage={...target.binding.featureImage,deliveryFingerprint};
+  const prepared={...target.prepared,assetPlans:bodyAssets?target.prepared.assetPlans:[]};
+  return {...target,prepared,binding:{...target.binding,ghostPostId,featureImage},identityDigest:fakeDigest(ghostPostId)};
  });
  return {targets,coverBytes};
 }
-function oldRecord(t){
- const p=t.prepared.projection,b=t.binding;
- const post={id:b.ghostPostId,slug:t.slug,url:b.publicUrl,status:'published',visibility:'public',published_at:b.publishedAt,updated_at:oldVersion,title:p.title,lexical:createHtmlCardLexical(t.prepared.compiledDocument.htmlFragment),custom_excerpt:p.excerpt??null,feature_image:b.featureImage.publicUrl,feature_image_alt:p.featureImageAlt??null,featured:p.featured,canonical_url:p.canonicalUrl??null,tags:[...p.tags]};
- for(const k of seoFields)post[k]=null;
- const stale=t.classification==='KNOWN_STALE_PAIR';
- post.tags=replaceProjectionPublisherTags(post.tags,p.identityTags,stale?'5'.repeat(64):projectionSnapshotHash(post),{sourceFingerprint:stale?'sha256:'+'4'.repeat(64):t.prepared.sourceFingerprint}).map(relation);
- return post;
+function oldRecord({prepared,binding,slug,classification}){
+ const {projection:p}=prepared;
+ const metadata={
+  id:binding.ghostPostId,slug,url:binding.publicUrl,status:'published',visibility:'public',
+  published_at:binding.publishedAt,updated_at:oldVersion,title:p.title,
+  lexical:createHtmlCardLexical(prepared.compiledDocument.htmlFragment),custom_excerpt:p.excerpt??null,
+  feature_image:binding.featureImage.publicUrl,feature_image_alt:p.featureImageAlt??null,
+  featured:p.featured,canonical_url:p.canonicalUrl??null,tags:[...p.tags],
+  ...Object.fromEntries(seoFields.map(key=>[key,null]))
+ };
+ const stale=classification==='KNOWN_STALE_PAIR';
+ const sync=stale?'5'.repeat(64):projectionSnapshotHash(metadata);
+ const sourceFingerprint=stale?'sha256:'+'4'.repeat(64):prepared.sourceFingerprint;
+ metadata.tags=replaceProjectionPublisherTags(metadata.tags,p.identityTags,sync,{sourceFingerprint}).map(relation);
+ return metadata;
+}
+// Separately model ACK corruption (return only) and committed-record drift
+// (mutate actual, with an independent ACK copy where the scenario requires it).
+function postAck(url,actual,fault){
+ const ack=post=>response(url,{posts:[post]});
+ const wrongField=(mode,value)=>{const copy=clone(actual);if(mode==='delete')delete copy[fault.field];else copy[fault.field]=value;return ack(copy);};
+ const driftAfterAck=change=>{const copy=clone(actual);change(actual);return ack(copy);};
+ const changeTagId=post=>{post.tags.at(-1).id='f'.repeat(24);return post;};
+ const alternatives={
+  timeout:()=>{throw Error('fixture timeout; private diagnostics not public');},
+  wrongAck:()=>ack({...actual,title:'fixture drift'}),
+  competingAckEnvelope:()=>response(url,{posts:[actual],errors:[{message:'fixture contradictory ACK'}]}),
+  wrongTagAck:()=>ack({...actual,tags:[...actual.tags].reverse()}),
+  tagIdAckDrift:()=>ack(changeTagId(clone(actual))),
+  subjectIdDrift:()=>{actual.tags[0].id='f'.repeat(24);return ack(actual);},
+  badLanguageRelation:()=>{actual.tags.at(-1).visibility='public';return ack(actual);},
+  missingOptionalAck:()=>wrongField('delete'),
+  missingOptionalReadback:()=>driftAfterAck(post=>{delete post[fault.field];}),
+  wrongOptionalTypeAck:()=>wrongField('assign',7),
+  wrongReadback:()=>driftAfterAck(post=>{post.tags=[...post.tags].reverse();}),
+  seoDrift:()=>driftAfterAck(post=>{post.meta_title='fixture unexpected SEO';}),
+  retrograde:()=>{actual.updated_at='2026-12-28T00:00:00.000Z';return ack(actual);},
+  multiple:()=>response(url,{posts:[actual,actual]}),
+  http206:()=>response(url,{posts:[actual]},206),
+  http302:()=>response(url,{posts:[actual]},302),
+  duplicateKey:()=>fixtureResponse(url,'{"posts":[],"posts":'+JSON.stringify([actual])+'}'),
+  wrongUrl:()=>response(new URL(SITE+'/unexpected'),{posts:[actual]})
+ };
+ return fault&&Object.hasOwn(alternatives,fault.type)?alternatives[fault.type]():ack(actual);
+}
+function pageAbsence(url,fault){
+ const notFound=(message,properties={})=>({message,...properties});
+ const cases={
+  untyped:[notFound('generic not found')],
+  wrongType:[notFound('generic not found',{type:'InternalServerError'})],
+  multiple:[notFound('generic not found',{type:'NotFoundError'}),notFound('another error',{type:'NotFoundError'})],
+  conflictingType:[notFound('not found',{type:'NotFoundError',errorType:'InternalServerError'})],
+  legacyTyped:[notFound('not found',{errorType:'NotFoundError'})]
+ };
+ if(fault==='html')return fixtureResponse(url,'<html>generic proxy not found</html>',404,'text/html');
+ if(fault==='duplicate')return fixtureResponse(url,'{"errors":[],"errors":[{"type":"NotFoundError","message":"fixture not found"}]}',404);
+ const errors=Object.hasOwn(cases,fault)?cases[fault]:[notFound('fixture absent',{type:'NotFoundError'})];
+ return response(url,{errors},404);
+}
+function publicAssetFixture(targets,coverBytes,assetFault,assetReads){
+ const proofs=targets.flatMap(({binding,prepared})=>[
+  [binding.featureImage.publicUrl,{bytes:coverBytes,mime:'image/png'}],
+  ...prepared.assetPlans.map(({url,ref})=>[url,{
+   bytes:execFileSync('/usr/bin/git',['-C',root,'show',binding.priorAssetCarrier+':'+ref]),
+   mime:ref.endsWith('.svg')?'image/svg+xml':'image/png'
+  }])
+ ]);
+ const assets=new Map(proofs);
+ return async(raw,options)=>{
+  const url=String(raw),proof=assets.get(url);assert(proof);
+  assert.equal(options.method,'GET');assert.equal(options.credentials,'omit');
+  assert.equal(options.redirect,'error');assert.equal(options.headers,undefined);
+  assetReads.push(url);
+  const payload=assetFault&&assetFault(url)?Buffer.from('wrong-public-bytes'):proof.bytes;
+  return fixtureResponse(url,payload,200,proof.mime);
+ };
 }
 function fixture(real,{bodyAssets=false,firstFault=null,initialFault=null,lateFault=null,assetFault=null,putFault=null,aggregateFault=false,pageFault=null,sameTimestamp=true,firstDriftAt=null,lastLegacyFault=null,envelopeFault=null}={}){
  const {targets,coverBytes}=useFixtureTargets(real,{bodyAssets});
@@ -78,78 +154,61 @@ function fixture(real,{bodyAssets=false,firstFault=null,initialFault=null,lateFa
    const record=body.posts[0];assert.deepEqual(Object.keys(record).sort(),['tags','updated_at']);
    const old=posts.get(id);assert.equal(record.updated_at,old.updated_at);assert.deepEqual(record.tags,[...targets[i].prepared.projection.tags,targets[i].locale==='ko-KR'?'#blog-list-ko':'#blog-list-en']);
    writes.push(i);const actual={...old,tags:record.tags.map(name=>old.tags.find(t=>t.name===name)??relation(name)),updated_at:sameTimestamp?old.updated_at:'2026-12-30T00:00:'+String(i+1).padStart(2,'0')+'.000Z'};posts.set(id,actual);
-   if(putFault&&i===putFault.index){
-    if(putFault.type==='timeout')throw Error('fixture timeout; private diagnostics not public');
-    if(putFault.type==='wrongAck')return response(u,{posts:[{...actual,title:'fixture drift'}]});
-    if(putFault.type==='competingAckEnvelope')return response(u,{posts:[actual],errors:[{message:'fixture contradictory ACK'}]});
-    if(putFault.type==='wrongTagAck')return response(u,{posts:[{...actual,tags:[...actual.tags].reverse()}]});
-    if(putFault.type==='tagIdAckDrift'){const ack=clone(actual);ack.tags.at(-1).id='f'.repeat(24);return response(u,{posts:[ack]});}
-    if(putFault.type==='subjectIdDrift'){actual.tags[0].id='f'.repeat(24);return response(u,{posts:[actual]});}
-    if(putFault.type==='badLanguageRelation'){actual.tags.at(-1).visibility='public';return response(u,{posts:[actual]});}
-
-    if(putFault.type==='missingOptionalAck'){const ack=clone(actual);delete ack[putFault.field];return response(u,{posts:[ack]});}
-    if(putFault.type==='missingOptionalReadback'){const ack=clone(actual);delete actual[putFault.field];return response(u,{posts:[ack]});}
-    if(putFault.type==='wrongOptionalTypeAck'){const ack=clone(actual);ack[putFault.field]=7;return response(u,{posts:[ack]});}
-
-    if(putFault.type==='wrongReadback'){const ack=clone(actual);actual.tags=[...actual.tags].reverse();return response(u,{posts:[ack]});}
-    if(putFault.type==='seoDrift'){const ack=clone(actual);actual.meta_title='fixture unexpected SEO';return response(u,{posts:[ack]});}
-    if(putFault.type==='retrograde'){actual.updated_at='2026-12-28T00:00:00.000Z';return response(u,{posts:[actual]});}
-    if(putFault.type==='multiple')return response(u,{posts:[actual,actual]});
-    if(putFault.type==='http206')return response(u,{posts:[actual]},206);
-    if(putFault.type==='http302')return response(u,{posts:[actual]},302);
-    if(putFault.type==='duplicateKey'){const r=new Response('{"posts":[],"posts":'+JSON.stringify([actual])+'}',{status:200,headers:{'content-type':'application/json'}});Object.defineProperty(r,'url',{value:String(u)});return r;}
-    if(putFault.type==='wrongUrl'){const r=response(new URL(SITE+'/unexpected'),{posts:[actual]});return r;}
-   }
-   return response(u,{posts:[actual]});
+   return postAck(u,actual,putFault?.index===i?putFault:null);
   }
   assert.equal(opts.method,'GET');assert.equal(opts.body,undefined);reads.push(resource);
-  if(resource==='site/')return response(u,{site:{url:SITE}});
-  if(resource==='tags/'){
+  const postFor=t=>posts.get(t.binding.ghostPostId);
+  const counted=(ledger,ordinal)=>{const count=(ledger.get(ordinal)??0)+1;ledger.set(ordinal,count);return count;};
+  // Route handlers preserve the separate browse/detail envelope, late source
+  // drift and repeat-read drift; unknown HTTP paths still fail the fixture.
+  function readSourceTags(){
    const source=q.get('filter').slice(6,-1),t=bySource.get(source);assert(t);
-   const i=targets.indexOf(t),n=(sourceReads.get(i)??0)+1;sourceReads.set(i,n);
-   if(lateFault&&n===2&&i===lateFault.index)lateFault.change(posts.get(t.binding.ghostPostId));
+   const ordinal=targets.indexOf(t),count=counted(sourceReads,ordinal);
+   if(lateFault?.index===ordinal&&count===2)lateFault.change(postFor(t));
    const existing=[...posts.values()].some(p=>names(p).includes(source));
    const tags=existing?[{name:source,slug:sourceSlug(source)}]:[],meta=pagination(tags);
    if(envelopeFault==='legacyTagTotalTwo')meta.pagination.total=2;
    return response(u,{tags,meta});
   }
-  if(resource==='posts/'){
+  function browsePosts(){
    const filter=q.get('filter');
-   if(filter.startsWith('tag:')){const t=byTagSlug.get(filter.slice(4));assert(t);const p=posts.get(t.binding.ghostPostId);return postList(u,q,names(p).includes(projectionLookupTag(t.prepared.projection.identityTags))?[p]:[]);}
-   const id=/^id:'([0-9a-f]{24})'\+status:published\+visibility:public(?:\+tag:.*)?$/.exec(filter)?.[1];assert(id&&posts.has(id));
-   const p=posts.get(id);return postList(u,q,p.status==='published'&&p.visibility==='public'?[p]:[]);
-  }
-  if(resource.startsWith('posts/slug/')){const slug=resource.split('/')[2],t=bySlug.get(slug);assert(t);return postList(u,q,[posts.get(t.binding.ghostPostId)]);}
-  if(resource.startsWith('pages/slug/')){
-   const slug=resource.split('/')[2];assert(bySlug.has(slug));assert.equal(q.get('fields'),'id,slug,status,visibility');
-   if(collision&&slug===target.slug)return response(u,{pages:[{id:'f'.repeat(24),slug,status:'published',visibility:'public'}]});
-   if(pageFault&&slug===target.slug){
-    if(pageFault==='html'){const r=new Response('<html>generic proxy not found</html>',{status:404,headers:{'content-type':'text/html'}});Object.defineProperty(r,'url',{value:String(u)});return r;}
-    if(pageFault==='untyped')return response(u,{errors:[{message:'generic not found'}]},404);
-    if(pageFault==='wrongType')return response(u,{errors:[{message:'generic not found',type:'InternalServerError'}]},404);
-    if(pageFault==='duplicate'){const r=new Response('{"errors":[],"errors":[{"type":"NotFoundError","message":"fixture not found"}]}',{status:404,headers:{'content-type':'application/json'}});Object.defineProperty(r,'url',{value:String(u)});return r;}
-    if(pageFault==='multiple')return response(u,{errors:[{message:'generic not found',type:'NotFoundError'},{message:'another error',type:'NotFoundError'}]},404);
-    if(pageFault==='conflictingType')return response(u,{errors:[{message:'not found',type:'NotFoundError',errorType:'InternalServerError'}]},404);
-    if(pageFault==='legacyTyped')return response(u,{errors:[{message:'not found',errorType:'NotFoundError'}]},404);
+   if(filter.startsWith('tag:')){
+    const t=byTagSlug.get(filter.slice(4));assert(t);
+    const post=postFor(t),source=projectionLookupTag(t.prepared.projection.identityTags);
+    return postList(u,q,names(post).includes(source)?[post]:[]);
    }
-   return response(u,{errors:[{message:'fixture absent',type:'NotFoundError'}]},404);
+   const match=/^id:'([0-9a-f]{24})'\+status:published\+visibility:public(?:\+tag:.*)?$/.exec(filter);
+   assert(match&&posts.has(match[1]));
+   const post=posts.get(match[1]),published=post.status==='published'&&post.visibility==='public';
+   return postList(u,q,published?[post]:[]);
   }
-  if(resource.startsWith('posts/')){
-   const id=resource.split('/')[1],i=targets.findIndex(t=>t.binding.ghostPostId===id);assert(i>=0);const n=(postReads.get(i)??0)+1;postReads.set(i,n);
-   if(firstDriftAt&&i===0&&n===firstDriftAt){const p=posts.get(id);p.title='fixture first drift';}
-   if(aggregateFault&&i===1&&n===2&&writes.length===11){const p=posts.get(id);p.lexical+='fixture drift';}
-   return postList(u,q,[posts.get(id)]);
+  function readPostSlug(slug){const t=bySlug.get(slug);assert(t);return postList(u,q,[postFor(t)]);}
+  function readPageSlug(slug){
+   assert(bySlug.has(slug));assert.equal(q.get('fields'),'id,slug,status,visibility');
+   const targetPage=slug===target.slug;
+   if(collision&&targetPage)return response(u,{pages:[{id:'f'.repeat(24),slug,status:'published',visibility:'public'}]});
+   return pageAbsence(u,targetPage?pageFault:null);
   }
-  assert.fail('unexpected Ghost scope');
+  function readPostDetail(id){
+   const ordinal=targets.findIndex(t=>t.binding.ghostPostId===id);assert(ordinal>=0);
+   const count=counted(postReads,ordinal),post=posts.get(id);
+   if(firstDriftAt&&ordinal===0&&count===firstDriftAt)post.title='fixture first drift';
+   if(aggregateFault&&ordinal===1&&count===2&&writes.length===11)post.lexical+='fixture drift';
+   return postList(u,q,[post]);
+  }
+  const routes=[
+   {match:route=>route==='site/',read:()=>response(u,{site:{url:SITE}})},
+   {match:route=>route==='tags/',read:readSourceTags},
+   {match:route=>route==='posts/',read:browsePosts},
+   {match:route=>route.startsWith('posts/slug/'),read:()=>readPostSlug(resource.split('/')[2])},
+   {match:route=>route.startsWith('pages/slug/'),read:()=>readPageSlug(resource.split('/')[2])},
+   {match:route=>route.startsWith('posts/'),read:()=>readPostDetail(resource.split('/')[1])}
+  ];
+  const route=routes.find(({match})=>match(resource));
+  assert(route,'unexpected Ghost scope');
+  return route.read();
  };
- const assetMap=new Map();
- for(const t of targets){assetMap.set(t.binding.featureImage.publicUrl,{bytes:coverBytes,mime:'image/png'});for(const a of t.prepared.assetPlans){
-  const bytes=execFileSync('/usr/bin/git',['-C',root,'show',t.binding.priorAssetCarrier+':'+a.ref]);assetMap.set(a.url,{bytes,mime:a.ref.endsWith('.svg')?'image/svg+xml':'image/png'});
- }}
- const publicFetch=async(raw,opts)=>{
-  const u=String(raw),proof=assetMap.get(u);assert(proof);assert.equal(opts.method,'GET');assert.equal(opts.credentials,'omit');assert.equal(opts.redirect,'error');assert.equal(opts.headers,undefined);
-  assetReads.push(u);const bad=assetFault&&assetFault(u),r=new Response(bad?Buffer.from('wrong-public-bytes'):proof.bytes,{status:200,headers:{'content-type':proof.mime}});Object.defineProperty(r,'url',{value:u});return r;
- };
+ const publicFetch=publicAssetFixture(targets,coverBytes,assetFault,assetReads);
  const rawTargets=targets.map(({prepared,...t})=>t);
  return {targets,original,posts,writes,reads,sourceReads,postReads,assetReads,access:createRecoveryGhostAccess({key:fakeKey,targets:rawTargets,firstProof,fetchImpl}),publicFetch};
 }
@@ -170,10 +229,22 @@ test('pending source cannot authorize execution, final pins require exact contex
   assert.throws(()=>assertRecoveryReceipt(evidence,{diagnosticSource:'a'.repeat(40),firstIdentityDigest:'b'.repeat(64)}),/NOT_APPROVED/);
  }else{
   const sha='a'.repeat(40),confirmation=requiredRecoveryConfirmation(sha);
-  const env={GITHUB_ACTIONS:'true',GITHUB_EVENT_NAME:'workflow_dispatch',GITHUB_REF:'refs/heads/main',GITHUB_REPOSITORY:REPOSITORY,GITHUB_RUN_ATTEMPT:'1',GITHUB_SHA:sha,OX0_RECOVERY_SOURCE_SHA:sha,OX0_RECOVERY_CONFIRMATION:confirmation};
+  const env={GITHUB_ACTIONS:'true',GITHUB_EVENT_NAME:'workflow_dispatch',GITHUB_REF:'refs/heads/main',GITHUB_REPOSITORY:REPOSITORY,GITHUB_RUN_NUMBER:'1',GITHUB_RUN_ATTEMPT:'1',GITHUB_SHA:sha,OX0_RECOVERY_SOURCE_SHA:sha,OX0_RECOVERY_CONFIRMATION:confirmation};
   const inputs={source_sha:sha,confirmation};assert.equal(requireRecoveryContext(env,{inputs}),sha);
-  for(const changed of [{GITHUB_REF:'refs/heads/other'},{GITHUB_RUN_ATTEMPT:'2'},{GITHUB_EVENT_NAME:'push'},{OX0_RECOVERY_CONFIRMATION:'wrong'}])assert.throws(()=>requireRecoveryContext({...env,...changed},{inputs}),/NOT_APPROVED/);
+  for(const changed of [{GITHUB_REF:'refs/heads/other'},{GITHUB_RUN_NUMBER:'2'},{GITHUB_RUN_NUMBER:undefined},{GITHUB_RUN_ATTEMPT:'2'},{GITHUB_RUN_ATTEMPT:undefined},{GITHUB_EVENT_NAME:'push'},{OX0_RECOVERY_CONFIRMATION:'wrong'}])assert.throws(()=>requireRecoveryContext({...env,...changed},{inputs}),/NOT_APPROVED/);
   assert.throws(()=>requireRecoveryContext(env,{inputs:{...inputs,post_id:'fixture'}}),/NOT_APPROVED/);
+ }
+});
+
+test('one-time recovery first shell rejects later run numbers and attempts before credentials',()=>{
+ const workflow=path.join(root,'.github/workflows/article-binding-recovery.yml'),sha='a'.repeat(40);
+ const label='Confirm exact one-time recovery scope before checkout';
+ const script=execFileSync('/usr/bin/ruby',['-ryaml','-e','w=YAML.safe_load(File.read(ARGV[0]));print(w["jobs"]["recover"]["steps"].find{|s|s["name"]==ARGV[1]}["run"])',workflow,label],{encoding:'utf8'});
+ const fixed={PATH:'/usr/bin:/bin',GITHUB_REPOSITORY:REPOSITORY,GITHUB_REF:'refs/heads/main',GITHUB_SHA:sha,OX0_RECOVERY_SOURCE_SHA:sha,OX0_RECOVERY_CONFIRMATION:requiredRecoveryConfirmation(sha)};
+ for(const [number,attempt,expected] of [['1','1',true],['2','1',false],[undefined,'1',false],['','1',false],['1','2',false],['1',undefined,false],['1','',false]]){
+  const env={...fixed,...(number===undefined?{}:{GITHUB_RUN_NUMBER:number}),...(attempt===undefined?{}:{GITHUB_RUN_ATTEMPT:attempt})};
+  const result=spawnSync('/bin/bash',['-e','-c',script],{env,encoding:'utf8'});
+  assert.equal(result.status===0,expected,`workflow run=${number} attempt=${attempt}`);
  }
 });
 

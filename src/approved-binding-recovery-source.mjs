@@ -45,7 +45,7 @@ export function requiredRecoveryConfirmation(sourceSha){
 }
 export function requireRecoveryContext(env,event){
  const i=event?.inputs,sourceSha=env.GITHUB_SHA;
- requireTruth(pinned()&&env.GITHUB_ACTIONS==='true'&&env.GITHUB_EVENT_NAME==='workflow_dispatch'&&env.GITHUB_REF==='refs/heads/main'&&env.GITHUB_REPOSITORY===REPOSITORY&&env.GITHUB_RUN_ATTEMPT==='1'&&validSha(sourceSha)&&keys(i,['source_sha','confirmation'])&&i.source_sha===sourceSha&&env.OX0_RECOVERY_SOURCE_SHA===sourceSha&&i.confirmation===requiredRecoveryConfirmation(sourceSha)&&env.OX0_RECOVERY_CONFIRMATION===i.confirmation);
+ requireTruth(pinned()&&env.GITHUB_ACTIONS==='true'&&env.GITHUB_EVENT_NAME==='workflow_dispatch'&&env.GITHUB_REF==='refs/heads/main'&&env.GITHUB_REPOSITORY===REPOSITORY&&env.GITHUB_RUN_NUMBER==='1'&&env.GITHUB_RUN_ATTEMPT==='1'&&validSha(sourceSha)&&keys(i,['source_sha','confirmation'])&&i.source_sha===sourceSha&&env.OX0_RECOVERY_SOURCE_SHA===sourceSha&&i.confirmation===requiredRecoveryConfirmation(sourceSha)&&env.OX0_RECOVERY_CONFIRMATION===i.confirmation);
  return sourceSha;
 }
 export async function validateRecoverySource({repoRoot,sourceSha}){

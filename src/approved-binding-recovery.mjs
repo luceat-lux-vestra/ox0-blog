@@ -41,6 +41,10 @@ function boundIdentity(p,t){
 }
 function metadata(p,t){boundIdentity(p,t);requireTruth(!['lexical','html','mobiledoc','plaintext'].some(k=>Object.hasOwn(p,k)));return p;}
 function identity(p){return {id:p.id,url:p.url,slug:p.slug,status:p.status,visibility:p.visibility,publishedAt:p.published_at,version:p.updated_at,tags:tagRelations(p)};}
+function consistentIdentities(first,...rest){
+ const expected=identity(first);
+ requireTruth(rest.every(p=>same(identity(p),expected)));
+}
 function rawNullable(p,fields){
  requireTruth(fields.every(k=>Object.hasOwn(p,k)&&(p[k]===null||typeof p[k]==='string')));
  return Object.fromEntries(fields.map(k=>[k,p[k]]));
@@ -93,33 +97,61 @@ function exactResourceEnvelope(payload,url,{pageAbsence,write}){
  exactKeys(payload,['posts']);onePost(payload);
 }
 
-// This scoped transport never shares a Ghost token with public image reads.
-// Bound and validate the actual HTTP response before the general client parses
-// it, even for valid-looking 206, redirects or an unsuccessful request.
+// Transport validation is separate from resource schema validation. The
+// limited reader cancels oversized/invalid responses and never forwards a
+// partly read body to the Ghost client.
+function approvedResponseHeaders(response,url,pageAbsence){
+ const {headers,status,redirected}=response;
+ const declared=headers.get('content-length');
+ const withinBudget=declared===null||(/^\d+$/.test(declared)&&Number(declared)<=MAX_RESPONSE_BYTES);
+ const json=headers.get('content-type')?.split(';',1)[0].trim().toLowerCase()==='application/json';
+ return !redirected&&response.url===url&&json&&withinBudget&&!headers.has('content-range')&&
+  (status===200||(status===404&&pageAbsence));
+}
+async function readRecoveryJson(response){
+ const reader=response.body?.getReader(),chunks=[];let size=0;
+ try{
+  if(reader){
+   for(;;){
+    const result=await reader.read();
+    if(result.done)break;
+    size+=result.value.byteLength;requireTruth(size<=MAX_RESPONSE_BYTES);
+    chunks.push(Buffer.from(result.value));
+   }
+  }
+  const bytes=Buffer.concat(chunks,size);
+  return {bytes,data:parseStrictJson(new TextDecoder('utf-8',{fatal:true}).decode(bytes))};
+ }catch{
+  try{await reader?.cancel();}catch{/* failed body remains untrusted */}
+  deny();
+ }finally{reader?.releaseLock();}
+}
+function requirePageNotFound(data,pageAbsence){
+ // Ghost's typed absence is distinct from arbitrary proxy, HTML or
+ // ambiguous error responses. Both documented modern and legacy type
+ // spellings are accepted only if every supplied spelling agrees.
+ exactKeys(data,['errors']);
+ const list=data.errors;
+ requireTruth(pageAbsence&&Array.isArray(list)&&list.length===1);
+ const error=list[0];
+ requireTruth(error&&typeof error.message==='string'&&error.message.trim());
+ const types=['type','errorType'].filter(k=>Object.hasOwn(error,k));
+ requireTruth(types.length>0&&types.every(k=>error[k]==='NotFoundError'));
+}
 async function exactResponse(raw,options,fetchImpl,{pageAbsence=false,write=false}={}){
- const url=new URL(raw);requireTruth(url.origin===SITE&&!url.username&&!url.password&&!url.hash);
- const r=await fetchImpl(raw,{...options,redirect:'error'});
- const declared=r.headers.get('content-length');
- const type=r.headers.get('content-type')?.split(';',1)[0].trim().toLowerCase();
- if(r.redirected||r.url!==url.href||r.headers.has('content-range')||!(r.status===200||(pageAbsence&&r.status===404))||
-    type!=='application/json'||(declared!=null&&(!/^\d+$/.test(declared)||Number(declared)>MAX_RESPONSE_BYTES))){
-  try{await r.body?.cancel();}catch{/* invalid response stays invalid */}
+ const url=new URL(raw);
+ requireTruth(url.origin===SITE&&!url.username&&!url.password&&!url.hash);
+ const response=await fetchImpl(raw,{...options,redirect:'error'});
+ if(!approvedResponseHeaders(response,url.href,pageAbsence)){
+  try{await response.body?.cancel();}catch{/* invalid response stays invalid */}
   deny();
  }
- const chunks=[];let length=0;
- if(r.body)for await(const chunk of r.body){length+=chunk.byteLength;requireTruth(length<=MAX_RESPONSE_BYTES);chunks.push(Buffer.from(chunk));}
- const bytes=Buffer.concat(chunks,length);
- let data;try{data=parseStrictJson(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}catch{deny();}
- if(r.status===404){
-  // Absence is evidence only when the exact Ghost page endpoint returns its
-  // typed JSON not-found error, never an arbitrary CDN/proxy/HTML 404. Ghost
-  // documents errorType and modern Admin errors also carry type; reject
-  // missing, mixed or conflicting types and ambiguous multiple errors.
-  const err=data?.errors?.[0];
-  requireTruth(pageAbsence&&data&&Object.keys(data).length===1&&Array.isArray(data.errors)&&data.errors.length===1&&err&&typeof err.message==='string'&&err.message.trim()&&
-   (err.type==='NotFoundError'||err.errorType==='NotFoundError')&&(!Object.hasOwn(err,'type')||err.type==='NotFoundError')&&(!Object.hasOwn(err,'errorType')||err.errorType==='NotFoundError'));
- }else exactResourceEnvelope(data,url,{pageAbsence,write});
- const result=new Response(bytes,{status:r.status,headers:r.headers});Object.defineProperty(result,'url',{value:url.href});return result;
+ const {bytes,data}=await readRecoveryJson(response);
+ if(response.status===404)requirePageNotFound(data,pageAbsence);
+ else exactResourceEnvelope(data,url,{pageAbsence,write});
+ const validated=new Response(bytes,{status:response.status,headers:response.headers});
+ Object.defineProperty(validated,'url',{value:url.href});
+ return validated;
 }
 
 // Separate recovery facade. Existing #143 GET-only transport remains
@@ -136,39 +168,51 @@ export function createRecoveryGhostAccess({key,targets,firstProof,fetchImpl=glob
  const firstTarget=targets[0],writeIds=new Set(targets.slice(1).map(t=>t.binding.ghostPostId));requireTruth(writeIds.size===11&&!writeIds.has(firstTarget.binding.ghostPostId));
  const find=t=>{const found=byId.get(t?.binding?.ghostPostId);requireTruth(found&&found.slug===t.slug&&found.variantId===t.variantId&&found.ordinal===t.ordinal&&found.articleId===t.articleId&&found.locale===t.locale&&found.identityDigest===t.identityDigest&&found.classification===t.classification&&same(found.binding,t.binding));return found;};
  let activeLegacy=null;
- const legacyTransport=ghostGetOnly(async(raw,opts)=>{
-  const u=new URL(raw);requireTruth(opts.method==='GET'&&opts.body==null);
-  // Before the original read-only facade can fetch content, require this ID
-  // to be one of the twelve owner-reviewed public bindings.
-  const filter=u.searchParams.get('filter')??'';
-  if(filter.startsWith('id:')){const id=/^id:'([a-f0-9]{24})'\+/.exec(filter)?.[1];requireTruth(activeLegacy&&id===activeLegacy.binding.ghostPostId&&byId.has(id));}
+ const clientWith=transport=>new GhostAdminClient({url:SITE,key,fetchImpl:transport});
+ const legacyTransport=ghostGetOnly((raw,opts)=>{
+  requireTruth(opts.method==='GET'&&opts.body==null);
+  const filter=new URL(raw).searchParams.get('filter');
+  // Legacy content is permitted only for the currently selected approved
+  // ID; the existing inspection reader independently binds its source/slug.
+  if(filter?.startsWith('id:')){
+   const id=/^id:'([a-f0-9]{24})'\+/.exec(filter)?.[1];
+   requireTruth(byId.has(id)&&activeLegacy?.binding.ghostPostId===id);
+  }
   return exactResponse(raw,opts,fetchImpl);
  });
- const legacy=createApprovedInspectionReader(new GhostAdminClient({url:SITE,key,fetchImpl:legacyTransport}));
- let pending=null;
- // First read-only proof and eleven legacy preflights must be sealed before any write
- // capability exists. A fresh read authorizes only the next remaining ordinal; the
- // capability is consumed before one PUT and its successor waits for the
- // verified per-record completion. No call can reauthorize a sent record.
+ const legacy=createApprovedInspectionReader(clientWith(legacyTransport));
+ // A separately sealed ordered list authorizes the next capability only.
  const observed=new Map(),attemptedIds=new Set(),acknowledged=new Map(),readbackVerified=new Set();
  let sealed=null,firstObserved=null,nextIndex=0,freshGate=null,inProgress=null,blocked=false;
- const restricted=new GhostAdminClient({url:SITE,key,fetchImpl:async(raw,opts)=>{
-  const current=pending;requireTruth(current&&new URL(raw).href===current.url&&opts.method===current.method&&opts.body===current.body);
-  // The attempted first record is structurally outside the PUT allowlist,
-  // even if a caller attempts to forge an ordinal or pending capability.
-  if(current.method==='PUT'){const id=/^\/ghost\/api\/admin\/posts\/([a-f0-9]{24})\/$/.exec(new URL(raw).pathname)?.[1];requireTruth(writeIds.has(id)&&id!==firstTarget.binding.ghostPostId);}
-  pending=null; // A matching operation is consumed before transport, no retry.
-  current.mark?.();
-  return exactResponse(raw,opts,fetchImpl,{pageAbsence:current.pageAbsence,write:current.method==='PUT'});
- }});
- async function allow({method='GET',resource,query,body,pageAbsence=false,mark},call){
-  requireTruth(pending===null);pending={url:requestUrl(resource,query),method,body:body==null?undefined:JSON.stringify(body),pageAbsence,mark};
+ let pending=null;
+ function consumeCapability(raw,options){
+  const permit=pending;
+  requireTruth(permit&&permit.url===new URL(raw).href&&permit.method===options.method&&permit.body===options.body);
+  if(permit.method==='PUT'){
+   const id=/^\/ghost\/api\/admin\/posts\/([a-f0-9]{24})\/$/.exec(new URL(raw).pathname)?.[1];
+   requireTruth(writeIds.has(id)&&id!==firstTarget.binding.ghostPostId);
+  }
+  pending=null;
+  permit.mark?.();
+  return permit;
+ }
+ const restricted=clientWith((raw,options)=>{
+  const permit=consumeCapability(raw,options);
+  return exactResponse(raw,options,fetchImpl,{pageAbsence:permit.pageAbsence,write:permit.method==='PUT'});
+ });
+ async function allow(spec,call){
+  requireTruth(pending===null);
+  const {method='GET',resource,query,body,pageAbsence=false,mark}=spec;
+  pending=Object.freeze({url:requestUrl(resource,query),method,body:body==null?undefined:JSON.stringify(body),pageAbsence,mark});
   try{return await call(restricted);}finally{pending=null;}
  }
  const metadataQuery={fields:IDENTITY_FIELDS,include:'tags'};
- async function pageAbsent(t){find(t);const resource='pages/slug/'+encodeURIComponent(t.slug)+'/',query={fields:'id,slug,status,visibility'};
-  try{await allow({resource,query,pageAbsence:true},c=>c.request(resource,{query}));deny();}
-  catch(e){if(e?.status!==404)throw e;}
+ async function pageAbsent(t){
+  find(t);
+  const resource='pages/slug/'+encodeURIComponent(t.slug)+'/',query={fields:'id,slug,status,visibility'};
+  try{await allow({resource,query,pageAbsence:true},c=>c.request(resource,{query}));}
+  catch(e){if(e?.status===404)return;throw e;}
+  deny(); // A successfully fetched Page collides with the approved Post.
  }
  async function exactContent(t){
   find(t);const id=t.binding.ghostPostId,resource='posts/',query={filter:"id:'"+id+"'+status:published+visibility:public",limit:2,fields:CONTENT_FIELDS,formats:'lexical',include:'tags'};
@@ -179,8 +223,8 @@ export function createRecoveryGhostAccess({key,targets,firstProof,fetchImpl=glob
   find(t);const id=t.binding.ghostPostId,byIdPath='posts/'+id+'/',slugPath='posts/slug/'+encodeURIComponent(t.slug)+'/';
   const first=metadata(onePost(await allow({resource:byIdPath,query:metadataQuery},c=>c.request(byIdPath,{query:metadataQuery}))),t);
   const stable=metadata(onePost(await allow({resource:slugPath,query:metadataQuery},c=>c.request(slugPath,{query:metadataQuery}))),t);
-  requireTruth(same(identity(first),identity(stable)));await pageAbsent(t);
-  const content=await exactContent(t);requireTruth(same(identity(first),identity(content)));return content;
+  consistentIdentities(first,stable);await pageAbsent(t);
+  const content=await exactContent(t);consistentIdentities(first,content);return content;
  }
  return Object.freeze({
   getPublicationSiteOrigin:()=>legacy.getPublicationSiteOrigin(),
@@ -200,9 +244,9 @@ export function createRecoveryGhostAccess({key,targets,firstProof,fetchImpl=glob
    try{
     const source=projectionLookupTag(t.prepared.projection.identityTags);
     const entries=await legacy.getPostsBySourceTag(source);requireTruth(entries.length===1);const first=metadata(entries[0],t);
-    const stable=metadata(await legacy.getPostBySlug(t.slug),t);requireTruth(same(identity(first),identity(stable)));
+    const stable=metadata(await legacy.getPostBySlug(t.slug),t);consistentIdentities(first,stable);
     await pageAbsent(t);const legacyContent=boundIdentity(await legacy.getPostById(id),t);
-    requireTruth(typeof legacyContent.lexical==='string'&&same(identity(first),identity(legacyContent)));
+    requireTruth(typeof legacyContent.lexical==='string');consistentIdentities(first,legacyContent);
     const content=await exactContent(t);requireTruth(same(baseSnapshot(legacyContent),baseSnapshot(content)));
     const digest=stateDigest(content);
     if(sealed){requireTruth(digest===sealed[nextIndex].digest);freshGate={id,digest};}
@@ -236,28 +280,64 @@ export function createRecoveryGhostAccess({key,targets,firstProof,fetchImpl=glob
  });
 }
 
-// Use the existing inspection's exact 11-field comparison and approved
-// B2/B3 stale-pattern verifier against the three recorded reads. Requiring
-// the entire legacy tag list in canonical order also rules out migrated,
-// unknown, duplicate, reordered or mixed language tags before every write.
+// The frozen original inspection produces the legacy revision and immutable
+// proof. Recovery consumes that proof through the recorded reader, while its
+// own nested relation and raw-SEO fences remain separate.
+function recordedInspectionReader({first,stable,content}){
+ return {
+  getPublicationSiteOrigin:async()=>SITE,
+  getPostsBySourceTag:async()=>[first],
+  getPostBySlug:async()=>stable,
+  getPostById:async()=>content
+ };
+}
+function legacyClassificationMatches(classification,proof){
+ switch(classification){
+  case 'EXACT_LEGACY':
+   return proof.status==='MATCH'&&proof.storedSyncHashMatches&&proof.sourceRevisionMatches;
+  case 'KNOWN_STALE_PAIR':
+   return proof.status==='DRIFT_DETECTED'&&!proof.storedSyncHashMatches&&!proof.sourceRevisionMatches&&
+    proof.metadataReconciliation?.status==='METADATA_ONLY_PLAN_VERIFIED';
+  default:return false;
+ }
+}
+function requireOrderedLegacyTags(content,projection){
+ const revision=getProjectionSourceFingerprint(content),sync=getProjectionSyncHash(content);
+ requireTruth(revision&&sync);
+ const tags=projection.tags.concat(normalizeProjectionIdentityTags(projection.identityTags),
+  REVISION_TAG_PREFIX+revision.slice(7),SYNC_TAG_PREFIX+sync);
+ requireTruth(same(names(content),tags));
+}
 async function legacyProjection(t,records,desired){
- const {first,stable,content}=records;metadata(first,t);metadata(stable,t);boundIdentity(content,t);
- requireTruth(same(identity(first),identity(stable))&&same(identity(first),identity(content)));
- const reader={getPublicationSiteOrigin:async()=>SITE,getPostsBySourceTag:async()=>[first],getPostBySlug:async()=>stable,getPostById:async()=>content};
- const observed=await inspectPreparedPrior({prepared:t.prepared,cover:t.cover,client:reader});
- requireTruth(observed.identityDigest===t.identityDigest&&observed.identityDigest===idDigest(content.id)&&observed.publicationInstantMatches&&Object.keys(observed.fieldEquality??{}).length===11&&Object.values(observed.fieldEquality).every(Boolean));
- const revision=getProjectionSourceFingerprint(content),sync=getProjectionSyncHash(content);requireTruth(revision&&sync);
- const canonical=[...t.prepared.projection.tags,...normalizeProjectionIdentityTags(t.prepared.projection.identityTags),REVISION_TAG_PREFIX+revision.slice(7),SYNC_TAG_PREFIX+sync];
- requireTruth(same(names(content),canonical));
- if(t.classification==='EXACT_LEGACY')requireTruth(observed.status==='MATCH'&&observed.storedSyncHashMatches&&observed.sourceRevisionMatches);
- else requireTruth(t.classification==='KNOWN_STALE_PAIR'&&observed.status==='DRIFT_DETECTED'&&!observed.storedSyncHashMatches&&!observed.sourceRevisionMatches&&observed.metadataReconciliation?.status==='METADATA_ONLY_PLAN_VERIFIED');
- exactNonTag(content,desired);return content;
+ const {first,stable,content}=records;
+ for(const entry of [first,stable])metadata(entry,t);
+ boundIdentity(content,t);
+ consistentIdentities(first,stable,content);
+ const proof=await inspectPreparedPrior({prepared:t.prepared,cover:t.cover,client:recordedInspectionReader(records)});
+ const fields=Object.values(proof.fieldEquality??{});
+ requireTruth(proof.identityDigest===t.identityDigest&&proof.identityDigest===idDigest(content.id)&&
+  proof.publicationInstantMatches&&fields.length===11&&fields.every(Boolean));
+ requireOrderedLegacyTags(content,t.prepared.projection);
+ requireTruth(legacyClassificationMatches(t.classification,proof));
+ exactNonTag(content,desired);
+ return content;
+}
+async function requireExistingAssetDelivery(p,context,fetchImpl){
+ const publisher=verifiedAssetDelivery({
+  priorPlans:p.assetPlans,hostPublisher:null,known:true,
+  carrierContext:context,priorCarrierContext:context,fetchImpl
+ });
+ for(const asset of p.assetPlans){
+  const result=await planAssetDelivery(publisher,asset);
+  requireTruth(result.plan.action==='reuse'&&result.plan.url===asset.url);
+ }
 }
 async function verifyAssets({t,priorRoot,repoRoot,access,fetchImpl}){
- const p=t.prepared,cover=await verifyUnchangedKnownCover({prior:p,priorRoot,desired:p,repoRoot:priorRoot,binding:t.binding,client:access,fetchImpl});
- const context={repoRoot,repository:REPOSITORY,sourceSha:PRIOR,legacyCarrier:t.binding.priorAssetCarrier};
- const publisher=verifiedAssetDelivery({priorPlans:p.assetPlans,hostPublisher:null,known:true,carrierContext:context,priorCarrierContext:context,fetchImpl});
- for(const asset of p.assetPlans){const {plan}=await planAssetDelivery(publisher,asset);requireTruth(plan.action==='reuse'&&plan.url===asset.url);}
+ const p=t.prepared,binding=t.binding;
+ const cover=await verifyUnchangedKnownCover({prior:p,priorRoot,desired:p,
+  repoRoot:priorRoot,binding,client:access,fetchImpl});
+ await requireExistingAssetDelivery(p,{repoRoot,repository:REPOSITORY,
+  sourceSha:PRIOR,legacyCarrier:binding.priorAssetCarrier},fetchImpl);
  return desiredPublishedPayload(p,cover);
 }
 function exactUpdated(p,t,desired,old,ack=null){

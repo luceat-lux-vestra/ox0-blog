@@ -465,6 +465,8 @@ async function publicationBoundarySelfTest() {
     ['original incident workflow substitution', recovery.replace('run: node scripts/recover-approved-bindings.mjs\n', 'run: node scripts/migrate-approved-bindings.mjs\n'), false],
     ['remove diagnostic guard', recovery.replace('case "$DIAGNOSTIC_RECEIPT"', 'case example'), false],
     ['remove current authority', recovery.replace('      - name: Reverify exact current main immediately before recovery', '      - name: No current authority'), false],
+    ['second new run', recovery.replace("github.run_number == '1'", "github.run_number != '0'"), false],
+    ['remove pre-checkout run-number guard', recovery.replace('          test "$GITHUB_RUN_NUMBER" = 1\n', ''), false],
     ['retry attempt', recovery.replace("github.run_attempt == '1'", "github.run_attempt != '0'"), false],
     ['workflow-level credentials', 'env:\n  EXTRA: $' + '{{ secrets.GHOST_ADMIN_API_KEY }}\n' + recovery, false],
     ['changed source', recovery.replace('ref: $' + '{{ inputs.source_sha }}', 'ref: main'), false],
