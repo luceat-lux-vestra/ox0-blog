@@ -24,7 +24,11 @@ function explicitlyHiddenStyle(style){
  return declarations.some(declaration=>{
   const colon=declaration.indexOf(':');if(colon<0)return false;
   const property=declaration.slice(0,colon).trim().toLowerCase();
-  const value=declaration.slice(colon+1).trim().toLowerCase().replace(/\s*!\s*important\s*$/,'').trim();
+  const raw=declaration.slice(colon+1).trim().toLowerCase();
+  // Strip only a terminal !important declaration modifier. A backward
+  // suffix check avoids the unanchored whitespace regex's repeated scans.
+  const beforeImportant=raw.endsWith('important')?raw.slice(0,-'important'.length).trimEnd():raw;
+  const value=raw.endsWith('important')&&beforeImportant.endsWith('!')?beforeImportant.slice(0,-1).trimEnd():raw;
   return (property==='display'&&value==='none')||
    (property==='visibility'&&['hidden','collapse'].includes(value))||
    (property==='content-visibility'&&value==='hidden')||

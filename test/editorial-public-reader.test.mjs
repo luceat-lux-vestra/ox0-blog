@@ -62,3 +62,13 @@ test('required visible projection rejects explicit hidden elements and ancestors
  const visible=html.replace('<header class="gh-article-header">','<header aria-hidden="false" style="color: red" class="gh-article-header">').replace('</article>','</article><aside hidden>Unrelated content</aside>');
  assert.equal(qualifyEditorialPublicHtml({...args,html:visible}).sourceProjectionVerified,true);
 });
+
+test('explicit inline visibility handles exact important suffixes without scanning long whitespace quadratically',()=>{
+ const styled=style=>html.replace('<header class="gh-article-header">',`<header style="${style}" class="gh-article-header">`);
+ for(const style of ['display:none!important','DISPLAY: none ! IMPORTANT ', 'display:none \t ! \n important \r', 'visibility:hidden !IMPORTANT', 'opacity:0 !important', 'display:none'+' '.repeat(16384)+'!'+' '.repeat(16384)+'important']){
+  assert.throws(()=>qualifyEditorialPublicHtml({...args,html:styled(style)}),/NOT_VERIFIED/,style.slice(0,48));
+ }
+ for(const style of ['display:block!important','display:none important','display:none !important extra','color:red'+' '.repeat(131072)+'ignored']){
+  assert.equal(qualifyEditorialPublicHtml({...args,html:styled(style)}).sourceProjectionVerified,true,style.slice(0,48));
+ }
+});
