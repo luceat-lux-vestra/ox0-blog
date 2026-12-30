@@ -234,6 +234,41 @@ async function publicationBoundarySelfTest() {
     if (changed === recheckStep) throw new Error('Manual recheck fixture did not change');
     return manual.slice(0, recheckStart) + changed + manual.slice(recheckEnd);
   };
+  // Exercise each Article current-main gate as an isolated valid YAML
+  // step. Require the fixture mutation to take effect and the exact authority
+  // violation, not a coincidental unrelated parser error.
+  const changeGuard = (source, label, followingLabel, change) => {
+    const marker = '      - name: ' + label + '\n';
+    const nextMarker = '      - name: ' + followingLabel;
+    const start = source.indexOf(marker), end = source.indexOf(nextMarker, start + marker.length);
+    if (start === -1 || end === -1 || source.indexOf(marker, start + marker.length) !== -1) {
+      throw new Error('Missing or repeated authority fixture: ' + label);
+    }
+    const original = source.slice(start, end), changed = change(original, marker);
+    if (changed === original) throw new Error('Authority fixture did not change: ' + label);
+    return source.slice(0, start) + changed + source.slice(end);
+  };
+  const autoLateLabel = 'Reverify exact current main before Ghost operations';
+  const manualEarlyLabel = 'Verify dispatch source is still current main';
+  const autoViolation = autoName + ': exact-main publication recheck must precede the first Ghost operation';
+  const earlyViolation = manualName + ': manual Article checkout must follow its exact-main preflight';
+  const autoGuard = change => changeGuard(auto, autoLateLabel, 'Preflight every selected production transition', change);
+  const earlyGuard = change => changeGuard(manual, manualEarlyLabel, 'Check out exact authorized source', change);
+  const exactGuardFixtures = [
+    [autoName, autoGuard(() => ''), false, 'automatic exact-main guard absent', autoViolation],
+    [autoName, autoGuard(step => step.replace('test "$CURRENT_MAIN_SHA" = "$SOURCE_SHA"', 'true')), false, 'automatic exact-main guard bypassed', autoViolation],
+    [autoName, autoGuard(step => step.replace("if: steps.discover.outputs.has_articles == 'true'", 'if: false')), false, 'automatic exact-main guard skipped', autoViolation],
+    [autoName, autoGuard((step, marker) => step.replace(marker, marker + '        continue-on-error: true\n')), false, 'automatic exact-main guard must fail closed', autoViolation],
+    [autoName, autoGuard(step => step + '      - name: Inert intervening fixture\n        run: echo inert\n\n'), false, 'automatic exact-main guard must immediately precede preflight', autoViolation],
+    [autoName, autoGuard(step => step.replace('GITHUB_TOKEN: ', 'OTHER_FIXTURE_TOKEN: ')), false, 'automatic exact-main read authority drift', autoViolation],
+    [autoName, autoGuard(step => step + step), false, 'automatic exact-main guard repeated', autoViolation],
+    [manualName, earlyGuard(() => ''), false, 'manual exact-main preflight absent', earlyViolation],
+    [manualName, earlyGuard(step => step.replace('test "$CURRENT_MAIN_SHA" = "$OX0_ARTICLE_SOURCE_SHA"', 'true')), false, 'manual exact-main preflight bypassed', earlyViolation],
+    [manualName, earlyGuard((step, marker) => step.replace(marker, marker + '        if: false\n')), false, 'manual exact-main preflight skipped', earlyViolation],
+    [manualName, earlyGuard((step, marker) => step.replace(marker, marker + '        continue-on-error: true\n')), false, 'manual exact-main preflight must fail closed', earlyViolation],
+    [manualName, earlyGuard(step => step + '      - name: Inert intervening fixture\n        run: echo inert\n\n'), false, 'manual exact-main preflight must immediately precede checkout', earlyViolation],
+    [manualName, earlyGuard(step => step.replace('GITHUB_TOKEN: ', 'OTHER_FIXTURE_TOKEN: ')), false, 'manual exact-main preflight authority drift', earlyViolation]
+  ];
   // Mutate just the reviewed inspection job, reject no-op fixture edits and
   // keep the generated YAML structurally valid so the negative controls
   // exercise the credential/AST boundary rather than duplicate-key parsing.
@@ -291,6 +326,7 @@ async function publicationBoundarySelfTest() {
     name + ': publication job must not declare an unreviewed container'
   ]));
   const cases = [
+    ...exactGuardFixtures,
     ...jobEnvironmentFixtures,
     ...containerFixtures,
     [autoName, auto.replace('      SOURCE_SHA: ' + '$' + '{{ github.sha }}\n', '      SOURCE_SHA: inert-fixture\n'), false,
@@ -341,7 +377,9 @@ async function publicationBoundarySelfTest() {
     [autoName, anchoredAuto, true, 'reviewed credential anchor alone'],
     [autoName, aliasAuto, false, 'secret context through alias', autoName + ': Credential authority outside a reviewed operation'],
     [autoName, auto.replace('GHOST_ADMIN_API_KEY: ', 'OTHER_FIXTURE_KEY: '), false, 'credential shape drift'],
-    [autoName, auto.replace('          set -eu\n          merged_match=', '          set -u\n          merged_match='), false, 'reviewed proof executable body drift'],
+    [autoName, changeGuard(auto, 'Prove source is a reviewed PR merge to main', 'Discover Articles affected by this main push',
+      step => step.replace('          set -eu\n', '          set -u\n')), false, 'reviewed proof executable body drift',
+      autoName + ': exact reviewed-merge proof must run unconditionally before any Ghost authority'],
     [autoName, auto.replace('node scripts/main-push-article.mjs "$manifest" plan-publish', 'node scripts/main-push-article.mjs "$manifest" unrelated'), false, 'reviewed execution step drift'],
     [manualName, manual.replace('name: Reverify current main immediately before operation', 'name: unrelated verification'), false, 'manual authority ordering drift'],
     [manualName, changeRecheck((step) => step.replace('          set -eu\n', '          set -e\n')), false, 'manual recheck executable body drift'],

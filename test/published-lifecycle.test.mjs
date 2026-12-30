@@ -283,9 +283,17 @@ test('public registry rejects duplicate ownership, draft uuid and unknown fields
  ]) assert.throws(()=>validatePublicBindings({version:1,entries:[{...e,...invalid}]}),/invalid/);
 });
 test('authority read is pinned to exact main and will not redirect or accept stale source',async()=>{
- const sha='a'.repeat(40),make=x=>freshMainAuthority({repository:'test/example',sourceSha:sha,token:'fixture',fetchImpl:async(url,opts)=>{
-   assert.equal(url,'https://api.github.com/repos/test/example/git/ref/heads/main');assert.equal(opts.redirect,'error');return new Response(JSON.stringify({object:{sha:x}}))}});
- await make(sha)();await assert.rejects(make('b'.repeat(40)),/advanced/);
+ const sha='a'.repeat(40),exact={ref:'refs/heads/main',object:{type:'commit',sha}};
+ const make=(payload,status=200)=>freshMainAuthority({repository:'test/example',sourceSha:sha,token:'fixture',fetchImpl:async(url,opts)=>{
+   assert.equal(url,'https://api.github.com/repos/test/example/git/ref/heads/main');assert.equal(opts.redirect,'error');
+   return new Response(JSON.stringify(payload),{status})}});
+ await make(exact)();
+ for(const payload of [
+  {...exact,object:{...exact.object,sha:'b'.repeat(40)}},{...exact,ref:'refs/heads/other'},
+  {...exact,object:{...exact.object,type:'tag'}},{object:{sha}},null
+ ])await assert.rejects(make(payload),/advanced/);
+ await assert.rejects(make(exact,201),/advanced/);
+ await assert.rejects(make(exact,404),/advanced/);
 });
 
 test('authority failure before the first locale write is not a reconciliation event',async()=>{

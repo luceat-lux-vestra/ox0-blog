@@ -52,6 +52,10 @@ For a non-draft PR with affected Articles, open the `article-preview.html` artif
 
 `.github/workflows/article-publication-lifecycle.yml` considers reviewed merges to protected `main` with changes under `posts/**` or `host/**`. It requires the exact merge commit to remain current, uses the push's previous commit as the baseline, and checks readiness, source, and publication guards.
 
+Before the first Ghost-credentialed preflight, the workflow must independently verify that GitHub's successful HTTP 200 exact `refs/heads/main` commit response equals the reviewed source. The publication CLI repeats this check before preparation and mutations. An unrelated later `main` commit is not acceptable, even when the selected Article is unchanged. When scheduling a first publication, do not merge any other changes to `main` (or dispatch another publication operation) until the automatic publication run has finished and its real outcome has been verified.
+
+If `main` advances before or during the run, keep the stopped/partial outcome as evidence; do not attempt first-create by rerunning or dispatching it manually. The later commit already contains the Article, and a run-local pre-write stop does not prove across runs that no Ghost creation was dispatched. Use the separately reviewed operator recovery and exact identity reconciliation in the published-only workflow contract. No automatic retries or rollback are implied.
+
 For an Article not present at that baseline, only attempt 1 may create the unpublished in-run stage. Promotion requires exact Ghost readback of the returned ID and managed fields, using Ghost's current version. Known-post revisions use reviewed public bindings and the exact accepted prior source; they do not create drafts. Do not retry an ambiguous creation, infer ownership by slug, or change the visibility of an existing public post.
 
 ## Plan or publish a known revision manually

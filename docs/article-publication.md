@@ -223,7 +223,7 @@ On same-repository pull requests it runs trusted base tooling against the exact 
 
 On the corresponding `main` push, the exact affected Article bundles are revalidated and fresh production plans are classified. The merge event supplies production intent; the control surface creates the exact-source authorization envelope only after all merge-time checks pass. First publication remains `draft-promotion`, so an Article that should have been staged as a PR draft cannot silently widen into first-create production publication. Existing managed published revisions use `published-revision` and stay public.
 
-The workflow allows an unrelated later `main` commit only when the selected Article directory is unchanged. If that Article changed again, the older run fails closed and the later Article-changing push owns publication.
+The historical workflow allowed an unrelated later `main` commit when the selected Article directory was unchanged. That tolerance is retired: the active published-only workflow requires the protected `main` head to equal the reviewed source commit exactly, before Ghost preflight and during the publication operation. Even an unrelated later merge stops the run; follow the [current operator guidance](article-operations.md#publish-a-reviewed-merge) instead of relying on this historical rule.
 
 After every selected locale has post-verified as `PUBLISHED_CURRENT`, the workflow may emit a `blog-publication` repository dispatch to refresh the GitHub profile Publications projection. That downstream profile refresh never authorizes or repairs Ghost publication.
 ## Manual production recovery/control surface

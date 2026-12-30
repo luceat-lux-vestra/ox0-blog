@@ -430,11 +430,16 @@ export async function runPublishedWorkflow({
 }
 export function freshMainAuthority({repository,sourceSha,token,fetchImpl=globalThis.fetch}){
  if(!SAFE_REPO.test(repository??'')||!token)throw Error('trusted GitHub main read is unavailable');
+ requireSha(sourceSha,'source');
  return async ()=>{
    const response=await fetchImpl('https://api.github.com/repos/'+repository+'/git/ref/heads/main',{
     headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},
     redirect:'error',signal:AbortSignal.timeout(15000)
    });
-   if(!response.ok||(await response.json()).object?.sha!==sourceSha)throw Error('protected main advanced or could not be verified');
+   if(response.status!==200)throw Error('protected main advanced or could not be verified');
+   const ref=await response.json();
+   if(ref?.ref!=='refs/heads/main'||ref.object?.type!=='commit'||ref.object?.sha!==sourceSha){
+    throw Error('protected main advanced or could not be verified');
+   }
  };
 }

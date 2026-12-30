@@ -286,6 +286,40 @@
           violations << "#{name}: reviewed profile operation must follow the exact Ghost operation once"
         end
 
+        # Pin the exact Article current-main authority check (automatic and
+        # manual) before any Ghost-bearing operation. Transport must complete
+        # successfully before parsing; a valid-looking partial body is not
+        # proof of a successful GitHub API read. The separate Page/inspection
+        # guards keep their existing reviewed contracts.
+        article_main_ref_prefix = <<~'ARTICLE_MAIN_REF'
+          set -eu
+          CURRENT_MAIN_RESPONSE="$(curl --fail --silent --show-error --proto '=https' --max-time 15 --write-out '\n%{http_code}' \
+            --header "Authorization: Bearer $GITHUB_TOKEN" \
+            --header 'Accept: application/vnd.github+json' \
+            --header 'X-GitHub-Api-Version: 2022-11-28' \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/heads/main")"
+          test "${CURRENT_MAIN_RESPONSE##*$'\n'}" = 200 || { echo 'main ref read did not return HTTP 200' >&2; exit 1; }
+          CURRENT_MAIN_JSON="${CURRENT_MAIN_RESPONSE%$'\n'*}"
+          CURRENT_MAIN_SHA="$(/usr/bin/python3 -I -c '
+          import json, re, sys
+          payload = json.load(sys.stdin)
+          obj = payload["object"]
+          sha = obj["sha"]
+          if payload["ref"] != "refs/heads/main" or obj["type"] != "commit" or not isinstance(sha, str) or not re.fullmatch(r"[a-f0-9]{40}", sha) or sha == "0" * 40:
+              raise SystemExit("invalid exact main commit ref")
+          print(sha)
+          ' <<< "$CURRENT_MAIN_JSON")"
+        ARTICLE_MAIN_REF
+        article_main_check = lambda do |source_variable, message|
+          article_main_ref_prefix.strip + "\n" + [
+            'test "$CURRENT_MAIN_SHA" = "$' + source_variable + '" || {',
+            "  echo '" + message + "' >&2",
+            '  exit 1',
+            '}'
+          ].join("\n")
+        end
+        github_only_env = {"GITHUB_TOKEN" => expression.call("github.token")}
+
         if auto
           proof_indexes = steps.each_index.select { |i| step_name.call(steps[i]) == "Prove source is a reviewed PR merge to main" }
           proof_index = proof_indexes.first
@@ -294,14 +328,14 @@
           # presence of substrings that resemble the required predicate.
           expected_proof = <<~'PROOF'
             set -eu
-            merged_match="$(
-              curl --fail --silent --show-error \
-                --header "Authorization: Bearer $GITHUB_TOKEN" \
-                --header 'Accept: application/vnd.github+json' \
-                --header 'X-GitHub-Api-Version: 2022-11-28' \
-                "https://api.github.com/repos/$GITHUB_REPOSITORY/commits/$SOURCE_SHA/pulls" \
-              | python3 -c 'import json, os, sys; sha=os.environ["SOURCE_SHA"]; prs=json.load(sys.stdin); print(sum(1 for pr in prs if pr.get("merged_at") and pr.get("base", {}).get("ref") == "main" and pr.get("merge_commit_sha") == sha))'
-            )"
+            MERGED_PRS_RESPONSE="$(curl --fail --silent --show-error --proto '=https' --max-time 15 --write-out '\n%{http_code}' \
+              --header "Authorization: Bearer $GITHUB_TOKEN" \
+              --header 'Accept: application/vnd.github+json' \
+              --header 'X-GitHub-Api-Version: 2022-11-28' \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/commits/$SOURCE_SHA/pulls")"
+            test "${MERGED_PRS_RESPONSE##*$'\n'}" = 200 || { echo 'reviewed-merge proof did not return HTTP 200' >&2; exit 1; }
+            MERGED_PRS_JSON="${MERGED_PRS_RESPONSE%$'\n'*}"
+            merged_match="$(/usr/bin/python3 -I -c 'import json, os, sys; sha=os.environ["SOURCE_SHA"]; prs=json.load(sys.stdin); print(sum(1 for pr in prs if pr.get("merged_at") and pr.get("base", {}).get("ref") == "main" and pr.get("merge_commit_sha") == sha))' <<< "$MERGED_PRS_JSON")"
             test "$merged_match" -ge 1 || {
               echo 'main push is not the exact merge commit of a reviewed PR; refusing automatic publication' >&2
               exit 1
@@ -337,6 +371,17 @@
              scalar.call(discovery["run"]).strip != expected_discovery.strip
             violations << "#{name}: exact unconditional Article discovery must precede Ghost authority"
           end
+          auto_recheck_indexes = steps.each_index.select { |i| step_name.call(steps[i]) == "Reverify exact current main before Ghost operations" }
+          auto_recheck_index = auto_recheck_indexes.first
+          auto_recheck = auto_recheck_index && steps[auto_recheck_index]
+          if auto_recheck_indexes.length != 1 || discovery_indexes.length != 1 || authority_indexes.empty? ||
+             auto_recheck_index <= discovery_index || auto_recheck_index + 1 != authority_indexes.first ||
+             auto_recheck.keys.sort != %w[env if name run] ||
+             scalar.call(auto_recheck["if"]) != "steps.discover.outputs.has_articles == 'true'" ||
+             mapping.call(auto_recheck["env"]).transform_values { |value| scalar.call(value) } != github_only_env ||
+             scalar.call(auto_recheck["run"]).strip != article_main_check.call("SOURCE_SHA", "main advanced during workflow; refusing stale Article publication before Ghost operations")
+            violations << "#{name}: exact-main publication recheck must precede the first Ghost operation"
+          end
         else
           recheck_indexes = steps.each_index.select { |i| step_name.call(steps[i]) == "Reverify current main immediately before operation" }
           recheck_index = recheck_indexes.first
@@ -360,6 +405,20 @@
           RECHECK
           if page
             expected_recheck = expected_recheck.gsub("OX0_ARTICLE_SOURCE_SHA", "OX0_PAGE_SOURCE_SHA").gsub("stale Article operation", "stale Page operation")
+          else
+            expected_recheck = article_main_check.call("OX0_ARTICLE_SOURCE_SHA", "main advanced during workflow; refusing stale Article operation")
+            early_indexes = steps.each_index.select { |i| step_name.call(steps[i]) == "Verify dispatch source is still current main" }
+            checkout_indexes = steps.each_index.select { |i| step_name.call(steps[i]) == "Check out exact authorized source" }
+            bind_indexes = steps.each_index.select { |i| step_name.call(steps[i]) == "Verify dispatch source binding before checkout" }
+            early_index = early_indexes.first
+            early = early_index && steps[early_index]
+            if early_indexes.length != 1 || checkout_indexes.length != 1 || bind_indexes.length != 1 ||
+               early_index != bind_indexes.first + 1 || early_index + 1 != checkout_indexes.first ||
+               early.keys.sort != %w[env name run] ||
+               mapping.call(early["env"]).transform_values { |value| scalar.call(value) } != github_only_env ||
+               scalar.call(early["run"]).strip != article_main_check.call("OX0_ARTICLE_SOURCE_SHA", "source_sha is no longer current main; dispatch a fresh operation")
+              violations << "#{name}: manual Article checkout must follow its exact-main preflight"
+            end
           end
           if recheck_indexes.length != 1 || authority_indexes.length != 1 ||
              recheck_index + 1 != authority_indexes.first ||
