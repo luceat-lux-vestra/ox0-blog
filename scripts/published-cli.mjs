@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { GhostAdminClient } from '../src/ghost-client.mjs';
 import { loadHostRuntime } from '../src/host-runtime.mjs';
-import { freshMainAuthority, runPublishedWorkflow } from '../src/published-workflow.mjs';
+import { AssetPreparationFailure, freshMainAuthority, runPublishedWorkflow } from '../src/published-workflow.mjs';
 import { requireArticleMainPushContext, requireArticleWorkflowDispatchContext } from '../src/workflow-dispatch-control.mjs';
 
 export function requirePublishedCliInputs({kind, env, args, event}) {
@@ -46,13 +46,53 @@ export async function runPublishedCli(kind) {
   process.stdout.write(JSON.stringify(result)+'\n');
   if(!['VERIFIED','PLANNED'].includes(result.status))process.exitCode=1;
 }
+export function publishedCliStopDiagnostic(error) {
+  if(error instanceof AssetPreparationFailure){
+   // Do not print the cause, provider URLs, storage keys or raw responses.
+   // A missing receipt is not proof that an attempted upload did not occur.
+   return {name:'PublicationStopped',message:'ASSET_PREPARATION_STOPPED; no Ghost mutation; confirmed results only; no automatic retry',
+    reason:error.reason,completedAssets:error.completedAssets};
+  }
+  // Transport diagnostics can include Ghost responses and IDs. Keep this
+  // runtime's public output bounded to safe control messages.
+  const msg=error instanceof Error?error.message:'unknown';
+  // Only fixed, source-defined public messages/reasons may cross the log
+  // boundary. A transport or host adapter can supply arbitrary message and
+  // reason text; a matching prefix or uppercase string alone is not proof.
+  const controls=new Set([
+   'Article Ghost control surface requires GitHub Actions',
+   'Article Ghost control surface requires workflow_dispatch',
+   'Article Ghost control surface may run only from refs/heads/main',
+   'Article Ghost control surface requires lowercase 40-hex source SHAs',
+   'Article main-push control surface requires GitHub Actions',
+   'Article main-push control surface requires push',
+   'Article main-push control surface may run only from refs/heads/main',
+   'Article main-push control surface requires lowercase 40-hex source SHAs',
+   'workflow source_sha must equal the exact workflow_dispatch main SHA',
+   'workflow source_sha must equal the exact main push SHA',
+   'exactly one Article manifest is required',
+   'source and previous source must match the exact non-force main push',
+   'GitHub event file is required',
+   'dispatch must match the exact authorized workflow inputs',
+   'only plan-publish or publish; PR drafts are replaced by HTML preview',
+   'previous_source_sha must be a different nonzero lowercase 40-hex SHA',
+   'Ghost publication environment is not configured',
+   'trusted GitHub main read is unavailable'
+  ]);
+  const reasons=new Set([
+   'PUBLIC_LOCALE_REQUIRED','LOCAL_FEATURE_IMAGE_REQUIRES_PROVENANCE','SUBJECT_TAGS_MUST_BE_PUBLIC',
+   'KNOWN_PUBLIC_BINDING_REQUIRED','KNOWN_PUBLIC_BASELINE_REQUIRED','PUBLIC_URL_CHANGE_REQUIRES_SEPARATE_REVIEW',
+   'GHOST_ID_OR_VERSION_INVALID','PUBLISHED_URL_OR_DATE_INVALID','PUBLIC_URL_OR_DATE_BASELINE_MISMATCH',
+   'SLUG_OWNERSHIP_OR_COLLISION','MANUAL_DRIFT_OR_BASELINE_MISMATCH','LOCALE_SET_INVALID','DUPLICATE_SLUG',
+   'LOCAL_BODY_ASSET_CHANGE_REQUIRES_PROVENANCE'
+  ]);
+  const message=controls.has(msg)?msg:msg.startsWith('production workflow confirmation must equal ')
+   ?'production workflow confirmation must match the exact authorized inputs':'PRECONDITION_FAILED; no automatic retry';
+  return {name:'PublicationStopped',message,reason:reasons.has(error?.reason)?error.reason:null};
+}
 export async function guardedPublishedCli(kind) {
  try{await runPublishedCli(kind);}catch(error){
-   // Transport diagnostics can include Ghost responses and IDs. Keep this
-   // runtime's public output bounded to safe control messages.
-   const msg=error instanceof Error?error.message:'unknown';
-   const control=/^(Article .* (requires|may run only)|workflow source_sha must equal|production workflow confirmation must|exactly one Article manifest|source and previous source|GitHub event file|dispatch must match|only plan-publish|previous_source_sha|Ghost publication environment|trusted GitHub main read)/.test(msg);
-   process.stderr.write(JSON.stringify({name:'PublicationStopped',message:control?msg:'PRECONDITION_FAILED; no automatic retry',reason:error?.reason??null})+'\n');
+   process.stderr.write(JSON.stringify(publishedCliStopDiagnostic(error))+'\n');
    process.exitCode=1;
  }
 }

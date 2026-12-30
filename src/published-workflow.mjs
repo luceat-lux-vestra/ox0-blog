@@ -189,6 +189,21 @@ function desiredAssets(prepared){
  return [...assets.values()];
 }
 
+// Confirmed results are source-bound receipts, not provider diagnostics or
+// a claim about the current delivery state. Retain only the sanitized fields
+// already validated by publishPlannedMaterialAssets.
+function completedAssetReceipt({ref,fingerprint,action}){
+ return {ref,fingerprint,action};
+}
+export class AssetPreparationFailure extends Error {
+ constructor(reason,completedAssets,cause){
+  super(reason,{cause});
+  this.name='AssetPreparationFailure';
+  this.reason=reason;
+  this.completedAssets=completedAssets.map(completedAssetReceipt);
+ }
+}
+
 async function verifyHistoricalRawDelivery({prior,asset,hostPublisher,priorCarrierContext,fetchImpl}){
  if(!priorCarrierContext)throw Error('known prior body asset carrier evidence is missing');
  // The historical source selected the accepted URL; deriving from current
@@ -322,29 +337,48 @@ export async function runPublishedWorkflow({
     desired:v,repoRoot,binding:bound,client,fetchImpl});
   }
  }
- return publishPreparedLocales({client,locales,planningOnly,assertFreshAuthority,
+ const completedAssets=[];
+ const result=await publishPreparedLocales({client,locales,planningOnly,assertFreshAuthority,
   verifyBeforeLocaleAssets:verifyLocaleAssets,verifyFinalAssets:verifyLocaleAssets,
   async prepareAssets(){
    const initialAssets=desiredAssets(fresh.prepared);
-   await publishPlannedMaterialAssets({plans:initialAssets,repoRoot,assetPublisher});
-   await assertFreshAuthority();
-   assertExactInputs(repoRoot,context.sourceSha);
-   const again=await prepareArticlePublicationSource({repoRoot,manifestPath,action:'publish',...renderer,client});
-   const againLocales=await prepareLocales(again.prepared);
-   const snapshot=(prepared,targets)=>JSON.stringify(prepared.map((x,i)=>({source:x.sourceFingerprint,payload:targets[i].desired,remote:x.remoteResourceApprovals,
-    assets:(x.assetPlans??[]).map(({action,...asset})=>asset)})));
-   if(snapshot(again.prepared,againLocales)!==snapshot(fresh.prepared,locales))throw Error('authorized source/output or asset target changed after preflight');
-   // A completed publish may become reusable. An initially reused asset had
-   // no upload, however: needing publication now must stop before Ghost.
-   // Recheck the deduplicated plans too, rejecting conflicting locale actions.
-   const initialActions=new Map(initialAssets.map(asset=>[asset.ref,asset.action]));
-   const revalidatedAssets=desiredAssets(again.prepared);
-   if(revalidatedAssets.some(asset=>initialActions.get(asset.ref)==='reuse'&&asset.action==='publish')){
-    throw Error('asset action changed after preflight');
+   try {
+    // Keep each confirmed result as it completes. If a later provider call
+    // fails or loses its acknowledgement, its storage outcome is unknown;
+    // earlier confirmed results must still be available, with no retry.
+    for(const asset of initialAssets){
+     const [completed]=await publishPlannedMaterialAssets({plans:[asset],repoRoot,assetPublisher});
+     completedAssets.push(completedAssetReceipt(completed));
+    }
+   }catch(cause){
+    throw new AssetPreparationFailure('ASSET_PUBLICATION_FAILED',completedAssets,cause);
    }
-   for(const asset of revalidatedAssets)latestBodyPlans.set(asset.ref,asset);
+   try {
+    await assertFreshAuthority();
+    assertExactInputs(repoRoot,context.sourceSha);
+    const again=await prepareArticlePublicationSource({repoRoot,manifestPath,action:'publish',...renderer,client});
+    const againLocales=await prepareLocales(again.prepared);
+    const snapshot=(prepared,targets)=>JSON.stringify(prepared.map((x,i)=>({source:x.sourceFingerprint,payload:targets[i].desired,remote:x.remoteResourceApprovals,
+     assets:(x.assetPlans??[]).map(({action,...asset})=>asset)})));
+    if(snapshot(again.prepared,againLocales)!==snapshot(fresh.prepared,locales))throw Error('authorized source/output or asset target changed after preflight');
+    // A completed publish may become reusable. An initially reused asset had
+    // no upload, however: needing publication now must stop before Ghost.
+    // Recheck the deduplicated plans too, rejecting conflicting locale actions.
+    const initialActions=new Map(initialAssets.map(asset=>[asset.ref,asset.action]));
+    const revalidatedAssets=desiredAssets(again.prepared);
+    if(revalidatedAssets.some(asset=>initialActions.get(asset.ref)==='reuse'&&asset.action==='publish')){
+     throw Error('asset action changed after preflight');
+    }
+    for(const asset of revalidatedAssets)latestBodyPlans.set(asset.ref,asset);
+   }catch(cause){
+    throw new AssetPreparationFailure('ASSET_SOURCE_REVALIDATION_FAILED',completedAssets,cause);
+   }
   }
  });
+ // Later locale failures do not undo storage preparation. Report the same
+ // sanitized confirmed results alongside every publication outcome; a
+ // planning-only result has an empty list and performs no asset operation.
+ return {...result,completedAssets};
 }
 export function freshMainAuthority({repository,sourceSha,token,fetchImpl=globalThis.fetch}){
  if(!SAFE_REPO.test(repository??'')||!token)throw Error('trusted GitHub main read is unavailable');

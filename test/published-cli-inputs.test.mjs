@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {requirePublishedCliInputs} from '../scripts/published-cli.mjs';
+import {requirePublishedCliInputs,publishedCliStopDiagnostic} from '../scripts/published-cli.mjs';
+import {AssetPreparationFailure} from '../src/published-workflow.mjs';
 
 const current='1'.repeat(40),before='2'.repeat(40);
 const manifest='posts/fixture/article.json';
@@ -36,4 +37,33 @@ test('only the first real non-force protected-main push can authorize first crea
  assert.throws(()=>push({}, {OX0_ARTICLE_PREVIOUS_SHA:'0'.repeat(40)}),/different nonzero/);
  assert.throws(()=>push({}, {OX0_ARTICLE_PREVIOUS_SHA:current}),/different nonzero/);
  assert.throws(()=>push({}, {GITHUB_EVENT_NAME:'schedule'}),/requires push/);
+});
+
+
+test('asset preparation failure exposes only confirmed source receipts and sanitized fixed diagnostics',()=>{
+ const fingerprint='sha256:'+'a'.repeat(64);
+ const receipt={ref:'assets/article/fixture.svg',fingerprint,action:'publish',
+  url:'https://provider.invalid/secret?token=PROVIDER_TOKEN',key:'private-storage-key'};
+ const cause=Object.assign(new Error('provider response includes PROVIDER_TOKEN and Ghost response secret'),{reason:'provider-private-reason'});
+ for(const reason of ['ASSET_PUBLICATION_FAILED','ASSET_SOURCE_REVALIDATION_FAILED']){
+  const error=new AssetPreparationFailure(reason,[receipt],cause);
+  const diagnostic=publishedCliStopDiagnostic(error);
+  assert.deepEqual(diagnostic,{name:'PublicationStopped',
+   message:'ASSET_PREPARATION_STOPPED; no Ghost mutation; confirmed results only; no automatic retry',
+   reason,completedAssets:[{ref:receipt.ref,fingerprint,action:'publish'}]});
+  assert.doesNotMatch(JSON.stringify(diagnostic),/PROVIDER_TOKEN|private-storage-key|provider-private-reason|Ghost response secret|provider[.]invalid/);
+  assert.equal(error.cause,cause);
+ }
+ assert.deepEqual(publishedCliStopDiagnostic(new AssetPreparationFailure('ASSET_PUBLICATION_FAILED',[],cause)).completedAssets,[]);
+});
+
+
+test('public precondition diagnostics allow fixed control text and known reasons only',()=>{
+ const control='Article Ghost control surface requires GitHub Actions';
+ assert.deepEqual(publishedCliStopDiagnostic(Error(control)),{name:'PublicationStopped',message:control,reason:null});
+ const known=Object.assign(Error('private transport detail'),{reason:'KNOWN_PUBLIC_BINDING_REQUIRED'});
+ assert.equal(publishedCliStopDiagnostic(known).reason,'KNOWN_PUBLIC_BINDING_REQUIRED');
+ const untrusted=Object.assign(Error('production workflow confirmation must equal SECRET_TOKEN'),{reason:'SECRET_TOKEN'});
+ assert.deepEqual(publishedCliStopDiagnostic(untrusted),{name:'PublicationStopped',
+   message:'production workflow confirmation must match the exact authorized inputs',reason:null});
 });

@@ -12,6 +12,7 @@ import {verifiedAssetDelivery,runPublishedWorkflow} from '../src/published-workf
 import {MarkedCompiler} from '../src/compiler/marked-compiler.mjs';
 import {createGitHubRawAssetPublisher} from '../host/github-raw-asset-publisher.mjs';
 import {writePassingClaimProof} from './helpers/claim-proof-fixture.mjs';
+import {publishedCliStopDiagnostic} from '../scripts/published-cli.mjs';
 
 const ref='posts/request-scope-bean-context-boundary/article.json';
 const source=path.join(path.dirname(fileURLToPath(import.meta.url)),'..',path.dirname(ref));
@@ -519,7 +520,9 @@ test('prior generic stable asset delivery is reconstructed read-only against the
    assert.equal(uploads,0);
    const expected={missing:/known prior body asset reuse evidence changed/,url:/known prior body asset reuse evidence changed/,
     fingerprint:/does not cover the exact asset ref\/fingerprint/,unavailable:/fixture provider unavailable/};
-   assert.match(failure?.message??'',expected[condition]);
+   assert.equal(failure?.reason,'ASSET_SOURCE_REVALIDATION_FAILED');
+   assert.match(failure?.cause?.message??'',expected[condition]);
+   assert(failure.completedAssets.length>0&&failure.completedAssets.every(receipt=>receipt.action==='reuse'));
   }
   lateChange=null;authorityChecks=0;
   // Even after all current-source preparations, generic body evidence can
@@ -675,7 +678,12 @@ test('known published revision preserves reviewed unchanged local covers and ver
   await assert.rejects(()=>runPublishedWorkflow(common),/cover delivery fingerprint mismatch/i);
   assert.equal(ghost.calls.length,0);delivered=cover;
   reads.length=0;flipAfter=2;
-  await assert.rejects(()=>runPublishedWorkflow({...common,planningOnly:false}),/cover delivery fingerprint mismatch/i);
+  await assert.rejects(()=>runPublishedWorkflow({...common,planningOnly:false}),error=>{
+   assert.equal(error.reason,'ASSET_SOURCE_REVALIDATION_FAILED');
+   assert.match(error.cause?.message??'',/cover delivery fingerprint mismatch/i);
+   assert.deepEqual(error.completedAssets,[]);
+   return true;
+  });
   assert.equal(ghost.calls.length,0);flipAfter=null;
   const original=[...ghost.posts.values()].map(p=>({id:p.id,url:p.url,published_at:p.published_at,feature_image:p.feature_image}));
   const beforeWrites=structuredClone([...ghost.posts]);
@@ -770,13 +778,18 @@ test('first publication rejects a reused asset becoming unavailable during final
     let rejected=null;
     try { await runPublishedWorkflow(input); } catch(error) { rejected=error; }
     assert.deepEqual(ghost.calls,[],initialAction+' -> '+finalAction+' must never write Ghost');
-    assert.match(rejected?.message??'',/authorized source\/output or asset target changed after preflight|asset action changed after preflight|conflicting article asset plan/);
+    assert.equal(rejected?.reason,'ASSET_SOURCE_REVALIDATION_FAILED');
+    assert.match(rejected?.cause?.message??'',/authorized source\/output or asset target changed after preflight|asset action changed after preflight|conflicting article asset plan/);
+    assert.deepEqual(new Set(rejected.completedAssets.map(receipt=>receipt.ref)),planned);
+    assert(rejected.completedAssets.every(receipt=>receipt.action===initialAction));
    }else if(finalAction==='late-regression'){
     // The uploaded asset converged to reuse during repeated source
     // preparation and then regressed before the first locale write.
     const result=await runPublishedWorkflow(input);
     assert.equal(result.status,'STOPPED');
     assert.equal(result.variants[0].reason,'PRE_WRITE_ASSET_READBACK_NOT_VERIFIED');
+    assert.deepEqual(new Set(result.completedAssets.map(receipt=>receipt.ref)),uploaded);
+    assert(result.completedAssets.every(receipt=>receipt.action==='publish'));
     assert.deepEqual(ghost.calls,[]);
    }else{
     const result=await runPublishedWorkflow(input);
@@ -786,5 +799,98 @@ test('first publication rejects a reused asset becoming unavailable during final
    assert(planned.size>0);
    assert.equal(uploaded.size,initialAction==='publish'?planned.size:0);
   }
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+// The actual first-publication engine must preserve only confirmed asset
+// preparation, distinguishing existing reuse from acknowledged storage writes.
+for (const scenario of [
+ {label:'later upload failure',first:'publish',second:'publish',failAt:1,reason:'ASSET_PUBLICATION_FAILED',confirmed:[0],attempted:[0,1],prepared:[0]},
+ {label:'reused first asset then upload failure',first:'reuse',second:'publish',failAt:1,reason:'ASSET_PUBLICATION_FAILED',confirmed:[],attempted:[1],prepared:[0]},
+ {label:'first upload failure',first:'publish',second:'publish',failAt:0,reason:'ASSET_PUBLICATION_FAILED',confirmed:[],attempted:[0],prepared:[]},
+ {label:'post-storage source revalidation failure',first:'publish',second:'reuse',reason:'ASSET_SOURCE_REVALIDATION_FAILED',confirmed:[0],attempted:[0],prepared:[0,1]},
+ {label:'later prewrite authority stop',first:'publish',second:'reuse',stopBeforeWrite:true,status:'STOPPED',confirmed:[0],attempted:[0],prepared:[0,1]},
+ {label:'later Ghost promotion reconciliation',first:'publish',second:'reuse',stopPromotion:true,status:'RECONCILIATION_REQUIRED',confirmed:[0],attempted:[0],prepared:[0,1],ghostCalls:['post:draft']},
+ {label:'successful publication',first:'publish',second:'reuse',status:'VERIFIED',confirmed:[0],attempted:[0],prepared:[0,1],ghostCalls:['post:draft','put:published','post:draft','put:published']},
+ {label:'read-only plan',first:'publish',second:'reuse',planningOnly:true,status:'PLANNED',confirmed:[],attempted:[],prepared:[]},
+ {label:'preflight provider diagnostics stay private',first:'publish',second:'reuse',planFail:true,confirmed:[],attempted:[],prepared:[]},
+
+]) test('asset preparation reports confirmed receipts: '+scenario.label,async()=>{
+ const root=await mkdtemp(path.join(tmpdir(),'ox0-asset-preparation-receipts-'));
+ try{
+  git(root,'init','-q','-b','main');
+  for(const dir of ['posts','assets']){await mkdir(path.join(root,dir));await writeFile(path.join(root,dir,'.gitkeep'),'');}
+  git(root,'add','.');git(root,'commit','-qm','baseline without Article');const priorSha=git(root,'rev-parse','HEAD');
+  await cp(source,path.join(root,path.dirname(ref)),{recursive:true});
+  const assetRefs=['assets/fixture/01-first.svg','assets/fixture/02-second.svg'];
+  const bytes=assetRefs.map((_,index)=>Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"><title>Fixture '+index+'</title></svg>'));
+  await mkdir(path.join(root,'assets/fixture'));
+  for(const [index,assetRef] of assetRefs.entries())await writeFile(path.join(root,assetRef),bytes[index]);
+  const manifestPath=path.join(root,ref),manifest=JSON.parse(await readFile(manifestPath,'utf8'));
+  for(const v of manifest.variants){
+   const md=path.join(root,path.dirname(ref),v.source);
+   await writeFile(md,await readFile(md,'utf8')+'\n![First reviewed fixture](../../'+assetRefs[0]+')\n\n![Second reviewed fixture](../../'+assetRefs[1]+')\n');
+  }
+  const proof=await writePassingClaimProof({repoRoot:root,manifestPath});
+  manifest.translationCheckpoint.accepted=proof.translationFingerprints;
+  manifest.readiness.checkpoint.sourceFingerprint=proof.articleSourceFingerprint;
+  manifest.readiness.checkpoint.claimProofFingerprint=proof.fingerprint;
+  await writeFile(manifestPath,JSON.stringify(manifest)+'\n');
+  git(root,'add','.');git(root,'commit','-qm','reviewed first Article with two fixture SVGs');
+  const sourceSha=git(root,'rev-parse','HEAD'),ghost=fixtureGhost();
+  const fingerprints=bytes.map(value=>'sha256:'+createHash('sha256').update(value).digest('hex'));
+  const attempted=[],confirmed=[];
+  const actions=[scenario.first,scenario.second];
+  const privateDetail='https://assets.example.invalid/fixture-only?private=diagnostic';
+  const hostPublisher={
+   async planAsset(asset){
+    const i=assetRefs.indexOf(asset.ref);assert(i>=0);
+    assert.equal(asset.fingerprint,fingerprints[i]);assert.equal(asset.size,bytes[i].length);
+    if(scenario.planFail)throw Object.assign(Error('Article '+privateDetail+' requires provider recovery'),{reason:privateDetail});
+    return {action:actions[i],url:'https://assets.example.invalid/'+asset.filename,ref:asset.ref,fingerprint:asset.fingerprint};
+   },
+   async publishAsset(asset,data,plan){
+    const i=assetRefs.indexOf(asset.ref);assert(i>=0);attempted.push(i);
+    assert.equal(actions[i],'publish');assert.deepEqual(data,bytes[i]);assert.equal(plan.fingerprint,fingerprints[i]);
+    if(i===scenario.failAt)throw Error('fixture provider failure: '+privateDetail);
+    confirmed.push(i);return {url:plan.url};
+   }
+  };
+  let failure=null,result=null,authorityChecks=0;
+  if(scenario.stopPromotion)ghost.client.updatePost=async()=>{throw Error('fixture promotion failed')};
+  try{
+   result=await runPublishedWorkflow({repoRoot:root,repository:'fixture/ox0',client:ghost.client,
+    hostRuntime:{assetPublisher:hostPublisher},planningOnly:Boolean(scenario.planningOnly),authorizedFirst:true,
+    context:{sourceSha,manifestRef:ref},priorSha,
+    assertFreshAuthority:async()=>{
+     authorityChecks++;
+     if((scenario.reason==='ASSET_SOURCE_REVALIDATION_FAILED'&&confirmed.length)||
+        (scenario.stopBeforeWrite&&authorityChecks===4))throw Error('fixture source authority changed: '+privateDetail);
+    }});
+  }catch(error){failure=error;}
+  assert.deepEqual(attempted,scenario.attempted,'no implicit retries or uploads for reuse plans');
+  assert.deepEqual(confirmed,scenario.confirmed,'only successful storage acknowledgments count');
+  assert.deepEqual(ghost.calls,scenario.ghostCalls??[]);
+  if(!scenario.ghostCalls)assert.equal(ghost.posts.size,0);
+  if(scenario.planFail){
+   assert(failure instanceof Error);
+   assert(failure.message.includes(privateDetail));
+   assert.deepEqual(publishedCliStopDiagnostic(failure),{name:'PublicationStopped',
+    message:'PRECONDITION_FAILED; no automatic retry',reason:null});
+   return;
+  }
+  if(scenario.reason){
+   assert.equal(failure?.name,'AssetPreparationFailure');assert.equal(failure?.reason,scenario.reason);
+   // Internal error cause may be retained for local diagnosis, but the typed
+   // summary and returned receipts must never carry provider details.
+   assert(!failure.message.includes(privateDetail));
+  }else{
+   assert.equal(failure,null);assert.equal(result?.status,scenario.status);
+   if(scenario.stopBeforeWrite)assert.equal(result.variants[0].reason,'PROTECTED_MAIN_NOT_VERIFIED');
+   if(scenario.stopPromotion)assert.equal(result.variants[0].reason,'FIRST_PROMOTION_OUTCOME_OR_CONFLICT');
+  }
+  const completedAssets=(failure??result).completedAssets;
+  assert.deepEqual(completedAssets,scenario.prepared.map(i=>({ref:assetRefs[i],fingerprint:fingerprints[i],action:actions[i]})));
+  assert(!JSON.stringify(completedAssets).includes('https://'));
  }finally{await rm(root,{recursive:true,force:true});}
 });
