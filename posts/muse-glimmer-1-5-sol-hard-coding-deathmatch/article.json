@@ -10,7 +10,7 @@
       "variantId": "muse-glimmer-1-5-sol-hard-coding-deathmatch-ko",
       "locale": "ko-KR",
       "source": "ko-KR.md",
-      "title": "어려운 코딩 문제 10개 데스매치: Muse Glimmer 1.5와 GPT-6.2 Sol",
+      "title": "어려운 코딩 문제 10개, Glimmer와 Sol의 서로 다른 해법",
       "excerpt": "AtCoder Hard 10문항에서 Glimmer 6개, Sol 7개 엄격 통과. 명세 진단·응답 시간·정적 코드 품질을 분리 비교한 별도 실험.",
       "slug": "muse-glimmer-1-5-sol-hard-coding-deathmatch",
       "publication": {
@@ -18,7 +18,8 @@
           "AI",
           "Local LLM",
           "Benchmark",
-          "Engineering"
+          "Engineering",
+          "#editorial-kicker-local-llm-benchmark-hard-10"
         ],
         "featureImage": "assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/cover.png",
         "featureImageAlt": "흰 배경의 HARD 10 표지. 어려운 코딩 문제 10개 중 엄격 통과 GGUF 6/10, Sol 7/10을 나란히 표시했다.",
@@ -31,7 +32,7 @@
       "variantId": "muse-glimmer-1-5-sol-hard-coding-deathmatch-en",
       "locale": "en",
       "source": "en.md",
-      "title": "Ten Hard Problems, Two Very Different Coding Styles",
+      "title": "Ten hard problems, two very different coding styles",
       "excerpt": "Ten selected AtCoder hard tasks: 6 Glimmer and 7 Sol strict passes, with separate specification diagnostics, observed wall time, and independent source-quality review.",
       "slug": "muse-glimmer-1-5-sol-hard-coding-deathmatch-en",
       "publication": {
@@ -39,7 +40,8 @@
           "AI",
           "Local LLM",
           "Benchmark",
-          "Engineering"
+          "Engineering",
+          "#editorial-kicker-local-llm-benchmark-hard-10"
         ],
         "featureImage": "assets/articles/muse-glimmer-1-5-sol-hard-coding-deathmatch/cover.png",
         "featureImageAlt": "Light HARD 10 cover showing strict passes in ten selected hard coding problems: GGUF 6/10 and Sol 7/10.",
@@ -53,8 +55,8 @@
     "version": 1,
     "fingerprintVersion": 1,
     "accepted": {
-      "ko-KR": "sha256:494a1fdc6d4eb3a483f8c4bf4ce6020ea43179803749d10eb29ee3a9a28767ca",
-      "en": "sha256:1c8a4f3c1aac569e48913e1ef1419bfeb4854f7785d31f51f63f6d2e62e4325b"
+      "ko-KR": "sha256:8f41018868f02432d5b36fbd46620e999acdb0e6a8923baf648462109d1422c0",
+      "en": "sha256:944a478fc3bcabe37037416ed633425e0a4caa1dfdcf3b2ce69defb65104cb79"
     },
     "review": {
       "kind": "agent",
@@ -66,9 +68,9 @@
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:4f357dc3d9cffa581e4b3dd636a1b7e2a4c74ee54938a44e046e09a20b973ead",
+      "sourceFingerprint": "sha256:84614292ccfc93be57944dae3701bb301df9d71f063613e64e389099d73fa732",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:59ea60a88459e770598bb922bee118ece58c5991b8ab24f30565bea514803ddf",
+      "claimProofFingerprint": "sha256:425056739a7dc8b92c1f7a9d922194a2a6760b475a6bd41e2eca73b13d42c019",
       "priorReviewedEpoch": 2,
       "reviewedEpoch": 2,
       "resolvedInvalidationIds": [],

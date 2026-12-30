@@ -1,5 +1,3 @@
-# Muse Glimmer 1.5 30B on an M1 Max: GGUF vs QAD Across 25 Selected LiveCodeBench Problems
-
 A local coding model is useful only if it can produce correct, reviewable solutions within a practical time budget. I compared two Muse Glimmer 1.5 30B serving configurations on the same 64 GB M1 Max Mac, using a fixed 25-problem AtCoder sample from LiveCodeBench (LCB) v6.
 
 The GGUF configuration returned a final response naturally for all 25 problems (zero user-stopped attempts), with **23 strict passes**. The QAD configuration returned 24 final responses and one user-stopped incomplete attempt, with **22 strict passes**. GGUF finished `abc397_e`, but the restricted evaluator did not execute its answer because of an execution-policy restriction; this is neither a wrong answer nor a user-stopped generation.

@@ -269,7 +269,7 @@
         profile_digest = if auto
           "c6a34993c854387bbe654a19bf9021165338daa5cdf1229f0f623f18cfb91427"
         else
-          "13bac38d45e7d3804786159d85b1c8830d225f16bf2a062bd6025dd797c46127"
+          "2d476adb7ed6a012e71b6cf6614fdedf07e9ad393587cc2287a7104fba6f2990"
         end
         profile_guard = auto ? "steps.discover.outputs.has_articles == 'true'" : "inputs.operation == 'publish'"
         profile_env = {"PROFILE_REPO_DISPATCH_TOKEN" => expression.call("secrets.PROFILE_REPO_DISPATCH_TOKEN")}
@@ -450,6 +450,25 @@
             expected_recheck = expected_recheck.gsub("OX0_ARTICLE_SOURCE_SHA", "OX0_PAGE_SOURCE_SHA").gsub("stale Article operation", "stale Page operation")
           else
             expected_recheck = article_main_check.call("OX0_ARTICLE_SOURCE_SHA", "main advanced during workflow; refusing stale Article operation")
+            # The fixed editorial batch validates its exact nine ready sources
+            # without credentials; ordinary manifest validation is unchanged.
+            validation_indexes = steps.each_index.select { |i| step_name.call(steps[i]) == "Validate repository and selected Article" }
+            validation_index = validation_indexes.first
+            validation = validation_index && steps[validation_index]
+            validation_run = <<~'VALIDATE_ARTICLE'
+              set -eu
+              npm run validate
+              if [ "$MANIFEST_PATH" = approved-editorial-release ]; then
+                node scripts/validate-editorial-release.mjs
+              else
+                npm run validate:articles -- --ready "$MANIFEST_PATH"
+              fi
+            VALIDATE_ARTICLE
+            if validation_indexes.length != 1 || recheck_indexes.length != 1 ||
+               validation_index + 1 != recheck_index || validation.keys.sort != %w[name run] ||
+               scalar.call(validation["run"]).strip != validation_run.strip
+              violations << "#{name}: exact credential-free Article or editorial batch validation must precede current-main recheck"
+            end
             early_indexes = steps.each_index.select { |i| step_name.call(steps[i]) == "Verify dispatch source is still current main" }
             checkout_indexes = steps.each_index.select { |i| step_name.call(steps[i]) == "Check out exact authorized source" }
             bind_indexes = steps.each_index.select { |i| step_name.call(steps[i]) == "Verify dispatch source binding before checkout" }

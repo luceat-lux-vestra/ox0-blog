@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "articleId": "local-llm-coding-agent-basic-operation",
+  "requiredLocales": [
+    "ko-KR",
+    "en"
+  ],
+  "variants": [
+    {
+      "variantId": "local-llm-coding-agent-basic-operation-ko",
+      "locale": "ko-KR",
+      "source": "ko-KR.md",
+      "title": "로컬 LLM 코딩 에이전트 실전 가이드 — 기본 운용편",
+      "excerpt": "더 큰 모델을 찾기 전에 작업을 작게 자르고, 실제 근거와 테스트 결과를 모델에게 돌려주는 방식부터 바꿔보자. 이미 OMP와 로컬 추론 환경이 있다면 바로 적용할 수 있는 기본 운용 흐름이다.",
+      "slug": "local-llm-coding-agent-basic-operation",
+      "publication": {
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Engineering",
+          "Rust",
+          "#editorial-kicker-local-llm-practical-workflow"
+        ],
+        "featureImage": "assets/articles/local-llm-coding-agent-basic-operation/cover.png",
+        "featureImageAlt": "계약 확인, 실제 근거 확인, 작은 변경, 빌드 및 테스트와 일반 오류 피드백을 반복하고 독립적인 최종 검증을 분리한 흐름도.",
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    },
+    {
+      "variantId": "local-llm-coding-agent-basic-operation-en",
+      "locale": "en",
+      "source": "en.md",
+      "title": "A Practical Guide to Local LLM Coding Agents — Basic Operation",
+      "excerpt": "Before looking for a bigger model, change the workflow: break code changes into small steps and feed real evidence and test results back to the agent. If you already have OMP and a local model running, you can apply these principles now.",
+      "slug": "local-llm-coding-agent-basic-operation-en",
+      "publication": {
+        "tags": [
+          "AI",
+          "Local LLM",
+          "Engineering",
+          "Rust",
+          "#editorial-kicker-local-llm-practical-workflow"
+        ],
+        "featureImage": "assets/articles/local-llm-coding-agent-basic-operation/cover.png",
+        "featureImageAlt": "Workflow diagram: define the contract, inspect actual evidence, make a small change, build and test, feed back ordinary errors, and keep independent verification separate.",
+        "featured": false,
+        "visibility": "public",
+        "canonicalUrl": null
+      }
+    }
+  ],
+  "translationCheckpoint": {
+    "version": 1,
+    "fingerprintVersion": 1,
+    "accepted": {
+      "ko-KR": "sha256:92e2054d5709d44839771690042d039521e53902ef88af6aa8e7c09b935643a5",
+      "en": "sha256:619c0d697413b385c5c40a91a88a51be10e2edb36e51015fb243c9b48292f74c"
+    },
+    "review": {
+      "kind": "agent",
+      "contractVersion": 1
+    }
+  },
+  "readiness": {
+    "epoch": 1,
+    "checkpoint": {
+      "version": 2,
+      "sourceFingerprintVersion": 1,
+      "sourceFingerprint": "sha256:27794ac54ef4295334101daa87f2fd13083e7cb64c54bf1fb4934c863faf1e9b",
+      "claimProofFingerprintVersion": 1,
+      "claimProofFingerprint": "sha256:e5ec4fb4fc22e46c254c4be5a8d8ad597eed39ca31b53112ce0c9b192c2b312a",
+      "priorReviewedEpoch": 0,
+      "reviewedEpoch": 1,
+      "resolvedInvalidationIds": [
+        "257f6987-d927-42c6-80ca-f511ae95edaf"
+      ],
+      "review": {
+        "kind": "agent",
+        "contractVersion": 1
+      }
+    },
+    "invalidations": []
+  }
+}

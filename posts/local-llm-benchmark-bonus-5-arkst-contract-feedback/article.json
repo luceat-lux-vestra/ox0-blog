@@ -10,8 +10,8 @@
       "variantId": "local-llm-benchmark-bonus-5-arkst-contract-feedback-ko",
       "locale": "ko-KR",
       "source": "ko-KR.md",
-      "title": "로컬 LLM 벤치마크 번외편 5: 실제 Rust 프로젝트에서 프론티어 모델에 얼마나 근접할 수 있을까?",
-      "excerpt": "Glimmer GGUF는 Arkst #198의 공개 25/25와 회귀 2,011/2,011을 통과하고, 독립 22/24(91.67점)를 기록했다. Sol High는 24/24(100점)였다. 실제 피드백을 통한 모델 개선과 한계를 살펴본다.",
+      "title": "실제 Rust 프로젝트에서 로컬 LLM은 프론티어 모델에 얼마나 근접할 수 있을까?",
+      "excerpt": "Glimmer GGUF는 Arkst #198의 공개 25/25와 회귀 2,011/2,011을 통과하고, 독립 22/24(91.67점)를 기록했다. Sol High는 24/24(100점)였다. 피드백 운용 흐름과 그 한계를 살펴본다.",
       "slug": "local-llm-benchmark-bonus-5-arkst-contract-feedback",
       "publication": {
         "tags": [
@@ -20,7 +20,8 @@
           "Benchmark",
           "Engineering",
           "Rust",
-          "Context7"
+          "Context7",
+          "#editorial-kicker-local-llm-benchmark-bonus-5"
         ],
         "featureImage": "assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/cover.png",
         "featureImageAlt": "밝은 배경에 Glimmer 91.67, Sol High 100, 로컬 회귀 2,011/2,011을 표시한 표지.",
@@ -33,7 +34,7 @@
       "variantId": "local-llm-benchmark-bonus-5-arkst-contract-feedback-en",
       "locale": "en",
       "source": "en.md",
-      "title": "Local LLM benchmark bonus 5: how close can a local model get to frontier coding on a real Rust project?",
+      "title": "How close can a local model get to frontier coding on a real Rust project?",
       "excerpt": "Glimmer GGUF passed 25/25 public and 2,011/2,011 regression tests on Arkst #198, then scored 22/24 (91.67) on frozen held-out cases versus Sol High’s 24/24 (100). We examine the feedback workflow and its limits.",
       "slug": "local-llm-benchmark-bonus-5-arkst-contract-feedback-en",
       "publication": {
@@ -43,7 +44,8 @@
           "Benchmark",
           "Engineering",
           "Rust",
-          "Context7"
+          "Context7",
+          "#editorial-kicker-local-llm-benchmark-bonus-5"
         ],
         "featureImage": "assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/cover.png",
         "featureImageAlt": "Bright cover showing Glimmer 91.67, Sol High 100, and 2,011/2,011 local regression tests.",
@@ -57,8 +59,8 @@
     "version": 1,
     "fingerprintVersion": 1,
     "accepted": {
-      "ko-KR": "sha256:669c98fa7db40880d7a0d5be95f312e1f658f853cbd58dc85bacde4021bc39cd",
-      "en": "sha256:593a3f7f20cb3eb7d43edf50a60b629aed92e35e0adde5b73e23c6df66343aa7"
+      "ko-KR": "sha256:20556f578f3f6dea73054f71cffbfba092023ef6a8e909a65868f85ed61ff380",
+      "en": "sha256:8af27b8db9be763d2cd07292ba6a990162f2522e90696df293d9b5b4789cde49"
     },
     "review": {
       "kind": "agent",
@@ -70,9 +72,9 @@
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:31e85dd6b4c08fae72205ccc9fe06af2263057ab4f1ee7b6a981ac2363e0a2be",
+      "sourceFingerprint": "sha256:432dcbb4a9c34b46fe867218120534ae153b3785a64f2eef838cbe6a4879a28d",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:3641a09f4e513833ca106507314343857f3f043df50ce9bd087c5885f48ace0f",
+      "claimProofFingerprint": "sha256:57f099b982f7aaa605792dfbb682213b3245587421b7ea1e8c115ff6df693257",
       "priorReviewedEpoch": 1,
       "reviewedEpoch": 1,
       "resolvedInvalidationIds": [],

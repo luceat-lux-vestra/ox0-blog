@@ -17,7 +17,8 @@
         "tags": [
           "Engineering",
           "Code Review",
-          "AI"
+          "AI",
+          "#editorial-kicker-ai-assisted-engineering-code-review"
         ],
         "featureImage": "assets/articles/review-bots-adversarial-readers/cover.svg",
         "featureImageAlt": "리뷰 봇 티어 표지: S CodeRabbit, A HeyDeer·Kilo, B cubic·Qodo, C Gitar·PR Lens, 미확인 Greptile. 5주, PR 332개, 봇 8개, 스레드 1,839개.",
@@ -30,14 +31,15 @@
       "variantId": "review-bots-adversarial-readers-en",
       "locale": "en",
       "source": "en.md",
-      "title": "Review Bots Are Adversarial Readers, Not Merge Authorities",
+      "title": "Review bots are adversarial readers, not merge authorities",
       "excerpt": "Five weeks, 332 pull requests, and eight review bots across the repositories I manage: what they caught, what they cost, and why triage discipline matters more than the bots.",
       "slug": "review-bots-adversarial-readers-en",
       "publication": {
         "tags": [
           "Engineering",
           "Code Review",
-          "AI"
+          "AI",
+          "#editorial-kicker-ai-assisted-engineering-code-review"
         ],
         "featureImage": "assets/articles/review-bots-adversarial-readers/cover.svg",
         "featureImageAlt": "Review-bot tier cover: S CodeRabbit, A HeyDeer and Kilo, B cubic and Qodo, C Gitar and PR Lens, unknown Greptile. Five weeks, 332 PRs, 8 bots, 1,839 threads.",
@@ -52,7 +54,7 @@
     "fingerprintVersion": 1,
     "accepted": {
       "ko-KR": "sha256:ae35779f5d818ccf63f4b368ed325577f335c47a9ea9c693dd7154bb588a2dcb",
-      "en": "sha256:87f41935608a5608727b62ef658a165db3aa6331a9d4b39164ff6eff7dafe30d"
+      "en": "sha256:98b28150b9696111b09971575847a35059d9fbf44f26d07dd09e28fcec3fb23c"
     },
     "review": {
       "kind": "agent",
@@ -64,9 +66,9 @@
     "checkpoint": {
       "version": 2,
       "sourceFingerprintVersion": 1,
-      "sourceFingerprint": "sha256:1bf918173323d18bf9a1ec4b997d7b4f7187c773682cff3259f75064d082bccc",
+      "sourceFingerprint": "sha256:6d6c63dbb24e9731f85e57994c519293be8643326b55feae4a9a1306bc742797",
       "claimProofFingerprintVersion": 1,
-      "claimProofFingerprint": "sha256:60711600422a7763baf10b2303492d1d25c9d61c29c05dae67b6778e12571e23",
+      "claimProofFingerprint": "sha256:c0781edb93a1b64a788bd8c98078a951eb35a473c5e58fb04c836b5408e320f4",
       "priorReviewedEpoch": 1,
       "reviewedEpoch": 1,
       "resolvedInvalidationIds": [],

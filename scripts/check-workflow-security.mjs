@@ -383,6 +383,8 @@ async function publicationBoundarySelfTest() {
       step => step.replace('          set -eu\n', '          set -u\n')), false, 'reviewed proof executable body drift',
       autoName + ': exact reviewed-merge proof must run unconditionally before any Ghost authority'],
     [autoName, auto.replace('node scripts/main-push-article.mjs "$manifest" plan-publish', 'node scripts/main-push-article.mjs "$manifest" unrelated'), false, 'reviewed execution step drift'],
+    [manualName, manual.replace('node scripts/validate-editorial-release.mjs', 'echo unreviewed'), false, 'editorial batch validation drift'],
+    [manualName, manual.replace('name: Validate repository and selected Article', 'name: omitted exact validation'), false, 'editorial and regular article validation missing'],
     [manualName, manual.replace('name: Reverify current main immediately before operation', 'name: unrelated verification'), false, 'manual authority ordering drift'],
     [manualName, changeRecheck((step) => step.replace('          set -eu\n', '          set -e\n')), false, 'manual recheck executable body drift'],
     [manualName, changeRecheck(() => recheckLabel + '        uses: fixture/action@' + 'a'.repeat(40) + '\n\n'), false, 'manual recheck must be an executable run step'],

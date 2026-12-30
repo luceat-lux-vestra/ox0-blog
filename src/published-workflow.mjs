@@ -7,6 +7,9 @@ import {prepareArticlePublicationSource} from './article-planning.mjs';
 import {loadArticleManifest} from './article-manifest.mjs';
 import {normalizeManifestRef} from './workflow-dispatch-control.mjs';
 import {desiredPublishedPayload,publishPreparedLocales,validPublishedIdentity} from './published-lifecycle.mjs';
+import {qualifyEditorialLocaleSet,verifyEditorialKicker} from './editorial-kicker.mjs';
+import {prepareEditorialSeoGuard,editorialSeoEvidence} from './editorial-seo-guard.mjs';
+import {prepareReviewedFirstPngCover,uploadReviewedFirstPngCover,verifyFirstPngCoverReceipt} from './published-first-cover.mjs';
 import {publishPlannedMaterialAssets} from './material-resource-delivery.mjs';
 import {planAssetDelivery} from './asset-publisher.mjs';
 import {parseStrictJson} from './strict-json.mjs';
@@ -325,7 +328,7 @@ export function verifiedAssetDelivery({priorPlans,hostPublisher,known,carrierCon
 }
 
 export async function runPublishedWorkflow({
- context,repoRoot,priorSha,repository,client,hostRuntime,planningOnly,authorizedFirst,assertFreshAuthority,fetchImpl=globalThis.fetch
+ context,repoRoot,priorSha,repository,client,hostRuntime,planningOnly,authorizedFirst,assertFreshAuthority,fetchImpl=globalThis.fetch,editorialSeoAuthority=null,editorialRelease=null
 }){
  requireSafeRef(context.manifestRef);
  requireSha(context.sourceSha,'source');requireSha(priorSha,'previous source');
@@ -351,7 +354,11 @@ export async function runPublishedWorkflow({
  });
  const renderer={...hostRuntime,assetPublisher};
  const fresh=await prepareArticlePublicationSource({repoRoot,manifestPath,action:'publish',...renderer,client});
+ const approvedKickers=new Map();
  async function prepareLocales(prepared) {
+  const kickerProofs=editorialRelease?.preflightOnly
+   ?await editorialRelease.preflightKickers(prepared,prior.byVariant)
+   :await qualifyEditorialLocaleSet(prepared,prior.byVariant,client,approvedKickers);
   const locales=[];
   for(const v of prepared){
    const {variantId,locale}=v.variant;
@@ -359,13 +366,29 @@ export async function runPublishedWorkflow({
    if(bound&&(bound.articleId!==articleId||bound.locale!==locale))throw Error('source identity differs from approved public binding');
    const old=prior.byVariant.get(variantId)??null;
    if(old&&old.variant.locale!==locale)throw Error('previous locale ownership differs');
-   const cover=await verifyUnchangedKnownCover({prior:old,priorRoot:prior.priorRoot,desired:v,repoRoot,binding:bound,client,fetchImpl});
-   locales.push({locale,binding:bound,prior:old?desiredPublishedPayload(old,cover):null,desired:desiredPublishedPayload(v,cover),
-    authorizedFirst:authorizedFirst&&!prior.exists&&!bound});
+   const {kicker,priorKicker}=kickerProofs.get(variantId);
+   const first=authorizedFirst&&!prior.exists&&!bound;
+   const localFeature=v.projection.featureImage&&!/^https:\/\//.test(v.projection.featureImage);
+   const firstCover=first&&localFeature?await prepareReviewedFirstPngCover(v,repoRoot):null;
+   const coverProof=firstCover?null:await verifyUnchangedKnownCover({prior:old,priorRoot:prior.priorRoot,desired:v,repoRoot,binding:bound,client,fetchImpl});
+   let priorPayload=old?desiredPublishedPayload(old,{coverProof,kicker:priorKicker}):null;
+   const desired=desiredPublishedPayload(v,{coverProof,firstCover,kicker});
+   if(editorialRelease&&old)priorPayload=await editorialRelease.priorPayload({articleId,variantId,locale,binding:bound,old,prior:priorPayload,desired});
+   const target={articleId,variantId,locale,binding:bound,priorSourceSha:priorSha,candidateSourceSha:context.sourceSha,prior:priorPayload,desired,kicker,priorKicker,authorizedFirst:first,firstCover};
+   const authority=editorialRelease?await editorialRelease.qualifyLocale(target):editorialSeoAuthority;
+   const seoGuard=editorialRelease?.preflightOnly?null:prepareEditorialSeoGuard({...target,authority});
+   locales.push({locale,binding:bound,prior:priorPayload,desired,kicker,priorKicker,seoGuard,authorizedFirst:first,firstCover});
   }
   return locales;
  }
  const locales=await prepareLocales(fresh.prepared);
+ // The fixed-batch adapter uses the same source, asset and cover preparation
+ // for its global read-only proof. It cannot enter the mutation operation
+ // with virtual preflight kicker identities.
+ if(editorialRelease?.preflightOnly){
+  if(!planningOnly)throw Error('EDITORIAL_BATCH_PREFLIGHT_READ_ONLY');
+  return {status:'PLANNED',variants:locales.map(v=>({locale:v.locale,operation:v.authorizedFirst?'first':'revision'})),completedAssets:[]};
+ }
  const latestBodyPlans=new Map();
  async function verifyLocaleAssets(index){
   const v=fresh.prepared[index],bound=bindings.get(v.variant.variantId)??null;
@@ -387,7 +410,14 @@ export async function runPublishedWorkflow({
  }
  const completedAssets=[];
  const result=await publishPreparedLocales({client,locales,planningOnly,assertFreshAuthority,
+  verifyEditorialReleaseLocale:editorialRelease?event=>editorialRelease.verifyLocale({...event,variantId:fresh.prepared[event.index].variant.variantId,
+   verifyFinalAssetDelivery:async()=>{
+    await verifyLocaleAssets(event.index);
+    if(event.firstCoverReceipt)await verifyFirstPngCoverReceipt(event.firstCoverReceipt,client,fetchImpl);
+   }}):null,
   verifyBeforeLocaleAssets:verifyLocaleAssets,verifyFinalAssets:verifyLocaleAssets,
+  coverOperations:{upload:(plan,markWriteAttempted,kicker)=>uploadReviewedFirstPngCover({plan,client,assertFreshAuthority:async()=>{await verifyEditorialKicker(client,kicker);await assertFreshAuthority();},markWriteAttempted,fetchImpl}),
+   verify:receipt=>verifyFirstPngCoverReceipt(receipt,client,fetchImpl)},
   async prepareAssets(){
    const initialAssets=desiredAssets(fresh.prepared);
    try {
@@ -406,7 +436,7 @@ export async function runPublishedWorkflow({
     assertExactInputs(repoRoot,context.sourceSha);
     const again=await prepareArticlePublicationSource({repoRoot,manifestPath,action:'publish',...renderer,client});
     const againLocales=await prepareLocales(again.prepared);
-    const snapshot=(prepared,targets)=>JSON.stringify(prepared.map((x,i)=>({source:x.sourceFingerprint,payload:targets[i].desired,remote:x.remoteResourceApprovals,
+    const snapshot=(prepared,targets)=>JSON.stringify(prepared.map((x,i)=>({source:x.sourceFingerprint,payload:targets[i].desired,firstCover:targets[i].firstCover,kicker:targets[i].kicker,seo:editorialSeoEvidence(targets[i].seoGuard),remote:x.remoteResourceApprovals,
      assets:(x.assetPlans??[]).map(({action,...asset})=>asset)})));
     if(snapshot(again.prepared,againLocales)!==snapshot(fresh.prepared,locales))throw Error('authorized source/output or asset target changed after preflight');
     // A completed publish may become reusable. An initially reused asset had

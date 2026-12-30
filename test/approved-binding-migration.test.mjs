@@ -8,9 +8,11 @@ import { tmpdir } from 'node:os';
 import { createHtmlCardLexical } from '../src/lexical.mjs';
 import { projectionLookupTag, projectionSnapshotHash, replaceProjectionPublisherTags } from '../src/projection-managed-state.mjs';
 import { SITE, PRIOR, REPOSITORY, REGISTRY_SHA, SCOPE_SHA, MIGRATION_PATHS, loadMigrationEvidence, withHistoricalMigrationTargets, requireMigrationContext, requiredConfirmation, assertCleanMigrationCheckout, validateMigrationSource } from '../src/approved-binding-migration-source.mjs';
-import { createMigrationGhostAccess, migratePreparedBindings } from '../src/approved-binding-migration.mjs';
+import {FROZEN_MIGRATION_SOURCE,frozenMigrationFile,loadFrozenMigrationEvidence,openFrozenBindingEngine} from './helpers/frozen-binding-migration-evidence.mjs';
 
 const root=process.cwd(), hash=bytes=>'sha256:'+createHash('sha256').update(bytes).digest('hex');
+const historicalEngine=await openFrozenBindingEngine(root,'migration');
+const {createMigrationGhostAccess,migratePreparedBindings}=historicalEngine.engine;test.after(historicalEngine.close);
 const fakeKey='fixture:0123456789abcdef0123456789abcdef';
 const names=p=>p.tags.map(t=>typeof t==='string'?t:t.name);
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -174,8 +176,7 @@ test('exact integrated single-parent source passes, later edit of approved path 
   // A future PR may already include unrelated Article changes. Construct
   // the controlled integration fixture from the reviewed navigation tree,
   // not the entire current HEAD, and overlay only the approved file blobs.
-  const head=git(repo,'rev-parse','HEAD');
-  git(repo,'checkout','--detach',head);
+  git(repo,'checkout','--detach',FROZEN_MIGRATION_SOURCE);
   const unrelated='posts/fixture-unrelated-future-migration-test/article.json';
   await mkdir(path.dirname(path.join(repo,unrelated)),{recursive:true});
   await writeFile(path.join(repo,unrelated),JSON.stringify({fixture:'unrelated future Article'}));
@@ -203,7 +204,7 @@ test('exact integrated single-parent source passes, later edit of approved path 
 test('registry and fresh scope hashes fail closed for duplicate, missing, foreign or altered authority',async()=>{
  const scratch=await mkdtemp(path.join(tmpdir(),'ox0-migration-pinned-input-'));
  try{
-  await mkdir(path.join(scratch,'scripts'));const registry=await readFile(path.join(root,'published-bindings.json'),'utf8'),scope=await readFile(path.join(root,'scripts/approved-binding-migration-evidence.json'),'utf8'),priorEvidence=await readFile(path.join(root,'scripts/approved-prior-inspection-evidence.json'),'utf8');
+  await mkdir(path.join(scratch,'scripts'));const registry=frozenMigrationFile(root,'published-bindings.json'),scope=frozenMigrationFile(root,'scripts/approved-binding-migration-evidence.json'),priorEvidence=frozenMigrationFile(root,'scripts/approved-prior-inspection-evidence.json');
   await writeFile(path.join(scratch,'scripts/approved-binding-migration-evidence.json'),scope);await writeFile(path.join(scratch,'scripts/approved-prior-inspection-evidence.json'),priorEvidence);
   for(const mutate of [r=>r.entries.pop(),r=>r.entries.push(r.entries[0]),r=>{r.entries[0].ghostPostId='f'.repeat(24);},r=>{r.entries[0].articleId='other';}]){
    const r=JSON.parse(registry);mutate(r);await writeFile(path.join(scratch,'published-bindings.json'),JSON.stringify(r));await assert.rejects(()=>loadMigrationEvidence(scratch),/SOURCE_NOT_APPROVED/);
@@ -223,7 +224,7 @@ async function sealFixture(f){
 }
 
 test('hash-pinned real registry/historical source, then exact mock Ghost HTTP migration',async t=>{
- const evidence=await loadMigrationEvidence(root);assert.equal(evidence.targets.length,12);assert.equal(evidence.assets.size,15);
+ const evidence=await loadFrozenMigrationEvidence(root);assert.equal(evidence.targets.length,12);assert.equal(evidence.assets.size,15);
  assert.equal(evidence.targets.filter(x=>x.classification==='EXACT_LEGACY').length,8);assert.equal(evidence.targets.filter(x=>x.classification==='KNOWN_STALE_PAIR').length,4);
  // Test the actual historical preparation, not a reconstructed new/current body.
  await withHistoricalMigrationTargets({repoRoot:root,evidence,client:{getPublicationSiteOrigin:async()=>SITE}},async({priorRoot,targets:real})=>{

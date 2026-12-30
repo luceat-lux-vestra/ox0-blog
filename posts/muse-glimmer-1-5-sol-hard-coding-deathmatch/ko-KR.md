@@ -1,5 +1,3 @@
-# 어려운 코딩 문제 10개 데스매치: Muse Glimmer 1.5와 GPT-6.2 Sol
-
 **Muse Glimmer 1.5 30B GGUF (xhigh) vs. GPT-6.2 Sol (high) | LiveCodeBench v6 Hard 번외 실험**
 
 **관련 벤치마크**

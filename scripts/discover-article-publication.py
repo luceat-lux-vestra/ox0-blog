@@ -1,9 +1,14 @@
 """Select Article manifests from an exact local Git tree, without credentials."""
 import re
+import hashlib
+import json
 import subprocess
 import sys
 
 SHA = re.compile(r"[a-f0-9]{40}")
+EDITORIAL_RELEASE_BASE = "7c942f1052bf16c98fd2381e06ab7fcae9a6549b"
+EDITORIAL_RELEASE_EVIDENCE = "editorial-release-evidence.json"
+EDITORIAL_RELEASE_SHA = "95cbea88b6c1d94098a27447b4e849a600df28aac500abb21fc9be26db8bdcb4"
 
 
 def git(*args):
@@ -104,9 +109,27 @@ def discover(before, source):
     git("merge-base", "--is-ancestor", "--end-of-options", before, source)
     refs = current_manifest_refs(source)
     changed = nul_records(git("diff", "--name-only", "--no-renames", "-z", "--end-of-options", before, source, "--", "posts/", "host/"))
-    if any(ref.startswith(b"host/") for ref in changed):
-        return refs
-    return affected_manifests(refs, changed)
+    selected = refs if any(ref.startswith(b"host/") for ref in changed) else affected_manifests(refs, changed)
+    editorial_delta = nul_records(git("diff", "--name-only", "--no-renames", "-z", "--end-of-options",
+                                      before, source, "--", EDITORIAL_RELEASE_EVIDENCE))
+    if editorial_delta:
+        # This one reviewed editorial merge is source-only; its entire fixed
+        # batch uses the existing explicitly confirmed manual control. Never
+        # suppress unrelated Articles or let a changed/unpinned plan publish.
+        if before != EDITORIAL_RELEASE_BASE:
+            raise ValueError("editorial release base is not exact")
+        entry = git("ls-tree", "-z", source, "--", EDITORIAL_RELEASE_EVIDENCE)
+        if not re.fullmatch(rb"100644 blob [a-f0-9]{40}\t" + EDITORIAL_RELEASE_EVIDENCE.encode() + rb"\0", entry):
+            raise ValueError("editorial release scope is not a regular blob")
+        blob = git("show", source + ":" + EDITORIAL_RELEASE_EVIDENCE)
+        if hashlib.sha256(blob).hexdigest() != EDITORIAL_RELEASE_SHA:
+            raise ValueError("editorial release scope is not exact")
+        scope = json.loads(blob)
+        expected = [ref.encode("utf-8") for ref in scope["manifestRefs"]]
+        if len(expected) != 9 or sorted(selected) != sorted(expected):
+            raise ValueError("editorial release cannot defer unrelated or missing Articles")
+        return []
+    return selected
 
 
 def discover_preview(base, source):

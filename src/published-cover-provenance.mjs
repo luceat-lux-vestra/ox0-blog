@@ -15,7 +15,7 @@ function supportedAssetRef(ref) {
     && ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg'].includes(path.posix.extname(ref).toLowerCase());
 }
 
-function approvedImageUrl(raw, articleUrl) {
+export function requireGhostCoverImageUrl(raw, articleUrl) {
   if (typeof raw !== 'string' || /[?#]/.test(raw)) throw Error('invalid reviewed cover URL');
   let image, article, decoded;
   try {
@@ -44,7 +44,7 @@ export function normalizeKnownCoverBinding(value, articleUrl) {
     || !validFingerprint(value.deliveryFingerprint)) {
     throw Error('invalid reviewed cover provenance');
   }
-  approvedImageUrl(value.publicUrl, articleUrl);
+  requireGhostCoverImageUrl(value.publicUrl, articleUrl);
   return Object.freeze({ ref: value.ref, sourceFingerprint: value.sourceFingerprint,
     publicUrl: value.publicUrl, deliveryFingerprint: value.deliveryFingerprint });
 }
@@ -102,7 +102,7 @@ export async function verifyUnchangedKnownCover({ prior, priorRoot, desired, rep
     throw Error('reviewed cover source fingerprint or ref mismatch');
   }
   const siteOrigin = requireRootPublicationSiteOrigin(await client.getPublicationSiteOrigin());
-  const url = approvedImageUrl(proof.publicUrl, binding.publicUrl);
+  const url = requireGhostCoverImageUrl(proof.publicUrl, binding.publicUrl);
   if (url.origin !== new URL(siteOrigin).origin) throw Error('reviewed cover origin differs from current Ghost site');
   await verifyDelivery(proof, fetchImpl);
   // Proof is scoped to precisely the two prepared projections and cannot be

@@ -2,7 +2,7 @@
   "version": 1,
   "coveredTranslationFingerprints": {
     "ko-KR": "sha256:ae35779f5d818ccf63f4b368ed325577f335c47a9ea9c693dd7154bb588a2dcb",
-    "en": "sha256:87f41935608a5608727b62ef658a165db3aa6331a9d4b39164ff6eff7dafe30d"
+    "en": "sha256:98b28150b9696111b09971575847a35059d9fbf44f26d07dd09e28fcec3fb23c"
   },
   "claims": [
     {
@@ -403,7 +403,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Scanned both final locale sources end-to-end for material counts, per-bot activity and severity figures, comparative ratings, adoption dates, serious-case claims, recommendation language, responsibility classifications, and example implications. Extracted claims cover recount scope, per-bot activity/severity, comparative ratings as bounded judgment, timeline, catches, noise, gate order, triage rules, judgment limits, and verdict."
+    "summary": "Scanned both final locale sources end-to-end for material counts, per-bot activity and severity figures, comparative ratings, adoption dates, serious-case claims, recommendation language, responsibility classifications, and example implications. Extracted claims cover recount scope, per-bot activity/severity, comparative ratings as bounded judgment, timeline, catches, noise, gate order, triage rules, judgment limits, and verdict. Conditional editorial title/deck re-review: exact KO/EN headline and excerpt scanned against the already reviewed source, claims and evidence; scoped editorial wording/tag only, no body, source identity, URL, image or existing tag changes. No material claim added."
   },
   "crossClaimConsistency": {
     "verdict": "PASS",
@@ -429,7 +429,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Cross-checked that activity counts are not presented as quality, resolution is not validity, ratings are labeled judgment not benchmark, private repositories appear only in aggregate, and Korean and English preserve the same scope, counts, and decision boundaries."
+    "summary": "Cross-checked that activity counts are not presented as quality, resolution is not validity, ratings are labeled judgment not benchmark, private repositories appear only in aggregate, and Korean and English preserve the same scope, counts, and decision boundaries. Conditional editorial re-review confirms the revised title/deck is a faithful summary of the same source-specific experiment or engineering observation, no causal or generalized outcome claim; all prior localized body and navigation claims remain unchanged."
   },
   "adversarialReview": {
     "verdict": "PASS",
@@ -455,6 +455,6 @@
         "result": "PASS"
       }
     ],
-    "summary": "Adversarial review challenged the strongest keep-CodeRabbit-last claim, quota cost, Greptile insufficient evidence, Gitar inconsistent activation, staggered-adoption comparability, and whether serious cases were cherry-picked; the article states these limits explicitly and keeps the verdict provisional."
+    "summary": "Adversarial review challenged the strongest keep-CodeRabbit-last claim, quota cost, Greptile insufficient evidence, Gitar inconsistent activation, staggered-adoption comparability, and whether serious cases were cherry-picked; the article states these limits explicitly and keeps the verdict provisional. Independent exact conditional editorial re-review accepted both headline/deck pairs and their claim coverage against the prior accepted source/claim proof. Original locale body, source owner identifiers, URLs, feature image, existing metadata and author tags are unchanged; one nonreserved editorial kicker tag is appended. This local readiness review is not a Ghost identity, SEO synchronization, live tag, publication or merge approval."
   }
 }

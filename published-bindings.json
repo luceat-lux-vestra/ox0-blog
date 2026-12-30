@@ -180,6 +180,66 @@
         "publicUrl": "https://blog.ox0.uk/content/images/2026/12/cover-36.png",
         "deliveryFingerprint": "sha256:8aefe5ace4f5e5822552c3bef155309ecab25ddbdfad9a2887b2c2b507e4009b"
       }
+    },
+    {
+      "articleId": "muse-glimmer-1-5-30b-livecodebench-pilot",
+      "variantId": "muse-glimmer-1-5-30b-livecodebench-pilot-ko",
+      "locale": "ko-KR",
+      "ghostPostId": "6b2bc6bdcb23bc000180026d",
+      "publicUrl": "https://blog.ox0.uk/muse-glimmer-1-5-30b-livecodebench-pilot/",
+      "publishedAt": "2026-12-25T18:53:42.000Z",
+      "priorAssetCarrier": "c04183993334883d7174614fba5f0e8983333e72",
+      "featureImage": {
+        "ref": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/cover.png",
+        "sourceFingerprint": "sha256:f288218b6e1994a1ecdbcf3e497d44682629cedb378899092600666af22dde67",
+        "publicUrl": "https://blog.ox0.uk/content/images/2026/12/cover-11.png",
+        "deliveryFingerprint": "sha256:f288218b6e1994a1ecdbcf3e497d44682629cedb378899092600666af22dde67"
+      }
+    },
+    {
+      "articleId": "muse-glimmer-1-5-30b-livecodebench-pilot",
+      "variantId": "muse-glimmer-1-5-30b-livecodebench-pilot-en",
+      "locale": "en",
+      "ghostPostId": "6b2ebb47cb23bc00018003f4",
+      "publicUrl": "https://blog.ox0.uk/muse-glimmer-1-5-30b-livecodebench-pilot-en/",
+      "publishedAt": "2026-12-25T18:53:46.000Z",
+      "priorAssetCarrier": "c04183993334883d7174614fba5f0e8983333e72",
+      "featureImage": {
+        "ref": "assets/articles/muse-glimmer-1-5-30b-livecodebench-pilot/cover.png",
+        "sourceFingerprint": "sha256:f288218b6e1994a1ecdbcf3e497d44682629cedb378899092600666af22dde67",
+        "publicUrl": "https://blog.ox0.uk/content/images/2026/12/cover-12.png",
+        "deliveryFingerprint": "sha256:f288218b6e1994a1ecdbcf3e497d44682629cedb378899092600666af22dde67"
+      }
+    },
+    {
+      "articleId": "review-bots-adversarial-readers",
+      "variantId": "review-bots-adversarial-readers-ko",
+      "locale": "ko-KR",
+      "ghostPostId": "6b30cae2cb23bc0001800492",
+      "publicUrl": "https://blog.ox0.uk/review-bots-adversarial-readers/",
+      "publishedAt": "2026-12-27T08:23:41.000Z",
+      "priorAssetCarrier": "2bda641a18f0ae56acb095dfe9996a3cb0c91f3b",
+      "featureImage": {
+        "ref": "assets/articles/review-bots-adversarial-readers/cover.svg",
+        "sourceFingerprint": "sha256:8f6edfc0557dbb133acffc592dde26c968ac8c6c1f0a4441f925add483bf46cd",
+        "publicUrl": "https://blog.ox0.uk/content/images/2026/12/cover.svg",
+        "deliveryFingerprint": "sha256:8a2506669c2e78bd8938e94b82923cce7d0cf42043edcf89878dee84d2c80d6c"
+      }
+    },
+    {
+      "articleId": "review-bots-adversarial-readers",
+      "variantId": "review-bots-adversarial-readers-en",
+      "locale": "en",
+      "ghostPostId": "6b30cae6cb23bc00018004a9",
+      "publicUrl": "https://blog.ox0.uk/review-bots-adversarial-readers-en/",
+      "publishedAt": "2026-12-27T08:23:46.000Z",
+      "priorAssetCarrier": "2bda641a18f0ae56acb095dfe9996a3cb0c91f3b",
+      "featureImage": {
+        "ref": "assets/articles/review-bots-adversarial-readers/cover.svg",
+        "sourceFingerprint": "sha256:8f6edfc0557dbb133acffc592dde26c968ac8c6c1f0a4441f925add483bf46cd",
+        "publicUrl": "https://blog.ox0.uk/content/images/2026/12/cover-1.svg",
+        "deliveryFingerprint": "sha256:8a2506669c2e78bd8938e94b82923cce7d0cf42043edcf89878dee84d2c80d6c"
+      }
     }
   ]
 }

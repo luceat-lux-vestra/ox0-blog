@@ -1,0 +1,492 @@
+{
+  "version": 1,
+  "coveredTranslationFingerprints": {
+    "ko-KR": "sha256:92e2054d5709d44839771690042d039521e53902ef88af6aa8e7c09b935643a5",
+    "en": "sha256:619c0d697413b385c5c40a91a88a51be10e2edb36e51015fb243c9b48292f74c"
+  },
+  "claims": [
+    {
+      "id": "scope-and-pinned-omp-tools",
+      "kind": "fact",
+      "statement": "The guide is for an already configured OMP interactive local-model session. OMP v19.8.14 supports --thinking xhigh, --model, Ctrl+P model cycling and --resume for saved sessions; the choice of actually configured model and supported thinking level is environment-specific.",
+      "evidence": [
+        {
+          "role": "official_reference",
+          "url": "https://github.com/can1357/oh-my-pi/blob/b5d5c0788df0edc83b960a1765eae2158de9b53e/docs/cli-reference.md",
+          "relevance": "Documented CLI option values, model selection/cycling and saved sessions at exact v19.8.14 commit"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Actual configured local experiment environment"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "official_reference",
+          "url": "https://github.com/can1357/oh-my-pi/blob/b5d5c0788df0edc83b960a1765eae2158de9b53e/docs/cli-reference.md",
+          "relevance": "Documents multiple model selection forms and independent goal/restore flags; no evidence of every backend honoring xhigh identically"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Compared pinned CLI option definitions: full provider model IDs may be exact, fuzzy/role forms also supported; the guide only recommends verified exact ID, not mandatory hardcoding. --resume is not a controller.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "experiment-settings-not-defaults",
+      "kind": "recommendation",
+      "statement": "The recorded M1 Max 64GB, Glimmer INT4-Q4_K GGUF, OMP 19.8.14, xhigh, 262144 context, 65536 output and Rust/Cargo 1.101.0 are experiment conditions, not universal recommended settings or quality/speed guarantees.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Recorded exact experiment configuration and outcome"
+        },
+        {
+          "role": "official_reference",
+          "url": "https://github.com/can1357/oh-my-pi/blob/b5d5c0788df0edc83b960a1765eae2158de9b53e/docs/cli-reference.md",
+          "relevance": "Configurable model and thinking settings"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/3866917ead93000437437d30c834720967c23e26/assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/aggregate-metrics.json",
+          "relevance": "Different documented prior observations under the same task"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "One informed same-task repeat, distinct workflow, no isolated causal inference, no full hidden-evaluator reproduction"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Checked configuration values directly and assessed smaller contexts, different toolchains/backends/models and memory constraints. No matched context/speed experiment or guarantee. ",
+      "recommendationBasis": {
+        "kind": "bounded_judgment",
+        "conditions": [
+          "Reader already has an operational local inference environment and verifies its actual capabilities.",
+          "Choose limits and model appropriate to the project and available resources."
+        ],
+        "alternatives": [
+          "Use a smaller supported context/output or different supported model.",
+          "Keep existing project toolchain and ordinary verification workflow."
+        ]
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "rust-analyzer-and-lsp-capabilities",
+      "kind": "fact",
+      "statement": "Rust Analyzer can be installed as a rustup component in a rustup-managed environment when absent; exact project/toolchain compatibility matters. OMP v19.8.14 exposes LSP status, symbols, definitions, references and diagnostics; a configured binary is not evidence that a request ran or returned relevant results.",
+      "evidence": [
+        {
+          "role": "official_reference",
+          "url": "https://rust-analyzer.github.io/book/rust_analyzer_binary.html",
+          "relevance": "Official rust-analyzer binary installation documents rustup component and other alternatives"
+        },
+        {
+          "role": "official_reference",
+          "url": "https://github.com/can1357/oh-my-pi/blob/b5d5c0788df0edc83b960a1765eae2158de9b53e/docs/tools/lsp.md",
+          "relevance": "Actual documented LSP operation names, lazy status and error boundaries"
+        },
+        {
+          "role": "official_reference",
+          "url": "https://github.com/can1357/oh-my-pi/blob/b5d5c0788df0edc83b960a1765eae2158de9b53e/docs/lsp-config.md",
+          "relevance": "Project-local language server configuration"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Actual recorded successful/relevant navigation distinction"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "official_reference",
+          "url": "https://github.com/can1357/oh-my-pi/blob/b5d5c0788df0edc83b960a1765eae2158de9b53e/docs/tools/lsp.md",
+          "relevance": "Status can explicitly report configured but not started; operations can return errors"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Inspected official installation and pinned LSP operation details including configured-not-started and lazy activation. Alternate deployment methods and unsupported/missing server statuses are not claimed as failures of the model.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "mcp-registration-vs-evidence",
+      "kind": "recommendation",
+      "statement": "In an already configured OMP MCP session, /mcp list, /mcp test <actual-server-name>, and /mcp reload inspect/test/reconnect; registration/actual call/relevance are distinct. Context7 questions should be about needed public versioned library/API material only; do not transmit private project details or credentials. Verify useful LSP/Context7 responses rather than infer capability from registration.",
+      "evidence": [
+        {
+          "role": "official_reference",
+          "url": "https://github.com/can1357/oh-my-pi/blob/b5d5c0788df0edc83b960a1765eae2158de9b53e/docs/mcp-config.md",
+          "relevance": "Pinned official documented commands, disabled/replaced and connection failure handling"
+        },
+        {
+          "role": "official_reference",
+          "url": "https://github.com/can1357/oh-my-pi/blob/b5d5c0788df0edc83b960a1765eae2158de9b53e/docs/tools/lsp.md",
+          "relevance": "Configured-vs-running statuses, request result and error handling"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Native tool calls and independently qualified relevance"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/EVIDENCE-SCOPE.md",
+          "relevance": "Bounded actual tool and public evidence claims"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Some native responses lacked relevant evidence; byte-offset API information unavailable"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Compared configuration inspection with tool evidence and considered disconnected/disabled server and irrelevant answers. Public-library-only queries are a bounded privacy-preserving editorial recommendation, not a claim that external tools guarantee confidentiality.",
+      "recommendationBasis": {
+        "kind": "bounded_judgment",
+        "conditions": [
+          "Server or language server already authorized and relevant to the question; no secret/private data sent outward.",
+          "Reader can inspect returned evidence and substitute ordinary local source review if unavailable."
+        ],
+        "alternatives": [
+          "Use local source/version-pinned documentation manually.",
+          "Continue the project criterion without the unavailable external tool; disclose unverified evidence."
+        ]
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "acceptance-contract-and-feedback",
+      "kind": "recommendation",
+      "statement": "For objective local coding tasks, start from trusted source, define a stable acceptance contract and allowed scope, inspect actual paths, implement small coherent changes, use real compiler/test feedback, preserve existing checks and independent final evaluation, and correct ordinary input errors without overriding denied operations.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Actual stage qualification, repeated windows, fixed independent evaluation and native results"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/EVIDENCE-SCOPE.md",
+          "relevance": "Experiment scope distinguishes ordinary feedback from private cases and approval semantics"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/3866917ead93000437437d30c834720967c23e26/assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/EVIDENCE-SCOPE.md",
+          "relevance": "Earlier actual feedback workflow and explicit evidence boundary"
+        },
+        {
+          "role": "official_reference",
+          "url": "https://doc.rust-lang.org/cargo/commands/cargo-check.html",
+          "relevance": "Actual cargo check scope and limitations"
+        },
+        {
+          "role": "official_reference",
+          "url": "https://doc.rust-lang.org/cargo/commands/cargo-test.html",
+          "relevance": "Actual cargo test execution and package selection"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "One informed same-task repeat, distinct workflow, no isolated causal inference, no full hidden-evaluator reproduction"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Challenged strongest practical claim against one informed repeat, absence of controlled causal comparison, possible cost of extra stages and incomplete documentation. Small-step workflow is a practical bounded choice; never promise universal success or no approvals.",
+      "recommendationBasis": {
+        "kind": "bounded_judgment",
+        "conditions": [
+          "Tasks with stable objectively testable criteria and trusted code/evidence.",
+          "Existing tests and separately chosen acceptance remain intact; out-of-scope access or irreversible operations require owner judgment."
+        ],
+        "alternatives": [
+          "For simple tasks use fewer steps with the same final independent checks.",
+          "Use a stronger model or manual implementation where bounded local feedback cannot establish progress.",
+          "Use ordinary local navigation when tool evidence is unavailable."
+        ]
+      },
+      "verdict": "PASS"
+    },
+    {
+      "id": "illustrative-parser-and-prompt",
+      "kind": "example_interpretation",
+      "statement": "The escaped-delimiter miniature contract, copyable initial instruction, follow-up wording, and cover loop are illustrative application of the preceding workflow. They are not executed benchmark fixtures, test results, or a general-purpose accuracy guarantee.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/EVIDENCE-SCOPE.md",
+          "relevance": "Actual separate benchmark scope and withheld case boundary; demonstration is not its private evaluator"
+        },
+        {
+          "role": "official_reference",
+          "url": "https://doc.rust-lang.org/cargo/commands/cargo-check.html",
+          "relevance": "An example source-check command with documented scope"
+        },
+        {
+          "role": "official_reference",
+          "url": "https://doc.rust-lang.org/cargo/commands/cargo-test.html",
+          "relevance": "An example test command with documented scope"
+        },
+        {
+          "role": "official_reference",
+          "url": "https://doc.rust-lang.org/reference/tokens.html",
+          "relevance": "Public Rust token grammar documents escaped delimiter and ordinary literal cases; the guide constructs a generic illustrative parser contract rather than claiming Rust compiler behavior or hidden benchmark cases."
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Read both examples and cover in both locale contexts. They explicitly avoid actual-result claims, require the Reader’s real command and diagnostic, and preserve existing acceptance/private cases. No source or failure details from hidden evaluation. Fresh public documentation checked general escaped-delimiter syntax and the Cargo command behavior; the hypothetical example can be constructed without any private source.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "cargo-check-and-test-examples",
+      "kind": "fact",
+      "statement": "For a Rust workspace with an existing valid lockfile, cargo check --locked and cargo test --locked -p <package> are illustrative documented commands. Cargo check is not a test or final code-generation proof; package and actual CI checks must match the project.",
+      "evidence": [
+        {
+          "role": "official_reference",
+          "url": "https://doc.rust-lang.org/cargo/commands/cargo-check.html",
+          "relevance": "Documents check without final codegen, package selection and --locked behavior"
+        },
+        {
+          "role": "official_reference",
+          "url": "https://doc.rust-lang.org/cargo/commands/cargo-test.html",
+          "relevance": "Documents test execution, --locked and package selection"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "official_reference",
+          "url": "https://doc.rust-lang.org/cargo/commands/cargo-check.html",
+          "relevance": "Some diagnostics and errors occur only during code generation and cannot be reported by cargo check"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Compared official Cargo command descriptions, package selection and locked failure cases; lockfile missing/changed can fail and check does not detect all codegen diagnostics.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "manual-session-not-experiment-controller",
+      "kind": "classification",
+      "statement": "An interactive OMP follow-up and supported --resume restore access to a saved session; B8/B9 separately used an experimental controller that retained exact stage evidence, objective gates and fixed independent evaluation. The article does not claim ordinary OMP or untested built-in goal mode/extensions reproduce that automation or results.",
+      "evidence": [
+        {
+          "role": "official_reference",
+          "url": "https://github.com/can1357/oh-my-pi/blob/b5d5c0788df0edc83b960a1765eae2158de9b53e/docs/cli-reference.md",
+          "relevance": "Saved session resume vs separate goal, restore and configured mode options"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/EVIDENCE-SCOPE.md",
+          "relevance": "Separate experiment controller, objective evaluation and scope"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/3866917ead93000437437d30c834720967c23e26/assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/EVIDENCE-SCOPE.md",
+          "relevance": "Prior bounded feedback workflow"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "One informed same-task repeat, distinct workflow, no isolated causal inference, no full hidden-evaluator reproduction"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Compared actual OMP CLI documentation with recorded B8/B9 controller boundaries. Session continuity is not equivalent to the independent controller, and goal mode is only a suggested separate future topic.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "actual-b8-b9-task-specific-outcomes",
+      "kind": "fact",
+      "statement": "On the same frozen Arkst task, B8 Glimmer 22/24=91.67 and Sol High 24/24=100; the informed B9 Glimmer repeat 23/24=95.83, public 25/25 and 1997/1997 regression (1992 existing + 5 model-authored). These are different observed results under documented conditions, not a new Sol run or overall model ranking.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Actual B9 observed data, configuration, controls and limits"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/EVIDENCE-SCOPE.md",
+          "relevance": "B9 workflow, disclosed evidence and independent primary boundary"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/3866917ead93000437437d30c834720967c23e26/assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/aggregate-metrics.json",
+          "relevance": "Prior same-task B8 Glimmer and Sol observations"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "One informed same-task repeat, distinct workflow, no isolated causal inference, no full hidden-evaluator reproduction"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Recomputed each equal-weight score and regression arithmetic from both already published immutable aggregates. B9 still missed one scored feature; different model-authored tests do not establish identical coverage.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "actual-b9-ra-context7",
+      "kind": "fact",
+      "statement": "B9 native Rust Analyzer 12 attempts, 11 successes, 9 independently accepted relevant navigation results; two actual Context7 calls formed one relevant resolve/query pair for public fancy-regex 0.16.2 lookahead/backtracking, but did not provide requested byte-offset API detail. Tool availability is not actual useful evidence.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Actual attempts, successes, independently accepted relevance and exact Context7 qualification"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/EVIDENCE-SCOPE.md",
+          "relevance": "Native tool evidence and limitations"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "One missing Rust Analyzer response, two further native successes not independently accepted, partial Context7 relevance"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Compared actual counters and the one accepted Context7 pair, not two independent complete answers. No credit for unavailable detail or other tool activity.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
+    },
+    {
+      "id": "bounded-practical-conclusion",
+      "kind": "recommendation",
+      "statement": "On similar objectively testable coding tasks, local models may do useful work under an evidence-based workflow. B9 is an informed repeat of one task and does not establish causal tool benefit, arbitrary new-task performance, general intelligence, or universal efficiency.",
+      "evidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "Actual B9 observed data, configuration, controls and limits"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/EVIDENCE-SCOPE.md",
+          "relevance": "B9 workflow, disclosed evidence and independent primary boundary"
+        },
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/3866917ead93000437437d30c834720967c23e26/assets/articles/local-llm-benchmark-bonus-5-arkst-contract-feedback/aggregate-metrics.json",
+          "relevance": "Prior same-task B8 Glimmer and Sol observations"
+        }
+      ],
+      "counterEvidence": [
+        {
+          "role": "experiment",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/1777c32cae658f37d7843b18805bc3be4a09de2e/assets/articles/local-llm-benchmark-bonus-6-arkst-tool-evidence/aggregate-metrics.json",
+          "relevance": "One informed same-task repeat, distinct workflow, no isolated causal inference, no full hidden-evaluator reproduction"
+        }
+      ],
+      "counterEvidenceStatus": "PRESENT",
+      "counterEvidenceReview": "Challenged the same-task informed repeat, one remaining scored failure, differing documented workflow, and withheld evaluator. No universal model, tool, score, timing or cost inference. Advanced role/goal/policy automation is not evaluated here.",
+      "recommendationBasis": {
+        "kind": "bounded_judgment",
+        "conditions": [
+          "Objective, independently testable acceptance and a separate final evaluation.",
+          "Local model, tools, resources, permissions and project criteria actually supported."
+        ],
+        "alternatives": [
+          "Use manually verified ordinary tools rather than external lookups.",
+          "Use stronger-model or manual implementation if the local workflow cannot demonstrate progress.",
+          "Test other tasks independently before making general conclusions."
+        ]
+      },
+      "verdict": "PASS"
+    }
+  ],
+  "claimCoverage": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "material_claims_extracted",
+        "result": "PASS"
+      },
+      {
+        "id": "recommendation_language_scanned",
+        "result": "PASS"
+      },
+      {
+        "id": "responsibility_classifications_scanned",
+        "result": "PASS"
+      },
+      {
+        "id": "examples_and_tutorials_scanned",
+        "result": "PASS"
+      }
+    ],
+    "summary": "Scanned both exact locale drafts, title/excerpt, cover and alt text: scope, supported OMP/Rust tooling, actual experiment settings and metrics, concrete prompt/miniature contract, feedback and independent evaluation, privacy/approval boundaries, and bounded alternatives. No hidden cases or unauthorized external access."
+  },
+  "crossClaimConsistency": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "examples_follow_rules",
+        "result": "PASS"
+      },
+      {
+        "id": "descriptive_normative_separation",
+        "result": "PASS"
+      },
+      {
+        "id": "responsibility_consistency",
+        "result": "PASS"
+      },
+      {
+        "id": "dedicated_abstraction_boundary",
+        "result": "PASS"
+      },
+      {
+        "id": "exceptions_not_defaults",
+        "result": "PASS"
+      }
+    ],
+    "summary": "The example and cover do not claim actual experiment performance. Same-task informed observations not causal, actual native response not relevance, supported tool availability not actual use, manual OMP not the experiment controller, separate independent evaluation stays distinct from ordinary feedback. Exact B8/B9 counts and score arithmetic match."
+  },
+  "adversarialReview": {
+    "verdict": "PASS",
+    "checks": [
+      {
+        "id": "strongest_claim_challenged",
+        "result": "PASS"
+      },
+      {
+        "id": "recommendation_source_role_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "source_overreach_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "alternatives_checked",
+        "result": "PASS"
+      },
+      {
+        "id": "expert_challenge_checked",
+        "result": "PASS"
+      }
+    ],
+    "summary": "Independent exact-source and public-evidence review accepted both locales and cover, independently recalculated translation fingerprints including exact feature-image bytes, challenged the strongest same-task informed-repeat conclusion (distinct workflows, one missed feature, no causal/new-task/general IQ guarantee), and reconciled held-out scores, public/regression totals, Rust Analyzer 12/11/9, one relevant Context7 resolve/query pair and unavailable byte-offset detail. Pinned official OMP operation and session distinctions verified, illustrative examples not actual results, privacy/permission and separate final evaluation boundaries retained; recommendation alternatives are practical bounded choices, not universal defaults. Historical B8 reference is bound to the exact public merged commit whose aggregate bytes match the independently verified later tree. Public Rust token/Cargo references support construction of a generic synthetic example without private source; no fielded installation or production publication is asserted."
+  }
+}

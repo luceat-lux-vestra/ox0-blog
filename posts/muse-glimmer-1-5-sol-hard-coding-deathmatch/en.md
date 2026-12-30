@@ -1,5 +1,3 @@
-# Ten Hard Problems, Two Very Different Coding Styles
-
 **Muse Glimmer 1.5 30B GGUF (xhigh) vs. GPT-6.2 Sol (high) | A separate LiveCodeBench v6 hard-only pilot**
 
 **Related benchmarks**

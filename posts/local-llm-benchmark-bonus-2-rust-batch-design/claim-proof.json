@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:ce4b7099457a5c9dfbd05b8fe36133ab14d2cd2e4d9be43e2a13483bf8ce28b2",
-    "en": "sha256:c5e2d15759cde8150a364fd51218bc2ec05ea05153df7fef8ebfd7c2f5e6bb97"
+    "ko-KR": "sha256:cb62a26f050bfc1825826ede1266017200ce75e1cf54128451b002a81d6a472a",
+    "en": "sha256:010729d4d7c66d5411397b8a5712c1b75832a101d6985d382a278b2716e632c8"
   },
   "claims": [
     {
@@ -567,7 +567,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Both localized bodies, publication metadata, all three charts and exact public artifact receipt scanned. Claims extract fixed protocol, selection/nonrepair, score statistics, actual compiler/test results, static architecture comparisons, Sol evidence, artifact sizes, usage/timing caveats, preservation, privacy/licensing, reproduction conditions and bounded conclusion. No generic benchmark score or broad release claim. 2026-12-29 navigation-only revision: extracted the five related-experiment summaries as a separate claim; all original claims, evidence and counterevidence retained."
+    "summary": "Both localized bodies, publication metadata, all three charts and exact public artifact receipt scanned. Claims extract fixed protocol, selection/nonrepair, score statistics, actual compiler/test results, static architecture comparisons, Sol evidence, artifact sizes, usage/timing caveats, preservation, privacy/licensing, reproduction conditions and bounded conclusion. No generic benchmark score or broad release claim. 2026-12-29 navigation-only revision: extracted the five related-experiment summaries as a separate claim; all original claims, evidence and counterevidence retained. Conditional editorial title/deck re-review: exact KO/EN headline and excerpt scanned against the already reviewed source, claims and evidence; scoped editorial wording/tag only, no body, source identity, URL, image or existing tag changes. No material claim added. Editorial body-heading review: removed only the exact redundant leading old-title H1 and its following blank line in both locales; new title/deck header preserves the same subject and all remaining body bytes, claims and related links are unchanged."
   },
   "crossClaimConsistency": {
     "verdict": "PASS",
@@ -593,7 +593,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "All four trial rows and 8 aggregate metric distributions reconciled with original receipts. Compiler blocks and unexecuted cases never become runtime test failures. Static code observations remain distinct from actual Sol M1 semantics. Adapter staging not conflated with engine-owned commit; future design not implementation. Sol one sample and no native speed metrics; load/cache context caveat. Archive and exact source hashes verified independently. Navigation summaries preserve each distinct test contract, workflow, and prior result; no aggregate model ranking or causal assertion added."
+    "summary": "All four trial rows and 8 aggregate metric distributions reconciled with original receipts. Compiler blocks and unexecuted cases never become runtime test failures. Static code observations remain distinct from actual Sol M1 semantics. Adapter staging not conflated with engine-owned commit; future design not implementation. Sol one sample and no native speed metrics; load/cache context caveat. Archive and exact source hashes verified independently. Navigation summaries preserve each distinct test contract, workflow, and prior result; no aggregate model ranking or causal assertion added. Conditional editorial re-review confirms the revised title/deck is a faithful summary of the same source-specific experiment or engineering observation, no causal or generalized outcome claim; all prior localized body and navigation claims remain unchanged. Duplicate heading removal changes presentation only: the exact remaining body and all current navigation qualifications are retained."
   },
   "adversarialReview": {
     "verdict": "PASS",
@@ -619,6 +619,6 @@
         "result": "PASS"
       }
     ],
-    "summary": "Separate static design review and actual execution evidence agreed on each score. Independent bilingual/metric review recomputed scores, source sizes, all recorded tests and aggregate distributions, examined three chart renders, verified 45 exact source/fixture hashes and archive privacy. Strongest compile/M1 claim narrowed to actual library failures and one observed Sol pass, with G3 latent failures static only; recommendation scope limits reproduction to exact reviewed artifact and isolated environment. Public archive excerpts only non-benchmark hold sentence; original metrics/code unchanged, no additional license granted. Independent exact-main body-stage review (2026-12-29) proved all 12 original localized bodies byte-identical outside the five-link navigation blocks, 60/60 correct non-self same-locale links, all 12 actual canonical public targets HTTP200, and all six benchmark result summaries against their prior reviewed claims. B6 public body/figure/claim parity verified. No new experiment or broader authority claim. 2026-12-30 Hard10 qualifier correction: both locale copies disclose the ARC192 E worker-reported self-testing and no verified tool-free comparison, grounded in the exact existing prior Hard10 evidence; no other summary or original claim changed."
+    "summary": "Separate static design review and actual execution evidence agreed on each score. Independent bilingual/metric review recomputed scores, source sizes, all recorded tests and aggregate distributions, examined three chart renders, verified 45 exact source/fixture hashes and archive privacy. Strongest compile/M1 claim narrowed to actual library failures and one observed Sol pass, with G3 latent failures static only; recommendation scope limits reproduction to exact reviewed artifact and isolated environment. Public archive excerpts only non-benchmark hold sentence; original metrics/code unchanged, no additional license granted. Independent exact-main body-stage review (2026-12-29) proved all 12 original localized bodies byte-identical outside the five-link navigation blocks, 60/60 correct non-self same-locale links, all 12 actual canonical public targets HTTP200, and all six benchmark result summaries against their prior reviewed claims. B6 public body/figure/claim parity verified. No new experiment or broader authority claim. 2026-12-30 Hard10 qualifier correction: both locale copies disclose the ARC192 E worker-reported self-testing and no verified tool-free comparison, grounded in the exact existing prior Hard10 evidence; no other summary or original claim changed. Independent exact conditional editorial re-review accepted both headline/deck pairs and their claim coverage against the prior accepted source/claim proof. Original locale body, source owner identifiers, URLs, feature image, existing metadata and author tags are unchanged; one nonreserved editorial kicker tag is appended. This local readiness review is not a Ghost identity, SEO synchronization, live tag, publication or merge approval. Exact leading H1 was the old manifest headline, not a new claim or section heading; both locales removed only that line and adjacent blank separator. Source/URL/SEO metadata and actual public mutation remain separate gates."
   }
 }
