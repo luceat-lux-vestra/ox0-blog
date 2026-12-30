@@ -1,5 +1,15 @@
 # Local LLM Coding Benchmark, Bonus 2: Designing and Implementing a Rust Batch Framework
 
+**Related benchmarks**
+
+- [Hard10 deathmatch: ten hard coding tasks](/muse-glimmer-1-5-sol-hard-coding-deathmatch-en/): On the original strict checker, Glimmer GGUF passed 6/10 tasks and Sol passed 7/10. Sol’s count includes ARC192 E, whose worker reported self-testing; tool non-use was not independently established across the other native workers, so this is not a controlled tool-free comparison.
+- [Bonus 3: Java 25 batch framework design and M1 implementation](/local-llm-benchmark-bonus-3-java-batch-design-en/): Both Java submissions compiled and passed all nine independent shared cases; Glimmer GGUF failed one of its own tests, so its M1 verdict remained FAIL.
+- [Bonus 4: compiler/test feedback and Context7](/local-llm-benchmark-bonus-4-rust-feedback-context7-en/): Feedback-only arm A scored 84; feedback-plus-Context7 arm B scored 89. Both passed M1 and all nine independent checks, with one observation per arm.
+- [Bonus 5: a real Arkst feature and independent evaluation](/local-llm-benchmark-bonus-5-arkst-contract-feedback-en/): On the same Arkst task, Glimmer GGUF passed 22/24 (91.67) and Sol High 24/24 (100), under different workflows.
+- [Bonus 6: stronger tool use on the same Arkst task](/local-llm-benchmark-bonus-6-arkst-tool-evidence-en/): In the informed repeat with stronger tool-use requirements, Glimmer GGUF passed 23/24 (95.83); the prior Sol High reference was 24/24. This does not isolate the causal effect of tools.
+
+These experiments do not share identical tasks and evaluation conditions, so they are not combined into an overall model ranking.
+
 Algorithmic coding problems measure something important, but designing a reusable framework is a different task. How well can a model turn an architectural idea into working software when it cannot consult an existing implementation or receive compiler feedback?
 
 For this experiment, I asked Muse Glimmer 1.5 30B GGUF and GPT-6.2 Sol to design a Rust alternative to Spring Batch, then implement only the first milestone of their own roadmap. I also collected two additional complete Glimmer responses to the same unchanged prompt. This makes it possible to examine not just the first result, but variation between independently generated solutions.

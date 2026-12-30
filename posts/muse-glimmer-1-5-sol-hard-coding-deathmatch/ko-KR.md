@@ -2,6 +2,16 @@
 
 **Muse Glimmer 1.5 30B GGUF (xhigh) vs. GPT-6.2 Sol (high) | LiveCodeBench v6 Hard 번외 실험**
 
+**관련 벤치마크**
+
+- [번외편 2: Rust 배치 프레임워크 설계·M1 구현](/local-llm-benchmark-bonus-2-rust-batch-design/): Glimmer GGUF의 완결 답안 3개 모두 컴파일에 실패했고, Sol의 첫 답안은 M1을 통과했다.
+- [번외편 3: Java 25 배치 프레임워크 설계·M1 구현](/local-llm-benchmark-bonus-3-java-batch-design/): 두 모델의 Java 제출물은 모두 컴파일과 독립 공통 검증 9/9를 통과했다. 단, Glimmer GGUF는 자체 테스트 하나가 실패해 M1을 통과하지 못했다.
+- [번외편 4: 실제 컴파일·테스트 피드백과 Context7](/local-llm-benchmark-bonus-4-rust-feedback-context7/): 피드백 조건 A는 84점, 피드백과 Context7 조건 B는 89점을 기록했고, 모두 M1과 독립 공통 검증 9/9를 통과했다. 조건별 한 번의 관측이다.
+- [번외편 5: 실제 Arkst 기능 구현과 독립 검증](/local-llm-benchmark-bonus-5-arkst-contract-feedback/): 같은 Arkst 과제에서 Glimmer GGUF는 22/24(91.67점), Sol High는 24/24(100점)를 기록했다. 각 모델의 작업 조건은 동일하지 않다.
+- [번외편 6: 같은 Arkst 과제에서 도구 활용 강화](/local-llm-benchmark-bonus-6-arkst-tool-evidence/): 도구 활용을 강화한 반복 실험의 Glimmer GGUF는 23/24(95.83점)를 기록했다. 기존 Sol High 기준은 24/24이며, 도구 효과를 단독으로 분리한 결과는 아니다.
+
+과제 및 실행·평가 조건이 모두 동일한 비교가 아니므로 하나의 종합 순위로 합치지 않는다.
+
 기존 25문제 비교만으로는 로컬 30B 모델과 호스팅 코딩 모델의 어려운 문제 해결 방식 차이를 충분히 확인하기 어려웠다. 이번에는 이전에 사용하지 않은 Hard 레이블 문제 10개를 선정하고 정답 여부뿐 아니라 알고리즘, 코드 복잡도, 이식성, 응답 시간까지 비교했다.
 
 두 모델 모두 공통 실행 가능 문제 7개(도구 보조가 공개된 문제 제외)에서 명세 기준 진단 7/7을 기록했다. 하지만 Sol의 구현은 상대적으로 간결하고 이식성이 좋았다. Sol의 상위 작업 관측 구간은 로컬 API 관측보다 짧았지만, 측정 프로토콜이 달라 통제된 추론 속도 비교는 아니다. Glimmer 답안 중 2개는 NumPy를 필수로 사용해 제한된 채점 환경에서 동작을 확인할 수 없었다.

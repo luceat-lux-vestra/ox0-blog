@@ -1,5 +1,15 @@
 # 로컬 LLM 벤치마크 번외편 4: 문서를 읽는 것과 실제로 빌드하는 것
 
+**관련 벤치마크**
+
+- [Hard10 데스매치: 어려운 코딩 문제 10개](/muse-glimmer-1-5-sol-hard-coding-deathmatch/): 이 실험의 원본 엄격 채점에서 Glimmer GGUF는 6/10, Sol은 7/10을 기록했다. Sol의 7개 통과에는 작업자가 자체 테스트 수행을 보고한 ARC192 E가 포함된다. 나머지 네이티브 작업자의 도구 미사용 여부도 모두 확인된 것은 아니어서 무도구 통제 비교로 볼 수 없다.
+- [번외편 2: Rust 배치 프레임워크 설계·M1 구현](/local-llm-benchmark-bonus-2-rust-batch-design/): Glimmer GGUF의 완결 답안 3개 모두 컴파일에 실패했고, Sol의 첫 답안은 M1을 통과했다.
+- [번외편 3: Java 25 배치 프레임워크 설계·M1 구현](/local-llm-benchmark-bonus-3-java-batch-design/): 두 모델의 Java 제출물은 모두 컴파일과 독립 공통 검증 9/9를 통과했다. 단, Glimmer GGUF는 자체 테스트 하나가 실패해 M1을 통과하지 못했다.
+- [번외편 5: 실제 Arkst 기능 구현과 독립 검증](/local-llm-benchmark-bonus-5-arkst-contract-feedback/): 같은 Arkst 과제에서 Glimmer GGUF는 22/24(91.67점), Sol High는 24/24(100점)를 기록했다. 각 모델의 작업 조건은 동일하지 않다.
+- [번외편 6: 같은 Arkst 과제에서 도구 활용 강화](/local-llm-benchmark-bonus-6-arkst-tool-evidence/): 도구 활용을 강화한 반복 실험의 Glimmer GGUF는 23/24(95.83점)를 기록했다. 기존 Sol High 기준은 24/24이며, 도구 효과를 단독으로 분리한 결과는 아니다.
+
+과제 및 실행·평가 조건이 모두 동일한 비교가 아니므로 하나의 종합 순위로 합치지 않는다.
+
 
 [앞선 Rust 배치 프레임워크 설계·구현 벤치마크](/local-llm-benchmark-bonus-2-rust-batch-design/)에서 로컬 30B 모델은 설계 문서를 작성하고 꽤 그럴듯한 코드를 생성했지만 컴파일을 통과하지 못했다. 이번에는 실제 개발 방식에 좀 더 가까운 실험을 해 보았다. 모델에 문서를 사용할 수 있도록 허용하는 것만으로는 부족했는지, **실제 컴파일러와 테스트 결과를 되돌려 주면 모델이 스스로 완성할 수 있는지** 확인하는 것이 목적이었다.
 

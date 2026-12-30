@@ -1,8 +1,8 @@
 {
   "version": 1,
   "coveredTranslationFingerprints": {
-    "ko-KR": "sha256:38abd178c017aee8966ac0086b7a460da74f113d372d85c15b1bf66c2c9772f2",
-    "en": "sha256:4b3699046e218e505861206b37d28d8b3dc290748d2a402af2f108bb606dffce"
+    "ko-KR": "sha256:8d6a86a8f8b5b6728523cccc7c800f688fca64713f2aa95da21861661aaba362",
+    "en": "sha256:eba1ecdc5a82deaab3b09dc1422af3a98aae12c4ca0ff57b28259035af3d0243"
   },
   "claims": [
     {
@@ -256,6 +256,93 @@
         ]
       },
       "verdict": "PASS"
+    },
+    {
+      "id": "localized-navigation-experiment-summaries",
+      "kind": "fact",
+      "statement": "Hard10 deathmatch: ten hard coding tasks: On the original strict checker, Glimmer GGUF passed 6/10 tasks and Sol passed 7/10. Sol’s count includes ARC192 E, whose worker reported self-testing; tool non-use was not independently established across the other native workers, so this is not a controlled tool-free comparison. Bonus 2: Rust batch framework design and M1 implementation: All three completed Glimmer GGUF submissions failed compilation; Sol passed M1 on its first submission. Bonus 3: Java 25 batch framework design and M1 implementation: Both Java submissions compiled and passed all nine independent shared cases; Glimmer GGUF failed one of its own tests, so its M1 verdict remained FAIL. Bonus 4: compiler/test feedback and Context7: Feedback-only arm A scored 84; feedback-plus-Context7 arm B scored 89. Both passed M1 and all nine independent checks, with one observation per arm. Bonus 5: a real Arkst feature and independent evaluation: On the same Arkst task, Glimmer GGUF passed 22/24 (91.67) and Sol High 24/24 (100), under different workflows. The tasks and evaluation conditions are not identical; the results are not combined into an overall model ranking.",
+      "evidence": [
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/muse-glimmer-1-5-sol-hard-coding-deathmatch/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Hard10 deathmatch: ten hard coding tasks"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/muse-glimmer-1-5-sol-hard-coding-deathmatch-en/",
+          "relevance": "Verified public English linked result: Hard10 deathmatch: ten hard coding tasks"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/muse-glimmer-1-5-sol-hard-coding-deathmatch/",
+          "relevance": "Verified public Korean linked result: Hard10 deathmatch: ten hard coding tasks"
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/local-llm-benchmark-bonus-2-rust-batch-design/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Bonus 2: Rust batch framework design and M1 implementation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-2-rust-batch-design-en/",
+          "relevance": "Verified public English linked result: Bonus 2: Rust batch framework design and M1 implementation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-2-rust-batch-design/",
+          "relevance": "Verified public Korean linked result: Bonus 2: Rust batch framework design and M1 implementation"
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/local-llm-benchmark-bonus-3-java-batch-design/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Bonus 3: Java 25 batch framework design and M1 implementation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-3-java-batch-design-en/",
+          "relevance": "Verified public English linked result: Bonus 3: Java 25 batch framework design and M1 implementation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-3-java-batch-design/",
+          "relevance": "Verified public Korean linked result: Bonus 3: Java 25 batch framework design and M1 implementation"
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/local-llm-benchmark-bonus-4-rust-feedback-context7/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Bonus 4: compiler/test feedback and Context7"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-4-rust-feedback-context7-en/",
+          "relevance": "Verified public English linked result: Bonus 4: compiler/test feedback and Context7"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-4-rust-feedback-context7/",
+          "relevance": "Verified public Korean linked result: Bonus 4: compiler/test feedback and Context7"
+        },
+        {
+          "role": "repository_evidence",
+          "url": "https://github.com/luceat-lux-vestra/ox0-blog/blob/e3932e2b5e3068c772fe80b994117280dc1dcf2a/posts/local-llm-benchmark-bonus-5-arkst-contract-feedback/claim-proof.json",
+          "relevance": "Exact prior reviewed claims, conditions and counterevidence for Bonus 5: a real Arkst feature and independent evaluation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-5-arkst-contract-feedback-en/",
+          "relevance": "Verified public English linked result: Bonus 5: a real Arkst feature and independent evaluation"
+        },
+        {
+          "role": "experiment",
+          "url": "https://blog.ox0.uk/local-llm-benchmark-bonus-5-arkst-contract-feedback/",
+          "relevance": "Verified public Korean linked result: Bonus 5: a real Arkst feature and independent evaluation"
+        }
+      ],
+      "counterEvidence": [],
+      "counterEvidenceStatus": "REVIEWED_NONE_FOUND",
+      "counterEvidenceReview": "Compared each localized summary to its exact prior reviewed claim proof and both current public canonical Article targets; retained checker, compile failure, M1, authored-test, single-observation, workflow-condition and noncausal distinctions as applicable. No contradictory evidence in this bounded navigation scope; different evaluations explicitly remain non-comparable as an aggregate. The retained Hard10 native-protocol-deviations and diagnostic-dispositions claims disclose worker-reported ARC192 E self-testing and unverified tool non-use across other workers; the strict 6/10 and 7/10 counts are unchanged and are not presented as a controlled tool-free comparison.",
+      "recommendationBasis": null,
+      "verdict": "PASS"
     }
   ],
   "claimCoverage": {
@@ -278,7 +365,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Extracted exact task, environment, held-out comparison, cumulative stages/regression, actual tool relevance, scope/permissions, timing, and bounded recommendation from both locales and both figures/metadata. The same prior B8/Sol reference is preserved without new Sol or causal claim. The R2 conclusion in both locales now explicitly limits the practical recommendation to similar local coding tasks with objective, independently testable acceptance criteria and a separate independent final evaluation; existing claim scope, evidence and outcome facts are unchanged."
+    "summary": "Extracted exact task, environment, held-out comparison, cumulative stages/regression, actual tool relevance, scope/permissions, timing, and bounded recommendation from both locales and both figures/metadata. The same prior B8/Sol reference is preserved without new Sol or causal claim. The R2 conclusion in both locales now explicitly limits the practical recommendation to similar local coding tasks with objective, independently testable acceptance criteria and a separate independent final evaluation; existing claim scope, evidence and outcome facts are unchanged. 2026-12-29 navigation-only revision: extracted the five related-experiment summaries as a separate claim; all original claims, evidence and counterevidence retained."
   },
   "crossClaimConsistency": {
     "verdict": "PASS",
@@ -304,7 +391,7 @@
         "result": "PASS"
       }
     ],
-    "summary": "Exact same evaluation contract and generally different conditions are distinguished; 23/24 and scores reconcile, different authored tests are not independent coverage, actual usage is not availability, B9's native work is not pure generation; withheld-case evaluation and task-limited conclusions are consistent."
+    "summary": "Exact same evaluation contract and generally different conditions are distinguished; 23/24 and scores reconcile, different authored tests are not independent coverage, actual usage is not availability, B9's native work is not pure generation; withheld-case evaluation and task-limited conclusions are consistent. Navigation summaries preserve each distinct test contract, workflow, and prior result; no aggregate model ranking or causal assertion added."
   },
   "adversarialReview": {
     "verdict": "PASS",
@@ -330,6 +417,6 @@
         "result": "PASS"
       }
     ],
-    "summary": "Independent factual/translation review compared the two draft locales to exact final B9 public-safe aggregate; challenged the conclusion's causal wording and applied the suggested qualified formulation. Independent asset review accepted the exact aggregate, scope note and visual figures, and checked all counts, tool relevance, timing and withheld evidence boundaries. Final source and proof are scoped to the same reviewed facts and direct immutable evidence without generalized IQ, hidden source or unmeasured causal/efficiency claims. CodeRabbit's exact V1 final review 6530413594 flagged one minor locale recommendation-scope issue. R2 independently rechecked both exact locale bytes against V1 and the existing recommendation claim; only the final practical paragraph changed, explicitly bounding the recommendation to similar objective independently testable local coding tasks. All numbers, evidence, prior findings and scope limits are preserved."
+    "summary": "Independent factual/translation review compared the two draft locales to exact final B9 public-safe aggregate; challenged the conclusion's causal wording and applied the suggested qualified formulation. Independent asset review accepted the exact aggregate, scope note and visual figures, and checked all counts, tool relevance, timing and withheld evidence boundaries. Final source and proof are scoped to the same reviewed facts and direct immutable evidence without generalized IQ, hidden source or unmeasured causal/efficiency claims. CodeRabbit's exact V1 final review 6530413594 flagged one minor locale recommendation-scope issue. R2 independently rechecked both exact locale bytes against V1 and the existing recommendation claim; only the final practical paragraph changed, explicitly bounding the recommendation to similar objective independently testable local coding tasks. All numbers, evidence, prior findings and scope limits are preserved. Independent exact-main body-stage review (2026-12-29) proved all 12 original localized bodies byte-identical outside the five-link navigation blocks, 60/60 correct non-self same-locale links, all 12 actual canonical public targets HTTP200, and all six benchmark result summaries against their prior reviewed claims. B6 public body/figure/claim parity verified. No new experiment or broader authority claim. 2026-12-30 Hard10 qualifier correction: both locale copies disclose the ARC192 E worker-reported self-testing and no verified tool-free comparison, grounded in the exact existing prior Hard10 evidence; no other summary or original claim changed."
   }
 }

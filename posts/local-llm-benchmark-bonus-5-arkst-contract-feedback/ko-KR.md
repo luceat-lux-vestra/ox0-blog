@@ -1,5 +1,15 @@
 # 로컬 LLM 벤치마크 번외편 5: 실제 Rust 프로젝트에서 프론티어 모델에 얼마나 근접할 수 있을까?
 
+**관련 벤치마크**
+
+- [Hard10 데스매치: 어려운 코딩 문제 10개](/muse-glimmer-1-5-sol-hard-coding-deathmatch/): 이 실험의 원본 엄격 채점에서 Glimmer GGUF는 6/10, Sol은 7/10을 기록했다. Sol의 7개 통과에는 작업자가 자체 테스트 수행을 보고한 ARC192 E가 포함된다. 나머지 네이티브 작업자의 도구 미사용 여부도 모두 확인된 것은 아니어서 무도구 통제 비교로 볼 수 없다.
+- [번외편 2: Rust 배치 프레임워크 설계·M1 구현](/local-llm-benchmark-bonus-2-rust-batch-design/): Glimmer GGUF의 완결 답안 3개 모두 컴파일에 실패했고, Sol의 첫 답안은 M1을 통과했다.
+- [번외편 3: Java 25 배치 프레임워크 설계·M1 구현](/local-llm-benchmark-bonus-3-java-batch-design/): 두 모델의 Java 제출물은 모두 컴파일과 독립 공통 검증 9/9를 통과했다. 단, Glimmer GGUF는 자체 테스트 하나가 실패해 M1을 통과하지 못했다.
+- [번외편 4: 실제 컴파일·테스트 피드백과 Context7](/local-llm-benchmark-bonus-4-rust-feedback-context7/): 피드백 조건 A는 84점, 피드백과 Context7 조건 B는 89점을 기록했고, 모두 M1과 독립 공통 검증 9/9를 통과했다. 조건별 한 번의 관측이다.
+- [번외편 6: 같은 Arkst 과제에서 도구 활용 강화](/local-llm-benchmark-bonus-6-arkst-tool-evidence/): 도구 활용을 강화한 반복 실험의 Glimmer GGUF는 23/24(95.83점)를 기록했다. 기존 Sol High 기준은 24/24이며, 도구 효과를 단독으로 분리한 결과는 아니다.
+
+과제 및 실행·평가 조건이 모두 동일한 비교가 아니므로 하나의 종합 순위로 합치지 않는다.
+
 로컬 30B 모델에 충분한 피드백을 제공하면 실제 소프트웨어 프로젝트에서도 프론티어 모델에 근접한 결과를 낼 수 있을까? 앞선 [Rust 실험](/local-llm-benchmark-bonus-4-rust-feedback-context7/)에서는 컴파일·테스트 피드백을 활용했을 때 Glimmer의 결과가 개선됐다. 이번에는 기존 코드베이스에 새 기능을 구현하는 더 복잡한 과제로 이를 확인했다.
 
 **결과는 Glimmer 91.67점(22/24), Sol High 100점(24/24)이다.** 두 후보 모두 공개 인수 테스트 25개와 정해진 전체 Rust 회귀 검증을 통과했다. 독립 비공개 기능 사례에서는 Glimmer가 두 개를 놓쳤다. 같은 과제의 결과만 놓고 보면 로컬 30B 모델이 상당히 근접했다. 다만 단독 추론 능력, 작업 효율 또는 모든 코딩 과제에서의 동급 성능을 의미하지는 않는다.
