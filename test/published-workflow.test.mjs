@@ -894,3 +894,81 @@ for (const scenario of [
   assert(!JSON.stringify(completedAssets).includes('https://'));
  }finally{await rm(root,{recursive:true,force:true});}
 });
+
+// A generic host can reconstruct the accepted Raw URL without a special
+// carrier binding or source-aware planner. The URL still needs independent
+// exact-byte evidence; re-planning the same URL is not a delivery proof.
+test('known generic Raw delivery proves the exact accepted ancestor bytes without rewriting the URL',async t=>{
+ for(const condition of ['missing','bytes','stable','owner','ref','nonancestor','dotted'])await t.test(condition,async()=>{
+  const root=await mkdtemp(path.join(tmpdir(),'ox0-generic-raw-ancestor-'));
+  const repo=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
+  const ref='posts/rust-custom-allocators-oxidebatch-benchmark/article.json';
+  try{
+   git(root,'init','-q','-b','main');
+   for(const dir of ['posts','assets']){await mkdir(path.join(root,dir));await writeFile(path.join(root,dir,'.gitkeep'),'');}
+   git(root,'add','.');git(root,'commit','-qm','baseline without Article');const genesis=git(root,'rev-parse','HEAD');
+   // This valid carrier is a reachable second-parent commit. It is not the
+   // deterministic last-change first-parent commit, and rewriting its URL
+   // would change the public projection without a source change.
+   const assets='assets/articles/rust-custom-allocators-oxidebatch-benchmark';
+   git(root,'switch','-qc','fixture-carrier');
+   await cp(path.join(repo,assets),path.join(root,assets),{recursive:true});
+   git(root,'add','.');git(root,'commit','-qm','immutable reviewed asset blobs');const carrier=git(root,'rev-parse','HEAD');
+   git(root,'switch','-qc','fixture-unrelated-carrier');git(root,'commit','--allow-empty','-qm','same blobs outside approved ancestry');
+   const nonancestor=git(root,'rev-parse','HEAD');
+   git(root,'switch','-q','main');git(root,'merge','--no-ff','-qm','integrate reviewed assets','fixture-carrier');
+   await cp(path.join(repo,path.dirname(ref)),path.join(root,path.dirname(ref)),{recursive:true});
+   git(root,'add','.');git(root,'commit','-qm','reviewed first Article');const first=git(root,'rev-parse','HEAD');
+   const probeRef=assets+'/allocator-retention.svg';
+   git(root,'merge-base','--is-ancestor',carrier,first);
+   assert.notEqual(git(root,'log','--first-parent','-1','--format=%H',first,'--',probeRef),carrier);
+   assert.throws(()=>git(root,'merge-base','--is-ancestor',nonancestor,first));
+   const ghost=fixtureGhost(),reads=[];let fault=null,plans=0,uploads=0;
+   const hostPublisher={async planAsset(a){plans++;return {action:'reuse',
+    url:'https://raw.githubusercontent.com/fixture/ox0/'+carrier+'/'+a.ref,ref:a.ref,fingerprint:a.fingerprint}},
+    async publishAsset(){uploads++;throw Error('unexpected generic Raw upload')}};
+   const common={repoRoot:root,repository:'fixture/ox0',client:ghost.client,hostRuntime:{assetPublisher:hostPublisher},
+    planningOnly:false,assertFreshAuthority:async()=>{},fetchImpl:reviewedRawGet(root,carrier,reads,()=>fault)};
+   assert.equal((await runPublishedWorkflow({...common,context:{sourceSha:first,manifestRef:ref},priorSha:genesis,authorizedFirst:true})).status,'VERIFIED');
+   const manifest=JSON.parse(await readFile(path.join(root,ref),'utf8'));
+   await writeFile(path.join(root,'published-bindings.json'),JSON.stringify({version:1,entries:manifest.variants.map(v=>fixturePublicBinding(ghost,manifest,v))})+'\n');
+   for(const v of manifest.variants)v.publication.tags.push('Reviewed metadata revision');
+   await writeFile(path.join(root,ref),JSON.stringify(manifest)+'\n');
+   git(root,'add','.');git(root,'commit','-qm','known metadata-only revision');const second=git(root,'rev-parse','HEAD');
+   const current={...common,context:{sourceSha:second,manifestRef:ref},priorSha:first,authorizedFirst:false};
+   const before=ghost.calls.length,beforePosts=structuredClone([...ghost.posts]);reads.length=0;plans=0;
+   assert.equal(before,4);assert(beforePosts.every(([,p])=>p.lexical.includes('/'+carrier+'/')));
+   if(['owner','ref','nonancestor','dotted'].includes(condition)){
+    // Exercise exact accepted prior plans directly. Even a cooperating
+    // generic adapter cannot bless a different owner/ref or nonancestor
+    // commit, and malformed authority must be denied before any GET.
+    const bytes=execFileSync('/usr/bin/git',['-C',root,'show',carrier+':'+probeRef]);
+    const prior={action:'reuse',ref:probeRef,filename:path.basename(probeRef),size:bytes.length,
+     fingerprint:'sha256:'+createHash('sha256').update(bytes).digest('hex'),
+     url:'https://raw.githubusercontent.com'+(condition==='dotted'?'.':'')+'/'+(condition==='owner'?'other/ox0':'fixture/ox0')+'/'+
+      (condition==='nonancestor'?nonancestor:carrier)+'/'+(condition==='ref'?assets+'/allocator-tradeoff.svg':probeRef)};
+    let unsafeFetches=0;
+    const delivery=verifiedAssetDelivery({priorPlans:[prior],known:true,
+     hostPublisher:{async planAsset(){return prior}},priorCarrierContext:{repoRoot:root,repository:'fixture/ox0',sourceSha:first},
+     fetchImpl:async()=>{unsafeFetches++;throw Error('unexpected unsafe Raw fetch')}});
+    await assert.rejects(()=>delivery.planAsset(prior),/carrier|ancestor|repository|ref|Raw/);
+    assert.equal(unsafeFetches,0);assert.equal(delivery.publishAsset,undefined);return;
+   }
+   if(condition!=='stable'){
+    fault=condition;let failure=null;
+    try{await runPublishedWorkflow(current);}catch(error){failure=error;}
+    assert.equal(ghost.calls.length,before,'generic prior Raw '+condition+' must not write either locale');
+    assert.deepEqual([...ghost.posts],beforePosts);
+    const expected=condition==='missing'?/delivery unavailable or unsafe/:/fingerprint mismatch/;
+    assert.match(failure?.cause?.message??failure?.message??'',expected);
+   }else{
+    const result=await runPublishedWorkflow(current);
+    assert.equal(result.status,'VERIFIED');assert.equal(ghost.calls.length,before+2);
+    for(const [id,post] of beforePosts){const actual=ghost.posts.get(id);
+     assert.equal(actual.lexical,post.lexical);assert(actual.tags.includes('Reviewed metadata revision'));}
+   }
+   assert(reads.length>0,condition+' must actually inspect the exact accepted historical bytes');
+   assert(reads.every(r=>r.url.includes('/'+carrier+'/')));assert(plans>0);assert.equal(uploads,0);
+  }finally{await rm(root,{recursive:true,force:true});}
+ });
+});

@@ -204,16 +204,38 @@ export class AssetPreparationFailure extends Error {
  }
 }
 
-async function verifyHistoricalRawDelivery({prior,asset,hostPublisher,priorCarrierContext,fetchImpl}){
- if(!priorCarrierContext)throw Error('known prior body asset carrier evidence is missing');
- // The historical source selected the accepted URL; deriving from current
- // HEAD can silently rewrite it even when the current bytes match again.
- const carrier=assetCarrier(priorCarrierContext,asset);
- const target=new URL(carrier.url);
- if(target.href!==carrier.url||target.protocol!=='https:'||target.hostname!=='raw.githubusercontent.com'||
+function requireCanonicalRawUrl(url){
+ const target=new URL(url);
+ if(target.href!==url||target.protocol!=='https:'||target.hostname!=='raw.githubusercontent.com'||
     target.port||target.username||target.password||target.search||target.hash){
   throw Error('known prior Raw body asset carrier URL is not canonical');
  }
+ return target;
+}
+function acceptedGenericRawCarrier({repoRoot,repository,sourceSha},asset,url){
+ // A generic adapter may have retained a Raw URL without an explicit
+ // legacy carrier binding. Its accepted delivery can name an earlier
+ // ancestor (including a merged side-branch commit), not necessarily the
+ // deterministic first-parent carrier. Prove that exact URL and Git object
+ // against the approved prior source, rather than rewriting the URL.
+ const target=requireCanonicalRawUrl(url);
+ const prefix='/'+repository+'/',suffix='/'+encRef(asset.ref);
+ if(!target.pathname.startsWith(prefix)||!target.pathname.endsWith(suffix)){
+  throw Error('known prior Raw body asset URL does not cover the trusted repository and asset ref');
+ }
+ const sha=requireSha(target.pathname.slice(prefix.length,-suffix.length),'historical Raw asset carrier');
+ if(url!=='https://raw.githubusercontent.com'+prefix+sha+suffix)throw Error('known prior Raw body asset carrier URL is not canonical');
+ assertAncestor(repoRoot,sha,sourceSha);
+ const blob=verifiedAssetBlob(repoRoot,sha,asset);
+ if(!blob)throw Error('known prior Raw body asset carrier does not contain the exact compiled asset bytes');
+ return {sha,blob,url};
+}
+async function verifyHistoricalRawDelivery({prior,asset,hostPublisher,priorCarrierContext,fetchImpl,genericRaw=false}){
+ if(!priorCarrierContext)throw Error('known prior body asset carrier evidence is missing');
+ // The historical source selected the accepted URL; deriving from current
+ // HEAD can silently rewrite it even when the current bytes match again.
+ const carrier=genericRaw?acceptedGenericRawCarrier(priorCarrierContext,asset,prior.url):assetCarrier(priorCarrierContext,asset);
+ requireCanonicalRawUrl(carrier.url);
  if(prior.url!==carrier.url)throw Error('known prior body asset URL differs from its exact historical carrier');
  if(typeof hostPublisher?.planAssetAtSource==='function'){
   const {plan}=await planAssetDelivery({planAsset:a=>hostPublisher.planAssetAtSource(a,carrier.sha,carrier.blob)},asset);
@@ -259,6 +281,15 @@ export function verifiedAssetDelivery({priorPlans,hostPublisher,known,carrierCon
     if(usesGenericPriorProvider(priorCarrierContext??carrierContext,hostPublisher)){
      const {plan}=await planAssetDelivery(hostPublisher,asset);
      if(plan.action!=='reuse'||plan.url!==prior.url)throw Error('known prior body asset reuse evidence changed; reconciliation required');
+     // A Raw delivery does not become a generic provider's opaque storage
+     // identity just because that adapter lacks the source-aware method.
+     // Keep its same normalized reuse proof and independently verify the
+     // public bytes at the exact approved historical URL.
+     // A DNS root-dot alias is still Raw-like, never an escape to
+     // opaque generic storage. Canonical validation below rejects it.
+     if(new URL(prior.url).hostname.replace(/\.$/,'')==='raw.githubusercontent.com'){
+      await verifyHistoricalRawDelivery({prior,asset,hostPublisher,priorCarrierContext,fetchImpl,genericRaw:true});
+     }
     }else{
      await verifyHistoricalRawDelivery({prior,asset,hostPublisher,priorCarrierContext,fetchImpl});
     }
