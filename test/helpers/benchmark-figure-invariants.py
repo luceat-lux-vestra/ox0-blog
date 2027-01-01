@@ -3,7 +3,6 @@ import copy
 import hashlib
 import importlib.util
 import pathlib
-import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -19,7 +18,12 @@ PUBLISHED_DIGESTS = {
     "original-ten-outcomes.svg": "b86969e6ac16b872feba25b47eff70b7e2ba43d286a9e2e484ba7972d26a8b16",
     "published-aa-context.svg": "f3f8cd2bc75cc3d7abc08ef4d6d34bab5799994f100dd6a4093f0f357943eb8a",
 }
-HISTORICAL_SOURCE = sys.stdin.buffer.read()
+# Byte-exact historical source from f45a3ab76716ac1281a71819d5d985ff75078171.
+# A reference fixture (not a maintained generator) keeps this test independent
+# of Git history and ensures archive/shallow checkouts have the same oracle.
+HISTORICAL_SOURCE = (
+    ROOT / "test" / "fixtures" / "benchmark-figure-generator-f45a3ab.py.reference"
+).read_bytes()
 if hashlib.sha256(HISTORICAL_SOURCE).hexdigest() != HISTORICAL_SOURCE_DIGEST:
     raise RuntimeError("Historical generator does not match the pinned source")
 
@@ -58,9 +62,10 @@ class BenchmarkFigureInvariants(unittest.TestCase):
         self.out = self.workdir / "candidate"
         self.out.mkdir()
 
-    def reject(self, function, *inputs):
-        with self.assertRaises(AssertionError):
+    def reject(self, expected_message, function, *inputs):
+        with self.assertRaises(AssertionError) as caught:
             function(*inputs)
+        self.assertEqual(str(caught.exception), expected_message)
 
     def test_valid_figure_bytes(self):
         # math.log10's last bit can differ between system libm implementations.
@@ -92,7 +97,10 @@ class BenchmarkFigureInvariants(unittest.TestCase):
 
     def test_fixed_data_cardinality(self):
         self.original["tasks"].pop()
-        self.reject(FIGURES.fixed_data, self.original)
+        self.reject(
+            "Original-ten task/model cardinality mismatch",
+            FIGURES.fixed_data, self.original,
+        )
 
     def test_tolerance_only_identity(self):
         row = first_match(
@@ -103,7 +111,7 @@ class BenchmarkFigureInvariants(unittest.TestCase):
             "tolerance-only result",
         )
         row["id"] = "wrong-id"
-        self.reject(FIGURES.outcome, row)
+        self.reject("Unexpected tolerance-only task identity", FIGURES.outcome, row)
 
     def test_no_fenced_code_identity(self):
         row = first_match(
@@ -112,22 +120,31 @@ class BenchmarkFigureInvariants(unittest.TestCase):
             "no-fenced-code result",
         )
         row["strict"]["tests_executed"] = 1
-        self.reject(FIGURES.outcome, row)
+        self.reject("Unexpected no-code task identity or test count", FIGURES.outcome, row)
 
     def test_strict_summary_consistency(self):
         self.original["summary"][FIGURES.MODELS[0]]["strict_passed"] += 1
-        self.reject(FIGURES.outcome_matrix, self.original, self.out)
+        self.reject(
+            "Strict summary does not match stored results",
+            FIGURES.outcome_matrix, self.original, self.out,
+        )
 
     def test_contest_summary_consistency(self):
         self.original["summary"][FIGURES.MODELS[0]]["spec_solved"] += 1
-        self.reject(FIGURES.outcome_matrix, self.original, self.out)
+        self.reject(
+            "Contest-aware summary does not match stored results",
+            FIGURES.outcome_matrix, self.original, self.out,
+        )
 
     def test_outcome_layout_bounds(self):
         rows, ids, ordered = FIGURES.fixed_data(self.original)
         # Inject a larger display ordering after the earlier cardinality check;
         # directly exercise the independently defensive layout invariant.
         with patch.object(FIGURES, "fixed_data", return_value=(rows, ids, ordered + ordered[:4])):
-            self.reject(FIGURES.outcome_matrix, self.original, self.out)
+            self.reject(
+                "Outcome matrix exceeds its viewport",
+                FIGURES.outcome_matrix, self.original, self.out,
+            )
 
     def test_common_task_membership(self):
         row = first_match(
@@ -136,7 +153,10 @@ class BenchmarkFigureInvariants(unittest.TestCase):
             "common-nine result",
         )
         row["spec_solved"] = False
-        self.reject(FIGURES.common_nine, self.original, self.out)
+        self.reject(
+            "Unexpected common-nine task membership",
+            FIGURES.common_nine, self.original, self.out,
+        )
 
     def test_source_line_axis_bounds(self):
         row = first_match(
@@ -145,15 +165,22 @@ class BenchmarkFigureInvariants(unittest.TestCase):
             "common-nine result",
         )
         row["source"]["line_count"] = 151
-        self.reject(FIGURES.common_nine, self.original, self.out)
+        self.reject(
+            "Source-line count exceeds chart axis",
+            FIGURES.common_nine, self.original, self.out,
+        )
 
     def test_common_source_summary_consistency(self):
         self.original["summary"][FIGURES.MODELS[0]]["common_first9_code_lines"]["sum"] += 1
-        self.reject(FIGURES.common_nine, self.original, self.out)
+        self.reject("Common-nine source summary mismatch",
+                    FIGURES.common_nine, self.original, self.out)
 
     def test_paired_task_membership(self):
         self.reproduction["paired_evaluated_summary"]["ids"].pop()
-        self.reject(FIGURES.paired_cost, self.reproduction, self.out)
+        self.reject(
+            "Unexpected paired-task membership",
+            FIGURES.paired_cost, self.reproduction, self.out,
+        )
 
     def test_paired_win_count(self):
         rows = {(row["id"], row["model"]): row for row in self.reproduction["case_records"]}
@@ -166,7 +193,10 @@ class BenchmarkFigureInvariants(unittest.TestCase):
             "paired request-time win",
         )
         rows[task, gguf]["metrics"]["elapsed_s"] = rows[task, qad]["metrics"]["elapsed_s"]
-        self.reject(FIGURES.paired_cost, self.reproduction, self.out)
+        self.reject(
+            "Paired request-time win count mismatch",
+            FIGURES.paired_cost, self.reproduction, self.out,
+        )
 
     def test_paired_axis_bounds(self):
         task = self.reproduction["paired_evaluated_summary"]["ids"][0]
@@ -176,16 +206,25 @@ class BenchmarkFigureInvariants(unittest.TestCase):
             "paired request metric",
         )
         row["metrics"]["completion_tokens"] = 100001
-        self.reject(FIGURES.paired_cost, self.reproduction, self.out)
+        self.reject(
+            "Paired request metric outside chart axis",
+            FIGURES.paired_cost, self.reproduction, self.out,
+        )
 
     def test_published_reference_cardinality(self):
         self.reproduction["published_reference_scores"]["artificial_analysis"]["rows"].pop()
-        self.reject(FIGURES.aa_context, self.reproduction, self.out)
+        self.reject(
+            "Published reference row count mismatch",
+            FIGURES.aa_context, self.reproduction, self.out,
+        )
 
     def test_published_reference_axis_bounds(self):
         row = self.reproduction["published_reference_scores"]["artificial_analysis"]["rows"][0]
         row["terminal_bench_percent"] = -1
-        self.reject(FIGURES.aa_context, self.reproduction, self.out)
+        self.reject(
+            "Published reference percentage outside chart axis",
+            FIGURES.aa_context, self.reproduction, self.out,
+        )
 
 
 if __name__ == "__main__":
