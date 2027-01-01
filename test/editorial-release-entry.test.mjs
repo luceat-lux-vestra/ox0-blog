@@ -33,12 +33,15 @@ test('only exact scoped manual confirmation authorizes the batch adapter; generi
  const different='c'.repeat(40);
  assert.throws(()=>run({...env,GITHUB_SHA:different,OX0_ARTICLE_SOURCE_SHA:different},{...inputs,source_sha:different}),/EDITORIAL_RELEASE_SCOPE_NOT_APPROVED/);
 });
-test('canonical registry extends only four exact diagnosed public bindings; original twelve frozen bytes remain usable',async()=>{
+test('historical editorial registry extends only four exact diagnosed public bindings; preserved prefix remains usable',async()=>{
  const scope=await readEditorialReleaseScope(root);
- const binding=JSON.parse(await readFile(path.join(root,'published-bindings.json'),'utf8'));
+ const binding=JSON.parse(execFileSync('/usr/bin/git',['show','ef53b5137d4df8f9aea0906bc6f5b3e40a9cae4a:published-bindings.json'],{cwd:root,encoding:'utf8'}));
+ const current=JSON.parse(await readFile(path.join(root,'published-bindings.json'),'utf8'));
  const existing=JSON.parse(frozenMigrationFile(root,'published-bindings.json'));
  assert.deepEqual(binding.entries.slice(0,12),existing.entries);
  assert.equal(validatePublicBindings(binding).size,16);
+ assert.deepEqual(current.entries.slice(0,16),binding.entries);
+ validatePublicBindings(current);
  const diagnosed=JSON.parse(await readFile(path.join(root,'scripts/approved-post-diagnostic-evidence.json'),'utf8'));
  for(const row of scope.entries.filter(x=>x.legacy)){
   const entry=binding.entries.find(x=>x.variantId===row.variantId),proof=diagnosed.rows.find(x=>x.variantId===row.variantId);

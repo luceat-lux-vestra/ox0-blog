@@ -240,6 +240,100 @@
         "publicUrl": "https://blog.ox0.uk/content/images/2026/12/cover-1.svg",
         "deliveryFingerprint": "sha256:8a2506669c2e78bd8938e94b82923cce7d0cf42043edcf89878dee84d2c80d6c"
       }
+    },
+    {
+      "articleId": "github-actions-ci-optimization-measure-what-matters",
+      "variantId": "github-actions-ci-optimization-measure-what-matters-ko",
+      "locale": "ko-KR",
+      "ghostPostId": "6af8088ad9638e00011f199b",
+      "publicUrl": "https://blog.ox0.uk/github-actions-ci-optimization-measure-what-matters/",
+      "publishedAt": "2026-11-14T07:24:50.000Z"
+    },
+    {
+      "articleId": "github-actions-ci-optimization-measure-what-matters",
+      "variantId": "github-actions-ci-optimization-measure-what-matters-en",
+      "locale": "en",
+      "ghostPostId": "6af8088ed9638e00011f19b4",
+      "publicUrl": "https://blog.ox0.uk/github-actions-ci-optimization-measure-what-matters-en/",
+      "publishedAt": "2026-11-14T07:24:54.000Z"
+    },
+    {
+      "articleId": "local-llm-coding-agent-basic-operation",
+      "variantId": "local-llm-coding-agent-basic-operation-ko",
+      "locale": "ko-KR",
+      "ghostPostId": "6b354bcdcb23bc0001800694",
+      "publicUrl": "https://blog.ox0.uk/local-llm-coding-agent-basic-operation/",
+      "publishedAt": "2026-12-30T18:22:10.000Z",
+      "featureImage": {
+        "ref": "assets/articles/local-llm-coding-agent-basic-operation/cover.png",
+        "sourceFingerprint": "sha256:f844599e42eebf59f7b6e6aee44a943eb1278b0568b1d97692c8de952fd78cd4",
+        "publicUrl": "https://blog.ox0.uk/content/images/2026/12/cover-37.png",
+        "deliveryFingerprint": "sha256:fbb8b17ce95a152f695d486297bf3867b9f16380ebb97ffc78614bd79ce5cd5a"
+      }
+    },
+    {
+      "articleId": "local-llm-coding-agent-basic-operation",
+      "variantId": "local-llm-coding-agent-basic-operation-en",
+      "locale": "en",
+      "ghostPostId": "6b354bddcb23bc00018006a1",
+      "publicUrl": "https://blog.ox0.uk/local-llm-coding-agent-basic-operation-en/",
+      "publishedAt": "2026-12-30T18:22:26.000Z",
+      "featureImage": {
+        "ref": "assets/articles/local-llm-coding-agent-basic-operation/cover.png",
+        "sourceFingerprint": "sha256:f844599e42eebf59f7b6e6aee44a943eb1278b0568b1d97692c8de952fd78cd4",
+        "publicUrl": "https://blog.ox0.uk/content/images/2026/12/cover-37.png",
+        "deliveryFingerprint": "sha256:fbb8b17ce95a152f695d486297bf3867b9f16380ebb97ffc78614bd79ce5cd5a"
+      }
+    },
+    {
+      "articleId": "request-scope-bean-context-boundary",
+      "variantId": "request-scope-bean-context-boundary-ko",
+      "locale": "ko-KR",
+      "ghostPostId": "6aad3d7fd9638e00011f18ff",
+      "publicUrl": "https://blog.ox0.uk/request-scope-bean-context-boundary/",
+      "publishedAt": "2026-09-19T06:54:48.000Z"
+    },
+    {
+      "articleId": "request-scope-bean-context-boundary",
+      "variantId": "request-scope-bean-context-boundary-en",
+      "locale": "en",
+      "ghostPostId": "6aad3d83d9638e00011f1916",
+      "publicUrl": "https://blog.ox0.uk/request-scope-bean-context-boundary-en/",
+      "publishedAt": "2026-09-19T06:54:53.000Z"
+    },
+    {
+      "articleId": "rust-custom-allocators-oxidebatch-benchmark",
+      "variantId": "rust-custom-allocators-oxidebatch-benchmark-ko",
+      "locale": "ko-KR",
+      "ghostPostId": "6b023b6ecb23bc000180006e",
+      "publicUrl": "https://blog.ox0.uk/rust-custom-allocators-oxidebatch-benchmark/",
+      "publishedAt": "2026-11-22T01:23:07.000Z",
+      "priorAssetCarrier": "13292d470155ec8fb234bb0668a92f5a02fd4c5b"
+    },
+    {
+      "articleId": "rust-custom-allocators-oxidebatch-benchmark",
+      "variantId": "rust-custom-allocators-oxidebatch-benchmark-en",
+      "locale": "en",
+      "ghostPostId": "6b023b74cb23bc0001800087",
+      "publicUrl": "https://blog.ox0.uk/rust-custom-allocators-oxidebatch-benchmark-en/",
+      "publishedAt": "2026-11-22T01:23:12.000Z",
+      "priorAssetCarrier": "13292d470155ec8fb234bb0668a92f5a02fd4c5b"
+    },
+    {
+      "articleId": "technology-radar-vol35-measured-mutation-testing",
+      "variantId": "technology-radar-vol35-measured-mutation-testing-ko",
+      "locale": "ko-KR",
+      "ghostPostId": "6aef7fbad9638e00011f195f",
+      "publicUrl": "https://blog.ox0.uk/technology-radar-vol35-measured-mutation-testing/",
+      "publishedAt": "2026-11-07T19:51:46.000Z"
+    },
+    {
+      "articleId": "technology-radar-vol35-measured-mutation-testing",
+      "variantId": "technology-radar-vol35-measured-mutation-testing-en",
+      "locale": "en",
+      "ghostPostId": "6aef7fbdd9638e00011f1978",
+      "publicUrl": "https://blog.ox0.uk/technology-radar-vol35-measured-mutation-testing-en/",
+      "publishedAt": "2026-11-07T19:51:50.000Z"
     }
   ]
 }
