@@ -59,7 +59,7 @@ class Figure:
 def fixed_data(n):
     rows={(r['id'],r['model']):r for r in n['cases']}
     ids=[r['id'] for r in n['tasks']]
-    if not (len(ids)==10 and len(rows)==40 and set(m for _,m in rows)==set(MODELS)):
+    if not (len(ids)==10 and len(rows)==40 and {m for _,m in rows}==set(MODELS)):
         raise AssertionError('Original-ten task/model cardinality mismatch')
     ordered=sorted(ids,key=lambda q:({'easy':0,'medium':1,'hard':2}[rows[q,MODELS[0]]['difficulty']],ids.index(q)))
     return rows,ids,ordered
@@ -138,7 +138,7 @@ def common_nine(n,out):
         y=177+i*59;c=COLORS[m];values=[rows[q,m]['source']['line_count'] for q in common]
         med=statistics.median(values);total=sum(values)
         ref=n['summary'][m]['common_first9_code_lines']
-        if not ((med,total)==(ref['median'],ref['sum'])):
+        if (med,total)!=(ref['median'],ref['sum']):
             raise AssertionError('Common-nine source summary mismatch')
         f.text(28,y+5,LABELS[m],21,c,weight=700)
         # Deterministic vertical offsets keep overlapping dots visible.
@@ -154,7 +154,7 @@ def common_nine(n,out):
 
 def paired_cost(r,out):
     ids=r['paired_evaluated_summary']['ids'];rows={(x['id'],x['model']):x for x in r['case_records']}
-    if not (len(ids)==23 and set(['arc195_d','abc397_e']).isdisjoint(ids)):
+    if not (len(ids)==23 and {'arc195_d','abc397_e'}.isdisjoint(ids)):
         raise AssertionError('Unexpected paired-task membership')
     wins=sum(rows[q,MODELS[0]]['metrics']['elapsed_s']<rows[q,MODELS[1]]['metrics']['elapsed_s'] for q in ids)
     if not (wins==20):

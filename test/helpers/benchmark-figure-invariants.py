@@ -1,7 +1,9 @@
 """Regression checks using the immutable public benchmark receipts."""
 import copy
+import hashlib
 import importlib.util
 import pathlib
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -10,11 +12,38 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 ARTICLE = "muse-glimmer-1-5-30b-livecodebench-pilot"
 ASSETS = ROOT / "assets" / "articles" / ARTICLE
 RECEIPTS = ROOT / "posts" / ARTICLE
-SPEC = importlib.util.spec_from_file_location(
-    "benchmark_figures", ASSETS / "generate-benchmark-figures.py"
-)
-FIGURES = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(FIGURES)
+HISTORICAL_SOURCE_DIGEST = "8a79d0ff6ba26bb04987ab58789285d75693c267ea08c0af96bec4fb26868f86"
+PUBLISHED_DIGESTS = {
+    "common-nine-source-lines.svg": "f20fd4d9508492c059b48c98db1f7f3800c3097fdd4a62961132647fff41ef24",
+    "local-common23-request-cost.svg": "aebe11f794fd15ef8724552e25319208a8e60afa7e2dfc4f0e423f822e6baac9",
+    "original-ten-outcomes.svg": "b86969e6ac16b872feba25b47eff70b7e2ba43d286a9e2e484ba7972d26a8b16",
+    "published-aa-context.svg": "f3f8cd2bc75cc3d7abc08ef4d6d34bab5799994f100dd6a4093f0f357943eb8a",
+}
+HISTORICAL_SOURCE = sys.stdin.buffer.read()
+if hashlib.sha256(HISTORICAL_SOURCE).hexdigest() != HISTORICAL_SOURCE_DIGEST:
+    raise RuntimeError("Historical generator does not match the pinned source")
+
+
+def load_figures(name, source):
+    spec = importlib.util.spec_from_file_location(name, source)
+    if spec is None:
+        raise RuntimeError("Cannot load the benchmark figure generator")
+    loader = spec.loader
+    if loader is None:
+        raise RuntimeError("Benchmark figure generator has no loader")
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+def first_match(candidates, description):
+    try:
+        return next(candidates)
+    except StopIteration as error:
+        raise AssertionError(f"Missing benchmark fixture: {description}") from error
+
+
+FIGURES = load_figures("benchmark_figures", ASSETS / "generate-benchmark-figures.py")
 ORIGINAL = FIGURES.read(RECEIPTS, "frontier-original10-comparison-receipt.json")
 REPRODUCTION = FIGURES.read(RECEIPTS, "reproduction-receipt.json")
 
@@ -25,42 +54,63 @@ class BenchmarkFigureInvariants(unittest.TestCase):
         self.reproduction = copy.deepcopy(REPRODUCTION)
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        self.out = pathlib.Path(temporary.name)
+        self.workdir = pathlib.Path(temporary.name)
+        self.out = self.workdir / "candidate"
+        self.out.mkdir()
 
     def reject(self, function, *inputs):
         with self.assertRaises(AssertionError):
             function(*inputs)
 
     def test_valid_figure_bytes(self):
-        FIGURES.outcome_matrix(self.original, self.out)
-        FIGURES.common_nine(self.original, self.out)
-        FIGURES.paired_cost(self.reproduction, self.out)
-        FIGURES.aa_context(self.reproduction, self.out)
-        names = {
-            "original-ten-outcomes.svg",
-            "common-nine-source-lines.svg",
-            "local-common23-request-cost.svg",
-            "published-aa-context.svg",
-        }
-        self.assertEqual({path.name for path in self.out.iterdir()}, names)
-        for name in names:
-            self.assertEqual((self.out / name).read_bytes(), (ASSETS / name).read_bytes(), name)
+        # math.log10's last bit can differ between system libm implementations.
+        # Compare against the verified historical generator on this exact
+        # interpreter/mode, without relaxing byte equality or editing assets.
+        historical_path = self.workdir / "historical_generator.py"
+        historical_path.write_bytes(HISTORICAL_SOURCE)
+        reference = load_figures("historical_figures", historical_path)
+        reference_out = self.workdir / "reference"
+        reference_out.mkdir()
+        for generator, destination in ((FIGURES, self.out), (reference, reference_out)):
+            original = copy.deepcopy(self.original)
+            reproduction = copy.deepcopy(self.reproduction)
+            generator.outcome_matrix(original, destination)
+            generator.common_nine(original, destination)
+            generator.paired_cost(reproduction, destination)
+            generator.aa_context(reproduction, destination)
+            self.assertEqual({entry.name for entry in destination.iterdir()},
+                             set(PUBLISHED_DIGESTS))
+        for name, digest in PUBLISHED_DIGESTS.items():
+            self.assertEqual((self.out / name).read_bytes(),
+                             (reference_out / name).read_bytes(), name)
+            self.assertEqual(hashlib.sha256((ASSETS / name).read_bytes()).hexdigest(),
+                             digest, name)
+
+    def test_missing_fixture_match_fails(self):
+        with self.assertRaisesRegex(AssertionError, "Missing benchmark fixture: absent"):
+            first_match(iter(()), "absent")
 
     def test_fixed_data_cardinality(self):
         self.original["tasks"].pop()
         self.reject(FIGURES.fixed_data, self.original)
 
     def test_tolerance_only_identity(self):
-        row = next(row for row in self.original["cases"]
-                   if row["contest_tolerance_diagnostic"]
-                   and row["contest_tolerance_diagnostic"]["result"] == "PASS"
-                   and row["strict"]["result"] != "PASS")
+        row = first_match(
+            (row for row in self.original["cases"]
+             if row["contest_tolerance_diagnostic"]
+             and row["contest_tolerance_diagnostic"]["result"] == "PASS"
+             and row["strict"]["result"] != "PASS"),
+            "tolerance-only result",
+        )
         row["id"] = "wrong-id"
         self.reject(FIGURES.outcome, row)
 
     def test_no_fenced_code_identity(self):
-        row = next(row for row in self.original["cases"]
-                   if row["strict"]["result"] == "no_fenced_code")
+        row = first_match(
+            (row for row in self.original["cases"]
+             if row["strict"]["result"] == "no_fenced_code"),
+            "no-fenced-code result",
+        )
         row["strict"]["tests_executed"] = 1
         self.reject(FIGURES.outcome, row)
 
@@ -80,14 +130,20 @@ class BenchmarkFigureInvariants(unittest.TestCase):
             self.reject(FIGURES.outcome_matrix, self.original, self.out)
 
     def test_common_task_membership(self):
-        row = next(row for row in self.original["cases"]
-                   if row["id"] != "abc389_g" and row["spec_solved"])
+        row = first_match(
+            (row for row in self.original["cases"]
+             if row["id"] != "abc389_g" and row["spec_solved"]),
+            "common-nine result",
+        )
         row["spec_solved"] = False
         self.reject(FIGURES.common_nine, self.original, self.out)
 
     def test_source_line_axis_bounds(self):
-        row = next(row for row in self.original["cases"]
-                   if row["id"] != "abc389_g" and row["spec_solved"])
+        row = first_match(
+            (row for row in self.original["cases"]
+             if row["id"] != "abc389_g" and row["spec_solved"]),
+            "common-nine result",
+        )
         row["source"]["line_count"] = 151
         self.reject(FIGURES.common_nine, self.original, self.out)
 
@@ -103,16 +159,22 @@ class BenchmarkFigureInvariants(unittest.TestCase):
         rows = {(row["id"], row["model"]): row for row in self.reproduction["case_records"]}
         gguf, qad = FIGURES.MODELS[:2]
         ids = self.reproduction["paired_evaluated_summary"]["ids"]
-        task = next(task for task in ids
-                    if rows[task, gguf]["metrics"]["elapsed_s"]
-                    < rows[task, qad]["metrics"]["elapsed_s"])
+        task = first_match(
+            (task for task in ids
+             if rows[task, gguf]["metrics"]["elapsed_s"]
+             < rows[task, qad]["metrics"]["elapsed_s"]),
+            "paired request-time win",
+        )
         rows[task, gguf]["metrics"]["elapsed_s"] = rows[task, qad]["metrics"]["elapsed_s"]
         self.reject(FIGURES.paired_cost, self.reproduction, self.out)
 
     def test_paired_axis_bounds(self):
         task = self.reproduction["paired_evaluated_summary"]["ids"][0]
-        row = next(row for row in self.reproduction["case_records"]
-                   if row["id"] == task and row["model"] == FIGURES.MODELS[0])
+        row = first_match(
+            (row for row in self.reproduction["case_records"]
+             if row["id"] == task and row["model"] == FIGURES.MODELS[0]),
+            "paired request metric",
+        )
         row["metrics"]["completion_tokens"] = 100001
         self.reject(FIGURES.paired_cost, self.reproduction, self.out)
 
