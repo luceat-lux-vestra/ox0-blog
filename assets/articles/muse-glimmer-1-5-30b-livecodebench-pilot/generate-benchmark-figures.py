@@ -59,17 +59,20 @@ class Figure:
 def fixed_data(n):
     rows={(r['id'],r['model']):r for r in n['cases']}
     ids=[r['id'] for r in n['tasks']]
-    assert len(ids)==10 and len(rows)==40 and set(m for _,m in rows)==set(MODELS)
+    if not (len(ids)==10 and len(rows)==40 and set(m for _,m in rows)==set(MODELS)):
+        raise AssertionError('Original-ten task/model cardinality mismatch')
     ordered=sorted(ids,key=lambda q:({'easy':0,'medium':1,'hard':2}[rows[q,MODELS[0]]['difficulty']],ids.index(q)))
     return rows,ids,ordered
 
 def outcome(r):
     if r['strict']['result']=='PASS':return ('PASS',P['passbg'],P['teal'])
     if r['contest_tolerance_diagnostic'] and r['contest_tolerance_diagnostic']['result']=='PASS':
-        assert r['id']=='abc392_d'
+        if not (r['id']=='abc392_d'):
+            raise AssertionError('Unexpected tolerance-only task identity')
         return ('TOL',P['tolbg'],P['amber'])
     if r['strict']['result']=='no_fenced_code':
-        assert r['id']=='abc389_g' and r['model']==MODELS[-1] and r['strict']['tests_executed']==0
+        if not (r['id']=='abc389_g' and r['model']==MODELS[-1] and r['strict']['tests_executed']==0):
+            raise AssertionError('Unexpected no-code task identity or test count')
         return ('NO CODE',P['nocodebg'],P['muted'])
     raise ValueError('unexpected disposition')
 
@@ -99,34 +102,44 @@ def outcome_matrix(n,out):
     f.line(30,y-7,870,y-7,P['grid']);y+=16
     f.text(32,y,'Strict / 10',18,weight=700)
     for x,m in zip(xs,MODELS):
-        s=n['summary'][m];assert s['strict_passed']==sum(rows[q,m]['strict']['result']=='PASS' for q in ids)
+        s=n['summary'][m]
+        if not (s['strict_passed']==sum(rows[q,m]['strict']['result']=='PASS' for q in ids)):
+            raise AssertionError('Strict summary does not match stored results')
         f.text(x,y,f"{s['strict_passed']}/10",22,anchor='middle',weight=700)
     y+=31;f.text(32,y,'Contest-aware / 10',17,P['muted'])
     for x,m in zip(xs,MODELS):
-        s=n['summary'][m];assert s['spec_solved']==sum(rows[q,m]['spec_solved'] for q in ids);f.text(x,y,f"{s['spec_solved']}/10",19,P['muted'],anchor='middle',weight=700)
+        s=n['summary'][m]
+        if not (s['spec_solved']==sum(rows[q,m]['spec_solved'] for q in ids)):
+            raise AssertionError('Contest-aware summary does not match stored results')
+        f.text(x,y,f"{s['spec_solved']}/10",19,P['muted'],anchor='middle',weight=700)
     y+=38
     for x,label,c in [(32,'PASS: strict pass',P['teal']),(279,'TOL: separate tolerance pass',P['amber']),(640,'NO CODE: unsolved',P['muted'])]:
         f.dot(x+5,y-5,c,5);f.text(x+17,y,label,15,c)
     f.text(32,y+27,'TOL retains strict failure. NO CODE: 0 tests executed. Not public leaderboard pass@1.',15,P['muted'])
-    assert y+27<725
+    if not (y+27<725):
+        raise AssertionError('Outcome matrix exceeds its viewport')
     f.save(out,'original-ten-outcomes.svg')
 
 def common_nine(n,out):
     rows,ids,_=fixed_data(n); common=[q for q in ids if all(rows[q,m]['spec_solved'] for m in MODELS)]
-    assert len(common)==9 and 'abc389_g' not in common
+    if not (len(common)==9 and 'abc389_g' not in common):
+        raise AssertionError('Unexpected common-nine task membership')
     f=Figure(900,460,'Source size on the common nine',
       'Nine tasks passed by all four in the contest-tolerance diagnostic view. Each dot is one solution; vertical marker shows median physical source lines; totals at right. Medians 48,47,19,27; totals 542,435,219,213.','LCB V6  /  COMMON 9  /  PHYSICAL SOURCE LINES')
     f.text(28,113,'Includes blank lines and comments; source size is not a quality score.',17,P['muted'])
     x0,x1=202,720
     def xp(v):return x0+(x1-x0)*v/150
-    assert max(rows[q,m]['source']['line_count'] for q in common for m in MODELS)<=150
+    if not (max(rows[q,m]['source']['line_count'] for q in common for m in MODELS)<=150):
+        raise AssertionError('Source-line count exceeds chart axis')
     for v in range(0,151,25):
         x=xp(v);f.line(x,146,x,384,P['grid']);f.text(x,137,v,15,P['muted'],anchor='middle')
     f.text(820,137,'TOTAL',15,P['muted'],anchor='middle',weight=700)
     for i,m in enumerate(MODELS):
         y=177+i*59;c=COLORS[m];values=[rows[q,m]['source']['line_count'] for q in common]
         med=statistics.median(values);total=sum(values)
-        ref=n['summary'][m]['common_first9_code_lines'];assert (med,total)==(ref['median'],ref['sum'])
+        ref=n['summary'][m]['common_first9_code_lines']
+        if not ((med,total)==(ref['median'],ref['sum'])):
+            raise AssertionError('Common-nine source summary mismatch')
         f.text(28,y+5,LABELS[m],21,c,weight=700)
         # Deterministic vertical offsets keep overlapping dots visible.
         for j,v in enumerate(sorted(values)):
@@ -141,9 +154,11 @@ def common_nine(n,out):
 
 def paired_cost(r,out):
     ids=r['paired_evaluated_summary']['ids'];rows={(x['id'],x['model']):x for x in r['case_records']}
-    assert len(ids)==23 and set(['arc195_d','abc397_e']).isdisjoint(ids)
+    if not (len(ids)==23 and set(['arc195_d','abc397_e']).isdisjoint(ids)):
+        raise AssertionError('Unexpected paired-task membership')
     wins=sum(rows[q,MODELS[0]]['metrics']['elapsed_s']<rows[q,MODELS[1]]['metrics']['elapsed_s'] for q in ids)
-    assert wins==20
+    if not (wins==20):
+        raise AssertionError('Paired request-time win count mismatch')
     # Keep the selection order disclosed in the receipt.
     f=Figure(1050,1048,'Local request time and tokens',
       'Paired common 23 actually evaluated local tasks; logarithmic axes show per-request elapsed seconds and completion tokens. GGUF elapsed lower in 20/23. Stopped QAD arc195_d and evaluator-ungraded GGUF abc397_e are excluded from this common set.','LCB V6  /  LOCAL COMMON 23  /  ELAPSED & COMPLETION TOKENS')
@@ -162,7 +177,9 @@ def paired_cost(r,out):
         f.text(28,yy+5,q,17,mono=True);f.text(164,yy+5,d,14,P['muted'],weight=700)
         if idx%2==0:f.line(28,yy+13,1022,yy+13,'#ebf0f2')
         for key,lo,hi,left,right,_ in panels:
-            a,b=[rows[q,m]['metrics'][key] for m in MODELS[:2]];assert lo<=a<=hi and lo<=b<=hi
+            a,b=[rows[q,m]['metrics'][key] for m in MODELS[:2]]
+            if not (lo<=a<=hi and lo<=b<=hi):
+                raise AssertionError('Paired request metric outside chart axis')
             xa,xb=pos(a,lo,hi,left,right),pos(b,lo,hi,left,right)
             f.line(xa,yy-4,xb,yy+4,P['muted'],1.8);f.dot(xa,yy-4,COLORS[MODELS[0]],5);f.dot(xb,yy+4,COLORS[MODELS[1]],5,square=True)
     f.line(28,972,1022,972,P['grid'])
@@ -173,7 +190,9 @@ def paired_cost(r,out):
     f.save(out,'local-common23-request-cost.svg')
 
 def aa_context(r,out):
-    aa=r['published_reference_scores']['artificial_analysis'];rows=aa['rows'];assert len(rows)==6
+    aa=r['published_reference_scores']['artificial_analysis'];rows=aa['rows']
+    if not (len(rows)==6):
+        raise AssertionError('Published reference row count mismatch')
     f=Figure(1020,545,'Published agentic benchmark context',
       'Artificial Analysis exact reported model and effort settings on Terminal-Bench 4.1 (mean pass@1) and FrontierCode-AA 2.0 (mean rubric score), separate metrics. Published model-level values are not this local quantized or original-ten study.','ARTIFICIAL ANALYSIS  /  PUBLISHED MODEL LEVEL  /  LOOKUP 2026-12-23')
     f.text(28,115,'Different task families and scoring; not the selected AtCoder pilot.',17,P['muted'])
@@ -189,7 +208,10 @@ def aa_context(r,out):
         y=224+i*41;c=model_colors[r0['model']];outline=r0['model']=='Claude Haiku 5.5' and r0['effort']=='max'
         f.text(28,y+4,r0['model'],18,c,weight=700);f.text(233,y+4,r0['effort'],16,c)
         for key,left,right in panels:
-            v=r0[key];assert 0<=v<=100;w=(right-left)*v/100
+            v=r0[key]
+            if not (0<=v<=100):
+                raise AssertionError('Published reference percentage outside chart axis')
+            w=(right-left)*v/100
             f.rect(left,y-11,w,22,P['bg'] if outline else c,stroke=c if outline else None,rx=4);f.text(left+w+9,y+5,f'{v:.1f}%',16,c,weight=700)
     f.line(28,475,992,475,P['grid'])
     f.text(28,501,'Model-level published results; Glimmer is not a local checkpoint. Haiku max outlined.',16,P['muted'])
